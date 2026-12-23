@@ -3,6 +3,7 @@ import { html, TemplateResult } from 'lit';
 import { load, refresh } from '../../load';
 import { btn, textField } from '../../c';
 import { runBridge, BridgeResult } from '../../bridge';
+import { queue } from '../../records/queue';
 import { dialog, record, sound, toast } from '../../ui';
 
 export type Op = Record<string, unknown> & { op: string };
@@ -10,6 +11,12 @@ export const send = (o: Op): Promise<BridgeResult> => runBridge(o as any);
 
 /** Runs a changing action, reports the result and reloads every git view. */
 export async function act(o: Op, done: string): Promise<boolean> {
+  const dir = typeof o.dir === 'string' ? o.dir : '';
+  return dir ? queue.hold(dir, done, () => change(o, done)) : change(o, done);
+}
+queue.setRunner((o, title) => change(o, title));
+
+async function change(o: Op, done: string): Promise<boolean> {
   const r = await send(o);
   if (r.ok) { toast(done); sound('success'); record('git', o.op); }
   else { toast(`Git said: ${r.error ?? r.output}`, { tone: 'error', timeout: 12000 }); sound('error'); }

@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit';
 import { settings } from '../settings';
 import { t, tr, tf } from '../i18n';
-import { btn } from '../c';
+import { btn, info } from '../c';
 import { pageHeader, card } from './parts';
 import { newSearch, searchBox, filterBy } from '../regex/search-box';
 import { ITEMS, SECTIONS, SettingItem, sectionTitle, isChanged, resetItem } from './settings-items';
@@ -34,7 +34,7 @@ export function settingsView(params: string[], update: () => void) {
     <div class="settings-layout"><nav class="settings-nav" aria-label=${t('settings.sections')}>${SECTIONS.map((id) => html`<a href="#/settings/${id}">${sectionTitle(id)}</a> `)}</nav>
     <div class="settings-body">${found.pending ? html`<p aria-busy="true">${t('regex.running')}</p>`
       : shown.length ? shown.map((g) => card(html`<h2 id="settings-${g.id}" class="md-typescale-title-large">${sectionTitle(g.id)}</h2>
-        ${g.items.map((i) => html`<div class="setting-item" id="setting-${i.id}">${i.control(s, update)}
+        ${g.items.map((i) => html`<div class="setting-item" id="setting-${i.id}">${i.help && i.id !== 'api' ? html`<div class="guide-anchor">${info(t(i.help))}</div>` : nothing}${i.control(s, update)}
           ${isChanged(i, s) ? html`<div class="setting-reset">${btn(tf('settings.reset', { name: t(i.label) }), () => { resetItem(i); update(); }, { kind: 'text', icon: 'undo' })}</div>` : nothing}</div>`)}`, 'settings-card'))
       : html`<p role="status">${t('settings.noMatch')}</p>`}</div></div>`;
 }

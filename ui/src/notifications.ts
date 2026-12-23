@@ -2,7 +2,7 @@
 // Kept on this device only.
 import { jobs, Job } from './jobs';
 
-export type NoticeSource = 'action' | 'fetch' | 'watch';
+export type NoticeSource = 'action' | 'fetch' | 'watch' | 'reminder';
 export interface Notice { id: string; at: number; source: NoticeSource; tone: 'info' | 'error'; title: string; detail?: string; href: string; read: boolean }
 export type NoticeFilter = 'all' | 'unread' | 'problems' | 'watched';
 
@@ -54,6 +54,10 @@ export const notifications = {
   markAllRead(): void { write(read().map((n) => ({ ...n, read: true }))); },
   remove(id: string): void { write(read().filter((n) => n.id !== id)); },
   clear(): void { write([]); },
+  putBack(items: Notice[]): void {
+    const have = new Set(read().map((n) => n.id));
+    write([...read(), ...items.filter((n) => !have.has(n.id))].sort((a, b) => b.at - a.at));
+  },
   subscribe(l: () => void): () => void { listeners.add(l); return () => listeners.delete(l); },
 };
 

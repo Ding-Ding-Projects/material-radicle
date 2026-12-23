@@ -8,6 +8,7 @@ import peopleCss from './styles/people.css?inline';
 import reviewCss from './styles/review.css?inline';
 import gitCss from './styles/git.css?inline';
 import shellCss from './styles/shell.css?inline';
+import recordsCss from './styles/records.css?inline';
 import { applyTheme, watchSystem } from './theme';
 import { settings } from './settings';
 import { startShell, initTabs } from './shell';
@@ -21,7 +22,7 @@ import { startWatching } from './watch';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
-modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss].join('\n');
+modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, recordsCss].join('\n');
 document.head.append(modern);
 applyTheme();
 watchSystem();
@@ -40,12 +41,6 @@ addEventListener('drop', async (e) => {
   if (r.ok) celebrate(r.vocabulary.name);
   else { sound('invalid'); toast(`The dropped file was not used: ${r.error}`, { tone: 'error' }); }
 });
-
-// A gentle reminder every three hours to tidy up finished work.
-setInterval(() => {
-  const s = settings.get();
-  if (Date.now() - s.lastCleanReminder > 3 * 3600_000) { settings.set({ lastCleanReminder: Date.now() }); toast(t('clean.reminder'), { timeout: 10000 }); }
-}, 60_000);
 
 startWatching();
 if (!settings.get().onboarded) startOnboarding();

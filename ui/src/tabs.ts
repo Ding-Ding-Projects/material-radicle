@@ -1,6 +1,7 @@
 // Browser-style tabs: which are open, pinned and recently closed, and the strip that shows them.
 // The state functions are pure so they can be tested; pinned tabs always sit first.
 import { html, nothing, TemplateResult } from 'lit';
+import { shortcut } from './records/shortcuts';
 import { settings } from './settings';
 import { t, tf } from './i18n';
 import { icon, plain } from './c';
@@ -134,9 +135,9 @@ export function tabMenu(key: string): MenuItem[] {
     { label: pinned ? t('tabs.unpin') : t('tabs.pin'), run: () => pinTab(key) },
     { label: t('tabs.moveLeft'), shortcut: 'Alt+Shift+Left', run: () => apply(moveBy(state(), key, -1)), disabled: cannotMove(-1) },
     { label: t('tabs.moveRight'), shortcut: 'Alt+Shift+Right', run: () => apply(moveBy(state(), key, 1)), disabled: cannotMove(1) },
-    { label: t('tabs.close'), shortcut: 'Ctrl+W', run: () => closeTab(key), disabled: pinned ? t('tabs.pinned.keep') : at < 0 ? t('tabs.edge') : undefined },
+    { label: t('tabs.close'), shortcut: shortcut('closeTab'), run: () => closeTab(key), disabled: pinned ? t('tabs.pinned.keep') : at < 0 ? t('tabs.edge') : undefined },
     { label: t('tabs.closeOthers'), run: () => closeOtherTabs(key), disabled: closeOthers(s, key).openTabs.length === s.openTabs.length ? t('tabs.noOthers') : undefined },
-    { label: t('tabs.reopen'), shortcut: 'Alt+Shift+T', run: reopenTab, disabled: s.closedTabs.length ? undefined : t('tabs.nothingClosed') },
+    { label: t('tabs.reopen'), shortcut: shortcut('reopenTab'), run: reopenTab, disabled: s.closedTabs.length ? undefined : t('tabs.nothingClosed') },
     { label: t('action.openEveryTab'), run: openEveryTab },
   ];
 }

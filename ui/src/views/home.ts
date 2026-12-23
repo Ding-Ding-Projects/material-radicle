@@ -33,7 +33,7 @@ export function homeView() {
       </dl>`, 'node-card'))}
     ${card(html`<h2 class="md-typescale-title-large">Response times</h2><p class="help">How long this node takes to answer, live, in milliseconds.</p>${liveChart(() => {
       const done = jobs.all().filter((j) => j.kind === 'Fetch' && j.ended).slice(0, 40).reverse();
-      return done.map((j) => (j.ended! - j.started));
+      return done.map((j) => ({ at: j.ended!, v: j.ended! - j.started }));
     })}`)}
     ${canAct() ? panel('Inbox', '', hostData('inbox', { op: 'inbox' }, inboxSummary), 'inbox') : nothing}
     ${load('home:pinned', () => api.repos('pinned').catch(() => api.repos('all')), (repos: RepoSummary[]) => card(html`

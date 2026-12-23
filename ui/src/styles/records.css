@@ -1,0 +1,52 @@
+/* Records, help and updates. */
+.records-layout, .help-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.help-layout { grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr); }
+@media (max-width: 900px) { .records-layout, .help-layout { grid-template-columns: minmax(0, 1fr); } }
+.records-layout > *, .help-layout > * { min-width: 0; }
+.history, .changes, .queue-list, .stages, .article-list, .bulk-preview { list-style: none; margin: 0; padding: 0; }
+.history li, .changes li, .queue-list li, .stages li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 48px; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.history li.sel { background: var(--md-sys-color-secondary-container); }
+.history li.history-day { font-weight: 600; min-height: 32px; margin-top: 8px; }
+.history-line { flex: 1 1 200px; min-height: 44px; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.row-check { width: 22px; height: 22px; flex: none; }
+.bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
+.bulk-preview { max-height: 180px; overflow-y: auto; overflow-wrap: anywhere; }
+.date-range { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.date-field { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.date-field p { flex-basis: 100%; margin: 0; }
+.date-field input[type="date"] { min-height: 44px; font: inherit; }
+.changes li > span:nth-child(2) { flex: 1 1 200px; }
+.queue-list li > div:first-child { flex: 1 1 200px; }
+.stages li > span:first-child { flex: 1 1 200px; overflow-wrap: anywhere; }
+.article-list a, .question summary { display: block; min-height: 44px; padding: 10px 4px; }
+.question { border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.question summary { cursor: pointer; font-weight: 600; }
+.export-preview { max-height: 220px; overflow: auto; margin: 0; max-width: 100%; }
+.export-loss ul { margin: 4px 0; }
+progress { width: 100%; }
+.path, .device-code { overflow-wrap: anywhere; }
+.device-code { font-size: 1.6rem; }
+.chart-head { display: flex; flex-wrap: wrap; gap: 8px; }
+.chart-plot { touch-action: pan-y; }
+.live-chart svg { width: 100%; height: 120px; overflow: visible; }
+.live-chart path.line, .live-chart path.fill { transition: d calc(.4s * var(--motion-scale, 1)) var(--ease); }
+.live-chart .grid-line, .live-chart .cross { stroke: var(--md-sys-color-outline-variant); stroke-width: 1; }
+.chart-tip { min-height: 1.4em; margin: 4px 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+.context-menu { width: min(320px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow-y: auto; }
+.context-menu .search-box { padding: 0 12px; }
+.clear-field { min-width: 32px; min-height: 32px; border: 0; border-radius: 999px; background: none; color: inherit; font-size: 1.2rem; cursor: pointer; }
+.guide-anchor { display: flex; justify-content: flex-end; flex-wrap: wrap; }
+.guide-panel { flex-basis: 100%; width: 100%; padding: 12px 16px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--r-s); background: var(--md-sys-color-surface-container); }
+.tidy-note, .tour-card { position: fixed; z-index: 60; inset-inline-end: 16px; bottom: 96px; width: min(360px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--r-s); background: var(--md-sys-color-surface-container-high); animation: rise calc(.3s * var(--motion-scale, 1)) var(--ease) both; }
+.tour-card h2 { margin: 4px 0; font-size: 16px; }
+.tour-ring { position: fixed; z-index: 59; pointer-events: none; border: 3px solid var(--md-sys-color-primary); border-radius: var(--r-s); }
+.update-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+:root[data-motion="reduced"] .live-chart path, :root[data-motion="reduced"] .tidy-note, :root[data-motion="reduced"] .tour-card, :root[data-motion="reduced"] .dot.pulse { transition: none; animation: none; }
+/* The information button sits at the top corner of its control; an open panel takes a full row. */
+.guide-anchor { float: inline-end; margin-inline-start: 8px; }
+.guide-anchor:has(.guide-panel) { float: none; justify-content: flex-end; }
+.setting-item { display: flow-root; }
+.tour-card button, .tidy-note button, .guide-panel button, .update-banner button { min-height: 40px; padding: 0 16px; border: 1px solid var(--md-sys-color-outline); border-radius: 999px; background: transparent; color: var(--md-sys-color-primary); font: inherit; cursor: pointer; }
+.tour-card button.primary { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-color: transparent; }
+.guide-panel input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--md-sys-color-outline); border-radius: var(--r-xs); background: transparent; color: inherit; font: inherit; }

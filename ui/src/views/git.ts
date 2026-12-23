@@ -14,6 +14,8 @@ import { files } from './git/files';
 import { recover } from './git/recover';
 import { radicle, lfs } from './git/share';
 import './git/demo';
+import { queueButton } from '../records/queue-view';
+import { pushDialog } from '../records/push';
 
 export { parseStatus, parseLog, lanes, parseBlame } from './git/parse';
 
@@ -59,10 +61,10 @@ export function gitView(params: string[], update: () => void): TemplateResult {
   const current = SECTIONS.find(([id]) => id === section) ?? SECTIONS[0];
   const off = { disabled: !canGit(), why: WHY_NO_GIT };
   return html`${pageHeader(dir, 'Working copy on the host', canGit() ? html`
-      ${btn('Fetch', () => act({ op: 'git-fetch', dir }, 'Fetched'), { kind: 'tonal', icon: 'sync', ...off })}
-      ${btn('Pull', () => act({ op: 'git-pull', dir }, 'Pulled'), { kind: 'tonal', icon: 'download', title: 'Only moves forward; stops if both sides have new commits' })}
-      ${btn('Pull and rebase', () => act({ op: 'git-pull', dir, mode: 'rebase' }, 'Pulled and rebased'), { kind: 'text' })}
-      ${btn('Push to Radicle', () => act({ op: 'git-push', dir, remote: 'rad' }, 'Pushed to the Radicle network'), { icon: 'upload', important: true })}
+      ${queueButton({ dir, title: 'Fetch', op: () => ({ op: 'git-fetch', dir }), run: () => act({ op: 'git-fetch', dir }, 'Fetched'), kind: 'tonal', icon: 'sync' })}
+      ${queueButton({ dir, title: 'Pull', op: () => ({ op: 'git-pull', dir }), run: () => act({ op: 'git-pull', dir }, 'Pulled'), kind: 'tonal', icon: 'download', hint: 'Only moves forward; stops if both sides have new commits' })}
+      ${queueButton({ dir, title: 'Pull and rebase', op: () => ({ op: 'git-pull', dir, mode: 'rebase' }), run: () => act({ op: 'git-pull', dir, mode: 'rebase' }, 'Pulled and rebased'), kind: 'text' })}
+      ${queueButton({ dir, title: 'Push to Radicle', op: () => ({ op: 'git-push', dir, remote: 'rad' }), run: () => pushDialog(dir), icon: 'upload', important: true })}
       ${btn('Open a patch', () => act({ op: 'git-push-patch', dir }, 'Patch opened'), { kind: 'outlined', icon: 'merge' })}
       ${btn('Update patch', async () => { if (await confirm('Push a new revision?', 'On a patch branch, your commits replace what is on the remote branch. It stops if someone else pushed there.', 'Push')) act({ op: 'git-push-current', dir, force: true }, 'New patch revision pushed'); }, { kind: 'outlined', icon: 'published_with_changes' })}` : undefined)}
     <nav class="sub-tabs" aria-label="Git sections">${SECTIONS.map(([id, label, ic]) => html`<a href="${base}/${id}" class=${current[0] === id ? 'active' : ''} aria-current=${current[0] === id ? 'page' : 'false'}>${icon(ic)}${label}</a>`)}</nav>

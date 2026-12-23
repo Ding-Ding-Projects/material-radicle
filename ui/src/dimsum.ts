@@ -19,7 +19,9 @@ export async function maybeDimSum(): Promise<void> {
     const data = await r.json();
     const list: any[] = Array.isArray(data) ? data : data.dishes ?? data.items ?? [];
     const pick = list[Math.floor(Math.random() * list.length)];
-    if (pick) dish = { en: pick.name_en ?? pick.en ?? pick.name ?? dish.en, yue: pick.name_yue ?? pick.yue ?? pick.name_zh ?? '', image: pick.image_url ?? pick.url ?? pick.image };
+    // The catalogue may give a name as text or as one text per language.
+    const text = (...v: unknown[]) => v.find((x): x is string => typeof x === 'string' && !!x);
+    if (pick) dish = { en: text(pick.name_en, pick.en, pick.name, pick.name?.en) ?? dish.en, yue: text(pick.name_yue, pick.yue, pick.name_zh, pick.name?.yue, pick.name?.zh) ?? '', image: text(pick.image_url, pick.url, pick.image) };
   } catch { /* offline: show the dish by name only */ }
   const el = document.createElement('aside');
   el.className = 'dim-sum';

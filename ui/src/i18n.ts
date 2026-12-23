@@ -4,6 +4,7 @@ import { settings } from './settings';
 import { applyVocabulary } from './vocab';
 import { SHELL } from './i18n-shell';
 import { SETTINGS_COPY } from './i18n-settings';
+import { RECORDS_COPY } from './i18n-records';
 
 type Variants = string | string[];
 interface Entry { en: Variants; yue: Variants }
@@ -79,14 +80,9 @@ const S: Record<string, Entry> = {
   'state.merged': { en: 'Merged', yue: '已合併' },
   'state.archived': { en: 'Archived', yue: '已封存' },
   'confusion.title': { en: 'What the app is doing right now', yue: '程式而家做緊乜' },
-  'clean.reminder': {
-    en: ['Reminder: tidy up finished work.', 'Reminder: tidy up finished work.', 'Did you clean the mess yet?', 'Did you clean the mess yet?', 'Did you clean the mess yet? Three hours have passed!'],
-    yue: ['提提你：執好做完嘅嘢。', '提提你：執好做完嘅嘢。', '你執咗啲嘢未呀？', '你執咗啲嘢未呀？', '三個鐘喇！你執咗啲嘢未呀？'],
-  },
-  'update.soon': { en: 'Update coming soon', yue: '更新即將推出' },
 };
 
-for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY })) S[key] = { en, yue };
+for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...RECORDS_COPY })) S[key] = { en, yue };
 
 export function level(lang: 'en' | 'yue'): number {
   const s = settings.effective();

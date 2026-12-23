@@ -16,8 +16,9 @@ import { celebrate } from '../celebrate';
 import { exportSettings, parseSettingsImport } from '../settings-io';
 import { askPin, pinSupported } from '../school-pin';
 import { schedules } from './settings-schedules';
+import { startTour } from '../records/tour';
 
-export const SECTIONS = ['connection', 'appearance', 'language', 'wording', 'access', 'sound', 'time', 'schedules', 'school', 'name', 'surprise', 'data'] as const;
+export const SECTIONS = ['connection', 'appearance', 'language', 'wording', 'access', 'sound', 'time', 'schedules', 'school', 'name', 'surprise', 'help', 'data'] as const;
 export type SectionId = (typeof SECTIONS)[number];
 export const sectionTitle = (id: SectionId) => t(`settings.section.${id}`);
 
@@ -54,7 +55,7 @@ export function resetItem(item: SettingItem): void {
   set(patch as Partial<Settings>, `reset ${item.id}`);
 }
 
-type BoolKey = 'dialogEmoji' | 'documentLabel' | 'demo' | 'sounds' | 'narration';
+type BoolKey = 'dialogEmoji' | 'documentLabel' | 'demo' | 'sounds' | 'narration' | 'tidy' | 'tidyQuiet' | 'autoUpdate';
 function onOff(id: string, section: SectionId, key: BoolKey, after?: () => void): SettingItem {
   const apply = (on: boolean) => { set({ [key]: on }, id); after?.(); };
   return {
@@ -111,6 +112,17 @@ export async function importSettingsFile(file: File, update: () => void): Promis
 }
 
 export const ITEMS: SettingItem[] = [
+  onOff('tidy', 'help', 'tidy'),
+  {
+    id: 'tidyHours', section: 'help', label: 'set.tidyHours', help: 'set.tidyHours.help', keys: ['tidyHours'],
+    control: (s) => html`${select(t('set.tidyHours'), String(s.tidyHours), [3, 6, 12, 24].map((h) => [String(h), tf('set.tidyHours.value', { hours: h })] as [string, string]), (v) => set({ tidyHours: Number(v) }, 'tidy interval'), 'set-tidyHours')}<p class="help">${t('set.tidyHours.help')}</p>`,
+  },
+  onOff('tidyQuiet', 'help', 'tidyQuiet'),
+  onOff('autoUpdate', 'help', 'autoUpdate'),
+  {
+    id: 'tour', section: 'help', label: 'set.tour', help: 'set.tour.help',
+    control: () => html`<p>${t('set.tour.help')}</p><div class="row">${btn(t('tour.take'), () => startTour(0), { kind: 'tonal', icon: 'tour' })}</div>`,
+  },
   {
     id: 'api', section: 'connection', label: 'set.api', help: 'set.api.help', keys: ['apiBase'],
     control: (s) => html`${textField(t('set.api'), s.apiBase, (v) => set({ apiBase: v.trim() }, 'api address'), { supporting: `${t('set.api.inUse')} ${apiBase() || location.origin}` })}
@@ -118,7 +130,7 @@ export const ITEMS: SettingItem[] = [
       <div class="row">${btn(t('set.api.test'), async () => {
         try { await api.root(); toast(t('set.api.ok')); }
         catch (e) { toast(e instanceof Error && e.message ? e.message : t('set.api.none'), { tone: 'error' }); }
-      }, { kind: 'tonal', icon: 'network_check' })}${btn(t('set.api.reload'), () => { resetBridgeCache(); refresh(); }, { kind: 'text', icon: 'refresh' })}${info(t('set.api.help'))}</div>`,
+      }, { kind: 'tonal', icon: 'network_check' })}${btn(t('set.api.reload'), () => { resetBridgeCache(); refresh(); }, { kind: 'text', icon: 'refresh' })}${info(t('set.api.help'), { steps: [t('guide.api.step1'), t('guide.api.step2')], example: 'http://127.0.0.1:8080', tryOut: { label: t('set.api'), check: (v) => (validAddress(v) ? t('guide.ok') : t('set.api.bad')) } })}</div>`,
   },
   onOff('demo', 'connection', 'demo', () => { resetBridgeCache(); refresh(); }),
   choice('look', 'appearance', 'look', () => [['modern', t('set.look.modern')], ['plain', t('set.look.plain')]], 'set.look.help'),

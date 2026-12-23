@@ -40,6 +40,8 @@ export interface Settings {
   onboarded: boolean;
   tourDone: boolean;
   lastCleanReminder: number;
+  /** Tidy reminder, automatic updates, and where the tour and setup were left. */
+  tidy: boolean; tidyHours: number; tidyQuiet: boolean; tidySince: number; autoUpdate: boolean; tourStep: number; setupStep: number;
   schedules: ScheduleRule[];
   favourites: string[];
   locks: string[];
@@ -94,6 +96,7 @@ export const defaults: Settings = {
   onboarded: false,
   tourDone: false,
   lastCleanReminder: 0,
+  tidy: true, tidyHours: 3, tidyQuiet: false, tidySince: 0, autoUpdate: true, tourStep: 0, setupStep: 0,
   schedules: [],
   favourites: [],
   locks: [],
@@ -156,6 +159,9 @@ export function sanitize(raw: unknown): Settings {
     onboarded: bool(r.onboarded, false),
     tourDone: bool(r.tourDone, false),
     lastCleanReminder: typeof r.lastCleanReminder === 'number' ? r.lastCleanReminder : 0,
+    tidy: bool(r.tidy, true), tidyHours: [3, 6, 12, 24].includes(r.tidyHours as number) ? (r.tidyHours as number) : 3, tidyQuiet: bool(r.tidyQuiet, false),
+    tidySince: typeof r.tidySince === 'number' ? r.tidySince : 0, autoUpdate: bool(r.autoUpdate, true),
+    tourStep: typeof r.tourStep === 'number' ? r.tourStep : 0, setupStep: typeof r.setupStep === 'number' ? r.setupStep : 0,
     schedules: Array.isArray(r.schedules) ? r.schedules.filter(validRule).slice(0, 50) : [],
     favourites: strList(r.favourites),
     locks: strList(r.locks),
