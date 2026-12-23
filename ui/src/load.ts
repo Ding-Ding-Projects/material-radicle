@@ -1,8 +1,9 @@
 // A small helper for views that load data: it caches results per key and re-renders when ready.
-import { html, TemplateResult } from 'lit';
+import { TemplateResult } from 'lit';
 import { progress, btn } from './c';
 import { t } from './i18n';
 import { ApiError } from './api';
+import { html, say } from './words';
 
 type Entry<T> = { state: 'loading' } | { state: 'ok'; value: T } | { state: 'error'; error: Error };
 const cache = new Map<string, Entry<unknown>>();
@@ -37,8 +38,8 @@ export function errorView(error: Error, retry: () => void): TemplateResult {
     : status === 401
     ? 'This host asks you to sign in before it shows anything. Sign in on the Account page.'
     : status === 0
-    ? 'The app could not reach the Radicle HTTP API. Check the node address in Settings, start your node, or turn on demo data to look around.'
-    : status === 404 ? 'The node does not have this item. It may not be seeded here yet.' : 'The node answered with an error.';
+    ? say('The app could not reach the Radicle HTTP API. Check the node address in Settings, start your node, or turn on demo data to look around.')
+    : status === 404 ? say('The node does not have this item. It may not be seeded here yet.') : say('The node answered with an error.');
   return html`<section class="poke-panel" role="alert">
     <h2>${t('error.title')}</h2>
     <p class="plain-words">${hint}</p>

@@ -1,4 +1,3 @@
-import { html } from 'lit';
 import { api, RepoSummary } from '../api';
 import { load } from '../load';
 import { t } from '../i18n';
@@ -7,6 +6,7 @@ import { pageHeader, card, idChip, empty } from './parts';
 import { newSearch, searchBox, matcher } from './search';
 import { settings } from '../settings';
 import { exportData } from '../exports';
+import { html, say } from '../words';
 
 const search = newSearch();
 let show: 'all' | 'pinned' = 'all';
@@ -14,11 +14,11 @@ let onlyFav = false;
 let filtersOpen = true;
 
 export function reposView(update: () => void) {
-  return html`${pageHeader(t('nav.repos'), 'Repositories this node seeds. Open one to browse its source, issues and patches.')}
+  return html`${pageHeader(t('nav.repos'), say('Repositories this node seeds. Open one to browse its source, issues and patches.'))}
   <details class="filters" ?open=${filtersOpen} @toggle=${(e: Event) => { filtersOpen = (e.target as HTMLDetailsElement).open; }}>
     <summary>Search and filters</summary>
     ${searchBox('Search repositories', search, update)}
-    <div class="chip-row">${chip('All seeded', show === 'all', () => { show = 'all'; update(); })}${chip('Pinned', show === 'pinned', () => { show = 'pinned'; update(); })}${chip('Favourites', onlyFav, () => { onlyFav = !onlyFav; update(); })}</div>
+    <div class="chip-row">${chip(say('All seeded'), show === 'all', () => { show = 'all'; update(); })}${chip('Pinned', show === 'pinned', () => { show = 'pinned'; update(); })}${chip('Favourites', onlyFav, () => { onlyFav = !onlyFav; update(); })}</div>
   </details>
   ${load(`repos:${show}`, () => api.repos(show), (repos: RepoSummary[]) => {
     const m = matcher(search);

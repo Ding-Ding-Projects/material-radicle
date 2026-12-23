@@ -1,11 +1,12 @@
 // Editing the labels and assignees of an issue or patch.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { api, authorName, RepoSummary, Author } from '../../api';
 import { load } from '../../load';
 import { toast } from '../../ui';
 import { canAct, WHY_NO_BRIDGE } from '../../bridge';
 import { person } from '../parts';
 import { actionBtn, didOf } from './common';
+import { html, say } from '../../words';
 
 export const LABEL = /^(?!-)[\w\-. ]{1,50}$/;
 export const DID = /^did:key:z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}$/;
@@ -16,7 +17,7 @@ function field(label: string, key: string, list?: string) {
 }
 
 function removeButton(what: string, onClick: () => void) {
-  return html`<button class="remove-btn" aria-label="Remove ${what}" title=${canAct() ? `Remove ${what}` : WHY_NO_BRIDGE} ?disabled=${!canAct()} @click=${onClick}>×</button>`;
+  return html`<button class="remove-btn" aria-label="Remove ${what}" title=${canAct() ? `Remove ${what}` : say(WHY_NO_BRIDGE)} ?disabled=${!canAct()} @click=${onClick}>×</button>`;
 }
 
 export function labelEditor(key: string, current: string[], change: (add: string[], remove: string[]) => Promise<boolean>, update: () => void): TemplateResult {
@@ -42,7 +43,7 @@ export function assigneeEditor(repo: RepoSummary, key: string, current: Author[]
     }, () => html``)}
     <div class="row">${field('Person (did:key:…)', k, listId)}${actionBtn('Assign', async () => {
       const d = drafts.get(k) ?? '';
-      if (!DID.test(d)) { toast('Enter a full DID, which starts with did:key:z6Mk.'); return; }
+      if (!DID.test(d)) { toast(say('Enter a full DID, which starts with did:key:z6Mk.')); return; }
       if (await change([d], [])) { drafts.delete(k); update(); }
     }, { kind: 'text' })}</div></div>`;
 }

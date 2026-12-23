@@ -1,5 +1,5 @@
 // The app frame: title bar, navigation rail or bottom bar, tabs, content and keyboard shortcuts.
-import { html, render, nothing, TemplateResult } from 'lit';
+import { render, nothing, TemplateResult } from 'lit';
 import { settings, SHIPPED_NAME } from './settings';
 import { t, tf, tParts } from './i18n';
 import { parse, Location } from './router';
@@ -25,9 +25,11 @@ import { helpView, changelogView, historyView } from './views/help';
 import { notificationsView } from './views/notifications';
 import { gitView } from './views/git';
 import { userView } from './views/user';
+import { wordNotes } from './views/words-notes';
 // Host pages: account and connections.
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
+import { html } from './words';
 
 export { PAGES, type Page } from './pages';
 export { initTabs, closeTab, openEveryTab } from './tabs';
@@ -114,7 +116,7 @@ export function draw(): void {
       <div class="main">
         ${tabStrip(tabKey(current), openCatalog)}
         ${isDemo() ? html`<div class="demo-banner" role="note">${t('demo.banner')}</div>` : nothing}
-        <main id="content" tabindex="-1">${content(current)}</main>
+        <main id="content" tabindex="-1">${wordNotes(current)}${content(current)}</main>
       </div>
       ${narrow ? bottomBar() : nothing}
     </div>

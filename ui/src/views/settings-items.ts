@@ -1,6 +1,6 @@
 // Every setting, grouped by the task it helps with. The settings page, its search, per-setting reset
 // and the command palette all read this one list.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { settings, Settings, SHIPPED_NAME, defaults } from '../settings';
 import { t, tf } from '../i18n';
@@ -16,6 +16,8 @@ import { celebrate } from '../celebrate';
 import { exportSettings, parseSettingsImport } from '../settings-io';
 import { askPin, pinSupported } from '../school-pin';
 import { schedules } from './settings-schedules';
+import { wordsSetting } from './words-setting';
+import { html } from '../words';
 
 export const SECTIONS = ['connection', 'appearance', 'language', 'wording', 'access', 'sound', 'time', 'schedules', 'school', 'name', 'surprise', 'data'] as const;
 export type SectionId = (typeof SECTIONS)[number];
@@ -125,13 +127,14 @@ export const ITEMS: SettingItem[] = [
   choice('theme', 'appearance', 'theme', () => [['system', t('set.system')], ['light', t('set.theme.light')], ['dark', t('set.theme.dark')]]),
   {
     id: 'colour', section: 'appearance', label: 'set.colour', help: 'set.colour.help', keys: ['seedColor'],
-    control: (s) => html`<label class="row-control"><span class="text"><span class="label">${t('set.colour')}</span><span class="help">${t('set.colour.help')} ${s.seedColor}</span></span><input type="color" .value=${s.seedColor} @change=${(e: Event) => set({ seedColor: (e.target as HTMLInputElement).value }, 'seed colour')}></label>
-      <div class="swatches" role="group" aria-label=${t('set.colour')}>${SEEDS.map((c) => html`<button class="swatch" style="background:${c}" aria-label="${t('set.colour')} ${c}" aria-pressed=${String(c === s.seedColor)} @click=${() => set({ seedColor: c }, 'seed colour')}></button>`)}</div>`,
+    control: (s) => html`<label class="row-control"><span class="text"><span class="label">${t('set.colour')}</span><span class="help">${t('set.colour.help')} ${s.seedColor}</span></span><input type="color" .value=${s.seedColor} @change=${(e: Event) => set({ seedColor: (e.target as HTMLInputElement).value }, 'theme colour')}></label>
+      <div class="swatches" role="group" aria-label=${t('set.colour')}>${SEEDS.map((c) => html`<button class="swatch" style="background:${c}" aria-label="${t('set.colour')} ${c}" aria-pressed=${String(c === s.seedColor)} @click=${() => set({ seedColor: c }, 'theme colour')}></button>`)}</div>`,
   },
   choice('density', 'appearance', 'density', () => [['comfortable', t('set.density.comfortable')], ['compact', t('set.density.compact')]]),
   range('textSize', 'appearance', 'fontScale', 0.8, 1.6, 0.1),
   choice('motion', 'appearance', 'reducedMotion', () => [['system', t('set.system')], ['on', t('set.motion.reduce')], ['off', t('set.motion.full')]]),
   range('motionSpeed', 'appearance', 'motionSpeed', 0.5, 2, 0.1, 'set.motionSpeed.help'),
+  { id: 'words', section: 'language', label: 'words.title', help: 'words.lede', keys: ['words'], control: (s, update) => wordsSetting(s.words, update) },
   choice('language', 'language', 'language', () => [['en', 'English'], ['yue', '廣東話（香港繁體中文）'], ['both', 'Both · 雙語']], 'set.language.help'),
   range('funnyEn', 'language', 'funnyEn', 1, 5, 1, 'set.funny.help'),
   range('funnyYue', 'language', 'funnyYue', 1, 5, 1, 'set.funny.help'),

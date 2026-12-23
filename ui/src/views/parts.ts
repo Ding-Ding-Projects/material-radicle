@@ -1,7 +1,8 @@
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { authorName, Author, shortId } from '../api';
 import { copy, relTime } from '../ui';
 import { icon, plain } from '../c';
+import { html, say } from '../words';
 
 export function pageHeader(title: string, subtitle?: string | TemplateResult, actions?: TemplateResult): TemplateResult {
   return html`<header class="page-header"><div class="titles"><h1 class="md-typescale-headline-large">${title}</h1>${subtitle ? html`<p class="subtitle">${subtitle}</p>` : nothing}</div>${actions ? html`<div class="actions">${actions}</div>` : nothing}</header>`;
@@ -29,7 +30,7 @@ export function when(ts: number): TemplateResult {
 }
 
 export function stateBadge(state: string): TemplateResult {
-  return html`<span class="badge state-${state}">${state}</span>`;
+  return html`<span class="badge state-${state}">${say(state)}</span>`;
 }
 
 export function card(content: TemplateResult, cls = ''): TemplateResult {

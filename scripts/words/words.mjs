@@ -1,4 +1,4 @@
-// Builds docs/github-mode-words.json: node design/github-mode/tools/words.mjs <folder with src/*.ts> [...]
+// Builds docs/github-mode-words.json: node scripts/words/words.mjs <folder with src/*.ts> [...]
 // Reads every string literal with the TypeScript parser, so nothing on screen is missed by eye.
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { MORE } from './words-more.mjs';
 const PHRASES = [...FIRST, ...MORE];
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = join(here, '..', '..', '..');
+const root = join(here, '..', '..');
 const src = process.argv[2] ?? join(root, 'ui', 'src');
 const ts = createRequire(process.env.TS_FROM ?? join(root, 'package.json'))('typescript');
 const walk = (d) => readdirSync(d).sort().flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.ts') ? [p] : []; });
@@ -23,7 +23,7 @@ const pieces = (t) => {
 const found = [];
 for (const f of walk(src)) {
   const file = relative(src, f).replace(/\\/g, '/');
-  if (/^(demo|demo-bridge)\.ts$|\/demo(-samples)?\.ts$|^parse\/|\/parse\.ts$|^regex\/engine/.test(file)) continue;
+  if (/^(demo|demo-bridge|words|i18n-words)\.ts$|^views\/words-setting\.ts$|\/demo(-samples)?\.ts$|^parse\/|\/parse\.ts$|^regex\/engine/.test(file)) continue;
   const text = readFileSync(f, 'utf8');
   const sf = ts.createSourceFile(f, text, 99, true);
   const add = (n, s) => { for (const t of pieces(s)) if (/[A-Z\u4e00-\u9fff]|\s|^(accepted|rejected|reviewed|seeded|followed|blocked)$/.test(t) && /[a-z\u4e00-\u9fff]/i.test(t)) found.push({ file, line: sf.getLineAndCharacterOfPosition(n.getStart()).line + 1, text: t }); };
@@ -57,7 +57,7 @@ const phrases = PHRASES.map(([from, en, zh]) => {
   return { [key ? 'key' : 'source']: from, en, zh };
 });
 /** Text without the parts that stay exact: values, addresses, setting keys, IDs and commands. */
-const plain = (x) => x.replace(/\{[^}]*\}/g, ' ').replace(/https?:\S+|\S*\.example\.org\S*|\bnode\.[a-z]+|did:key:|rad node \w+|^\/repos\/.*/g, ' ');
+const plain = (x) => x.replace(/\{[^}]*\}/g, ' ').replace(/https?:\S+|\S*\.example\.org\S*|\bnode\.[a-z]+|did:key:|rad (node|patch|id) \w+|^\/repos\/.*/g, ' ');
 const bad = [];
 const forbidden = /\b([Pp]atch(es)?|[Dd]elegates?|[Uu]n[Ss]eed|[Ss]eed(s|ed|ing)?|[Ii]nbox|[Aa]lias|DIDs?|[Nn]odes?|[Pp]eers?|[Aa]nnounce[sd]?|[Rr]evisions?|[Tt]hreshold|[Cc]anonical|[Nn]amespace|[Gg]ossip(ing)?)\b/;
 for (const p of phrases) for (const s of [p.en].flat()) if (forbidden.test(plain(s))) bad.push(s);
@@ -81,3 +81,6 @@ const out = {
 };
 writeFileSync(join(root, 'docs', 'github-mode-words.json'), JSON.stringify(out, null, 2).replace(/\[\s+("[^\]]*?")\s+\]/g, (m) => (m.length < 700 ? m.replace(/\s*\n\s*/g, ' ') : m)) + '\n');
 console.log(`${found.length} strings read, ${TERMS.length} terms, ${phrases.length} phrases, ${needsPhrase.length} sentences still to write, ${uncovered.length} uncovered. No place: ${TERMS.filter((t) => !where[t.id].size).map((t) => t.id).join(', ') || 'none'}`);
+// The half the app ships: phrases and the honest sentences only, without notes or line numbers.
+const truths = Object.fromEntries(TERMS.filter((t) => t.note).map((t) => [t.id, t.note]));
+writeFileSync(join(root, 'ui', 'src', 'words.json'), JSON.stringify({ forbidden: forbidden.source, phrases, truths }) + '\n');

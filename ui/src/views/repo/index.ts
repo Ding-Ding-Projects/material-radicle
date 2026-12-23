@@ -1,5 +1,5 @@
 // The repository pages: header, section tabs and routing to each section.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { api, cloneCommand, RepoSummary } from '../../api';
 import { load } from '../../load';
 import { t } from '../../i18n';
@@ -16,6 +16,7 @@ import { issueDetail, newIssue } from './issue';
 import { patchDetail } from './patch';
 import { activity, gitLink, peers, repoNetwork } from './other';
 import './demo-samples';
+import { html, say } from '../../words';
 
 const SECTIONS: [string, string, string, string[]][] = [
   ['source', 'repo.source', 'code', ['source', 'tree', 'blob']], ['commits', 'repo.commits', 'commit', ['commits', 'commit']],
@@ -39,11 +40,11 @@ function header(repo: RepoSummary, update: () => void): TemplateResult {
   const watching = isWatching(rid);
   return html`${pageHeader(repo.name, repo.description || 'No description', html`
       ${btn(t('repo.clone'), () => copy(cloneCommand(rid), 'Clone command'), { icon: 'content_copy', important: true, title: cloneCommand(rid) })}
-      ${actionBtn(t('repo.seed'), () => act({ op: 'seed', rid }, 'Seeding started'), { kind: 'tonal', icon: 'eco' })}
-      ${btn(watching ? 'Stop watching' : 'Watch', () => { toggleWatch(rid, repo.name); toast(isWatching(rid) ? 'Watching: you will hear when a peer pushes' : 'Stopped watching'); update(); }, { kind: 'text', icon: watching ? 'notifications_off' : 'notifications_active' })}
-      ${actionBtn('Fork', () => act({ op: 'fork', rid }, 'Forked into your namespace'), { kind: 'text', icon: 'fork_right' })}
-      ${repo.visibility === 'private' ? actionBtn('Make public', async () => { if (await superConfirm('this repository public on the Radicle network', repo.name, 'Make')) await act({ op: 'publish', rid }, 'Now public'); }, { kind: 'text', icon: 'public' }) : nothing}
-      ${actionBtn(t('repo.unseed'), async () => { if (await superConfirm('this repository on this node', repo.name, 'Stop seeding')) await act({ op: 'unseed', rid }, 'Seeding stopped'); }, { kind: 'text', icon: 'block' })}`)}
+      ${actionBtn(t('repo.seed'), () => act({ op: 'seed', rid }, say('Seeding started')), { kind: 'tonal', icon: 'eco' })}
+      ${btn(watching ? 'Stop watching' : 'Watch', () => { toggleWatch(rid, repo.name); toast(isWatching(rid) ? say('Watching: you will hear when a peer pushes') : 'Stopped watching'); update(); }, { kind: 'text', icon: watching ? 'notifications_off' : 'notifications_active' })}
+      ${actionBtn('Fork', () => act({ op: 'fork', rid }, say('Forked into your namespace')), { kind: 'text', icon: 'fork_right' })}
+      ${repo.visibility === 'private' ? actionBtn('Make public', async () => { if (await superConfirm(say('this repository public on the Radicle network'), repo.name, 'Make')) await act({ op: 'publish', rid }, 'Now public'); }, { kind: 'text', icon: 'public' }) : nothing}
+      ${actionBtn(t('repo.unseed'), async () => { if (await superConfirm(say('this repository on this node'), repo.name, say('Stop seeding'))) await act({ op: 'unseed', rid }, say('Seeding stopped')); }, { kind: 'text', icon: 'block' })}`)}
     <div class="repo-meta">${idChip(rid, 'Repository id')}<span>${repo.visibility}</span><span>${repo.seeding} seeding</span>
       <span>Delegates: ${repo.delegates.map((d) => person(d))}</span><span>Threshold ${repo.threshold}</span><code class="clone-cmd">${cloneCommand(rid)}</code></div>`;
 }

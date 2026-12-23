@@ -1,7 +1,8 @@
 // Diffs: unified or side by side, big files closed until asked for, long files drawn in pieces.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { DiffFile, DiffLine } from '../../api';
 import { btn, chip } from '../../c';
+import { html } from '../../words';
 
 export interface Note { path: string; line?: number; body: string; who: string }
 export interface DiffOptions { notes?: Note[]; key?: string; update?: () => void; onLine?: (path: string, line: number, text: string) => void }

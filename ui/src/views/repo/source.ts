@@ -1,5 +1,5 @@
 // The source browser: branch, tag and peer switcher, file tree, folder listings and files.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { api, Blob as RepoBlob, RepoSummary, shortId, TreeEntry } from '../../api';
 import { load } from '../../load';
 import { btn, chip, icon } from '../../c';
@@ -12,6 +12,7 @@ import { filePath, ridPath } from './common';
 import { codeView, parseSuffix, pathOf } from './code';
 import { imageSource, isImageName } from './images';
 import { textLines } from '../../highlight';
+import { html, say } from '../../words';
 
 // The revision being browsed: the canonical head, or a branch or tag picked in the switcher.
 const revision = new Map<string, string>();
@@ -39,8 +40,8 @@ export function switcher(repo: RepoSummary, update: () => void): TemplateResult 
   if (!repo.head) return html``;
   return load(`refs:${repo.rid}:${canAct()}`, async () => {
     const [remotes, tags] = await Promise.all([api.remotes(repo.rid).catch(() => []), tagsOf(repo.rid)]);
-    const refs: Ref[] = [{ group: 'Default', label: `${repo.defaultBranch} (canonical)`, sha: repo.head }];
-    for (const r of remotes) for (const [b, sha] of Object.entries(r.heads)) refs.push({ group: 'Peer branches', label: `${r.alias ?? shortId(r.id)} / ${b}`, sha });
+    const refs: Ref[] = [{ group: 'Default', label: say`${repo.defaultBranch} (canonical)`, sha: repo.head }];
+    for (const r of remotes) for (const [b, sha] of Object.entries(r.heads)) refs.push({ group: say('Peer branches'), label: `${r.alias ?? shortId(r.id)} / ${b}`, sha });
     for (const tag of tags.list) refs.push({ group: 'Tags', label: tag.name, sha: tag.sha });
     return { refs, why: tags.why };
   }, ({ refs, why }) => {
@@ -53,7 +54,7 @@ export function switcher(repo: RepoSummary, update: () => void): TemplateResult 
       const { suffix } = parseSuffix(location.hash);
       if (suffix) history.replaceState(null, '', location.hash.slice(0, -suffix.length));
       update();
-    }}>${['Default', 'Peer branches', 'Tags'].map((g) => {
+    }}>${['Default', say('Peer branches'), 'Tags'].map((g) => {
       const items = refs.map((r, i) => ({ r, i })).filter((x) => x.r.group === g);
       return items.length ? html`<optgroup label=${g}>${items.map(({ r, i }) => html`<option value=${i} ?selected=${i === chosen}>${r.label} · ${r.sha.slice(0, 7)}</option>`)}</optgroup>` : nothing;
     })}</select></label>${why ? html`<span class="why">${why}</span>` : nothing}</div>`;

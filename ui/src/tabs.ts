@@ -1,12 +1,13 @@
 // Browser-style tabs: which are open, pinned and recently closed, and the strip that shows them.
 // The state functions are pure so they can be tested; pinned tabs always sit first.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { t, tf } from './i18n';
 import { icon, plain } from './c';
 import { contextMenu, toast, MenuItem } from './ui';
 import { PAGES } from './pages';
 import { drafts } from './drafts';
+import { html } from './words';
 
 export interface TabState { openTabs: string[]; pinnedTabs: string[]; closedTabs: string[] }
 

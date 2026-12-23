@@ -7,6 +7,7 @@ export type Density = 'comfortable' | 'compact';
 export interface Settings {
   version: 1;
   look: 'modern' | 'plain';
+  words: 'radicle' | 'github';
   language: LanguageMode;
   funnyEn: number;
   funnyYue: number;
@@ -61,6 +62,7 @@ export const STORAGE_KEY = 'material-radicle.settings.v1';
 export const defaults: Settings = {
   version: 1,
   look: 'modern',
+  words: 'radicle',
   language: 'en',
   funnyEn: 5,
   funnyYue: 5,
@@ -117,6 +119,7 @@ export function sanitize(raw: unknown): Settings {
   return {
     version: 1,
     look: pick(r.look, ['modern', 'plain'] as const, defaults.look),
+    words: pick(r.words, ['radicle', 'github'] as const, 'radicle'),
     language: pick(r.language, ['en', 'yue', 'both'] as const, defaults.language),
     funnyEn: Math.round(clamp(r.funnyEn, 1, 5, defaults.funnyEn)),
     funnyYue: Math.round(clamp(r.funnyYue, 1, 5, defaults.funnyYue)),

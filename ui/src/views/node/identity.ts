@@ -1,5 +1,5 @@
 // Who this computer is on the network.
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
 import { btn, textField } from '../../c';
 import { canAct } from '../../bridge';
 import { pageHeader } from '../parts';
@@ -8,6 +8,7 @@ import { go } from '../../router';
 import { parseSelf, SelfInfo } from '../../parse/self';
 import { act, copyValue, hostData, panel, redraw, whyNoHost } from './shared';
 import { showSection } from './nodes';
+import { html, say } from '../../words';
 
 const create = { alias: '', pass: '' };
 
@@ -26,33 +27,33 @@ function view(info: SelfInfo | null) {
   if (!info) return html`<p>The identity could not be read from the text rad printed. It is shown below.</p>`;
   return html`
     ${panel('You', '', html`<dl class="facts people-facts">
-      ${fact('Alias', info.alias, 'alias', 'The name other people see beside what you publish. It is not unique.')}
-      ${fact('DID', info.did, 'DID', 'Your identity as a person. Give it to someone who wants to add you as a delegate of a repository.')}
-      ${fact('Node ID', info.nid, 'node id', 'The same key without the did:key: prefix. Peers use it to connect to you and to follow you.')}
+      ${fact(say('Alias'), info.alias, 'alias', say('The name other people see beside what you publish. It is not unique.'))}
+      ${fact(say('DID'), info.did, say('DID'), say('Your identity as a person. Give it to someone who wants to add you as a delegate of a repository.'))}
+      ${fact(say('Node ID'), info.nid, say('node id'), say('The same key without the did:key: prefix. Peers use it to connect to you and to follow you.'))}
     </dl>`)}
-    ${panel('SSH key', 'Git signs what you publish with this key, through your SSH agent.', html`<dl class="facts people-facts">
+    ${panel('SSH key', say('Git signs what you publish with this key, through your SSH agent.'), html`<dl class="facts people-facts">
       ${info.ssh ? html`<dt>SSH agent</dt><dd>${info.ssh}<span class="help">Whether an SSH agent holding the key is reachable.</span></dd>` : nothing}
       ${fact('Fingerprint', info.keyHash, 'key fingerprint', 'A short check of the key, for comparing by eye.')}
       ${fact('Public key', info.keyFull, 'public key', 'The public half in OpenSSH form. Safe to share; the private half never leaves this computer.')}
     </dl>`)}
     ${info.home ? panel('Where it is kept', '', html`<dl class="facts people-facts">
       ${fact('Radicle home', info.home, 'folder path', 'Everything below lives here. Back up the keys folder: a lost key cannot be recovered.')}
-      ${fact('Configuration', info.config, 'file path', 'Settings, also editable on the Nodes page.')}
-      ${fact('Storage', info.storage, 'folder path', 'The repositories your node holds.')}
+      ${fact('Configuration', info.config, 'file path', say('Settings, also editable on the Nodes page.'))}
+      ${fact('Storage', info.storage, 'folder path', say('The repositories your node holds.'))}
       ${fact('Keys', info.keys, 'folder path', 'Your private and public key.')}
-      ${fact('Node', info.nodeDir, 'folder path', 'The node database, log and control socket.')}
+      ${fact(say('Node'), info.nodeDir, 'folder path', say('The node database, log and control socket.'))}
     </dl>`) : nothing}`;
 }
 
 export function identityView() {
-  return html`${pageHeader(t('nav.identity'), 'Your Radicle identity: your DID, your node id and the alias other people see.')}
+  return html`${pageHeader(t('nav.identity'), say('Your Radicle identity: your DID, your node id and the alias other people see.'))}
     ${canAct()
       ? hostData('self', { op: 'self' }, (out) => view(parseSelf(out)))
-      : panel('Your identity', 'Your identity lives on the machine that runs your node.', html`${hostData('self', { op: 'self' }, () => html``)}<p>On that machine, run <code>rad self</code> to see it, or <code>rad auth</code> to create one.</p>`)}
-    ${panel('Create an identity', 'Only for a computer with no Radicle identity yet. The passphrase locks your key; leave it empty for none. It goes straight to rad and is not kept by the app.', html`
+      : panel('Your identity', say('Your identity lives on the machine that runs your node.'), html`${hostData('self', { op: 'self' }, () => html``)}<p>On that machine, run <code>rad self</code> to see it, or <code>rad auth</code> to create one.</p>`)}
+    ${panel('Create an identity', say('Only for a computer with no Radicle identity yet. The passphrase locks your key; leave it empty for none. It goes straight to rad and is not kept by the app.'), html`
       <form class="row" @submit=${(e: Event) => { e.preventDefault(); void createIdentity(); }}>
-        ${textField('Alias', create.alias, (v) => (create.alias = v.trim()), { placeholder: 'my-name' })}
+        ${textField(say('Alias'), create.alias, (v) => (create.alias = v.trim()), { placeholder: 'my-name' })}
         ${textField('Passphrase (optional)', create.pass, (v) => (create.pass = v), { type: 'password' })}
         ${btn('Create identity', () => createIdentity(), { icon: 'key', disabled: !canAct() })}</form>${whyNoHost()}`)}
-    ${panel('Who you follow and what you seed', 'Following, blocking and seeding are on the Nodes page.', html`<div class="row">${btn('Open policies', () => { showSection('policies'); go('nodes'); }, { kind: 'tonal', icon: 'policy' })}</div>`)}`;
+    ${panel(say('Who you follow and what you seed'), say('Following, blocking and seeding are on the Nodes page.'), html`<div class="row">${btn('Open policies', () => { showSection('policies'); go('nodes'); }, { kind: 'tonal', icon: 'policy' })}</div>`)}`;
 }

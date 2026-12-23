@@ -1,0 +1,30 @@
+/* "Words the app uses", the honest notes and the other name in search results. */
+.words-columns { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .words-columns { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; } }
+.words-choices { display: grid; gap: 8px; margin: 8px 0; }
+.words-choice { display: flex; gap: 12px; align-items: flex-start; min-height: 48px; padding: 10px 14px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 10px; cursor: pointer; }
+.words-choice.on { border-color: var(--md-sys-color-primary); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.words-choice input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--md-sys-color-primary); flex: none; }
+.words-choice small { display: block; }
+.words-banner { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; padding: 8px 16px; border-radius: 10px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); animation: words-in 0.2s ease-out; }
+.words-undo, .words-lang button { min-height: 44px; min-width: 64px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.words-lang { display: flex; gap: 8px; justify-content: flex-end; }
+.words-lang button[aria-pressed='true'] { background: var(--md-sys-color-secondary-container); }
+.words-pair { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.words-pair figure { margin: 8px 0 0; min-width: 0; }
+.words-pair figcaption { font-weight: 600; margin-bottom: 6px; }
+.words-card { border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; padding: 4px 14px; }
+.words-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.words-pill { border: 1px solid var(--md-sys-color-outline); border-radius: 999px; padding: 2px 12px; font-size: 0.85em; }
+.words-tabs span { padding: 2px 4px; border-bottom: 2px solid transparent; }
+.words-tabs span.on { border-bottom-color: var(--md-sys-color-primary); font-weight: 600; }
+.words-table table { width: 100%; border-collapse: collapse; }
+.words-table caption { text-align: start; font-weight: 600; margin-bottom: 8px; }
+.words-table th, .words-table td { text-align: start; padding: 6px 8px; border-bottom: 1px solid var(--md-sys-color-outline-variant); overflow-wrap: anywhere; }
+.words-notes { margin: 0 0 12px; }
+.words-note { display: flex; gap: 8px; margin: 4px 0; color: var(--md-sys-color-on-surface-variant); }
+.words-note::before { content: 'ⓘ'; flex: none; }
+.words-note span { display: block; }
+.also-called { color: var(--md-sys-color-on-surface-variant); font-size: 0.85em; margin: 0 0 0 auto; }
+@keyframes words-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .words-banner { animation: none; } }

@@ -1,5 +1,5 @@
 // Guided merge of a patch revision in the repository's working copy.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { Patch, RepoSummary, Revision } from '../../api';
 import { load, refresh } from '../../load';
 import { btn, disabledWhy, progress } from '../../c';
@@ -7,6 +7,7 @@ import { canAct, runBridge, WHY_NO_BRIDGE, BridgeResult } from '../../bridge';
 import { confirm, record, sound, toast } from '../../ui';
 import { card, when } from '../parts';
 import { act } from './common';
+import { html, say } from '../../words';
 
 const results = new Map<string, BridgeResult>();
 const busy = new Set<string>();
@@ -23,9 +24,9 @@ export function uncommitted(porcelain: string): string[] {
 }
 
 function blocked(p: Patch): string {
-  if (p.state === 'merged') return 'This patch is already merged.';
-  if (p.state === 'draft') return 'This patch is a draft. Mark it ready before merging.';
-  if (p.state === 'archived') return 'This patch is archived. Unarchive it before merging.';
+  if (p.state === 'merged') return say('This patch is already merged.');
+  if (p.state === 'draft') return say('This patch is a draft. Mark it ready before merging.');
+  if (p.state === 'archived') return say('This patch is archived. Unarchive it before merging.');
   return '';
 }
 
@@ -56,11 +57,11 @@ export function mergePanel(repo: RepoSummary, p: Patch, r: Revision, number: num
       const stop = error || (files.length ? `The working copy has ${files.length} uncommitted ${files.length === 1 ? 'change' : 'changes'}: ${files.slice(0, 5).join(', ')}${files.length > 5 ? ' and more' : ''}. Commit or stash them on the Git page first.` : '');
       return html`<p>Working copy: <strong>${copy.name}</strong></p>
         <div class="row">${busy.has(key) ? progress() : btn('Merge and push', async () => {
-          if (!(await confirm('Merge this patch?', `"${p.title}" revision ${number} will be merged into ${repo.defaultBranch} and pushed to Radicle. A push is visible to everyone who fetches.`, 'Merge and push'))) return;
+          if (!(await confirm(say('Merge this patch?'), say`"${p.title}" revision ${number} will be merged into ${repo.defaultBranch} and pushed to Radicle. A push is visible to everyone who fetches.`, 'Merge and push'))) return;
           busy.add(key); results.delete(key); update();
           const out = await runBridge({ op: 'patch-merge', rid: repo.rid, id: p.id, revision: r.id, oid: r.oid, branch: repo.defaultBranch });
           busy.delete(key); results.set(key, out);
-          if (out.ok) { sound('tada'); toast('Patch merged and pushed'); record('action', 'patch-merge'); refresh(); }
+          if (out.ok) { sound('tada'); toast(say('Patch merged and pushed')); record('action', 'patch-merge'); refresh(); }
           else { sound('error'); update(); }
         }, { icon: 'merge', important: true, disabled: !!stop, why: stop })}
         ${btn('Check again', () => refresh(`merge:${repo.rid}:${p.id}`), { kind: 'text', icon: 'refresh' })}</div>`;

@@ -1,5 +1,5 @@
 // A discussion thread: replies, editing, reactions and (on patches) removing a comment.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { authorName, Comment } from '../../api';
 import { btn, icon, textField } from '../../c';
 import { canAct, WHY_NO_BRIDGE } from '../../bridge';
@@ -9,6 +9,7 @@ import { superConfirm, toast } from '../../ui';
 import { t } from '../../i18n';
 import { person, when } from '../parts';
 import { didOf, selfDid } from './common';
+import { html, say } from '../../words';
 
 export const EMOJI = ['👍', '👎', '🎉', '❤️', '👀', '🚀'];
 
@@ -74,11 +75,11 @@ function reactions(c: Comment, a: ThreadActions, me: string): TemplateResult {
     const own = mine(r.authors);
     const can = !off && (!own || a.canUnreact);
     return html`<button class="react-btn chosen" aria-pressed=${String(own)} aria-label="${r.emoji}, ${r.authors.length} people" ?disabled=${!can}
-      title=${off ? WHY_NO_BRIDGE : own ? (a.canUnreact ? 'Take your reaction back' : 'This rad version cannot take an issue reaction back') : `React ${r.emoji}`}
+      title=${off ? say(WHY_NO_BRIDGE) : own ? (a.canUnreact ? 'Take your reaction back' : 'This rad version cannot take an issue reaction back') : `React ${r.emoji}`}
       @click=${() => a.react(c.id, r.emoji, own)}>${r.emoji} ${r.authors.length}</button>`;
   })}
   <details class="react-menu"><summary aria-label="Add a reaction">${icon('add_reaction')}<span class="sr">React</span></summary>
-    <div>${EMOJI.map((e) => html`<button class="react-btn" aria-label="React ${e}" ?disabled=${off} title=${off ? WHY_NO_BRIDGE : `React ${e}`} @click=${() => a.react(c.id, e, false)}>${e}</button>`)}</div></details>`;
+    <div>${EMOJI.map((e) => html`<button class="react-btn" aria-label="React ${e}" ?disabled=${off} title=${off ? say(WHY_NO_BRIDGE) : `React ${e}`} @click=${() => a.react(c.id, e, false)}>${e}</button>`)}</div></details>`;
 }
 
 function item(c: Comment, depth: number, index: number, a: ThreadActions, me: string): TemplateResult {
@@ -93,9 +94,9 @@ function item(c: Comment, depth: number, index: number, a: ThreadActions, me: st
       ? composer(`edit:${key}`, 'Edit comment', async (body) => { const ok = await a.edit!(c.id, body); if (ok) editing.delete(key); return ok; }, a.update, { button: 'Save', initial: c.body, onCancel: () => toggle(editing) })
       : html`<div class="markdown">${md(c.body)}</div>`}
     <footer>${reactions(c, a, me)}
-      <button class="text-btn" aria-expanded=${String(replying.has(key))} ?disabled=${off} title=${off ? WHY_NO_BRIDGE : `Reply to ${authorName(c.author)}`} @click=${() => toggle(replying)}>Reply</button>
-      ${a.edit && !isRoot ? html`<button class="text-btn" ?disabled=${off} title=${off ? WHY_NO_BRIDGE : 'Edit this comment'} @click=${() => toggle(editing)}>Edit</button>` : nothing}
-      ${a.redact ? html`<button class="text-btn danger" ?disabled=${off} title=${off ? WHY_NO_BRIDGE : 'Remove this comment'} @click=${async () => { if (await superConfirm('comment', c.id.slice(0, 7), 'Redact')) await a.redact!(c.id); }}>Redact</button>` : nothing}
+      <button class="text-btn" aria-expanded=${String(replying.has(key))} ?disabled=${off} title=${off ? say(WHY_NO_BRIDGE) : `Reply to ${authorName(c.author)}`} @click=${() => toggle(replying)}>Reply</button>
+      ${a.edit && !isRoot ? html`<button class="text-btn" ?disabled=${off} title=${off ? say(WHY_NO_BRIDGE) : 'Edit this comment'} @click=${() => toggle(editing)}>Edit</button>` : nothing}
+      ${a.redact ? html`<button class="text-btn danger" ?disabled=${off} title=${off ? say(WHY_NO_BRIDGE) : 'Remove this comment'} @click=${async () => { if (await superConfirm('comment', c.id.slice(0, 7), 'Redact')) await a.redact!(c.id); }}>Redact</button>` : nothing}
     </footer>
     ${replying.has(key) ? composer(`reply:${key}`, `Reply to ${authorName(c.author)} (Markdown)`, async (body) => { const ok = await a.comment(body, c.id); if (ok) replying.delete(key); return ok; }, a.update, { button: 'Reply', onCancel: () => toggle(replying) }) : nothing}
   </li>`;

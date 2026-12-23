@@ -1,10 +1,11 @@
 // A half-finished merge, rebase, cherry-pick or revert: what is stuck and how to get out.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { btn, icon, textField } from '../../c';
 import { card } from '../parts';
 import { confirm } from '../../ui';
 import { act, read } from './ops';
 import { keepBoth } from './parse';
+import { html } from '../../words';
 
 export interface RepoState { operation: string | null; conflicts: string[]; detached: boolean; branch: string; lastMessage: string; preparedMessage: string }
 interface Sides { file: string; base: string | null; ours: string | null; theirs: string | null; working: string | null; binary: boolean; link: boolean; editable: boolean }

@@ -1,8 +1,10 @@
 // Control factories. In the modern look they render Material 3 components; in the plain look they
 // render the browser's own stock controls, with the same labels, values and handlers.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { t } from './i18n';
+import { say } from './words';
+import { html } from './words';
 
 export const plain = () => settings.effective().look === 'plain';
 
@@ -15,7 +17,7 @@ export function icon(name: string): TemplateResult {
 
 export function btn(label: string, onClick: (e: Event) => void, o: BtnOpts = {}): TemplateResult {
   const kind = o.kind ?? 'filled';
-  const title = o.disabled && o.why ? o.why : o.title ?? (o.shortcut ? `${label} (${o.shortcut})` : nothing);
+  const title = o.disabled && o.why ? say(o.why) : o.title ?? (o.shortcut ? `${label} (${o.shortcut})` : nothing);
   const cls = o.important ? 'shine' : '';
   if (plain()) {
     return html`<button id=${o.id ?? nothing} class="plain-btn" ?disabled=${o.disabled} title=${title} @click=${onClick}>${label}</button>${o.disabled && o.why ? disabledWhy(o.why) : nothing}`;
@@ -32,7 +34,7 @@ export function btn(label: string, onClick: (e: Event) => void, o: BtnOpts = {})
 
 /** A greyed-out control always says why it is grey and how to make it usable. */
 export function disabledWhy(why: string): TemplateResult {
-  return html`<span class="why" role="note">${why}</span>`;
+  return html`<span class="why" role="note">${say(why)}</span>`;
 }
 
 export function iconBtn(iconName: string, label: string, onClick: (e: Event) => void, disabled = false): TemplateResult {

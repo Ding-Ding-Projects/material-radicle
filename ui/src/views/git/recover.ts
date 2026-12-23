@@ -1,11 +1,12 @@
 // Getting back lost work from the reflog, and removing files git does not track.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { btn, toggle } from '../../c';
 import { card, when } from '../parts';
 import { confirm } from '../../ui';
 import { parseReflog } from './parse';
 import { act, read } from './ops';
 import { branchHere, historyHref, resetTo } from './log';
+import { html } from '../../words';
 
 let ignored = false;
 let openDir = '';

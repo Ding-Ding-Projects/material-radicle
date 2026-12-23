@@ -1,5 +1,5 @@
 // The issue and patch lists: state, label, assignee and text filters, loaded a page at a time.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { api, authorName, Issue, Patch, RepoSummary, shortId } from '../../api';
 import { btn, icon } from '../../c';
 import { canAct, runBridge, WHY_NO_BRIDGE } from '../../bridge';
@@ -9,6 +9,7 @@ import { exportData } from '../../exports';
 import { matcher, newSearch, searchBox } from '../search';
 import { filterSelect, paged, plural, ridPath } from './common';
 import { applyFilters, Filterable, Filters, noFilters } from './filters';
+import { html, say } from '../../words';
 
 const PER_PAGE = 30;
 const ISSUE_STATES = ['open', 'closed', 'all'];
@@ -87,7 +88,7 @@ export function patchesView(repo: RepoSummary, state: string, update: () => void
     ? everyState(PATCH_STATES.slice(0, -1), (s) => listPatches(rid, s, page))
     : listPatches(rid, state, page));
   const counts = repo.patches as unknown as Record<string, number>;
-  return html`<div class="list-toolbar">${stateLinks(rid, 'patches', PATCH_STATES, state, (s) => counts[s])}${searchBox('Search patches', patchSearch, update)}</div>
+  return html`<div class="list-toolbar">${stateLinks(rid, 'patches', PATCH_STATES, state, (s) => counts[s])}${searchBox(say('Search patches'), patchSearch, update)}</div>
     <p class="help">To open a patch, commit on a branch and use "Push as patch" on the Git page.</p>
     ${paged<Patch>(`patches:${rid}:${state}`, fetchPage, state === 'all' ? 1 : PER_PAGE, (p) => p.id, update, (list, done) => {
       const shown = applyFilters(list, patchFilters, matcher(patchSearch).test);

@@ -1,5 +1,5 @@
 // One issue, and the form for a new one.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { api, Issue, RepoSummary, shortId } from '../../api';
 import { load } from '../../load';
 import { btn, textField } from '../../c';
@@ -9,6 +9,7 @@ import { t } from '../../i18n';
 import { act, actionBtn, ridPath } from './common';
 import { composer, thread } from './comments';
 import { assigneeEditor, labelEditor, LABEL } from './people';
+import { html, say } from '../../words';
 
 const edits = new Map<string, { title: string; description: string }>();
 
@@ -49,7 +50,7 @@ export function issueDetail(repo: RepoSummary, id: string, update: () => void): 
         ${labelEditor(i.id, i.labels, (add, remove) => act({ op: 'issue-label', ...base, add, remove }, add.length ? 'Label added' : 'Label removed'), update)}
         ${assigneeEditor(repo, i.id, i.assignees, (add, remove) => act({ op: 'issue-assign', ...base, add, remove }, add.length ? 'Assigned' : 'Unassigned'), update)}
         <div class="row">${actionBtn('Delete issue', async () => {
-          if (!(await superConfirm('issue and its comments, on your node', i.title, 'Delete'))) return;
+          if (!(await superConfirm(say('issue and its comments, on your node'), i.title, 'Delete'))) return;
           if (await act({ op: 'issue-delete', ...base }, 'Issue deleted')) location.hash = ridPath(rid, 'issues');
         }, { kind: 'text', icon: 'delete' })}</div>
         <p class="help">From the command line: <code>rad issue show ${shortId(i.id)}</code></p>`)}</aside>

@@ -112,7 +112,6 @@ export const PHRASES = [
   ['Git signs what you publish with this key, through your SSH agent.', 'Git signs what you push with this key, through your SSH agent.', 'Git 透過 SSH agent 用這條金鑰簽署你推送的內容。'],
   ['Your Radicle identity: your DID, your node id and the alias other people see.', 'Your username and account ID.', '你的用戶名稱和帳戶 ID。'],
   ['Only for a computer with no Radicle identity yet. The passphrase locks your key; leave it empty for none. It goes straight to rad and is not kept by the app.', 'For a computer with no account yet. The passphrase locks your key; leave it empty for none. The app does not keep it and nobody can reset it.', '適用於尚未有帳戶的電腦。密碼短語鎖住你的金鑰，不需要可留空。程式不會保存，也沒有人可以重設。'],
-  ['How many delegates must accept a change.', 'How many maintainers must push the same commit before it is the default branch for everyone.', '要多少位維護者推送同一個提交，它才成為所有人的預設分支。'],
   ['The people who can change this repository.', 'The people who can merge and change settings.', '可以合併和更改設定的人。'],
   ['Only delegates and the people allowed below can get it.', 'Only maintainers and the people below have access.', '只有維護者和以下的人有存取權。'],
   ['Accept this revision?', 'Approve this settings change?', '批准這項設定變更？'], ['Reject this revision?', 'Decline this settings change?', '拒絕這項設定變更？'], ['Redact this revision?', 'Withdraw this settings change?', '撤回這項設定變更？'],
