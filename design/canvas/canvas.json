@@ -37,6 +37,14 @@
   {
    "id": "git",
    "name": "Git"
+  },
+  {
+   "id": "machine-tools",
+   "name": "Machine tools"
+  },
+  {
+   "id": "virtual-disks",
+   "name": "Virtual disks"
   }
  ],
  "boards": {
@@ -44,7 +52,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 872,
    "title": "Home",
    "page": "home",
    "expand": "fill",
@@ -54,7 +62,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 1026,
    "title": "Plain look",
    "page": "home",
    "expand": "fill",
@@ -104,7 +112,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Start a host with Docker",
    "page": "hosting",
    "expand": "fill",
@@ -114,7 +122,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 925,
    "title": "Docker host",
    "page": "hosting",
    "expand": "fill",
@@ -122,9 +130,9 @@
   },
   "Appliance.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1085,
    "w": 1440,
-   "h": 900,
+   "h": 935,
    "title": "Appliance",
    "page": "hosting",
    "expand": "fill",
@@ -132,9 +140,9 @@
   },
   "Installer.dc.html": {
    "x": 1940,
-   "y": 1060,
+   "y": 1085,
    "w": 1440,
-   "h": 900,
+   "h": 700,
    "title": "Windows installer",
    "page": "hosting",
    "expand": "fill",
@@ -184,7 +192,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Repositories",
    "page": "repositories",
    "expand": "fill",
@@ -194,7 +202,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 920,
    "title": "Source",
    "page": "repositories",
    "expand": "fill",
@@ -202,9 +210,9 @@
   },
   "Repository-Network.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1080,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "title": "Repository network",
    "page": "repositories",
    "expand": "fill",
@@ -244,7 +252,7 @@
    "x": 1940,
    "y": 1308,
    "w": 1440,
-   "h": 869,
+   "h": 890,
    "title": "Merge a patch",
    "page": "patches",
    "expand": "fill",
@@ -299,6 +307,96 @@
    "page": "git",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Machine-Tools.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 931,
+   "title": "Machine tools",
+   "page": "machine-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Windows-Approval.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Before Windows asks",
+   "page": "machine-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Task-Result.dc.html": {
+   "x": 0,
+   "y": 1091,
+   "w": 1440,
+   "h": 720,
+   "title": "How a big task ends",
+   "page": "machine-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Virtual-Disks.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Virtual disks",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "New-Virtual-Disk.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1029,
+   "title": "New virtual disk",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Quick-Pack.dc.html": {
+   "x": 0,
+   "y": 1189,
+   "w": 1440,
+   "h": 860,
+   "title": "Quick pack",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Disk-Change.dc.html": {
+   "x": 1940,
+   "y": 1189,
+   "w": 1440,
+   "h": 860,
+   "title": "Resize, compact and convert",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Disk-Chain.dc.html": {
+   "x": 0,
+   "y": 2209,
+   "w": 1440,
+   "h": 860,
+   "title": "Disks that build on each other",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Disk-Boot.dc.html": {
+   "x": 1940,
+   "y": 2209,
+   "w": 1440,
+   "h": 860,
+   "title": "Dev Drive and starting Windows from a disk",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -327,7 +425,16 @@
   "Git-Graph.dc.html",
   "Hunk-Staging.dc.html",
   "Conflict-Resolver.dc.html",
-  "Cheap-LFS.dc.html"
+  "Cheap-LFS.dc.html",
+  "Machine-Tools.dc.html",
+  "Windows-Approval.dc.html",
+  "Task-Result.dc.html",
+  "Virtual-Disks.dc.html",
+  "New-Virtual-Disk.dc.html",
+  "Quick-Pack.dc.html",
+  "Disk-Change.dc.html",
+  "Disk-Chain.dc.html",
+  "Disk-Boot.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -396,7 +503,7 @@
   },
   "note-appliance": {
    "x": 1480,
-   "y": 1060,
+   "y": 1085,
    "w": 340,
    "page": "hosting",
    "fill": "blue",
@@ -404,7 +511,7 @@
   },
   "note-installer": {
    "x": 3420,
-   "y": 1060,
+   "y": 1085,
    "w": 340,
    "page": "hosting",
    "fill": "blue",
@@ -460,11 +567,11 @@
   },
   "note-repository-network": {
    "x": 1480,
-   "y": 1060,
+   "y": 1080,
    "w": 340,
    "page": "repositories",
    "fill": "blue",
-   "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status and the trend are new."
+   "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status is new."
   },
   "note-patches": {
    "x": 1480,
@@ -537,6 +644,78 @@
    "page": "git",
    "fill": "blue",
    "text": "Large files\n\nShows: Files too large for Git, kept in a store on the host with a small pointer in the repository.\n\nTry: Read the state column: here, missing and damaged each have their own action.\n\nStill unbuilt: The table, pinning and restoring exist. Progress while restoring, checking all files and space used are new."
+  },
+  "note-machine-tools": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "machine-tools",
+   "fill": "blue",
+   "text": "Machine tools\n\nShows: The way in to every Windows machine tool: whether each one can work on this PC, what is running now and what waits behind it.\n\nTry: Switch to \"In a browser\" and \"Mac or Linux\" to read what the app says there. Press Unqueue.\n\nStill unbuilt: All of it. The Tools page, the checks on this PC and the shared queue do not exist yet."
+  },
+  "note-windows-approval": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "machine-tools",
+   "fill": "blue",
+   "text": "Before Windows asks\n\nShows: The step shown before anything that needs administrator permission: the exact command, why it needs it, what changes, and what happens after yes, no or no answer.\n\nTry: Go through all five states. The app never answers for you and never hides the prompt.\n\nStill unbuilt: The whole step, the small helper that runs as administrator and the check of the result afterwards."
+  },
+  "note-task-result": {
+   "x": 1480,
+   "y": 1091,
+   "w": 340,
+   "page": "machine-tools",
+   "fill": "blue",
+   "text": "How a big task ends\n\nShows: What fills the window when an install, a machine or a deployment finishes or fails. Success leaves by itself. A failure stays until you close it.\n\nTry: Switch between Finished and Failed. Turn motion off: the same facts, no movement.\n\nStill unbuilt: The full window ending. The app has small celebrations today, not these."
+  },
+  "note-virtual-disks": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Virtual disks\n\nShows: Every virtual disk this PC has attached or you added, with the chosen one beside the list: its parts, size on disk, identity and actions.\n\nTry: Choose a disk, search for \"lab\", then filter to attached. Look at the empty and file in use states.\n\nStill unbuilt: All of it: reading disks, the file list, folder scan and attach. Double click and dropping a file on the window are new too."
+  },
+  "note-new-virtual-disk": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "New virtual disk\n\nShows: Making a virtual disk: what it is for, the format and its real limits, and optionally a ready drive inside it.\n\nTry: Choose VHD and type 3000 GB. Choose full size with 900 GB. Read the script change as you type.\n\nStill unbuilt: All of it. Copying a physical disk and Dev Drive need administrator permission."
+  },
+  "note-quick-pack": {
+   "x": 1480,
+   "y": 1189,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Quick pack\n\nShows: Dropping files to get one checked VHDX beside them. Express is on by default, so a drop starts at once.\n\nTry: Step through every state. In Packing, see the disk grow by itself when the files do not fit.\n\nStill unbuilt: All of it. The disk step needs one Windows permission. Pause and resume keep the place by file."
+  },
+  "note-disk-change": {
+   "x": 3420,
+   "y": 1189,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Resize, compact and convert\n\nShows: Every change to one disk in one place, with before and after drawn to scale, the state it needs and the same work as a script.\n\nTry: Go through the six changes. In Convert, choose VHD for a disk that is too large.\n\nStill unbuilt: All of it. Compact reports the way that really ran, because Windows can quietly choose another."
+  },
+  "note-disk-chain": {
+   "x": 1480,
+   "y": 2209,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Disks that build on each other\n\nShows: A parent disk, the disks that store only their changes on top of it, checkpoints of a shared set, and merging with everything it breaks named first.\n\nTry: Choose \"Confirm the merge\". Turn both keys, then drag the slider. Look at a parent that was moved.\n\nStill unbuilt: All of it. Merge and reconnect work on detached disks only."
+  },
+  "note-disk-boot": {
+   "x": 3420,
+   "y": 2209,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Dev Drive and starting Windows from a disk\n\nShows: Two special disks: a fast drive for code, and a disk this PC can start Windows from. Every documented limit is checked before anything runs.\n\nTry: Switch between the two, then choose \"Not possible yet\".\n\nStill unbuilt: All of it. The app never restarts the PC and never turns protection off by itself."
   }
  },
  "designSystems": []

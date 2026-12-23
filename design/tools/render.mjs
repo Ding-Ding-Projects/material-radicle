@@ -88,6 +88,10 @@ const inspect = (targetSize) => {
 const clickAll = async () => { for (const b of [...document.querySelectorAll('.mr button:not(:disabled)')]) if (b.isConnected) { b.click(); await 0; } return window.__problems.slice(0, 5); };
 const heading = () => { const out = []; if (document.querySelectorAll('h1').length !== 1) out.push(`${document.querySelectorAll('h1').length} h1 headings`); const n = document.querySelectorAll('.shine').length; if (n > 1) out.push(`${n} filled actions`); return out; };
 
+/** More pictures of one board: views/*.json maps a board to { picture name: board state }. */
+const viewDir = join(here, 'views');
+const views = Object.assign({}, ...(existsSync(viewDir) ? readdirSync(viewDir).map((f) => JSON.parse(readFileSync(join(viewDir, f), 'utf8'))) : []));
+
 let bad = 0;
 for (const name of names) {
   const b = index.boards[`${name}.dc.html`];
@@ -118,6 +122,18 @@ for (const name of names) {
     if (phoneDir) { mkdirSync(phoneDir, { recursive: true }); const tall = Math.min(6000, await run('document.documentElement.scrollHeight')); await size(360, tall, true); await shot(join(phoneDir, `${name}.png`), 360, tall); }
   }
   add('clicking', await run(`(${clickAll})()`));
+  for (const [view, state] of Object.entries(views[name] ?? {})) {
+    const show = async (q, w, tall, touch) => { await size(w, tall, touch); await open(name, q); await run(`window.__board.setState(${JSON.stringify(state)})`); await wait(60); };
+    const check = async (where, target) => add(where, await run(`(${inspect})(${target})`));
+    await show('', b.w, phone ? b.h : 860, phone);
+    const tall = phone ? b.h : await run('Math.ceil(document.querySelector(".mr").getBoundingClientRect().height)');
+    await size(b.w, tall, phone); await wait(700);
+    await shot(join(frames, `${name}-${view}.png`), b.w, tall);
+    await check(view, phone ? 44 : 0); add(view, await run(`(${heading})()`));
+    if (phone) add(view, await run('(() => { const r = document.querySelector(".mr"); return r.scrollHeight > r.clientHeight + 1 ? [`content is ${r.scrollHeight}px in a ${r.clientHeight}px frame`] : []; })()'));
+    await show('?dark=true&motion=false', b.w, phone ? b.h : 860, phone); await check(`${view} dark`, 0);
+    if (!phone) { await show('', 360, 780, true); await check(`${view} 360px`, 44); }
+  }
   add('script', errors.map((e) => e.split('\n')[0]));
   bad += faults.length;
   console.log(`${faults.length ? 'CHECK' : 'ok   '} ${name} ${b.w}x${h}${faults.map((f) => `\n        ${f}`).join('')}`);
