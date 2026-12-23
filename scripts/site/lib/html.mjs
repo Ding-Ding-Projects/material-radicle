@@ -5,6 +5,9 @@ export const IMAGE = 'ghcr.io/ding-ding-projects/material-radicle:latest';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/** A title that does not break inside a hyphenated word or leave its last short word alone. */
+export const keep = (title) => esc(title).replace(/\S+-\S+/g, '<span class="nw">$&</span>').replace(/ (\S{1,9})$/, '&nbsp;$1');
+
 /** One piece of text in English and written Cantonese. CSS shows one or both. */
 export const t = (en, yue) => `<span class="l-en">${en}</span><span class="l-yue" lang="yue-Hant-HK">${yue}</span>`;
 
@@ -29,7 +32,8 @@ export const linker = (built, depth) => (key, hash = '') => (built.has(key) ? '.
 
 function header(current, link, base) {
   const links = NAV.map(([k, en, yue]) => `<a href="${link(k)}"${k === current ? ' aria-current="page"' : ''}>${t(en, yue)}</a>`).join('');
-  const lang = (id) => `<select class="langpick" data-set="lang" aria-label="Language 語言" id="${id}"><option value="en">English</option><option value="yue">廣東話</option><option value="both">雙語 Both</option></select>`;
+  // The shared dropdown of the project (ui/src/select-box.ts); site.js gives it its choices.
+  const lang = (id) => `<mr-select class="langpick" data-set="lang" aria-label="Language 語言" id="${id}"></mr-select>`;
   const settings = link('settings');
   return `<header class="top"><div class="wrap">
 <a class="logo" href="${link('home')}"><img src="${base}icon.svg" alt="" width="34" height="34"><span>Material Radicle</span></a>
@@ -75,6 +79,11 @@ export function shell({ title, description, current, depth, link, body, scripts 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="color-scheme" content="light dark">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ding-ding-projects.github.io/material-radicle/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}icon.svg" type="image/svg+xml">
 <link rel="preload" href="${base}fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}site.css">
@@ -87,6 +96,7 @@ ${header(current, link, base)}
 ${body.trim()}
 </main>
 ${footer(link, base)}
+<script src="${base}select-box.js" defer></script>
 <script src="${base}site.js" defer></script>
 ${scripts.map((s) => `<script src="${base}${s}" defer></script>`).join('\n')}
 </body>

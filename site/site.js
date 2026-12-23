@@ -20,7 +20,11 @@
     root.toggleAttribute('data-still', state.motion === false);
     if (/^#[0-9a-f]{6}$/i.test(state.accent)) root.style.setProperty('--accent-choice', state.accent);
     if ([115, 130].includes(state.size)) root.style.setProperty('--scale', state.size / 100); else root.style.removeProperty('--scale');
-    for (const el of document.querySelectorAll('[data-set="lang"]')) el.value = root.dataset.lang;
+    for (const el of document.querySelectorAll('[data-set="lang"]')) {
+      el.options = [{ value: 'en', label: 'English' }, { value: 'yue', label: '廣東話' }, { value: 'both', label: '雙語 Both' }];
+      el.value = root.dataset.lang;
+      el.toggleAttribute('plain', !!state.plain);
+    }
     for (const el of document.querySelectorAll('[data-set="plain"]')) el.checked = !!state.plain;
     document.dispatchEvent(new CustomEvent('site:applied'));
   }

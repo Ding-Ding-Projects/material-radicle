@@ -114,7 +114,7 @@ export class MrSelect extends HTMLElement {
     const sel = this.selected();
     const ph = this.getAttribute('placeholder') ?? 'Choose…';
     this.root.innerHTML = `<style>${CSS}</style><div class="field">${this.label ? `<span class="lab" id="${this.uidKey}-l">${esc(this.label)}</span>` : ''}
-      <button class="trigger" type="button" part="trigger" aria-haspopup="listbox" aria-expanded="${this.hasAttribute('open')}" ${this.label ? `aria-labelledby="${this.uidKey}-l ${this.uidKey}-v"` : `aria-label="${esc(sel?.label ?? ph)}"`} ${this.hasAttribute('disabled') ? 'disabled' : ''}>
+      <button class="trigger" type="button" part="trigger" aria-haspopup="listbox" aria-expanded="${this.hasAttribute('open')}" ${this.label ? `aria-labelledby="${this.uidKey}-l ${this.uidKey}-v"` : `aria-label="${esc([this.getAttribute('aria-label'), sel?.label ?? ph].filter(Boolean).join(': '))}"`} ${this.hasAttribute('disabled') ? 'disabled' : ''}>
         <span class="val ${sel ? '' : 'placeholder'}" id="${this.uidKey}-v">${esc(sel?.label ?? ph)}</span>
         <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg></button></div>`;
     const b = this.root.querySelector('button')!;
@@ -137,6 +137,13 @@ export class MrSelect extends HTMLElement {
       <ul role="listbox" id="${this.uidKey}-list" aria-label="${esc(this.label || 'Options')}" tabindex="-1"></ul></div>`;
     if (plain) pop.shadowRoot!.querySelector('.pop')!.setAttribute('style', 'border-radius:2px;box-shadow:none;animation:none');
     document.body.append(pop);
+    // In the top layer the list is placed against the window, also when the page or an ancestor is a
+    // size container, which would otherwise become the box that `position: fixed` counts from.
+    if (typeof pop.showPopover === 'function') {
+      pop.popover = 'manual';
+      pop.style.cssText = 'position:fixed;inset:0 auto auto 0;width:0;height:0;margin:0;padding:0;border:0;background:none;overflow:visible';
+      pop.showPopover();
+    }
     this.pop = pop;
     const input = pop.shadowRoot!.querySelector('input')!;
     const rx = pop.shadowRoot!.querySelector('.rx') as HTMLButtonElement;
