@@ -21,8 +21,8 @@ const browser = await launch();
 const sizesFile = new URL('sizes.json', import.meta.url);
 const sizes = existsSync(sizesFile) ? JSON.parse(readFileSync(sizesFile, 'utf8')) : {};
 let faults = 0;
-// Headless Edge sometimes reports this about a script of its own, on any page. It is not ours.
-const FOREIGN = /intermediateBody/;
+// Headless Edge sometimes reports these about scripts of its own, on any page. They are not ours.
+const FOREIGN = /intermediateBody|message channel closed before a response/;
 
 const AUDIT = `(() => {
   const root = document.querySelector('.mr'), W = root.clientWidth, bad = [];
