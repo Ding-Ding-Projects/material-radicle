@@ -14,6 +14,7 @@ process.env.MRD_CAPTURE = '1';
 const { createApp, serveUi, registerScheme, windowOptions } = await import('../src/main.mjs');
 
 const out = process.env.MRD_OUT ?? join(tmpdir(), 'material-radicle-deploy-captures');
+process.on('uncaughtException', (error) => { console.error(error); process.exit(1); });
 const data = mkdtempSync(join(tmpdir(), 'mrd-capture-'));
 app.setPath('userData', data);
 app.disableHardwareAcceleration();
@@ -171,4 +172,10 @@ async function main() {
 }
 
 app.whenReady().then(main).catch((error) => { console.error(error); app.exit(1); });
-app.on('quit', () => rmSync(data, { recursive: true, force: true }));
+// Windows can still hold a cache file here for a moment. Leaving the folder behind is harmless; an
+// uncaught error is not, because Electron shows it as a message box on the desktop.
+app.on('quit', () => {
+  for (const folder of [data]) {
+    try { rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (error) { console.warn(`Left behind: ${folder} (${error.code})`); }
+  }
+});
