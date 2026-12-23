@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review a patch: Material Radicle documentation</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,75..125,400..720&amp;family=Roboto+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="--accent: {{accent}}">
+<header class="top"><div class="wrap">
+<a class="logo" href="Main.dc.html"><img src="./icon.svg" alt="" width="34" height="34">Material Radicle</a>
+<nav aria-label="Main"><a href="Guide.dc.html">How it works</a><a href="Docs.dc.html" aria-current="page">Docs</a><a href="Features.dc.html">Features</a><a href="Host.dc.html">Host it yourself</a><a href="Download.dc.html">Download</a></nav>
+<a class="icon" href="Settings.dc.html" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle></svg></a>
+<a class="btn fill slim" href="https://ding-ding-projects.github.io/material-radicle/app/">Try the app</a>
+<button class="icon menu" type="button" aria-label="{{menuLabel}}" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}"><sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if><sc-if value="{{menuShut}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if></button>
+</div><sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="sheet" aria-label="Menu"><a href="Guide.dc.html">How it works</a><a href="Docs.dc.html" aria-current="page">Docs</a><a href="Features.dc.html">Features</a><a href="Host.dc.html">Host it yourself</a><a href="Download.dc.html">Download</a><a class="btn fill" href="https://ding-ding-projects.github.io/material-radicle/app/">Try the app</a></nav></sc-if></header>
+<main>
+<div class="wrap"><div class="bench"><a class="crumb" href="Docs.dc.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>All guides</a><div style="flex: 1 1 280px; min-width: 0; max-width: 560px"><div class="{{findClass}}" role="search">
+<div class="bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg><label class="sr" for="find">Search every guide</label><input id="find" type="text" autocomplete="off" spellcheck="false" maxlength="120" placeholder="Search every guide" value="{{q}}" onChange="{{onQuery}}">
+<sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}"><button class="icon" type="button" aria-label="Clear the search" onClick="{{clearQuery}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+<button class="chip" type="button" aria-pressed="{{rx}}" onClick="{{toggleRx}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4v8M11.6 6l6.8 4M18.4 6l-6.8 4"></path><circle cx="7" cy="18" r="1.4" fill="currentColor"></circle></svg>Regex</button></div>
+<sc-if value="{{rx}}" hint-placeholder-val="{{ false }}"><div class="builder"><div class="chips"><button class="chip" type="button" onClick="{{piece0}}"><code>^</code>starts with</button><button class="chip" type="button" onClick="{{piece1}}"><code>$</code>ends with</button><button class="chip" type="button" onClick="{{piece2}}"><code>.*</code>anything</button><button class="chip" type="button" onClick="{{piece3}}"><code>|</code>or</button><button class="chip" type="button" onClick="{{piece4}}"><code>\b</code>word edge</button><button class="chip" type="button" onClick="{{piece5}}"><code>\w+</code>a word</button><button class="chip" type="button" onClick="{{piece6}}"><code>\d+</code>a number</button><button class="chip" type="button" onClick="{{piece7}}"><code>[abc]</code>one of these</button><button class="chip" type="button" onClick="{{piece8}}"><code>?</code>optional</button></div>
+<div class="chips"><button class="chip" type="button" aria-pressed="{{cs}}" onClick="{{toggleCs}}">Match capitals</button></div></div></sc-if>
+<p class="{{statusClass}}" role="status">{{status}}</p></div><sc-if value="{{showHits}}" hint-placeholder-val="{{ false }}"><div class="hits"><sc-for list="{{hits}}" as="r" hint-placeholder-count="2"><a href="{{r.href}}"><strong>{{r.t}}</strong><span>{{r.d}}</span></a></sc-for><p class="small muted">{{status}}</p></div></sc-if></div></div></div>
+<div class="wrap read">
+<nav class="toc" aria-label="On this page">
+<button class="fold" type="button" aria-expanded="{{tocOpen}}" onClick="{{toggleToc}}">On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+<div class="{{tocClass}}"><h2>On this page</h2><ol><li class="{{li0}}"><a href="#find"><i></i>Find the patch</a></li><li class="{{li1}}"><a href="#read"><i></i>Read the changes</a></li><li class="{{li2}}"><a href="#try"><i></i>Try it on your own copy</a></li><li class="{{li3}}"><a href="#say"><i></i>Say what you think</a></li><li class="{{li4}}"><a href="#merge"><i></i>Merge it</a></li></ol><p class="count small muted" role="status">{{count}}</p></div></nav>
+<article class="prose">
+<h1 class="page">Review a patch</h1>
+<p class="lead">Someone proposed a change to a repository you have. Read it, run it, and tell them yes or no. Your answer is signed with your key and travels with the repository.</p>
+<div class="switch" role="group" aria-label="Show the steps for"><button type="button" aria-pressed="{{inApp}}" onClick="{{wayApp}}">In the app</button><button type="button" aria-pressed="{{inCli}}" onClick="{{wayCli}}">Command line</button></div>
+<section id="find"><h2>Find the patch</h2><sc-if value="{{inApp}}" hint-placeholder-val="{{ true }}"><p>Open the repository and choose <strong>Patches</strong>. The list shows open patches first, with the author and how many people accepted each one. New patches also land in your <strong>Inbox</strong>.</p></sc-if><sc-if value="{{inCli}}" hint-placeholder-val="{{ false }}"><p>Run this inside your checkout. Every patch has a short id in the first column.</p><div class="cmd"><code>rad patch list</code></div></sc-if><div><button class="tick" type="button" aria-pressed="{{done0}}" onClick="{{mark0}}"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></b>Done</button></div></section>
+<section id="read"><h2>Read the changes</h2><p>Start with the description and any earlier review, then read the diff. A patch can have several revisions, and the newest one is shown.</p><sc-if value="{{inApp}}" hint-placeholder-val="{{ true }}"><figure><div class="win"><img class="big" src="./shots/crop-diff.webp" alt="A diff in the app: one line removed and three lines added in src/site.rs" width="767" height="300"><img class="little" src="./shots/crop-diff-phone.webp" alt="A diff in the app: one line removed and three lines added in src/site.rs" width="471" height="300"></div><figcaption>Removed lines are red and start with a minus. Added lines are green and start with a plus.</figcaption></figure></sc-if><sc-if value="{{inCli}}" hint-placeholder-val="{{ false }}"><div class="cmd"><code>rad patch show p1a2b3c --patch</code></div></sc-if><p>Notes that other people left on a line are shown on that line. You can read them here but not add one yet, because the Radicle tool has no command for it. Put your note in the review or in a comment.</p><div><button class="tick" type="button" aria-pressed="{{done1}}" onClick="{{mark1}}"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></b>Done</button></div></section>
+<section id="try"><h2>Try it on your own copy</h2><p>You already have the patch, so there is nothing to download. Checking it out makes a branch with the change on it, and your own work stays where it is.</p><sc-if value="{{inApp}}" hint-placeholder-val="{{ true }}"><p>Press <strong>Check out</strong> beside the patch, then open the <strong>Git</strong> page to see the branch.</p></sc-if><sc-if value="{{inCli}}" hint-placeholder-val="{{ false }}"><div class="cmd"><code>rad patch checkout p1a2b3c</code></div></sc-if><div><button class="tick" type="button" aria-pressed="{{done2}}" onClick="{{mark2}}"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></b>Done</button></div></section>
+<section id="say"><h2>Say what you think</h2><sc-if value="{{inApp}}" hint-placeholder-val="{{ true }}"><div class="two"><div style="display: grid; gap: 18px"><p>Write a short summary, then press <strong>Accept</strong> or <strong>Reject</strong>. The summary is optional, but a rejection without one leaves the author guessing.</p><p>You can change your mind. A new review on the same revision replaces your last one, and the author can answer with a new revision.</p><p>If the buttons are grey, the app is connected to a node that is not yours. Reading works anywhere, but signing needs your own identity.</p></div><figure><div class="win"><img src="./shots/crop-review.webp" alt="The side panel of a patch, with a review summary box, Accept, Reject and Check out" width="320" height="942"></div></figure></div></sc-if><sc-if value="{{inCli}}" hint-placeholder-val="{{ false }}"><div class="cmd"><code>rad patch review p1a2b3c --accept --message "Ship it once the wording matches."</code></div><p>Use <code>--reject</code> to say no.</p></sc-if><div><button class="tick" type="button" aria-pressed="{{done3}}" onClick="{{mark3}}"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></b>Done</button></div></section>
+<section id="merge"><h2>Merge it</h2><p>Only a delegate can move the main branch. If you are one, merge the patch branch into the main branch and push. Radicle sees that the patch is in and marks it merged for everyone.</p><sc-if value="{{inApp}}" hint-placeholder-val="{{ true }}"><p>On the <strong>Git</strong> page, open <strong>Branches</strong>, switch to the main branch, merge the patch branch, then press <strong>Push to Radicle</strong>.</p></sc-if><sc-if value="{{inCli}}" hint-placeholder-val="{{ false }}"><div class="cmd"><code>git switch main<br>git merge patch/p1a2b3c<br>git push rad main</code></div></sc-if><div><button class="tick" type="button" aria-pressed="{{done4}}" onClick="{{mark4}}"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></b>Done</button></div></section>
+</article></div>
+<section class="next"><div class="wrap"><h2>What next?</h2><div class="tasks">
+<a href="Article.dc.html"><strong>Update a patch after a review</strong><span>You are the author and someone asked for a change.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+<a href="Guide.dc.html"><strong>See how your review reaches the others</strong><span>An interactive picture of three peers.</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div style="display: grid; gap: 14px; align-content: start"><a class="logo" href="Main.dc.html"><img src="./icon.svg" alt="" width="34" height="34">Material Radicle</a>
+<p class="small muted" style="max-width: 38ch">An independent client for Radicle. It is not made by the Radicle team. MIT licence with additional terms.</p></div>
+<div class="cols">
+<div><h3>Use it</h3><ul><li><a href="Download.dc.html">Download</a></li><li><a href="Host.dc.html">Host it yourself</a></li><li><a href="Features.dc.html">Features</a></li></ul></div>
+<div><h3>Learn</h3><ul><li><a href="Guide.dc.html">How a patch travels</a></li><li><a href="Docs.dc.html">Documentation</a></li><li><a href="Canvas.dc.html">Design canvas</a></li></ul></div>
+<div><h3>Project</h3><ul><li><a href="https://github.com/Ding-Ding-Projects/material-radicle">Source on GitHub</a></li><li><a href="https://github.com/Ding-Ding-Projects/material-radicle/releases">Releases</a></li><li><a href="Settings.dc.html">Site settings</a></li></ul></div>
+</div></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4b45c6","options":["#4b45c6","#0b6a61","#b0460a","#1f5fae"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":390,"height":4476}}'>
+class Component extends DCLogic {
+state = { menu: false, reduced: false, q: '', rx: false, cs: false, way: 0, toc: false, done: [true, false, false, false, false] };
+componentDidMount() {
+this.quiet = matchMedia('(prefers-reduced-motion: reduce)');
+this.onQuiet = () => this.setState({ reduced: this.quiet.matches });
+this.quiet.addEventListener('change', this.onQuiet);
+this.onQuiet();
+
+}
+componentWillUnmount() { this.quiet.removeEventListener('change', this.onQuiet); }
+
+finder() {
+const q = this.state.q.trim();
+if (!q) return { test: () => true };
+if (!this.state.rx) { const words = q.toLowerCase().split(/\s+/); return { test: (t) => words.every((w) => t.toLowerCase().includes(w)) }; }
+try { const r = new RegExp(q, this.state.cs ? 'u' : 'iu'); return { test: (t) => r.test(t) }; }
+catch { return { bad: true, test: () => true }; }
+}
+renderVals() {
+const s = this.state, p = this.props;
+const moving = (p.motion ?? true) && !s.reduced;
+return {
+accent: p.accent ?? '#4b45c6',
+rootClass: 'mr' + ((p.dark ?? false) ? ' dark' : '') + (moving ? '' : ' still'),
+menuOpen: s.menu, menuShut: !s.menu, menuLabel: s.menu ? 'Close the menu' : 'Open the menu',
+toggleMenu: () => this.setState({ menu: !this.state.menu }),
+...(() => {
+const find = this.finder();
+const all = [{"t":"Find the patch","d":"In this guide","href":"#find"},{"t":"Read the changes","d":"In this guide","href":"#read"},{"t":"Try it on your own copy","d":"In this guide","href":"#try"},{"t":"Say what you think","d":"In this guide","href":"#say"},{"t":"Merge it","d":"In this guide","href":"#merge"},{"t":"Review a patch","d":"Work on a repository","href":"Article.dc.html","more":"Read the changes, try them, accept or reject."},{"t":"Open a patch from a branch","d":"Work on a repository","href":"Article.dc.html","more":"Commit on the Git page, then send the branch for review."},{"t":"Update a patch after a review","d":"Work on a repository","href":"Article.dc.html","more":"Push a new revision to the same patch."},{"t":"Answer, label or close an issue","d":"Work on a repository","href":"Article.dc.html","more":"Discussions live inside the repository and sync with it."},{"t":"Get a repository by its id","d":"Work on a repository","href":"Article.dc.html","more":"Clone it, check it out and start working."},{"t":"Create an identity","d":"Put your code on the network","href":"Article.dc.html","more":"A key on your machine. There is no account to register."},{"t":"Share an existing Git repository","d":"Put your code on the network","href":"Article.dc.html","more":"Turn a local folder into a Radicle repository."},{"t":"Choose what your node keeps","d":"Put your code on the network","href":"Article.dc.html","more":"Seed repositories, and pick whose changes to fetch."},{"t":"Fetch and announce changes","d":"Put your code on the network","href":"Article.dc.html","more":"Sync now instead of waiting for the network."},{"t":"Follow or block a person","d":"Put your code on the network","href":"Article.dc.html","more":"Decide whose work reaches your copy."},{"t":"Start the Docker host","d":"Run it","href":"Host.dc.html","more":"One command for a node, its service and the app."},{"t":"Boot the appliance","d":"Run it","href":"Download.dc.html","more":"A disk image for a virtual machine or a USB stick."},{"t":"Connect the Windows app to a node","d":"Run it","href":"Download.dc.html","more":"Radicle has no Windows node, so point the app at one."},{"t":"Keep a node private","d":"Run it","href":"Host.dc.html","more":"Leave the peer port closed."},{"t":"See what your node is doing","d":"Run it","href":"Article.dc.html","more":"Peers, sessions, routing, live events and logs."}].filter((r) => find.test(r.t + ' ' + r.d + ' ' + (r.more ?? '')));
+return { hits: s.q.trim() ? all.slice(0, 6) : [], showHits: !!s.q.trim() && !find.bad, q: s.q, rx: s.rx, cs: s.cs, hasQuery: !!s.q, findClass: 'find' + (s.rx ? ' rx' : ''),
+onQuery: (e) => this.setState({ q: e.target.value }), clearQuery: () => this.setState({ q: '' }), toggleRx: () => this.setState({ rx: !this.state.rx }), toggleCs: () => this.setState({ cs: !this.state.cs }),
+piece0: () => this.setState({ q: (this.state.q + "^").slice(0, 120) }),
+piece1: () => this.setState({ q: (this.state.q + "$").slice(0, 120) }),
+piece2: () => this.setState({ q: (this.state.q + ".*").slice(0, 120) }),
+piece3: () => this.setState({ q: (this.state.q + "|").slice(0, 120) }),
+piece4: () => this.setState({ q: (this.state.q + "\\b").slice(0, 120) }),
+piece5: () => this.setState({ q: (this.state.q + "\\w+").slice(0, 120) }),
+piece6: () => this.setState({ q: (this.state.q + "\\d+").slice(0, 120) }),
+piece7: () => this.setState({ q: (this.state.q + "[abc]").slice(0, 120) }),
+piece8: () => this.setState({ q: (this.state.q + "?").slice(0, 120) }),
+statusClass: 'status' + (find.bad ? ' bad' : ''),
+status: find.bad ? 'This pattern is not finished yet, so everything is shown.' : s.q.trim() ? ((n) => n === 0 ? 'Nothing matches. Try fewer words.' : n + (n === 1 ? ' result matches.' : ' results match.'))(all.length) : "Search every guide.", };
+})(),
+inApp: s.way === 0, inCli: s.way === 1, wayApp: () => this.setState({ way: 0 }), wayCli: () => this.setState({ way: 1 }),
+tocClass: s.toc ? '' : 'shut', tocOpen: s.toc, toggleToc: () => this.setState({ toc: !this.state.toc }),
+count: s.done.filter(Boolean).length + ' of 5 steps done. Kept on this device.',
+done0: s.done[0], li0: s.done[0] ? 'done' : '', mark0: () => this.setState({ done: this.state.done.map((d, j) => j === 0 ? !d : d) }),
+done1: s.done[1], li1: s.done[1] ? 'done' : '', mark1: () => this.setState({ done: this.state.done.map((d, j) => j === 1 ? !d : d) }),
+done2: s.done[2], li2: s.done[2] ? 'done' : '', mark2: () => this.setState({ done: this.state.done.map((d, j) => j === 2 ? !d : d) }),
+done3: s.done[3], li3: s.done[3] ? 'done' : '', mark3: () => this.setState({ done: this.state.done.map((d, j) => j === 3 ? !d : d) }),
+done4: s.done[4], li4: s.done[4] ? 'done' : '', mark4: () => this.setState({ done: this.state.done.map((d, j) => j === 4 ? !d : d) }),
+};
+}
+}
+</script>
+</body>
+</html>

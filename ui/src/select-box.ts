@@ -160,6 +160,13 @@ export class MrSelect extends HTMLElement {
       <ul role="listbox" id="${this.uidKey}-list" aria-label="${esc(this.naming || words('Options', '選項'))}" tabindex="-1"></ul></div>`;
     if (plain) pop.shadowRoot!.querySelector('.pop')!.setAttribute('style', 'border-radius:2px;box-shadow:none;animation:none');
     document.body.append(pop);
+    // In the top layer the list is placed against the window, also when the page or an ancestor is a
+    // size container, which would otherwise become the box that `position: fixed` counts from.
+    if (typeof pop.showPopover === 'function') {
+      pop.popover = 'manual';
+      pop.style.cssText = 'position:fixed;inset:0 auto auto 0;width:0;height:0;margin:0;padding:0;border:0;background:none;overflow:visible';
+      pop.showPopover();
+    }
     this.pop = pop;
     const input = pop.shadowRoot!.querySelector('input')!;
     const rx = pop.shadowRoot!.querySelector('.rx') as HTMLButtonElement;
