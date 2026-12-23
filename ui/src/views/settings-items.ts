@@ -1,6 +1,7 @@
 // Every setting, grouped by the task it helps with. The settings page, its search, per-setting reset
 // and the command palette all read this one list.
 import { html, nothing, TemplateResult } from 'lit';
+import { keyed } from 'lit/directives/keyed.js';
 import { settings, Settings, SHIPPED_NAME, defaults } from '../settings';
 import { t, tf } from '../i18n';
 import { btn, toggle, select, slider, textField, info } from '../c';
@@ -88,6 +89,8 @@ function range(id: string, section: SectionId, key: 'fontScale' | 'motionSpeed' 
 }
 
 let nameDraft: string | null = null;
+// Changes when the School switch must be rebuilt from the stored value.
+let schoolSwitch = 0;
 
 const voiceOptions = (match: RegExp): [string, string][] => [['', t('set.voice.auto')], ...voices().filter((v) => match.test(v.lang)).map((v) => [v.voiceURI, `${v.name} (${v.lang})`] as [string, string])];
 const ZONES = ['America/Toronto', 'device', 'UTC', 'America/Vancouver', 'America/New_York', 'Europe/London', 'Europe/Berlin', 'Asia/Hong_Kong', 'Asia/Tokyo', 'Asia/Kolkata', 'Australia/Sydney'];
@@ -171,15 +174,12 @@ export const ITEMS: SettingItem[] = [
     id: 'school', section: 'school', label: 'set.school', help: 'set.school.help',
     control: (s, update) => html`${textField(t('set.school.name'), s.schoolModeName, (v) => set({ schoolModeName: v }, 'school name'))}
       ${pinSupported()
-        ? toggle(s.schoolModeName, s.schoolMode, async (v) => {
+        ? keyed(schoolSwitch, toggle(s.schoolModeName, s.schoolMode, async (v) => {
           if (await askPin(v)) set({ schoolMode: v }, v ? 'school on' : 'school off');
-          else {
-            // Nothing changed, so put the switch back where it was.
-            const el = document.querySelector<HTMLElement & { selected?: boolean; checked?: boolean }>('#set-school md-switch, #set-school input');
-            if (el) { el.selected = !v; el.checked = !v; }
-          }
+          // Cancelled: the switch already flipped itself, so build a fresh one.
+          else schoolSwitch++;
           update();
-        }, t('set.school.help'), 'set-school')
+        }, t('set.school.help'), 'set-school'))
         : html`<p class="why">${t('set.school.insecure')}</p>`}`,
   },
   {

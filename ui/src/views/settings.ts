@@ -31,7 +31,7 @@ export function settingsView(params: string[], update: () => void) {
   const shown = SECTIONS.map((id) => ({ id, items: found.items.filter((i) => i.section === id) })).filter((g) => g.items.length);
   return html`${pageHeader(t('nav.settings'), t('settings.about'))}
     <div class="settings-search">${searchBox({ label: t('settings.search'), state: search, onChange: update })}</div>
-    <div class="settings-layout"><nav class="settings-nav" aria-label=${t('settings.sections')}>${SECTIONS.map((id) => html`<a href="#/settings/${id}">${sectionTitle(id)}</a>`)}</nav>
+    <div class="settings-layout"><nav class="settings-nav" aria-label=${t('settings.sections')}>${SECTIONS.map((id) => html`<a href="#/settings/${id}">${sectionTitle(id)}</a> `)}</nav>
     <div class="settings-body">${found.pending ? html`<p aria-busy="true">${t('regex.running')}</p>`
       : shown.length ? shown.map((g) => card(html`<h2 id="settings-${g.id}" class="md-typescale-title-large">${sectionTitle(g.id)}</h2>
         ${g.items.map((i) => html`<div class="setting-item" id="setting-${i.id}">${i.control(s, update)}

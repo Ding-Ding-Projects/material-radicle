@@ -86,3 +86,11 @@
   .demo-pill { padding: 2px 8px; white-space: nowrap; font-size: .7rem; }
   .toast-host { bottom: 88px; }
 }
+
+/* Long bilingual labels must wrap instead of widening the page. */
+.settings-card, .setting-item { grid-template-columns: minmax(0, 1fr); }
+.setting-item md-outlined-select, .setting-item md-slider { min-width: 0; max-width: 100%; }
+.row-control .text, .row-control .label, .row-control .help { min-width: 0; overflow-wrap: anywhere; }
+.row-control md-switch { flex: none; }
+.setting-reset md-text-button { max-width: 100%; }
+@media (max-width: 860px) { .settings-layout { grid-template-columns: minmax(0, 1fr); } }

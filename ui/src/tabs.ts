@@ -3,7 +3,7 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { t, tf } from './i18n';
-import { icon } from './c';
+import { icon, plain } from './c';
 import { contextMenu, toast, MenuItem } from './ui';
 import { PAGES } from './pages';
 import { drafts } from './drafts';
@@ -180,10 +180,10 @@ export function tabStrip(active: string, onNewTab: () => void): TemplateResult {
           @drop=${(e: DragEvent) => { e.preventDefault(); if (dragged) apply(moveTo(state(), dragged, k)); dragged = ''; }}
           @dragend=${() => { dragged = ''; }}>
           <a role="tab" aria-selected=${String(k === active)} tabindex=${k === reachable ? '0' : '-1'} draggable="false" href=${tabHref(k)} @keydown=${(e: KeyboardEvent) => onTabKey(e, k)}>${pinned ? html`<span class="pin-mark" title=${t('tabs.pinnedMark')} aria-label=${t('tabs.pinnedMark')}>📌</span>` : nothing}${tabTitle(k)}</a>
-          ${pinned ? nothing : html`<button class="tab-close" tabindex="-1" aria-label="${t('tabs.close')}: ${tabTitle(k)}" @click=${() => closeTab(k)}>${icon('close')}</button>`}</div>`;
+          ${pinned ? nothing : html`<button class="tab-close" tabindex="-1" aria-label="${t('tabs.close')}: ${tabTitle(k)}" @click=${() => closeTab(k)}>${plain() ? '×' : icon('close')}</button>`}</div>`;
       })}
     </div>
-    <button class="tab-new" title=${t('tabs.actions')} aria-label=${t('tabs.actions')} aria-haspopup="menu" @click=${menu}>${icon('more_vert')}</button>
-    <button class="tab-new" title=${t('tabs.new')} aria-label=${t('tabs.new')} aria-haspopup="dialog" @click=${onNewTab}>${icon('add')}</button>
+    <button class="tab-new" title=${t('tabs.actions')} aria-label=${t('tabs.actions')} aria-haspopup="menu" @click=${menu}>${plain() ? t('tabs.actions') : icon('more_vert')}</button>
+    <button class="tab-new" title=${t('tabs.new')} aria-label=${t('tabs.new')} aria-haspopup="dialog" @click=${onNewTab}>${plain() ? t('tabs.new') : icon('add')}</button>
   </div>`;
 }

@@ -91,7 +91,7 @@ export async function copy(text: string, what = 'Text'): Promise<void> {
     sound('success');
     toast(`${what} copied`);
   } catch {
-    toast(`Could not copy. Select and copy by hand: ${text}`, { tone: 'error', timeout: 10000 });
+    toast(`${t('copy.failed')} ${text}`, { tone: 'error', timeout: 10000 });
   }
 }
 
