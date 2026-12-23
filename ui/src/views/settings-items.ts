@@ -48,7 +48,8 @@ export function resetItem(item: SettingItem): void {
   const s = settings.get();
   const patch: Record<string, any> = {};
   for (const k of item.keys ?? []) {
-    if (k.startsWith('adhd.')) patch.adhd = { ...(patch.adhd ?? s.adhd), [k.slice(5)]: false };
+    if (k.startsWith('workspace.')) patch.workspace = { ...(patch.workspace ?? s.workspace), [k.slice(10)]: (defaults.workspace as any)[k.slice(10)] };
+    else if (k.startsWith('adhd.')) patch.adhd = { ...(patch.adhd ?? s.adhd), [k.slice(5)]: false };
     else patch[k] = (defaults as any)[k];
   }
   set(patch as Partial<Settings>, `reset ${item.id}`);
@@ -127,6 +128,10 @@ export const ITEMS: SettingItem[] = [
     id: 'colour', section: 'appearance', label: 'set.colour', help: 'set.colour.help', keys: ['seedColor'],
     control: (s) => html`<label class="row-control"><span class="text"><span class="label">${t('set.colour')}</span><span class="help">${t('set.colour.help')} ${s.seedColor}</span></span><input type="color" .value=${s.seedColor} @change=${(e: Event) => set({ seedColor: (e.target as HTMLInputElement).value }, 'seed colour')}></label>
       <div class="swatches" role="group" aria-label=${t('set.colour')}>${SEEDS.map((c) => html`<button class="swatch" style="background:${c}" aria-label="${t('set.colour')} ${c}" aria-pressed=${String(c === s.seedColor)} @click=${() => set({ seedColor: c }, 'seed colour')}></button>`)}</div>`,
+  },
+  {
+    id: 'layoutStart', section: 'appearance', label: 'set.layoutStart', help: 'set.layoutStart.help', keys: ['workspace.start'],
+    control: (s) => select(t('set.layoutStart'), s.workspace.start, [['restore', t('layouts.startRestore')], ['default', t('layouts.startDefault')]], (v) => set({ workspace: { ...settings.get().workspace, start: v === 'default' ? 'default' : 'restore' } }, 'layout at start')),
   },
   choice('density', 'appearance', 'density', () => [['comfortable', t('set.density.comfortable')], ['compact', t('set.density.compact')]]),
   range('textSize', 'appearance', 'fontScale', 0.8, 1.6, 0.1),

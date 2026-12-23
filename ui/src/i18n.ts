@@ -4,6 +4,7 @@ import { settings } from './settings';
 import { applyVocabulary } from './vocab';
 import { SHELL } from './i18n-shell';
 import { SETTINGS_COPY } from './i18n-settings';
+import { WORKSPACE_COPY } from './i18n-workspace';
 
 type Variants = string | string[];
 interface Entry { en: Variants; yue: Variants }
@@ -86,7 +87,7 @@ const S: Record<string, Entry> = {
   'update.soon': { en: 'Update coming soon', yue: '更新即將推出' },
 };
 
-for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY })) S[key] = { en, yue };
+for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...WORKSPACE_COPY })) S[key] = { en, yue };
 
 export function level(lang: 'en' | 'yue'): number {
   const s = settings.effective();

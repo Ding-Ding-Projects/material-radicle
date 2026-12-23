@@ -1,0 +1,42 @@
+/* The docked workspace. The window itself never scrolls; each panel scrolls on its own. */
+.app { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.rail { position: static; height: auto; min-height: 0; overflow-y: auto; }
+.main { min-height: 0; }
+main.dock-main { flex: 1; min-height: 0; padding: 0; position: relative; animation: none; }
+.dock-host { position: absolute; inset: 0; }
+.dock-bar { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; padding: 2px 8px; background: var(--md-sys-color-surface-container); }
+.dock-bar .tab-new { margin: 0; min-width: 40px; min-height: 40px; width: auto; }
+.dock-page { height: 100%; overflow: auto; outline: none; }
+.dock-page > div { padding: 24px clamp(16px, 3vw, 40px) 64px; animation: page-in calc(.45s * var(--motion-scale, 1)) var(--ease) both; }
+.dock-page .settings-nav { top: 0; }
+
+.mr-dock {
+  --dv-group-view-background-color: var(--md-sys-color-surface);
+  --dv-tabs-and-actions-container-background-color: var(--md-sys-color-surface-container);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--md-sys-color-surface);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--md-sys-color-surface-container);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--md-sys-color-surface-container-low);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--md-sys-color-surface-container);
+  --dv-activegroup-visiblepanel-tab-color: var(--md-sys-color-primary);
+  --dv-activegroup-hiddenpanel-tab-color: var(--md-sys-color-on-surface-variant);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--md-sys-color-on-surface);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--md-sys-color-on-surface-variant);
+  --dv-tab-divider-color: var(--md-sys-color-outline-variant);
+  --dv-separator-border: var(--md-sys-color-outline-variant);
+  --dv-paneview-active-outline-color: var(--md-sys-color-primary);
+  --dv-drag-over-background-color: color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent);
+  --dv-drag-over-border-color: var(--md-sys-color-primary);
+  --dv-tabs-and-actions-container-height: 48px;
+  --dv-tabs-and-actions-container-font-size: .875rem;
+  --dv-floating-box-shadow: 0 14px 40px rgba(0, 0, 0, .32);
+}
+.mr-tab { display: flex; align-items: center; gap: 6px; height: 100%; white-space: nowrap; font-weight: 550; }
+.mr-tab .tab-close { display: none; align-items: center; gap: 3px; width: auto; height: 32px; margin: 0; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: .75rem; cursor: pointer; opacity: 1; }
+.dv-active-tab .mr-tab .tab-close, .dv-tab:hover .mr-tab .tab-close, .dv-tab:focus-within .mr-tab .tab-close { display: inline-flex; }
+.mr-tab .tab-close md-icon { font-size: 16px; }
+.one-thing .dv-inactive-tab { display: none; }
+.layout-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.layout-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; padding: 8px 12px; }
+.layout-list li > span { flex: 1 1 160px; display: grid; }
+:root[data-motion="reduced"] .mr-dock * { transition: none !important; animation: none !important; }
+@media (max-width: 700px) { .dock-page > div { padding: 16px 16px 48px; } .rail { position: static; } }

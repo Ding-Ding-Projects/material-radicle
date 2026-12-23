@@ -1,4 +1,5 @@
 // Persisted, versioned settings. Every value here is a user choice; nothing is sent anywhere.
+import { WorkspacePrefs, workspaceDefaults, sanitizeWorkspace } from './workspace-prefs';
 
 export type LanguageMode = 'en' | 'yue' | 'both';
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -43,6 +44,7 @@ export interface Settings {
   schedules: ScheduleRule[];
   favourites: string[];
   locks: string[];
+  workspace: WorkspacePrefs;
 }
 
 export interface ScheduleRule {
@@ -97,6 +99,7 @@ export const defaults: Settings = {
   schedules: [],
   favourites: [],
   locks: [],
+  workspace: workspaceDefaults,
 };
 
 type Listener = (s: Settings, changed: (keyof Settings)[]) => void;
@@ -159,6 +162,7 @@ export function sanitize(raw: unknown): Settings {
     schedules: Array.isArray(r.schedules) ? r.schedules.filter(validRule).slice(0, 50) : [],
     favourites: strList(r.favourites),
     locks: strList(r.locks),
+    workspace: sanitizeWorkspace(r.workspace),
   };
 }
 

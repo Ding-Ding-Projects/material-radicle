@@ -10,7 +10,8 @@ import { isDemo } from './api';
 import { bridgeAvailable, onAvailability } from './bridge';
 import { contextMenu, copy, toast, sound, formatTime } from './ui';
 import { PAGES, BOTTOM_BAR, Page } from './pages';
-import { tabKey, tabStrip, tabMenu, ensureTab, closeTab, reopenTab, openEveryTab } from './tabs';
+import { tabKey, ensureTab, closeTab, reopenTab, openEveryTab } from './tabs';
+import { syncDock, dockMenu, openLayouts, openTabSearch, resetLayout, scrollTop } from './dock';
 import { openCatalog } from './catalog';
 import { openPalette } from './palette';
 import { drafts } from './drafts';
@@ -102,6 +103,13 @@ function titleBar(): TemplateResult {
   </header>`;
 }
 
+/** The workspace actions above the docked tabs. */
+function dockBar(): TemplateResult {
+  const menu = (e: Event) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); contextMenu(r.left, r.bottom, dockMenu(tabKey(current))); };
+  const tool = (label: string, name: string, run: (e: Event) => void, popup: 'dialog' | 'menu' | 'false' = 'dialog') => html`<button class="tab-new" title=${label} aria-label=${label} aria-haspopup=${popup} @click=${run}>${plain() ? label : icon(name)}</button>`;
+  return html`<div class="dock-bar">${tool(t('dock.find'), 'manage_search', openTabSearch)}${tool(t('dock.layouts'), 'dashboard', openLayouts)}${tool(t('dock.reset'), 'restart_alt', resetLayout, 'false')}${tool(t('tabs.actions'), 'more_vert', menu, 'menu')}${tool(t('tabs.new'), 'add', openCatalog)}</div>`;
+}
+
 export function draw(): void {
   const s = settings.effective();
   const narrow = !!narrowQuery?.matches;
@@ -112,14 +120,15 @@ export function draw(): void {
     <div class="body">
       ${narrow ? nothing : rail()}
       <div class="main">
-        ${tabStrip(tabKey(current), openCatalog)}
+        ${dockBar()}
         ${isDemo() ? html`<div class="demo-banner" role="note">${t('demo.banner')}</div>` : nothing}
-        <main id="content" tabindex="-1">${content(current)}</main>
+        <main id="content" class="dock-main" tabindex="-1"><div class="dock-host"></div></main>
       </div>
       ${narrow ? bottomBar() : nothing}
     </div>
   </div>`, root);
   drawBusyOnly();
+  syncDock(root.querySelector('.dock-host') as HTMLElement, content, narrow);
   queueMicrotask(() => drafts.sync(root));
 }
 
@@ -145,7 +154,7 @@ export function startShell(el: HTMLElement): void {
     draw();
     if (left !== current.raw && drafts.has(`${left}::`)) toast(t('draft.kept'));
     document.getElementById('content')?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    scrollTop();
   });
   addEventListener('vocabulary-changed', () => draw());
   addEventListener('keydown', (e) => {
@@ -158,11 +167,11 @@ export function startShell(el: HTMLElement): void {
     const target = e.target as HTMLElement;
     if (target.closest('input, textarea, md-outlined-text-field')) return;
     e.preventDefault();
-    const tab = target.closest<HTMLElement>('.tab[data-key]');
+    const tab = target.closest<HTMLElement>('.dv-tab')?.querySelector<HTMLElement>('.mr-tab[data-key]') ?? target.closest<HTMLElement>('.mr-tab[data-key]');
     const box = target.getBoundingClientRect();
     // The keyboard menu key reports no pointer position, so open beside the focused element.
     const [x, y] = e.clientX || e.clientY ? [e.clientX, e.clientY] : [box.left, box.bottom];
-    if (tab) { contextMenu(x, y, tabMenu(tab.dataset.key!)); return; }
+    if (tab) { contextMenu(x, y, dockMenu(tab.dataset.key!)); return; }
     const link = target.closest('a') as HTMLAnchorElement | null;
     const sel = getSelection()?.toString();
     contextMenu(x, y, [

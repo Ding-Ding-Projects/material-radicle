@@ -1,10 +1,10 @@
-// Browser-style tabs: which are open, pinned and recently closed, and the strip that shows them.
+// Browser-style tabs: which are open, pinned and recently closed. dock.ts shows them.
 // The state functions are pure so they can be tested; pinned tabs always sit first.
 import { html, nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { t, tf } from './i18n';
 import { icon, plain } from './c';
-import { contextMenu, toast, MenuItem } from './ui';
+import { toast, MenuItem } from './ui';
 import { PAGES } from './pages';
 import { drafts } from './drafts';
 
@@ -100,6 +100,7 @@ function leaveIfClosed(before: string[]): void {
 export function closeTab(key: string): void {
   const s = state();
   if (s.pinnedTabs.includes(key)) { toast(t('tabs.pinned.keep')); return; }
+  if (settings.get().workspace.locked.includes(key)) { toast(t('dock.locked')); return; }
   apply(closeKeys(s, [key]));
   leaveIfClosed(s.openTabs);
   toast(drafts.has(key) ? t('draft.kept') : tf('tabs.closed', { name: tabTitle(key) }), { action: t('tabs.reopen'), onAction: reopenTab });
@@ -125,65 +126,19 @@ export function openEveryTab(): void {
   apply(normalise({ ...s, openTabs: [...s.openTabs, ...PAGES.map((p) => p.id)], closedTabs: [] }));
 }
 
-export function tabMenu(key: string): MenuItem[] {
+export function tabMenu(key: string, beside?: (d: -1 | 1) => string | undefined): MenuItem[] {
   const s = state();
   const pinned = s.pinnedTabs.includes(key);
   const at = s.openTabs.indexOf(key);
-  const cannotMove = (d: -1 | 1) => (moveBy(s, key, d) === s ? t('tabs.edge') : undefined);
+  const moved = (from: TabState, d: -1 | 1) => (!beside ? moveBy(from, key, d) : beside(d) ? moveTo(from, key, beside(d)!) : from);
+  const cannotMove = (d: -1 | 1) => (moved(s, d) === s ? t('tabs.edge') : undefined);
   return [
     { label: pinned ? t('tabs.unpin') : t('tabs.pin'), run: () => pinTab(key) },
-    { label: t('tabs.moveLeft'), shortcut: 'Alt+Shift+Left', run: () => apply(moveBy(state(), key, -1)), disabled: cannotMove(-1) },
-    { label: t('tabs.moveRight'), shortcut: 'Alt+Shift+Right', run: () => apply(moveBy(state(), key, 1)), disabled: cannotMove(1) },
+    { label: t('tabs.moveLeft'), shortcut: 'Alt+Shift+Left', run: () => apply(moved(state(), -1)), disabled: cannotMove(-1) },
+    { label: t('tabs.moveRight'), shortcut: 'Alt+Shift+Right', run: () => apply(moved(state(), 1)), disabled: cannotMove(1) },
     { label: t('tabs.close'), shortcut: 'Ctrl+W', run: () => closeTab(key), disabled: pinned ? t('tabs.pinned.keep') : at < 0 ? t('tabs.edge') : undefined },
     { label: t('tabs.closeOthers'), run: () => closeOtherTabs(key), disabled: closeOthers(s, key).openTabs.length === s.openTabs.length ? t('tabs.noOthers') : undefined },
     { label: t('tabs.reopen'), shortcut: 'Alt+Shift+T', run: reopenTab, disabled: s.closedTabs.length ? undefined : t('tabs.nothingClosed') },
     { label: t('action.openEveryTab'), run: openEveryTab },
   ];
-}
-
-let dragged = '';
-
-function onTabKey(e: KeyboardEvent, key: string): void {
-  const link = e.currentTarget as HTMLElement;
-  const strip = link.closest('[role="tablist"]')!;
-  const focusKey = (k: string) => queueMicrotask(() => strip.querySelector<HTMLElement>(`[data-key="${CSS.escape(k)}"] a`)?.focus());
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-    e.preventDefault();
-    const delta = e.key === 'ArrowLeft' ? -1 : 1;
-    if (e.altKey && e.shiftKey) { apply(moveBy(state(), key, delta)); focusKey(key); return; }
-    const links = [...strip.querySelectorAll<HTMLElement>('a[role="tab"]')];
-    links[(links.indexOf(link) + delta + links.length) % links.length]?.focus();
-  } else if (e.key === 'Delete') {
-    e.preventDefault();
-    const open = settings.get().openTabs;
-    const neighbour = open[open.indexOf(key) - 1] ?? open[open.indexOf(key) + 1];
-    closeTab(key);
-    if (neighbour) focusKey(neighbour);
-  }
-}
-
-export function tabStrip(active: string, onNewTab: () => void): TemplateResult {
-  const s = settings.get();
-  const tabs = s.adhd.oneThing ? s.openTabs.filter((k) => k === active) : s.openTabs;
-  const reachable = tabs.includes(active) ? active : tabs[0];
-  const menu = (e: Event) => {
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    contextMenu(r.left, r.bottom, tabMenu(active));
-  };
-  return html`<div class="tab-bar">
-    <div class="tab-strip" role="tablist" aria-label=${t('tabs.label')}>
-      ${tabs.map((k) => {
-        const pinned = s.pinnedTabs.includes(k);
-        return html`<div class="tab ${k === active ? 'active' : ''} ${pinned ? 'pinned' : ''}" role="presentation" data-key=${k} draggable="true"
-          @dragstart=${(e: DragEvent) => { dragged = k; e.dataTransfer?.setData('text/plain', tabHref(k)); }}
-          @dragover=${(e: DragEvent) => { if (dragged) e.preventDefault(); }}
-          @drop=${(e: DragEvent) => { e.preventDefault(); if (dragged) apply(moveTo(state(), dragged, k)); dragged = ''; }}
-          @dragend=${() => { dragged = ''; }}>
-          <a role="tab" aria-selected=${String(k === active)} tabindex=${k === reachable ? '0' : '-1'} draggable="false" href=${tabHref(k)} @keydown=${(e: KeyboardEvent) => onTabKey(e, k)}>${pinned ? html`<span class="pin-mark" title=${t('tabs.pinnedMark')} aria-label=${t('tabs.pinnedMark')}>📌</span>` : nothing}${tabTitle(k)}</a>
-          ${pinned ? nothing : html`<button class="tab-close" tabindex="-1" aria-label="${t('tabs.close')}: ${tabTitle(k)}" @click=${() => closeTab(k)}>${plain() ? '×' : icon('close')}</button>`}</div>`;
-      })}
-    </div>
-    <button class="tab-new" title=${t('tabs.actions')} aria-label=${t('tabs.actions')} aria-haspopup="menu" @click=${menu}>${plain() ? t('tabs.actions') : icon('more_vert')}</button>
-    <button class="tab-new" title=${t('tabs.new')} aria-label=${t('tabs.new')} aria-haspopup="dialog" @click=${onNewTab}>${plain() ? t('tabs.new') : icon('add')}</button>
-  </div>`;
 }

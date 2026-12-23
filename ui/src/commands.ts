@@ -9,6 +9,7 @@ import { notifications } from './notifications';
 import { exportSettings } from './settings-io';
 import { download } from './exports';
 import { refresh } from './load';
+import { resetLayout, openTabSearch, openLayouts } from './dock';
 import { resetBridgeCache } from './bridge';
 import type { RepoSummary } from './api';
 
@@ -40,6 +41,9 @@ export function buildCommands(repos: RepoSummary[] = [], extra: { newTab?: () =>
     action('close-others', 'tabs.closeOthers', () => closeOtherTabs(here())),
     action('reopen-tab', 'tabs.reopen', reopenTab),
     action('pin-tab', 'command.pin', () => pinTab(here())),
+    action('layout-reset', 'command.layout.reset', resetLayout),
+    action('layout-find', 'command.layout.find', openTabSearch),
+    action('layout-save', 'command.layout.save', openLayouts),
     action('mark-read', 'notices.markAll', () => notifications.markAllRead()),
     action('export-settings', 'set.export', () => download('material-radicle-settings.json', exportSettings(), 'application/json')),
     action('import-settings', 'set.import', go('#/settings/data/backup')),
