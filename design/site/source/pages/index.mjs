@@ -1,6 +1,9 @@
 import { article } from './article.mjs';
 import { docs } from './docs.mjs';
+import { download } from './download.mjs';
+import { featuresPage } from './features.mjs';
 import { guide } from './guide.mjs';
+import { host } from './host.mjs';
 import { home } from './home.mjs';
 // file: [page of the canvas, name, width, height, content, sticky note, options]
 export const BOARDS = {
@@ -11,5 +14,8 @@ export const BOARDS = {
   'Article.dc.html': ['learn', 'Article', 1440, 3000, article, 'A guide with contents as a wire of steps. Try: In the app or Command line, and Done, which fills the stop in the contents. Not built: saved progress.'],
   'ArticlePhone.dc.html': ['learn', 'Article, phone', 390, 5000, article, 'The same article at 390. Contents fold into one row.'],
   'Guide.dc.html': ['learn', 'How a patch travels', 1440, 1900, guide, 'Interactive guide. Try: step through it, then switch to Alice goes offline and step again. The story changes, because the other copies are enough.'],
+  'Features.dc.html': ['use', 'Features', 1440, 3000, featuresPage, 'Every feature with its real state. Try: search a rad command, In part, an area, or Regex. The marks above follow the filter. Text and numbers come from docs/FEATURES.md.'],
+  'Download.dc.html': ['use', 'Download', 1440, 2400, download, 'Pick what you have, get one answer. Try all four. The deploy app is named as not released. Not built: reading releases live.'],
+  'Host.dc.html': ['use', 'Host it yourself', 1440, 3000, host, 'The command writes itself. Try: the name, My network (it warns: no sign-in), and No for peers. The default keeps the app on one computer.'],
 };
 export const PAGES = [['home', 'Home'], ['learn', 'Docs and guide'], ['use', 'Features, download and hosting'], ['site', 'Canvas and settings']];
