@@ -208,13 +208,13 @@ api.onEvent((event) => {
     ended(event);
   } else {
     if (event.type === 'failure') state.moment = { ...event, action: true };
-    else if (event.action === 'logs') state.logs = { instanceId: event.instanceId, text: event.result.text };
+    else if (event.result?.text) state.logs = { instanceId: event.instanceId, text: event.result.text, title: event.action };
     else if (event.action === 'duplicate' && event.result.values) {
       const item = state.instances.find((i) => i.id === event.instanceId);
       if (item) startWizard(item.target, event.result.values).then(() => go(`wizard/${item.target}`));
     } else if (event.type === 'result') toast(tx(event.result.detail) || tr('done'));
     else toast(tr('cancelledTitle'));
-    if (event.action !== 'logs') loadInstances();
+    if (event.action !== 'logs' && event.action !== 'workflow') loadInstances();
   }
   draw();
 });
@@ -241,6 +241,8 @@ function closeMoment() {
 }
 
 /* ---------- views ---------- */
+// Prices are linked to the provider's pages rather than invented.
+const linked = (text) => text.split(/(https:\/\/\S*[^\s).,。）])/).map((part, i) => (i % 2 ? html`<a href=${part} @click=${(e) => { e.preventDefault(); open(part); }}>${part}</a>` : part));
 const icon = (name) => html`<md-icon aria-hidden="true">${name}</md-icon>`;
 
 function provenance() {
@@ -328,7 +330,7 @@ function wizard() {
       </form>` : nothing}
     ${w.stage === 'review' ? html`
       ${w.plan.warnings.length ? html`<section class="card warning"><h2>${tr('warnings')}</h2><ul>${w.plan.warnings.map((x) => html`<li>${tx(x)}</li>`)}</ul></section>` : nothing}
-      <section class="card"><h2>${tr('willCreate')}</h2><dl>${w.plan.creates.map((c) => html`<dt>${tx(c.kind)}</dt><dd>${tx(c.name)}${c.cost ? html` (${tx(c.cost)})` : nothing}</dd>`)}</dl></section>
+      <section class="card"><h2>${tr('willCreate')}</h2><dl>${w.plan.creates.map((c) => html`<dt>${tx(c.kind)}</dt><dd>${tx(c.name)}${c.cost ? html` (${linked(tx(c.cost))})` : nothing}</dd>`)}</dl></section>
       <section class="card"><h2>${tr('steps')}</h2>${stepList(w.plan.steps)}</section>
       <div class="row"><md-outlined-button @click=${() => { w.stage = 'options'; draw(); }}>${tr('back')}</md-outlined-button><md-filled-button @click=${deploy}>${tr('deploy')}</md-filled-button></div>` : nothing}
     ${w.stage === 'progress' || w.stage === 'result' ? html`
@@ -376,7 +378,7 @@ function instances() {
           ${button('start')}${button('stop')}${button('restart')}
           ${item.url ? html`<md-filled-tonal-button aria-label="${tr('open')}: ${item.name}" @click=${() => open(item.url)}>${tr('open')}</md-filled-tonal-button>
             <md-outlined-button aria-label="${tr('copyLink')}: ${item.name}" @click=${() => copy(item.url)}>${tr('copyLink')}</md-outlined-button>` : nothing}
-          ${button('logs')}${button('update')}${button('duplicate')}
+          ${button('terminal')}${button('logs')}${button('workflow')}${button('update')}${button('duplicate')}
           ${can('remove') ? html`<md-text-button ?disabled=${busy(item.id)} aria-label="${tr('remove')}: ${item.name}" @click=${() => safely(async () => { state.removal = { item, preview: await api.removal(item.id), deleteData: false }; draw(); document.querySelector('#remove-no')?.focus(); })}>${tr('remove')}</md-text-button>` : nothing}
           <md-text-button aria-label="${tr('refresh')}: ${item.name}" @click=${() => checkHealth(item.id)}>${tr('refresh')}</md-text-button>
         </div>
@@ -457,8 +459,8 @@ function overlays() {
       <div><md-icon class="big" aria-hidden="true">heart_broken</md-icon><h1 id="moment-title">${tr('failedTitle')}</h1>
         ${failureFacts(m.failure)}${leftFacts(m.left)}
         <md-filled-button @click=${closeMoment}>${tr('dismiss')}</md-filled-button></div></div>` : nothing}
-    ${state.logs ? html`<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-label=${tr('logs')}>
-      <h2>${tr('logs')}</h2><pre tabindex="0">${state.logs.text}</pre>
+    ${state.logs ? html`<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-label=${tr(state.logs.title ?? 'logs')}>
+      <h2>${tr(state.logs.title ?? 'logs')}</h2><pre tabindex="0">${state.logs.text}</pre>
       <div class="row"><md-outlined-button @click=${() => copy(state.logs.text)}>${tr('copy')}</md-outlined-button><md-filled-button @click=${() => { state.logs = null; draw(); }}>${tr('close')}</md-filled-button></div></div></div>` : nothing}
     ${r ? html`<div class="scrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="remove-title">
       <h2 id="remove-title">${tr('removeTitle')}</h2>

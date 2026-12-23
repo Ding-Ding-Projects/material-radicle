@@ -139,4 +139,6 @@ export const STRINGS = {
   verify: ['Check the included source', '檢查附帶原始碼'],
   verified: ['The checksum matches.', '校驗碼吻合。'],
   skip: ['Skip to content', '跳到內容'],
+  terminal: ['Open terminal', '開終端機'],
+  workflow: ['GitHub workflow', 'GitHub 工作流程'],
 };

@@ -117,3 +117,8 @@ md-filled-button::after { content: ''; position: absolute; inset: 0; background:
 .program input { accent-color: var(--md-sys-color-primary); width: 18px; height: 18px; margin: 2px 0 0; flex: none; }
 .space { margin: 0 0 16px; max-width: 560px; }
 .space.short { color: var(--md-sys-color-error); font-weight: 600; }
+.aws-new { margin: 0 0 16px; max-width: 560px; }
+.aws-new summary { cursor: pointer; font-weight: 500; padding: 6px 0; }
+.aws-new .pick { flex-wrap: wrap; margin: 8px 0; }
+.aws-actions, .aws-block { margin: 0 0 16px; max-width: 560px; }
+.aws-identity, #panel .card { max-width: 560px; }
