@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { diffLines, lanes, parseBranches, parseDiff, parseLog, parseRemotes, parseShow, parseStatus, parseWorktrees, splitRows } from '../src/views/git/parse';
+import { diffLines, keepBoth, lanes, parseBranches, parseDiff, parseLog, parseRemotes, parseShow, parseStatus, parseWorktrees, splitRows } from '../src/views/git/parse';
 import { suggestMessage } from '../src/views/git/changes';
 import { matches } from '../src/views/git/log';
 
@@ -41,6 +41,11 @@ describe('git page readers', () => {
     expect(br[0]).toMatchObject({ ahead: 2, behind: 1, current: true, remote: false });
     expect(parseRemotes('rad\trad://a (fetch)\nrad\trad://b (push)\n')).toEqual([{ name: 'rad', fetch: 'rad://a', push: 'rad://b' }]);
     expect(parseWorktrees('worktree /w/one\nHEAD abc\nbranch refs/heads/main\n\n')[0]).toMatchObject({ name: 'one', branch: 'main' });
+  });
+  it('keeps both sides of each conflict, without the base text', () => {
+    expect(keepBoth('a\n<<<<<<< HEAD\nx\n||||||| base\nold\n=======\ny\n>>>>>>> other\nz')).toBe('a\nx\ny\nz');
+    expect(keepBoth('<<<<<<< HEAD\nx\n=======\ny\n')).toBeNull();
+    expect(keepBoth('Title\n=======\n')).toBeNull();
   });
   it('suggests a message and searches commits', () => {
     expect(suggestMessage([{ path: 'src/a.rs', index: 'A' }])).toBe('Add a.rs');

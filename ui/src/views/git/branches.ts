@@ -2,7 +2,8 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { btn, icon, select, textField } from '../../c';
 import { card } from '../parts';
-import { confirm, superConfirm, toast } from '../../ui';
+import { confirm, record, superConfirm, toast } from '../../ui';
+import { refresh } from '../../load';
 import { Branch, parseBranches, parseRemotes, Remote } from './parse';
 import { act, ask, read, send } from './ops';
 import { stateBanner, withState } from './conflicts';
@@ -26,7 +27,7 @@ export function branches(dir: string, update: () => void): TemplateResult {
 async function remove(dir: string, name: string) {
   if (!(await confirm(`Delete branch ${name}?`, 'Its commits stay if another branch has them.', 'Delete'))) return;
   const r = await send({ op: 'git-branch-delete', dir, name });
-  if (r.ok) { toast(`Branch ${name} deleted`); await act({ op: 'git-remotes', dir }, 'Branches reloaded'); return; }
+  if (r.ok) { toast(`Branch ${name} deleted`); record('git', 'git-branch-delete'); refresh('git:'); return; }
   if (!/not fully merged/i.test(r.error ?? '')) { toast(`Git said: ${r.error}`, { tone: 'error', timeout: 12000 }); return; }
   if (await superConfirm('commits that only this branch has, in branch', name, 'Delete')) await act({ op: 'git-branch-delete', dir, name, force: true }, `Branch ${name} deleted`);
 }

@@ -21,6 +21,8 @@ export async function act(o: Op, done: string): Promise<boolean> {
 /** Loads the answer of a reading action, with its own failure panel carrying git's words. */
 export function read<T>(key: string, o: Op, parse: (out: string) => T, view: (v: T) => TemplateResult): TemplateResult {
   return load(`git:${key}`, async () => {
+    // Starting a job redraws the app, so wait until the drawing that asked for this has finished.
+    await Promise.resolve();
     const r = await send(o);
     if (!r.ok) return { error: r.error ?? r.output ?? 'No answer.' };
     try { return { value: parse(r.output) }; } catch { return { error: 'The answer could not be read.' }; }
