@@ -8,32 +8,32 @@ Run `node scripts/features.mjs` for the counts.
 | --- | --- | --- | --- | --- |
 | `rad-auth` | Identity | partial | done | Create or unlock an identity (rad auth) |
 | `rad-self` | Identity | partial | done | Show your DID, node id, alias and key (rad self) |
-| `rad-config` | Identity | partial | missing | View and edit Radicle config, alias included (rad config) |
-| `rad-id` | Identity | partial | missing | Identity documents: delegates, threshold, visibility, propose and accept changes (rad id) |
+| `rad-config` | Identity | partial | done | View and edit Radicle config, alias included (rad config) |
+| `rad-id` | Identity | partial | done | Identity documents: delegates, threshold, visibility, propose and accept changes (rad id) |
 | `rad-follow` | Identity | partial | done | Follow and unfollow people (rad follow, rad unfollow) |
-| `rad-block` | Identity | partial | missing | Block a person or repository (rad block) |
+| `rad-block` | Identity | partial | done | Block a person or repository (rad block) |
 | `rad-init` | Repositories | partial | done | Share a local Git repository on the network (rad init) |
 | `rad-clone` | Repositories | partial | done | Clone an repository by id, copy the clone command (rad clone) |
-| `rad-checkout` | Repositories | partial | missing | Check out a working copy of a seeded repository (rad checkout) |
-| `rad-fork` | Repositories | partial | missing | Fork an repository into your namespace (rad fork) |
+| `rad-checkout` | Repositories | partial | done | Check out a working copy of a seeded repository (rad checkout) |
+| `rad-fork` | Repositories | partial | done | Fork an repository into your namespace (rad fork) |
 | `rad-ls` | Repositories | done | done | List local repositories (rad ls) |
-| `rad-inspect` | Repositories | partial | missing | Inspect an repository: id, identity, refs, payload (rad inspect) |
-| `rad-publish` | Repositories | partial | missing | Make a private repository public (rad publish) |
-| `rad-remote` | Repositories | partial | missing | Add, remove and list peer remotes (rad remote) |
-| `rad-clean` | Repositories | partial | missing | Remove remote data you no longer want (rad clean) |
-| `rad-path` | Repositories | partial | missing | Show where Radicle stores data (rad path) |
+| `rad-inspect` | Repositories | partial | done | Inspect an repository: id, identity, refs, payload (rad inspect) |
+| `rad-publish` | Repositories | partial | done | Make a private repository public (rad publish) |
+| `rad-remote` | Repositories | partial | done | Add, remove and list peer remotes (rad remote) |
+| `rad-clean` | Repositories | partial | done | Remove remote data you no longer want (rad clean) |
+| `rad-path` | Repositories | partial | done | Show where Radicle stores data (rad path) |
 | `rad-stats` | Repositories | done | done | Node and repository statistics (rad stats) |
 | `rad-seed` | Network | partial | done | Seed and stop seeding an repository (rad seed, rad unseed) |
 | `rad-sync` | Network | partial | done | Fetch from and announce to peers, show sync status (rad sync) |
 | `rad-node-lifecycle` | Network | partial | done | Start, stop and show the node (rad node start, stop, status) |
 | `rad-node-connect` | Network | partial | done | Connect to a peer by address (rad node connect) |
-| `rad-node-routing` | Network | partial | missing | Routing table: which nodes seed what (rad node routing) |
+| `rad-node-routing` | Network | partial | done | Routing table: which nodes seed what (rad node routing) |
 | `rad-node-inventory` | Network | done | done | A node's inventory (rad node inventory, /nodes/:nid/inventory) |
-| `rad-node-events` | Network | missing | missing | Live node events (rad node events) |
+| `rad-node-events` | Network | missing | done | Live node events (rad node events) |
 | `rad-node-sessions` | Network | partial | done | Connected peers and sessions (rad node sessions) |
 | `rad-node-logs` | Network | partial | done | Node logs (rad node logs) |
 | `seeding-policy` | Network | partial | done | Seeding policy: block or allow by default, scopes |
-| `rad-watch` | Network | missing | missing | Wait for a ref to change (rad watch) |
+| `rad-watch` | Network | missing | done | Wait for a ref to change (rad watch) |
 | `issue-list` | Issues | done | done | List issues by state with search |
 | `issue-show` | Issues | done | done | Show an issue with threaded discussion |
 | `issue-open` | Issues | partial | done | Open an issue with title, description and labels |
@@ -42,23 +42,23 @@ Run `node scripts/features.mjs` for the counts.
 | `issue-state` | Issues | partial | done | Close and reopen |
 | `issue-label` | Issues | partial | done | Add and remove labels |
 | `issue-assign` | Issues | partial | done | Assign people |
-| `issue-edit` | Issues | partial | missing | Edit title, description and comments |
-| `issue-delete` | Issues | partial | missing | Delete an issue |
+| `issue-edit` | Issues | partial | done | Edit title, description and comments |
+| `issue-delete` | Issues | partial | done | Delete an issue |
 | `patch-list` | Patches | done | done | List patches by state with search |
 | `patch-show` | Patches | done | done | Show revisions, reviews, merges and discussion |
 | `patch-diff` | Patches | partial | done | Diff of the latest revision and between revisions |
 | `patch-open` | Patches | partial | done | Open a patch from a branch (git push rad HEAD:refs/patches) |
-| `patch-update` | Patches | missing | missing | Push a new revision |
+| `patch-update` | Patches | missing | done | Push a new revision |
 | `patch-comment` | Patches | partial | done | Comment on a patch |
 | `patch-review` | Patches | partial | done | Accept or reject with a summary |
-| `patch-review-inline` | Patches | missing | missing | Inline review comments on diff lines |
+| `patch-review-inline` | Patches | missing | done | Inline review comments on diff lines |
 | `patch-checkout` | Patches | partial | done | Check out a patch locally (rad patch checkout) |
 | `patch-merge` | Patches | missing | done | Merge a patch |
 | `patch-archive` | Patches | partial | done | Archive, mark ready or draft |
 | `patch-label-assign` | Patches | partial | done | Labels and assignees on patches |
-| `patch-edit-redact` | Patches | missing | missing | Edit and redact revisions |
+| `patch-edit-redact` | Patches | missing | done | Edit and redact revisions |
 | `rad-inbox` | Collaboration | partial | done | Inbox of notifications (rad inbox) |
-| `rad-cob` | Collaboration | missing | missing | Generic collaborative objects (rad cob) |
+| `rad-cob` | Collaboration | missing | done | Generic collaborative objects (rad cob) |
 | `node-home` | Browse | done | done | Node page: id, alias, state, addresses, policy |
 | `repo-list` | Browse | done | done | Seeded and pinned repositories with search |
 | `repo-header` | Browse | done | done | repository header: name, description, id, delegates, threshold, visibility, seeding count |
@@ -69,9 +69,9 @@ Run `node scripts/features.mjs` for the counts.
 | `history` | Browse | done | done | Commit history |
 | `commit` | Browse | done | done | Commit page with full diff |
 | `peers` | Browse | done | done | Peers who pushed and their heads |
-| `user-page` | Browse | done | missing | A person's page: their repositories and activity |
+| `user-page` | Browse | done | done | A person's page: their repositories and activity |
 | `node-lookup` | Browse | done | done | Look up any node by id |
-| `activity` | Browse | missing | missing | repository activity feed |
+| `activity` | Browse | missing | done | repository activity feed |
 | `git-status-stage` | Git | partial | done | Working tree status, stage and unstage files |
 | `git-commit` | Git | partial | done | Commit with message, amend, signed by the Radicle key |
 | `git-branches` | Git | partial | done | Create, switch, merge, rebase and delete branches |
