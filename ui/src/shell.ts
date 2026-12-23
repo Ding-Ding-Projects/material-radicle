@@ -112,7 +112,7 @@ function titleBar(): TemplateResult {
     ${isDemo() ? html`<span class="demo-pill" title=${t('demo.banner')}>Demo data</span>` : nothing}
     ${s.adhd.timeAwareness ? html`<span class="clock">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>` : nothing}
     <button class="palette-btn" style="-webkit-app-region: no-drag" @click=${openPalette} title="Search everything (Ctrl+Shift+F)">${icon('search')}<span>${t('palette.placeholder')}</span><kbd>Ctrl+Shift+F</kbd></button>
-    <span class="busy" aria-live="polite">${jobs.running().length ? html`${icon('sync')} ${jobs.running().length} working` : nothing}</span>
+    <span class="busy" aria-live="polite"></span>
     ${desktop ? html`<span class="window-controls" style="-webkit-app-region: no-drag">
       <button aria-label="Minimise" @click=${() => desktop.minimize()}>${icon('remove')}</button>
       <button aria-label="Maximise" @click=${() => desktop.maximize()}>${icon('crop_square')}</button>
@@ -146,6 +146,7 @@ export function draw(): void {
       </div>
     </div>
   </div>`, root);
+  drawBusyOnly();
 }
 
 export function startShell(el: HTMLElement): void {
@@ -153,7 +154,9 @@ export function startShell(el: HTMLElement): void {
   setRerender(draw);
   onAvailability(draw);
   void bridgeAvailable();
-  jobs.subscribe(() => { if (current.name === 'confusion' || current.name === 'home') draw(); else drawBusyOnly(); });
+  // A job can start while a page is drawing (a view that loads data), so never draw from inside
+  // that call: wait until it has finished.
+  jobs.subscribe(() => queueMicrotask(() => { if (current.name === 'confusion' || current.name === 'home') draw(); else drawBusyOnly(); }));
   settings.subscribe(() => draw());
   addEventListener('hashchange', () => { current = parse(); draw(); document.getElementById('content')?.focus({ preventScroll: true }); window.scrollTo(0, 0); });
   addEventListener('vocabulary-changed', () => draw());
@@ -180,6 +183,7 @@ export function startShell(el: HTMLElement): void {
   draw();
 }
 
+// The busy indicator is rendered only here: two renderers on one element break the page template.
 function drawBusyOnly(): void {
   const el = root.querySelector('.busy');
   if (el) render(jobs.running().length ? html`${icon('sync')} ${jobs.running().length} working` : nothing, el as HTMLElement);
