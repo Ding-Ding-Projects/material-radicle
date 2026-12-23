@@ -20,11 +20,23 @@ async function start(name, port, premake) {
   await sh(['volume', 'create', volume]);
   if (premake) await seedOwner(host, { volume, image: IMAGE }, { accountName: 'swift', accountPassword: PW });
   await sh(['run', '-d', '--name', name, '-p', `127.0.0.1:${port}:8080`, '-v', `${volume}:/radicle`, IMAGE]);
+  let last = 'no answer';
   for (let i = 0; i < 60; i++) {
-    try { if ((await fetch(`http://127.0.0.1:${port}/api/v1/node`)).ok) return; } catch { /* not yet */ }
+    try {
+      const res = await fetch(`http://127.0.0.1:${port}/api/v1/node`, { signal: AbortSignal.timeout(5000) });
+      if (res.ok) return;
+      last = `HTTP ${res.status}`;
+    } catch (e) { last = e.cause?.code ?? e.message; }
     await new Promise((r) => setTimeout(r, 3000));
   }
-  throw new Error(`${name} did not start`);
+  // Say why. The generated password is masked in case it ever reached the log.
+  const both = await new Promise((done) => {
+    const c = spawn('sh', ['-c', `docker ps -a --filter name=${name}; docker logs --tail 80 ${name} 2>&1`]);
+    let out = '';
+    c.stdout.on('data', (d) => (out += d)); c.on('close', () => done(out));
+  });
+  console.log(both.replaceAll(PW, '[hidden]'));
+  throw new Error(`${name} did not start (last answer: ${last})`);
 }
 const status = async (port) => (await fetch(`http://127.0.0.1:${port}/auth/status`)).json();
 const login = (port, password) => fetch(`http://127.0.0.1:${port}/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json', origin: `http://127.0.0.1:${port}` }, body: JSON.stringify({ username: 'swift', password }) });
