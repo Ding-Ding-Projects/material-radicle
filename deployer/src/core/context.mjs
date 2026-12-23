@@ -18,7 +18,8 @@ export function createContext(base, { signal, onStep = () => {}, onLog = () => {
     // Records what a failed or cancelled run leaves behind. Pass null to clear a note.
     left: (key, text) => (text ? left.set(key, text) : left.delete(key)),
     leftBehind: () => [...left.values()],
-    run: base.run ?? createRun({ signal, log, secrets: secretValues }),
+    // A replacement runner (tests, captures) gets the same cancel signal and log.
+    run: base.run ? (tool, args, opts) => base.run(tool, args, { signal, log, ...opts }) : createRun({ signal, log, secrets: secretValues }),
     registry: base.registry,
     ports: { free: (preferred, opts) => freePort(preferred, { probe: base.probe ?? canListen, ...opts }) },
     lan: () => (base.lan ?? lanAddresses)(),
