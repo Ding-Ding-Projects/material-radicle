@@ -49,7 +49,7 @@ Open this address on any device on your network:
     http://192.0.2.31:8080
 
 Radicle peers     port 8776      reachable
-Owner account     not created    setup code 4821-7730
+Owner account     none yet       open the address to create it
 Version           0.3.0
 
 login:</pre>${help('No address after two minutes means the network did not give it one. Check the cable, then restart it.')}`)}${open}`,

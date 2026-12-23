@@ -59,6 +59,14 @@
    "name": "Settings"
   },
   {
+   "id": "access-tools",
+   "name": "Accessibility and motion"
+  },
+  {
+   "id": "look",
+   "name": "Shared look"
+  },
+  {
    "id": "phone",
    "name": "Phone, 360px"
   },
@@ -92,7 +100,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 777,
+   "h": 720,
    "title": "Create the owner account",
    "page": "access",
    "expand": "fill",
@@ -102,7 +110,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 721,
+   "h": 720,
    "title": "Sign in",
    "page": "access",
    "expand": "fill",
@@ -110,7 +118,7 @@
   },
   "Connect-Host.dc.html": {
    "x": 0,
-   "y": 937,
+   "y": 880,
    "w": 1440,
    "h": 860,
    "title": "Connect to a host",
@@ -120,10 +128,20 @@
   },
   "Onboarding.dc.html": {
    "x": 1940,
-   "y": 937,
+   "y": 880,
    "w": 1440,
    "h": 720,
    "title": "First run",
+   "page": "access",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Account.dc.html": {
+   "x": 0,
+   "y": 1900,
+   "w": 1440,
+   "h": 860,
+   "title": "Your account",
    "page": "access",
    "expand": "fill",
    "is_interactive": true
@@ -432,9 +450,59 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 860,
+   "h": 900,
    "title": "Settings",
    "page": "settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Settings-Quick-Add.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Set it where it is missing",
+   "page": "settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Accessibility-Tools.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Accessibility tools",
+   "page": "access-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1059,
+   "title": "Motion",
+   "page": "access-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Install-Result.dc.html": {
+   "x": 0,
+   "y": 1219,
+   "w": 1440,
+   "h": 860,
+   "title": "Host started, or not",
+   "page": "access-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Shared-Look.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Shared parts",
+   "page": "look",
    "expand": "fill",
    "is_interactive": true
   },
@@ -462,6 +530,15 @@
    "w": 360,
    "h": 780,
    "title": "Phone: Git",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Settings.dc.html": {
+   "x": 0,
+   "y": 940,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: settings",
    "page": "phone",
    "is_interactive": true
   },
@@ -493,6 +570,7 @@
   "Sign-In.dc.html",
   "Connect-Host.dc.html",
   "Onboarding.dc.html",
+  "Account.dc.html",
   "Start-Docker.dc.html",
   "Docker-Host.dc.html",
   "Appliance.dc.html",
@@ -524,9 +602,15 @@
   "People.dc.html",
   "Identity-Tools.dc.html",
   "Settings.dc.html",
+  "Settings-Quick-Add.dc.html",
+  "Accessibility-Tools.dc.html",
+  "Motion.dc.html",
+  "Install-Result.dc.html",
+  "Shared-Look.dc.html",
   "Phone-Navigation.dc.html",
   "Phone-Patch.dc.html",
   "Phone-Git.dc.html",
+  "Phone-Settings.dc.html",
   "Website.dc.html",
   "Website-Plain-Look.dc.html"
  ],
@@ -553,7 +637,7 @@
    "w": 340,
    "page": "access",
    "fill": "blue",
-   "text": "Create the owner account\n\nShows: The first visit to a host that has no accounts yet. Whoever fills this in owns the host.\n\nTry: Type a short password to see the rule under the field, then fix it. Use Show to show it.\n\nStill unbuilt: All of it. The host has no accounts, password or token today, so anyone who can open its address can act with its identity. This board and Sign in are how that ends."
+   "text": "Create the owner account\n\nShows: The first visit to a host that has no owner yet. The first account registered owns the host.\n\nTry: Type a short password to see the rule under the field, then fix it. Use Show to read it.\n\nStill unbuilt: Creating the owner works in the app. The strength bar, Show, and this layout are new."
   },
   "note-sign-in": {
    "x": 3420,
@@ -561,23 +645,31 @@
    "w": 340,
    "page": "access",
    "fill": "blue",
-   "text": "Sign in\n\nShows: The sign in page of a shared host, with its three states: ready, wrong password and paused after too many tries.\n\nTry: Switch the state above the form.\n\nStill unbuilt: All of it. The host has no sign in today. Passkeys need the host to be reached over HTTPS or localhost, so the button is hidden elsewhere."
+   "text": "Sign in\n\nShows: The sign in page of a shared host, with its three states: ready, wrong password and paused after too many tries.\n\nTry: Switch the state above the form.\n\nStill unbuilt: Signing in with a name and password works, and the host pauses after 10 wrong tries in 15 minutes. Counting down the tries left, choosing to stay signed in, and passkeys are new. Passkeys need HTTPS or localhost, so the button is hidden elsewhere."
   },
   "note-connect-host": {
    "x": 1480,
-   "y": 937,
+   "y": 880,
    "w": 340,
    "page": "access",
    "fill": "blue",
-   "text": "Connect to a host\n\nShows: Pointing the app at a Radicle host: address, access token, the check that runs before saving, and the hosts already saved.\n\nTry: Press Check and watch the four steps. Then choose the host that refuses the token.\n\nStill unbuilt: Settings has one address and a Test connection button. Access tokens do not exist on the host yet. Saved hosts and the step by step check are new."
+   "text": "Connect to a host\n\nShows: Pointing the app at a Radicle host: address, name and password, the check that runs before saving, and the hosts already saved.\n\nTry: Press Check and watch the four steps. Then choose Wrong password.\n\nStill unbuilt: Saved hosts, Test and signing in to each host work in the app. The step by step check, signing in from the same form, and this layout are new."
   },
   "note-onboarding": {
    "x": 3420,
-   "y": 937,
+   "y": 880,
    "w": 340,
    "page": "access",
    "fill": "blue",
    "text": "First run\n\nShows: The four first run steps: what this is, where data comes from, look and language, and what to do next.\n\nTry: Go through it with Next and Back, or jump with the step names.\n\nStill unbuilt: The four steps exist. The check of the chosen host inside step 2 and picking up at the step you left are new."
+  },
+  "note-account": {
+   "x": 1480,
+   "y": 1900,
+   "w": 340,
+   "page": "access",
+   "fill": "blue",
+   "text": "Your account\n\nShows: The account page for this host: who is signed in, who may read, the password, and signing out.\n\nTry: Press Change password with a wrong current password: type wrong. Switch to Signed out and to No host.\n\nStill unbuilt: Everything here works in the app except the end date of the sign in. The layout is new: today it is a stack of large cards with full width boxes."
   },
   "note-start-docker": {
    "x": 1480,
@@ -825,7 +917,47 @@
    "w": 340,
    "page": "settings",
    "fill": "blue",
-   "text": "Settings\n\nShows: All settings, one section at a time, with a search that goes through every section.\n\nTry: Choose a section. Search for \"sound\" or \"colour\". Choose a seed colour. Open Data and history and press Reset.\n\nStill unbuilt: Every section except Notifications exists, on one long page. One section at a time, Import settings and the Notifications section are new."
+   "text": "Settings\n\nShows: All settings, one section at a time. Every row has a name, one line of help, a control on the right and an info button. The undo icon is there only on a row you changed.\n\nTry: Change the theme or colour, then press undo. Press an info button to read what a setting does and where its value comes from. Search for \"voice\", or turn on the pattern button. Make the window narrow: the list of sections becomes one picker.\n\nStill unbuilt: All of the look: the page today is one long scroll of large empty boxes. New as well: the info text with the source of each value, More contrast, Strong focus ring, Larger targets, Show accessibility button and Each animation. The board is in English only; the app also has Cantonese and backwards."
+  },
+  "note-settings-quick-add": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "settings",
+   "fill": "blue",
+   "text": "Set it where it is missing\n\nShows: Places that used to say \"go to Settings\". Each now has the input and a Save button right there, and writes the same value as Settings.\n\nTry: Save an address that ends in 9 and it stays silent. Save one without http and it is refused. Watch the other places change with it. Turn on Read events aloud and choose a voice beside it.\n\nStill unbuilt: All of it. Today the error page, Help and Confusion only link to Settings."
+  },
+  "note-accessibility-tools": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "access-tools",
+   "fill": "blue",
+   "text": "Accessibility tools\n\nShows: The accessibility button in the title bar and its menu, open over a page. The same button is on every page, on the sign-in page and in dialogs.\n\nTry: Change the text size and contrast and watch the page behind. Start reading, pause, and stop. Hide the button, then bring it back.\n\nStill unbuilt: All of it, except text size and reduced motion, which are only in Settings today."
+  },
+  "note-motion": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "access-tools",
+   "fill": "blue",
+   "text": "Motion\n\nShows: Every kind of animation in the app, each with a preview and its own length, delay, distance and curve. Important button shine is one of them.\n\nTry: Choose Important button shine, then change its length. Choose List rows and press Spring. Switch the profile to Playful. Then switch on System asks for less motion.\n\nStill unbuilt: All of it. Today there is one Motion choice and one speed for the whole app."
+  },
+  "note-install-result": {
+   "x": 1480,
+   "y": 1219,
+   "w": 340,
+   "page": "access-tools",
+   "fill": "blue",
+   "text": "Host started, or not\n\nShows: The full window result of starting a host with Docker: the steps while it runs, then a tick or a cross. The first button is the next thing to do.\n\nTry: Press Start the host. Then choose Did not start above the button.\n\nStill unbuilt: All of the animation. Today the result is a line in the page. With less motion the tick or cross is simply there."
+  },
+  "note-shared-look": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "look",
+   "fill": "blue",
+   "text": "Shared parts\n\nShows: The parts every page is made of: the tab strip when it is full, the sample data line, a list in its four states, a form, and unsaved text that was thrown away.\n\nTry: Press the arrow at the end of the tabs to see all fourteen. Choose one that is off the screen: the strip moves to it. Switch the list between its states. Discard the text, then bring it back.\n\nStill unbuilt: The look. Today titles are 48 px, cards have a border and a shadow with 28 px corners, the tab strip has a visible scrollbar, and an empty list is one grey line with nothing to press."
   },
   "note-phone-navigation": {
    "x": 400,
@@ -850,6 +982,14 @@
    "page": "phone",
    "fill": "blue",
    "text": "Phone: Git\n\nShows: Git on a phone: changes with tick boxes, the commit message, and history as the second tab.\n\nTry: Tick a file, write a message, then switch to History.\n\nStill unbuilt: All Git actions are reachable on a phone today, further down one long page. This order and the fixed commit bar are new."
+  },
+  "note-phone-settings": {
+   "x": 400,
+   "y": 940,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Phone: settings\n\nShows: Settings on a phone. The list of sections is one picker, so the first setting is on the first screen.\n\nTry: Open the picker and choose Sound and reading aloud. Switches stay beside their name; wider controls go under it.\n\nStill unbuilt: Today twelve section links fill the first screen of a phone. The picker is new."
   },
   "note-website": {
    "x": 1480,
