@@ -8,6 +8,38 @@ const EMOJI = /^\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]
 const ADDR = /^z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}@[A-Za-z0-9.\-:[\]]{1,255}:\d{1,5}$/;
 const text = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max && !v.includes('\0');
 
+// People pages: values used by the cases near the end of buildArgs.
+const NOTE = /^\d{1,9}$/;
+const CONFIG_KEY = /^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*)*$/;
+const isJson = (v) => { try { JSON.parse(v); return true; } catch { return false; } };
+
+/** A new identity revision. Every listed value must be valid; one bad value refuses the whole change. */
+function identityUpdate(op) {
+  // A title and a description are required, otherwise rad would open an editor to ask for them.
+  if (!RID.test(op.rid) || !text(op.title, 300) || !text(op.description, 50_000)) return null;
+  const changes = [];
+  for (const [field, flag] of [['delegate', '--delegate'], ['rescind', '--rescind'], ['allow', '--allow'], ['disallow', '--disallow']]) {
+    const list = op[field] ?? [];
+    if (!Array.isArray(list) || list.length > 20 || !list.every((d) => DID.test(d))) return null;
+    changes.push(...list.flatMap((d) => [flag, d]));
+  }
+  if (op.threshold !== undefined) {
+    if (!Number.isInteger(op.threshold) || op.threshold < 1 || op.threshold > 100) return null;
+    changes.push('--threshold', String(op.threshold));
+  }
+  if (op.visibility !== undefined) {
+    if (!['public', 'private'].includes(op.visibility)) return null;
+    changes.push('--visibility', op.visibility);
+  }
+  for (const [field, key] of [['name', 'name'], ['projectDescription', 'description'], ['defaultBranch', 'defaultBranch']]) {
+    if (op[field] === undefined) continue;
+    if (!text(op[field], 1000)) return null;
+    changes.push('--payload', 'xyz.radicle.project', key, JSON.stringify(op[field]));
+  }
+  if (!changes.length) return null;
+  return ['id', 'update', '--repo', op.rid, '--title', op.title, '--description', op.description, ...changes, '--no-confirm'];
+}
+
 export function buildArgs(op) {
   if (!op || typeof op !== 'object') return null;
   const repo = (rid) => (RID.test(rid) ? ['--repo', rid] : null);
@@ -124,6 +156,20 @@ export function buildArgs(op) {
     }
     case 'fork': return RID.test(op.rid) ? ['fork', op.rid] : null;
     case 'publish': return RID.test(op.rid) ? ['publish', op.rid] : null;
+    // People pages: inbox, policies, configuration and repository identity.
+    case 'inbox-show': return NOTE.test(op.id ?? '') ? ['inbox', 'show', op.id] : null;
+    // Clearing everything needs all: true, so a missing id can never empty the inbox.
+    case 'inbox-clear': return NOTE.test(op.id ?? '') ? ['inbox', 'clear', op.id] : op.all === true && op.id === undefined ? ['inbox', 'clear'] : null;
+    case 'seed-list': return ['seed'];
+    case 'follow-list': return ['follow'];
+    case 'seed-policy': return RID.test(op.rid) && ['all', 'followed'].includes(op.scope) ? ['seed', op.rid, '--scope', op.scope, '--no-fetch'] : null;
+    case 'config-set': return CONFIG_KEY.test(op.key ?? '') && text(op.value, 10_000) && !op.value.startsWith('-') && isJson(op.value) ? ['config', 'set', op.key, op.value] : null;
+    case 'id-show': return RID.test(op.rid) && OID.test(op.rev ?? '') ? ['id', 'show', op.rev, '--repo', op.rid] : null;
+    case 'id-accept': case 'id-reject': case 'id-redact':
+      return RID.test(op.rid) && OID.test(op.rev ?? '') ? ['id', op.op.slice(3), op.rev, '--repo', op.rid, '--no-confirm'] : null;
+    case 'id-edit': return RID.test(op.rid) && OID.test(op.rev ?? '') && text(op.title, 300) && text(op.description, 50_000)
+      ? ['id', 'edit', op.rev, '--title', op.title, '--description', op.description, '--repo', op.rid, '--no-confirm'] : null;
+    case 'id-update': return identityUpdate(op);
     default: return null;
   }
 }
