@@ -4,21 +4,29 @@ import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TERMS, NEVER, KEEP, PHRASES } from './words-data.mjs';
+import { TERMS, NEVER, KEEP, PHRASES as FIRST } from './words-data.mjs';
+import { MORE } from './words-more.mjs';
+
+const PHRASES = [...FIRST, ...MORE];
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..', '..');
 const src = process.argv[2] ?? join(root, 'ui', 'src');
 const ts = createRequire(process.env.TS_FROM ?? join(root, 'package.json'))('typescript');
 const walk = (d) => readdirSync(d).sort().flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.ts') ? [p] : []; });
-const strip = (t) => t.replace(/<code[^>]*>[^<]*<\/code>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+/** Splits a template into the pieces of text a reader sees, the way the app would have to swap them. Attributes that are read aloud count too. */
+const pieces = (t) => {
+  const spoken = [...t.matchAll(/(?:aria-label|title|placeholder|alt)="([^"]+)"/g)].map((m) => m[1]);
+  const body = t.replace(/<code[^>]*>[^<]*<\/code>/g, '{code}').replace(/<\/?(strong|em|b|i)>/g, '').replace(/<[^>]*(>|$)/g, '\u0000').replace(/^[^<>]*"[^<>]*>/, '');
+  return [...body.split('\u0000'), ...spoken].map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+};
 const found = [];
 for (const f of walk(src)) {
   const file = relative(src, f).replace(/\\/g, '/');
   if (/^(demo|demo-bridge)\.ts$|\/demo(-samples)?\.ts$|^parse\/|\/parse\.ts$|^regex\/engine/.test(file)) continue;
   const text = readFileSync(f, 'utf8');
   const sf = ts.createSourceFile(f, text, 99, true);
-  const add = (n, s) => { const t = strip(s); if (/[A-Z\u4e00-\u9fff]|\s|^(accepted|rejected|reviewed|seeded|followed|blocked)$/.test(t) && /[a-z\u4e00-\u9fff]/i.test(t)) found.push({ file, line: sf.getLineAndCharacterOfPosition(n.getStart()).line + 1, text: t }); };
+  const add = (n, s) => { for (const t of pieces(s)) if (/[A-Z\u4e00-\u9fff]|\s|^(accepted|rejected|reviewed|seeded|followed|blocked)$/.test(t) && /[a-z\u4e00-\u9fff]/i.test(t)) found.push({ file, line: sf.getLineAndCharacterOfPosition(n.getStart()).line + 1, text: t }); };
   const visit = (n) => {
     if (ts.isImportDeclaration(n)) return;
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) add(n, n.text);
@@ -44,24 +52,32 @@ const flat = (m) => [...m].map(([f, l]) => `${f}:${[...l].join(',')}`);
 const keys = new Set(found.map((x) => x.text));
 const i18n = ['i18n.ts', 'i18n-shell.ts', 'i18n-settings.ts'].map((f) => readFileSync(join(src, f), 'utf8')).join('\n');
 const phrases = PHRASES.map(([from, en, zh]) => {
-  const key = /^[a-z]+(\.[a-zA-Z]+)*$/.test(from);
-  if (key ? !i18n.includes(`'${from}'`) : ![...keys].some((k) => k.includes(from))) { console.error(`Not found in the app: ${from}`); process.exitCode = 1; };
+  const key = i18n.includes(`'${from}': {`);
+  if (!key && ![...keys].some((k) => k.includes(from))) { console.error(`Not found in the app: ${from}`); process.exitCode = 1; };
   return { [key ? 'key' : 'source']: from, en, zh };
 });
+/** Text without the parts that stay exact: values, addresses, setting keys, IDs and commands. */
+const plain = (x) => x.replace(/\{[^}]*\}/g, ' ').replace(/https?:\S+|\S*\.example\.org\S*|\bnode\.[a-z]+|did:key:|rad node \w+|^\/repos\/.*/g, ' ');
 const bad = [];
 const forbidden = /\b([Pp]atch(es)?|[Dd]elegates?|[Uu]n[Ss]eed|[Ss]eed(s|ed|ing)?|[Ii]nbox|[Aa]lias|DIDs?|[Nn]odes?|[Pp]eers?|[Aa]nnounce[sd]?|[Rr]evisions?|[Tt]hreshold|[Cc]anonical|[Nn]amespace|[Gg]ossip(ing)?)\b/;
-for (const p of phrases) for (const s of [p.en].flat()) if (forbidden.test(s.replace(/did:key:/g, ''))) bad.push(s);
+for (const p of phrases) for (const s of [p.en].flat()) if (forbidden.test(plain(s))) bad.push(s);
 if (bad.length) throw new Error(`GitHub wording still has a Radicle word: ${bad.join(' | ')}`);
 if (uncovered.length) { console.error(`No term covers:\n${uncovered.join('\n')}`); process.exitCode = 1; }
+// English text that still needs its own GitHub sentence: it has a Radicle word after the phrases are applied.
+const swap = (x) => PHRASES.filter(([k]) => !/^[a-z]+(\.[a-zA-Z]+)+$/.test(k)).sort((a, b) => b[0].length - a[0].length).reduce((t, [k, en]) => (t === k ? en : k.includes(' ') ? t.replaceAll(k, () => en) : t), x);
+const isKept = (x) => KEEP.some(([id, re]) => ['ids', 'commands', 'colour', 'schedule', 'ordinary', 'git'].includes(id) && re.test(x));
+const needsPhrase = [...new Map(found.filter((x) => !/^(i18n|changelog)/.test(x.file) && forbidden.test(plain(x.text)) && !isKept(x.text) && forbidden.test(plain(swap(x.text)))).map((x) => [x.text, `${x.file}:${x.line} ${x.text}`])).values()];
+if (needsPhrase.length) { console.error(`No GitHub wording for:\n${needsPhrase.join('\n')}`); process.exitCode = 1; }
 const out = {
   version: 1,
-  about: 'Wording for GitHub mode. terms: each Radicle word, what GitHub mode says, where it appears and, where the two really differ, one honest sentence. phrases: whole sentences where swapping one word would read badly. Commands, IDs and setting keys are never changed.',
+  about: 'Wording for GitHub mode. terms: each Radicle word, what GitHub mode says, where it appears and, where the two really differ, one honest sentence. phrases: whole sentences where swapping one word would read badly. needsPhrase: sentences with a Radicle word and no GitHub wording yet; it must stay empty. Commands, IDs and setting keys are never changed.',
   readFrom: 'ui/src with the review, git and host branches merged in. Line numbers are from that state.',
   forbiddenInGitHubMode: forbidden.source,
   terms: TERMS.map((t) => ({ id: t.id, radicle: t.radicle, github: { en: t.en, zh: t.zh }, truth: t.note, where: flat(where[t.id]) })),
   neverClaim: NEVER.map(([what, en, zh]) => ({ what, truth: { en, zh } })),
   unchanged: KEEP.map(([id, re, why]) => ({ id, pattern: re.source, why, where: flat(kept[id]) })),
   phrases,
+  needsPhrase,
 };
 writeFileSync(join(root, 'docs', 'github-mode-words.json'), JSON.stringify(out, null, 2).replace(/\[\s+("[^\]]*?")\s+\]/g, (m) => (m.length < 700 ? m.replace(/\s*\n\s*/g, ' ') : m)) + '\n');
-console.log(`${found.length} strings read, ${TERMS.length} terms, ${phrases.length} phrases, ${uncovered.length} uncovered. No place: ${TERMS.filter((t) => !where[t.id].size).map((t) => t.id).join(', ') || 'none'}`);
+console.log(`${found.length} strings read, ${TERMS.length} terms, ${phrases.length} phrases, ${needsPhrase.length} sentences still to write, ${uncovered.length} uncovered. No place: ${TERMS.filter((t) => !where[t.id].size).map((t) => t.id).join(', ') || 'none'}`);
