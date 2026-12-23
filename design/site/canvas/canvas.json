@@ -42,7 +42,7 @@
       "x": 1920,
       "y": 0,
       "w": 390,
-      "h": 7083,
+      "h": 7081,
       "title": "Home, phone",
       "page": "home",
       "expand": "fill",
@@ -57,12 +57,56 @@
       "page": "home",
       "expand": "fill",
       "is_interactive": true
+    },
+    "Docs.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2967,
+      "title": "Documentation home",
+      "page": "learn",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Article.dc.html": {
+      "x": 1920,
+      "y": 0,
+      "w": 1440,
+      "h": 3469,
+      "title": "Article",
+      "page": "learn",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ArticlePhone.dc.html": {
+      "x": 3840,
+      "y": 0,
+      "w": 390,
+      "h": 4476,
+      "title": "Article, phone",
+      "page": "learn",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Guide.dc.html": {
+      "x": 4710,
+      "y": 0,
+      "w": 1440,
+      "h": 2169,
+      "title": "How a patch travels",
+      "page": "learn",
+      "expand": "fill",
+      "is_interactive": true
     }
   },
   "order": [
     "Main.dc.html",
     "HomePhone.dc.html",
-    "HomeDark.dc.html"
+    "HomeDark.dc.html",
+    "Docs.dc.html",
+    "Article.dc.html",
+    "ArticlePhone.dc.html",
+    "Guide.dc.html"
   ],
   "notes": {
     "note-Main": {
@@ -85,6 +129,34 @@
       "w": 320,
       "text": "Dark theme. Same markup, other tokens. The Git band steps up a surface so it still reads as its own band.",
       "page": "home"
+    },
+    "note-Docs": {
+      "x": 1480,
+      "y": 0,
+      "w": 320,
+      "text": "Tasks first: the page asks what you want to do. Try the search, the Regex builder and the five words. Only Review a patch is written; the other rows open it as the template.",
+      "page": "learn"
+    },
+    "note-Article": {
+      "x": 3400,
+      "y": 0,
+      "w": 320,
+      "text": "A guide with contents as a wire of steps. Try: In the app or Command line, and Done, which fills the stop in the contents. Not built: saved progress.",
+      "page": "learn"
+    },
+    "note-ArticlePhone": {
+      "x": 4270,
+      "y": 0,
+      "w": 320,
+      "text": "The same article at 390. Contents fold into one row.",
+      "page": "learn"
+    },
+    "note-Guide": {
+      "x": 6190,
+      "y": 0,
+      "w": 320,
+      "text": "Interactive guide. Try: step through it, then switch to Alice goes offline and step again. The story changes, because the other copies are enough.",
+      "page": "learn"
     }
   },
   "designSystems": []

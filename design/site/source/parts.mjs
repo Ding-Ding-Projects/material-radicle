@@ -12,7 +12,7 @@ export const FONTS = 'https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,
 export const REPO = 'https://github.com/Ding-Ding-Projects/material-radicle';
 export const DOCKER = 'docker run -d --name material-radicle -p 8080:8080 -p 8776:8776 -v radicle-home:/radicle ghcr.io/ding-ding-projects/material-radicle:latest';
 
-export const features = readFileSync(new URL('../../../docs/FEATURES.md', import.meta.url), 'utf8').split('\n').filter((l) => /^\| `/.test(l)).map((l) => { const [, id, area, state, , name] = l.split('|').map((c) => c.trim()); return { id: id.replace(/`/g, ''), area, state, name }; });
+export const features = readFileSync(new URL('../../../docs/FEATURES.md', import.meta.url), 'utf8').split('\n').filter((l) => /^\| `/.test(l)).map((l) => { const [, id, area, state, , name] = l.split('|').map((c) => c.trim()); return { id: id.replace(/`/g, ''), area, state, name: name.replace(/\b([Aa])n repository/g, '$1 repository').replace(/^\w/, (c) => c.toUpperCase()) }; });
 export const areas = [...new Set(features.map((f) => f.area))];
 export const done = features.filter((f) => f.state === 'done').length;
 
