@@ -58,6 +58,7 @@ export function gitArgs(op, dir) {
     case 'git-fetch': return ['fetch', '--all', '--prune'];
     case 'git-pull': return ['pull', '--ff-only'];
     case 'git-push': return ['push', REF.test(op.remote ?? 'rad') ? (op.remote ?? 'rad') : 'rad', ...(op.branch && REF.test(op.branch) ? [op.branch] : [])];
+    case 'git-push-current': return ['push', ...(op.force ? ['--force-with-lease'] : [])];
     case 'git-push-patch': return ['push', 'rad', 'HEAD:refs/patches'];
     case 'git-stash-list': return ['stash', 'list', '--format=%gd%x1f%at%x1f%s'];
     case 'git-stash-push': return ['stash', 'push', '--include-untracked', ...(typeof op.message === 'string' && op.message.length < 500 ? ['-m', op.message] : [])];
@@ -127,5 +128,8 @@ export async function runGit(op) {
   if (op.op === 'git-rad-remote-rm') return NAME.test(op.name ?? '') ? run('rad', ['remote', 'rm', op.name], dir) : { ok: false, output: '', error: 'Not a remote name.' };
   const args = gitArgs(op, dir);
   if (!args) return { ok: false, output: '', error: 'That Git action is not allowed.' };
-  return run('git', args, dir, op.op === 'git-commit' ? op.message : undefined);
+  const r = await run('git', args, dir, op.op === 'git-commit' ? op.message : undefined);
+  // Pushing to rad can open or update patches; refresh the patch list the browser reads.
+  if (r.ok && (op.op === 'git-push-patch' || op.op === 'git-push' || op.op === 'git-push-current')) await run('rad', ['patch', 'cache'], dir, undefined, 60_000);
+  return r;
 }

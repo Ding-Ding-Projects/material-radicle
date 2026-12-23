@@ -41,7 +41,7 @@ export function buildArgs(op) {
     case 'issue-react': {
       const r = repo(op.rid);
       if (!r || !OID.test(op.id) || !EMOJI.test(op.emoji ?? '')) return null;
-      return ['issue', 'react', op.id, ...r, '--emoji', op.emoji, ...(OID.test(op.comment ?? '') ? ['--to', op.comment] : [])];
+      return ['issue', 'react', op.id, ...r, '--emoji', op.emoji, '--to', OID.test(op.comment ?? '') ? op.comment : op.id];
     }
     case 'patch-comment': {
       const r = repo(op.rid);

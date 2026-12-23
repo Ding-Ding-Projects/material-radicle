@@ -38,6 +38,6 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
   if (!args) return { ok: false, output: '', error: 'That action is not allowed.' };
   const r = await rad(args);
   // `rad node events --timeout` exits non-zero when no event came in time; that is not a failure.
-  if (op.op === 'node-events' && !r.ok && !/error/i.test(r.error ?? '')) return { ok: true, output: r.output || 'No events in that time.' };
+  if (op.op === 'node-events' && !r.ok && (/timed out/i.test(r.error ?? '') || !/error/i.test(r.error ?? ''))) return { ok: true, output: r.output || 'No events in that time.' };
   return r;
 }

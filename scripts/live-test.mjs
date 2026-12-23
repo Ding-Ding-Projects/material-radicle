@@ -184,9 +184,28 @@ async function main() {
     await step('patch-archive', 'unarchive', b({ op: 'patch-archive', rid, id, undo: true }));
     await step('patch-edit-redact', 'edit message', b({ op: 'patch-edit', rid, id, message: 'Add feature\n\nEdited by the live test.' }));
     await step('patch-checkout', 'checkout', () => bridge(APP, { op: 'patch-checkout', rid, id }));
+    const br = (await bridge(APP, { op: 'git-branches', dir })).output.split('\n').map((l) => l.split('\x1f')).find((f) => f[0]?.startsWith('patch/'))?.[0];
+    await step('patch-checkout', 'checkout made a patch branch', async () => ({ ok: !!br, output: br ?? '' }));
+    if (br) {
+      await bridge(APP, { op: 'git-switch', dir, name: br });
+      await writeFile(join(WORKSPACE, dir, 'feature.txt'), 'feature\nsecond revision\n');
+      await bridge(APP, { op: 'git-stage', dir, files: ['feature.txt'] });
+      await bridge(APP, { op: 'git-commit', dir, message: 'Second revision' });
+      await step('patch-update', 'push a new revision', b({ op: 'git-push-current', dir }));
+      await step('patch-update', 'patch has two revisions', () => api(APP, `/repos/${rid}/patches/${id}`), (r) => ((r.body?.revisions?.length ?? 0) >= 2 ? true : `revisions: ${r.body?.revisions?.length}`));
+    }
     await step('patch-label-assign', 'assign self', b({ op: 'patch-assign', rid, id, add: [did] }));
     await step('rad-cob', 'cob list (patches)', b({ op: 'cob-list', rid, type: 'xyz.radicle.patch' }), has(/[0-9a-f]{7}/));
     if (rev) await step('patch-edit-redact', 'redact revision (expected to refuse the only revision)', b({ op: 'patch-redact', rid, revision: rev }), () => true);
+  }
+
+  // Merge the patch into main and push; Radicle then marks it merged.
+  if (patch) {
+    const br = (await bridge(APP, { op: 'git-branches', dir })).output.split('\n').map((l) => l.split('\x1f')).find((f) => f[0]?.startsWith('patch/'))?.[0];
+    await bridge(APP, { op: 'git-switch', dir, name: 'main' });
+    if (br) await step('patch-merge', 'merge the patch branch', b({ op: 'git-merge', dir, name: br }));
+    await step('patch-merge', 'push main', b({ op: 'git-push', dir, remote: 'rad', branch: 'main' }));
+    await step('patch-merge', 'patch shows as merged', () => api(APP, `/repos/${rid}/patches/${patch.id}`), (r) => (r.body?.state?.status === 'merged' ? true : `state: ${JSON.stringify(r.body?.state)}`));
   }
 
   // Peer: seed, fetch, fork and clean the repository.
