@@ -81,7 +81,7 @@ try {
         await p.eval('document.fonts.ready.then(() => 1)');
         const height = await p.eval('(() => { for (const i of document.images) i.loading = "eager"; return Math.ceil(document.documentElement.scrollHeight); })()');
         await p.eval('Promise.all([...document.images].map((i) => i.decode().catch(() => {}))).then(() => 1)');
-        const bad = [...(await p.eval(MEASURE)), ...p.problems.splice(0).filter((x) => !/favicon|intermediateBody|Receiving end does not exist/.test(x))];
+        const bad = [...(await p.eval(MEASURE)), ...p.problems.splice(0).filter((x) => !/favicon|intermediateBody|Receiving end does not exist|message channel closed/.test(x))];
         if (bad.length) { failures += bad.length; console.log(`${file} ${width} ${theme} ${lang}: ${[...new Set(bad)].join('; ')}`); }
         if (!process.env.ALL) writeFileSync(join(shots, `${file.replace(/[/.]/g, '-')}-${width}-${theme}-${lang}.jpg`), await p.shot({ format: 'jpeg', quality: 70, clip: { x: 0, y: 0, width, height: Math.min(height, 12000) } }));
       }
