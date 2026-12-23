@@ -3,6 +3,8 @@ name: Live node test
 # Starts two real Radicle nodes from the Docker host image on an isolated network with no
 # internet access, then drives every app action against them with throwaway repositories.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

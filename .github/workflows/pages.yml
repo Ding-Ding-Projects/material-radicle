@@ -1,9 +1,9 @@
 name: Pages
 
 # Publishes the landing page, with the web app in demo mode under /app/.
-# Runs by hand until GitHub Pages is turned on for this repository (Settings, Pages,
-# Source: GitHub Actions); then add a push trigger on main.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
