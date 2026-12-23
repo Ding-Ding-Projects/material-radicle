@@ -6,20 +6,20 @@ Run `node scripts/features.mjs` for the counts.
 
 | Id | Area | App | Design | Feature |
 | --- | --- | --- | --- | --- |
-| `rad-auth` | Identity | missing | done | Create or unlock an identity (rad auth) |
+| `rad-auth` | Identity | partial | done | Create or unlock an identity (rad auth) |
 | `rad-self` | Identity | partial | done | Show your DID, node id, alias and key (rad self) |
 | `rad-config` | Identity | partial | missing | View and edit Radicle config, alias included (rad config) |
 | `rad-id` | Identity | partial | missing | Identity documents: delegates, threshold, visibility, propose and accept changes (rad id) |
 | `rad-follow` | Identity | partial | done | Follow and unfollow people (rad follow, rad unfollow) |
 | `rad-block` | Identity | partial | missing | Block a person or repository (rad block) |
-| `rad-init` | Repositories | missing | done | Share a local Git repository on the network (rad init) |
+| `rad-init` | Repositories | partial | done | Share a local Git repository on the network (rad init) |
 | `rad-clone` | Repositories | partial | done | Clone an repository by id, copy the clone command (rad clone) |
 | `rad-checkout` | Repositories | partial | missing | Check out a working copy of a seeded repository (rad checkout) |
-| `rad-fork` | Repositories | missing | missing | Fork an repository into your namespace (rad fork) |
+| `rad-fork` | Repositories | partial | missing | Fork an repository into your namespace (rad fork) |
 | `rad-ls` | Repositories | done | done | List local repositories (rad ls) |
 | `rad-inspect` | Repositories | partial | missing | Inspect an repository: id, identity, refs, payload (rad inspect) |
-| `rad-publish` | Repositories | missing | missing | Make a private repository public (rad publish) |
-| `rad-remote` | Repositories | missing | missing | Add, remove and list peer remotes (rad remote) |
+| `rad-publish` | Repositories | partial | missing | Make a private repository public (rad publish) |
+| `rad-remote` | Repositories | partial | missing | Add, remove and list peer remotes (rad remote) |
 | `rad-clean` | Repositories | partial | missing | Remove remote data you no longer want (rad clean) |
 | `rad-path` | Repositories | partial | missing | Show where Radicle stores data (rad path) |
 | `rad-stats` | Repositories | done | done | Node and repository statistics (rad stats) |
@@ -65,11 +65,11 @@ Run `node scripts/features.mjs` for the counts.
 | `tree` | Browse | done | done | Source tree at a revision |
 | `blob` | Browse | done | done | File view with line numbers, Markdown rendering, download |
 | `readme` | Browse | done | done | README rendering |
-| `branch-peer-switch` | Browse | missing | done | Switch branch and peer |
+| `branch-peer-switch` | Browse | done | done | Switch branch and peer |
 | `history` | Browse | done | done | Commit history |
 | `commit` | Browse | done | done | Commit page with full diff |
 | `peers` | Browse | done | done | Peers who pushed and their heads |
-| `user-page` | Browse | missing | missing | A person's page: their repositories and activity |
+| `user-page` | Browse | done | missing | A person's page: their repositories and activity |
 | `node-lookup` | Browse | done | done | Look up any node by id |
 | `activity` | Browse | missing | missing | repository activity feed |
 | `git-status-stage` | Git | partial | done | Working tree status, stage and unstage files |
@@ -85,7 +85,7 @@ Run `node scripts/features.mjs` for the counts.
 | `git-worktrees` | Git | partial | done | Worktrees |
 | `git-submodules` | Git | partial | done | Submodules |
 | `cheap-lfs` | Git | partial | done | Cheap LFS: pin large files as release assets, pointers in Git, verified restore |
-| `docker-host` | Hosts | missing | done | Docker host with a real radicle-node, radicle-httpd and the app |
+| `docker-host` | Hosts | done | done | Docker host with a real radicle-node, radicle-httpd and the app |
 | `appliance` | Hosts | missing | done | Bootable appliance image |
 | `desktop` | Hosts | partial | done | Desktop app with Squirrel installer and portable exe |
-| `landing` | Hosts | missing | done | Landing page with plain look |
+| `landing` | Hosts | partial | done | Landing page with plain look |

@@ -17,6 +17,7 @@ import { confusionView } from './views/confusion';
 import { helpView, changelogView, historyView } from './views/help';
 import { openPalette } from './palette';
 import { gitView } from './views/git';
+import { userView } from './views/user';
 
 export interface Page { id: string; key: string; icon: string; emojiOnly?: string }
 export const PAGES: Page[] = [
@@ -85,6 +86,7 @@ function content(l: Location): TemplateResult {
     case 'repo': return repoView(l.params, draw);
     case 'inbox': return inboxView();
     case 'git': return gitView(l.params, draw);
+    case 'user': return userView(l.params);
     case 'nodes': return nodesView(draw);
     case 'identity': return identityView();
     case 'confusion': return confusionView();

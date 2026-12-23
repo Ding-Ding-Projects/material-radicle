@@ -96,8 +96,8 @@ export function buildArgs(op) {
     case 'id-list': return RID.test(op.rid) ? ['id', 'list', '--repo', op.rid] : null;
     case 'block': return RID.test(op.target) || NID.test(op.target) ? ['block', op.target] : null;
     case 'clean': return RID.test(op.rid) ? ['clean', op.rid, '--no-confirm'] : null;
-    case 'remote-list': return null;
-    case 'publish': return null;
+    case 'fork': return RID.test(op.rid) ? ['fork', op.rid] : null;
+    case 'publish': return RID.test(op.rid) ? ['publish', op.rid] : null;
     default: return null;
   }
 }

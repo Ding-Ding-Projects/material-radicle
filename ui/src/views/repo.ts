@@ -25,6 +25,8 @@ export function repoView(params: string[], update: () => void): TemplateResult {
     ${pageHeader(repo.name, repo.description || 'No description', html`
       ${btn(t('repo.clone'), () => copy(cloneCommand(rid), 'Clone command'), { icon: 'content_copy', important: true, title: cloneCommand(rid) })}
       ${btn(t('repo.seed'), () => act({ op: 'seed', rid }, 'Seeding started'), { kind: 'tonal', icon: 'eco', disabled: !canAct, why: WHY_NO_BRIDGE })}
+      ${btn('Fork', () => act({ op: 'fork', rid }, 'Forked into your namespace'), { kind: 'text', icon: 'fork_right', disabled: !canAct, why: WHY_NO_BRIDGE })}
+      ${repo.visibility === 'private' ? btn('Make public', async () => { if (await superConfirm('this repository public on the Radicle network', repo.name, 'Make')) act({ op: 'publish', rid }, 'Now public'); }, { kind: 'text', icon: 'public', disabled: !canAct, why: WHY_NO_BRIDGE }) : nothing}
       ${btn(t('repo.unseed'), async () => { if (await superConfirm('this repository on this node', repo.name, 'Stop seeding')) act({ op: 'unseed', rid }, 'Seeding stopped'); }, { kind: 'text', icon: 'block', disabled: !canAct, why: WHY_NO_BRIDGE })}`)}
     <div class="repo-meta">${idChip(rid, 'Repository id')}<span>${repo.visibility}</span><span>${repo.seeding} seeding</span>
       <span>Delegates: ${repo.delegates.map((d) => person(d))}</span><span>Threshold ${repo.threshold}</span><code class="clone-cmd">${cloneCommand(rid)}</code></div>
@@ -61,9 +63,24 @@ function crumbs(repo: RepoSummary, path: string) {
   return html`<nav class="crumbs" aria-label="Path"><a href="#/repo/${encodeURIComponent(repo.rid)}/tree">${repo.name}</a>${parts.map((p, i) => html` / <a href="#/repo/${encodeURIComponent(repo.rid)}/tree/${parts.slice(0, i + 1).join('/')}">${p}</a>`)}</nav>`;
 }
 
+// The revision being browsed: the canonical head, or a peer's branch picked in the switcher.
+const revision = new Map<string, { label: string; sha: string }>();
+function headOf(repo: RepoSummary) { return revision.get(repo.rid)?.sha || repo.head || repo.defaultBranch; }
+
+function switcher(repo: RepoSummary) {
+  if (!repo.head) return html``;
+  return load(`remotes:${repo.rid}`, () => api.remotes(repo.rid), (list) => {
+    const opts: [string, string][] = [[repo.head, `${repo.defaultBranch} (canonical)`]];
+    for (const r of list) for (const [b, sha] of Object.entries(r.heads)) opts.push([sha, `${r.alias ?? shortId(r.id)} / ${b}`]);
+    const cur = revision.get(repo.rid)?.sha ?? repo.head;
+    return html`<label class="rev-switch">${icon('account_tree')}<select aria-label="Branch and peer" @change=${(e: Event) => { const v = (e.target as HTMLSelectElement).value; revision.set(repo.rid, { sha: v, label: opts.find((o) => o[0] === v)?.[1] ?? v }); refresh(`tree:${repo.rid}`); refresh(`readme:${repo.rid}`); }}>
+      ${opts.map(([sha, label]) => html`<option value=${sha} ?selected=${sha === cur}>${label} · ${sha.slice(0, 7)}</option>`)}</select></label>`;
+  }, () => html``);
+}
+
 function source(repo: RepoSummary, path: string) {
-  const head = repo.head || repo.defaultBranch;
-  return html`<div class="source-layout">
+  const head = headOf(repo);
+  return html`<div class="source-layout">${switcher(repo)}
     ${load(`tree:${repo.rid}:${head}:${path}`, () => api.tree(repo.rid, head, path), (tree) => card(html`
       ${crumbs(repo, path)}
       ${tree.lastCommit ? html`<p class="last-commit">${icon('commit')} <a href="#/repo/${encodeURIComponent(repo.rid)}/commit/${tree.lastCommit.id}">${tree.lastCommit.summary}</a> · ${tree.lastCommit.author.name} · ${when(tree.lastCommit.committer.time)}</p>` : nothing}
@@ -73,7 +90,7 @@ function source(repo: RepoSummary, path: string) {
 }
 
 function blob(repo: RepoSummary, path: string) {
-  const head = repo.head || repo.defaultBranch;
+  const head = headOf(repo);
   return load(`blob:${repo.rid}:${head}:${path}`, () => api.blob(repo.rid, head, path), (b) => card(html`
     ${crumbs(repo, path)}
     <div class="blob-actions">${btn(t('action.copy'), () => copy(b.content, 'File'), { kind: 'text', icon: 'content_copy' })}${btn('Download', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b.content])); a.download = b.name; a.click(); }, { kind: 'text', icon: 'download' })}</div>

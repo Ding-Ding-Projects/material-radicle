@@ -105,6 +105,18 @@ export async function runGit(op) {
   const dir = safePath(op.dir);
   if (!dir || dir === WORKSPACE) return { ok: false, output: '', error: 'That folder is not a working copy in the workspace.' };
   if (op.op.startsWith('lfs-')) return (await import('./cheap-lfs.mjs')).runLfs(op, dir);
+  if (op.op === 'git-rad-init') {
+    if (typeof op.name !== 'string' || !/^[A-Za-z0-9._-]{1,100}$/.test(op.name)) return { ok: false, output: '', error: 'Give the repository a name of letters, digits, dots, dashes or underscores.' };
+    const desc = typeof op.description === 'string' ? op.description.slice(0, 500) : '';
+    const branch = typeof op.branch === 'string' && REF.test(op.branch) ? op.branch : 'main';
+    return run('rad', ['init', '--name', op.name, '--description', desc, '--default-branch', branch, op.private ? '--private' : '--public', '--no-confirm'], dir, undefined, 300_000);
+  }
+  if (op.op === 'git-rad-remote-list') return run('rad', ['remote', 'list'], dir);
+  if (op.op === 'git-rad-remote-add') {
+    if (!/^(did:key:)?z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}$/.test(op.nid ?? '')) return { ok: false, output: '', error: 'Not a node id.' };
+    return run('rad', ['remote', 'add', op.nid, ...(typeof op.name === 'string' && NAME.test(op.name) ? ['--name', op.name] : [])], dir);
+  }
+  if (op.op === 'git-rad-remote-rm') return NAME.test(op.name ?? '') ? run('rad', ['remote', 'rm', op.name], dir) : { ok: false, output: '', error: 'Not a remote name.' };
   const args = gitArgs(op, dir);
   if (!args) return { ok: false, output: '', error: 'That Git action is not allowed.' };
   return run('git', args, dir, op.op === 'git-commit' ? op.message : undefined);

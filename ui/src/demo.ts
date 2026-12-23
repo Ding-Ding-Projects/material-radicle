@@ -84,6 +84,7 @@ function answer(path: string): unknown {
   if (parts.length === 0) return { message: 'Demo node', service: 'radicle-httpd', version: 'demo', apiVersion: 'demo', nid: node.id, path: '/api/v1' };
   if (parts[0] === 'node') return node;
   if (parts[0] === 'stats') return { repos: { total: 2 } };
+  if (parts[0] === 'delegates') return [repoA];
   if (parts[0] === 'nodes') return parts[2] === 'inventory' ? [repoA.rid, repoB.rid] : node;
   if (parts[0] !== 'repos') throw new Error('Not in demo data');
   if (parts.length === 1) return [repoA, repoB];

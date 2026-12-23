@@ -48,7 +48,7 @@ async function op(o: Record<string, unknown>, done: string): Promise<boolean> {
   return false;
 }
 
-const SECTIONS: [string, string, string][] = [['changes', 'Changes', 'edit_note'], ['history', 'History', 'timeline'], ['branches', 'Branches', 'account_tree'], ['more', 'Stash, tags and more', 'inventory_2'], ['lfs', 'Cheap LFS', 'cloud_upload']];
+const SECTIONS: [string, string, string][] = [['changes', 'Changes', 'edit_note'], ['history', 'History', 'timeline'], ['branches', 'Branches', 'account_tree'], ['more', 'Stash, tags and more', 'inventory_2'], ['lfs', 'Cheap LFS', 'cloud_upload'], ['radicle', 'Radicle', 'hub']];
 let can = false;
 bridgeAvailable().then((v) => (can = v));
 const selected = new Set<string>();
@@ -82,7 +82,7 @@ export function gitView(params: string[], update: () => void): TemplateResult {
       ${btn('Push to Radicle', () => op({ op: 'git-push', dir, remote: 'rad' }, 'Pushed to the Radicle network'), { icon: 'upload', important: true, disabled: !can, why: WHY_NO_BRIDGE })}
       ${btn('Open a patch', () => op({ op: 'git-push-patch', dir }, 'Patch opened'), { kind: 'outlined', icon: 'merge', disabled: !can, why: WHY_NO_BRIDGE })}`)}
     <nav class="sub-tabs" aria-label="Git sections">${SECTIONS.map(([id, label, ic]) => html`<a href="${base}/${id}" class=${section === id ? 'active' : ''}>${icon(ic)}${label}</a>`)}</nav>
-    ${!can ? card(disabledWhy(WHY_NO_BRIDGE)) : section === 'history' ? history_(dir) : section === 'branches' ? branches(dir, update) : section === 'more' ? more(dir, update) : section === 'lfs' ? lfs(dir) : changes(dir, update)}`;
+    ${!can ? card(disabledWhy(WHY_NO_BRIDGE)) : section === 'history' ? history_(dir) : section === 'branches' ? branches(dir, update) : section === 'more' ? more(dir, update) : section === 'lfs' ? lfs(dir) : section === 'radicle' ? radicle(dir) : changes(dir, update)}`;
 }
 
 function changes(dir: string, update: () => void) {
@@ -164,6 +164,23 @@ export function parseBlame(out: string): { oid: string; author: string; line: st
 }
 
 let pinPath = '';
+let initName = '';
+let initDesc = '';
+let initPrivate = false;
+let remoteNid = '';
+let remoteName = '';
+function radicle(dir: string) {
+  return html`<div class="grid">${card(html`<h2 class="md-typescale-title-large">Share on the Radicle network</h2><p class="help">Turns this Git repository into a Radicle repository (rad init). Your node then seeds it.</p>
+    ${textField('Name', initName || dir, (v) => (initName = v.trim()))}${textField('Description', initDesc, (v) => (initDesc = v))}
+    ${toggle('Private (only people you allow can fetch it)', initPrivate, (v) => (initPrivate = v))}
+    <div class="row">${btn('Share with rad init', () => op({ op: 'git-rad-init', dir, name: initName || dir, description: initDesc, private: initPrivate }, 'Shared on the Radicle network'), { icon: 'hub', important: true })}</div>`)}
+  ${load(`git:radremotes:${dir}`, async () => (await runBridge({ op: 'git-rad-remote-list', dir } as any)), (r) => card(html`<h2 class="md-typescale-title-large">Peer remotes</h2><p class="help">Add a person as a remote to fetch their branches.</p>
+    <pre class="cli-output">${r.ok ? r.output || 'No peer remotes.' : r.error}</pre>
+    <div class="row">${textField('Node id', remoteNid, (v) => (remoteNid = v.trim()), { placeholder: 'z6Mk…' })}${textField('Name', remoteName, (v) => (remoteName = v.trim()))}
+    ${btn('Add remote', () => op({ op: 'git-rad-remote-add', dir, nid: remoteNid, name: remoteName || undefined }, 'Remote added'), { kind: 'tonal', disabled: !remoteNid, why: 'Paste a node id first.' })}
+    ${btn('Remove', () => op({ op: 'git-rad-remote-rm', dir, name: remoteName }, 'Remote removed'), { kind: 'text', disabled: !remoteName, why: 'Type the remote name first.' })}</div>`))}</div>`;
+}
+
 function lfs(dir: string) {
   return html`${card(html`<h2 class="md-typescale-title-large">Cheap LFS</h2>
     <p>Large files are kept in a store on the host, and the repository keeps a small pointer text file in their place. This is not Git LFS. A restore only replaces the pointer after the SHA-256 matches.</p>

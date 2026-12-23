@@ -20,7 +20,8 @@ export function avatar(a: Author): TemplateResult {
 }
 
 export function person(a: Author): TemplateResult {
-  return html`<span class="person" title=${a.id}>${avatar(a)}<span>${authorName(a)}</span></span>`;
+  const did = a.id.startsWith('did:') ? a.id : `did:key:${a.id}`;
+  return html`<a class="person" title=${a.id} href="#/user/${encodeURIComponent(did)}">${avatar(a)}<span>${authorName(a)}</span></a>`;
 }
 
 export function when(ts: number): TemplateResult {

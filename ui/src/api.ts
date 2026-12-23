@@ -205,6 +205,7 @@ export const api = {
   async issue(rid: string, id: string) { return normaliseIssue(await get<any>(`/repos/${enc(rid)}/issues/${enc(id)}`)); },
   async patches(rid: string, state = 'open', page = 0, perPage = 50) { return (await get<any[]>(`/repos/${enc(rid)}/patches?state=${state}&page=${page}&perPage=${perPage}`)).map(normalisePatch); },
   async patch(rid: string, id: string) { return normalisePatch(await get<any>(`/repos/${enc(rid)}/patches/${enc(id)}`)); },
+  async delegateRepos(did: string) { return (await get<any[]>(`/delegates/${enc(did)}/repos?show=all`)).map(normaliseRepo); },
   async peer(nid: string) { return get<any>(`/nodes/${enc(nid)}`); },
   async inventory(nid: string) { return (await get<any[]>(`/nodes/${enc(nid)}/inventory`)).map(String); },
 };
