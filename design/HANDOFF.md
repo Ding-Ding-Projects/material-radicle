@@ -50,13 +50,13 @@ Boards: `tools/boards/home.mjs`. Build in: ui/src/views/home.ts.
 
 ### Access
 
-Boards: `tools/boards/access.mjs`. Build in: server/src/server.mjs (no accounts yet), ui/src/onboarding.ts, ui/src/views/settings.ts.
+Boards: `tools/boards/access.mjs`. Build in: server/src/server.mjs, ui/src/onboarding.ts, ui/src/views/signin.ts, ui/src/views/connect.ts.
 
 | Board | Still unbuilt |
 | --- | --- |
-| Create-Owner | All of it. The host has no accounts, password or token today, so anyone who can open its address can act with its identity. This board and Sign in are how that ends. |
-| Sign-In | All of it. The host has no sign in today. Passkeys need the host to be reached over HTTPS or localhost, so the button is hidden elsewhere. |
-| Connect-Host | Settings has one address and a Test connection button. Access tokens do not exist on the host yet. Saved hosts and the step by step check are new. |
+| Create-Owner | Host accounts exist: the first account registered owns the host, with no other code to type. The page on the board is not rebuilt line for line. |
+| Sign-In | User name and password sign in exists. Passkeys are not built. |
+| Connect-Host | Saved hosts, adding, testing and signing in exist on the Hosts page. The step by step check is not built. |
 | Onboarding | The four steps exist. The check of the chosen host inside step 2 and picking up at the step you left are new. |
 
 ### Hosting
@@ -144,7 +144,8 @@ Boards: `tools/boards/settings.mjs`. Build in: ui/src/settings.ts, ui/src/views/
 
 | Board | Still unbuilt |
 | --- | --- |
-| Settings | Every section except Notifications exists, on one long page. One section at a time, Import settings and the Notifications section are new. |
+| Settings | Built: one section at a time, the current one marked, one line of help and an info button on every row, undo on changed rows only, search, import and export, the phone section picker, and the Motion page. Not built: the Notifications section. |
+| Settings-Quick-Add | Built: the address entry on the error page, Help and Confusion writes the same value as Settings. |
 
 ### Phone
 
