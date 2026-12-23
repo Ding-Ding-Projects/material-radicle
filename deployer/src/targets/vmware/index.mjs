@@ -76,15 +76,21 @@ export const driver = {
   find,
   async version(ctx, tool) {
     const out = await ctx.run(tool.path, [], { allowFail: true, quiet: true, timeout: 20_000 });
-    return out.stdout.match(/vmrun version ([\d.]+)/i)?.[1];
+    const found = out.stdout.match(/vmrun version ([\d.]+)/i)?.[1];
+    return found && `vmrun ${found}`;
   },
   // Which adapter a bridged machine uses is set in VMware's Virtual Network Editor, not per machine.
   fields: () => [
     { name: 'shareForward', type: 'checkbox', label: L('Also forward a port so other devices can reach it (changes VMware\'s shared NAT settings and may be refused without administrator rights)', '同時轉發連接埠俾其他裝置（會改 VMware 共用嘅 NAT 設定，冇管理員權限可能會被拒絕）'), showIf: { name: 'network', equals: 'nat' } },
-    { name: 'webPort', type: 'port', label: L('Forwarded web port', '轉發嘅網頁連接埠'), default: 8080, showIf: { name: 'network', equals: 'nat' } },
-    { name: 'peerPort', type: 'port', label: L('Forwarded peer port', '轉發嘅節點連接埠'), default: 8776, showIf: { name: 'network', equals: 'nat' } },
+    { name: 'webPort', type: 'port', label: L('Forwarded web port', '轉發嘅網頁連接埠'), default: 8080, showIf: { name: 'shareForward', equals: true } },
+    { name: 'peerPort', type: 'port', label: L('Forwarded peer port', '轉發嘅節點連接埠'), default: 8776, showIf: { name: 'shareForward', equals: true } },
   ],
-  check() {},
+  async check(ctx, tool, values) {
+    if (values.network !== 'nat' || !values.shareForward) return;
+    for (const port of [values.webPort, values.peerPort]) {
+      if ((await ctx.ports.free(port)) !== port) throw new StepError(L(`Port ${port} is already in use.`, `連接埠 ${port} 已被佔用。`));
+    }
+  },
   // VMware only allows static addresses from 00:50:56:00:00:00 to 00:50:56:3F:FF:FF.
   mac: () => hexMac([0x00, 0x50, 0x56], 3, 0x3f),
   create: (ctx, tool, record) => writeFile(vmxPath(record), vmxText(record)),
@@ -109,7 +115,9 @@ export const driver = {
   running,
   async setSystemDisk(ctx, tool, record, file) {
     const text = await readFile(vmxPath(record), 'utf8');
-    await writeFile(vmxPath(record), text.replace(/^sata0:0\.fileName = ".*"$/m, `sata0:0.fileName = "${file}"`));
+    const next = text.replace(/^(sata0:0\.fileName\s*=\s*)"[^"\r\n]*"/im, (_, key) => `${key}"${file}"`);
+    if (next === text && !text.includes(`"${file}"`)) throw new StepError(L('The machine settings have no system disk line to change.', '虛擬機設定入面搵唔到系統磁碟嗰行。'));
+    await writeFile(vmxPath(record), next);
   },
   unregister: async () => {},
   guestIps,
@@ -134,7 +142,7 @@ export const driver = {
   },
 };
 
-export const { id, title, summary, detect, fields, plan, deploy, actions, removal } = vmTarget(driver, {
+export const { id, title, summary, detect, fields, plan, deploy, actions, removal, calls } = vmTarget(driver, {
   title: L('VMware virtual machine', 'VMware 虛擬機'),
   summary: L('Run the appliance in VMware Workstation or Player on this computer.', '喺呢部電腦嘅 VMware Workstation 或 Player 執行裝置映像。'),
 });

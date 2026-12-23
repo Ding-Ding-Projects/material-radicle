@@ -73,7 +73,8 @@ export async function openQcow2(file) {
   }
 }
 
-const isZero = (buffer) => buffer.equals(Buffer.alloc(buffer.length));
+const ZEROES = Buffer.alloc(2 ** 21); // the largest cluster qcow2 allows
+const isZero = (buffer) => buffer.equals(ZEROES.subarray(0, buffer.length));
 
 // Calls write(data, offset) for every block that is not all zero.
 export async function eachBlock(image, write, { signal, onProgress } = {}) {

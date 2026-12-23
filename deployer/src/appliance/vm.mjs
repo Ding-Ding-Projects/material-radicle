@@ -20,6 +20,8 @@ export const SEED = 'seed.iso';
 export const DATA_DISK = 'data.vmdk';
 const GIB = 1024 ** 3;
 const TAG = /^appliance-\d+-[0-9a-f]{12}$/;
+// Both programs, so the options screen can show which of them is installed.
+const drivers = new Map();
 
 const OWNER_NOTE = L(
   'Open the link and create your account right away. The first account created on a new host becomes its owner.',
@@ -145,6 +147,37 @@ export function vmTarget(driver, { title, summary }) {
     return name;
   };
   const publicLan = (ctx) => isPublicList(ctx.lan().map((a) => a.address));
+  drivers.set(driver.id, driver);
+
+  // The nearest folder that exists tells how much room the drive has.
+  async function freeBytes(folder) {
+    let volume = folder;
+    while (!(await exists(volume)) && join(volume, '..') !== volume) volume = join(volume, '..');
+    const space = await statfs(volume).catch(() => null);
+    return space ? space.bavail * space.bsize : null;
+  }
+
+  // Room needed: the download, the converted system disk and some spare for the machine.
+  const neededFor = (release) => {
+    const download = release.assets.filter((a) => a.name.startsWith('material-radicle-appliance.qcow2')).reduce((sum, a) => sum + (a.size ?? 0), 0);
+    return { download, needed: download * 5 + 2 * GIB };
+  };
+
+  const calls = {
+    async programs(ctx) {
+      return Promise.all([...drivers.values()].map(async (other) => {
+        const tool = await other.find(ctx);
+        return { id: other.id, name: tool?.label ?? other.name, found: Boolean(tool), version: tool ? await other.version(ctx, tool) : undefined, link: other.link };
+      }));
+    },
+    async space(ctx, { folder } = {}) {
+      if (folder !== undefined && typeof folder !== 'string') throw new StepError('The folder is not valid.');
+      const where = folder && isAbsolute(folder) ? folder : join(ctx.dataDir, 'vms');
+      const free = await freeBytes(where);
+      const release = await matchingAppliance(ctx).catch(() => null);
+      return { folder: where, free, ...(release ? { tag: release.tag, ...neededFor(release) } : {}) };
+    },
+  };
 
   async function detect(ctx) {
     const tool = await driver.find(ctx);
@@ -180,21 +213,18 @@ export function vmTarget(driver, { title, summary }) {
     if ((await readdir(folder).catch(() => [])).length) throw new StepError(L(`The folder ${folder} is not empty. Choose another name or folder.`, `資料夾 ${folder} 唔係空嘅，請揀另一個名或者資料夾。`));
     await driver.check(ctx, tool, values);
     const release = await matchingAppliance(ctx);
-    const download = release.assets.filter((a) => a.name.startsWith('material-radicle-appliance.qcow2')).reduce((sum, a) => sum + (a.size ?? 0), 0);
+    const { download, needed } = neededFor(release);
 
     const warnings = [];
     if (values.network === 'bridged') warnings.push(L('The machine will be visible to everyone on your network. Create the owner account right after it starts.', '部機會俾網絡上所有人見到，啟動後請即刻建立擁有人帳戶。'));
-    let volume = folder;
-    while (!(await exists(volume)) && join(volume, '..') !== volume) volume = join(volume, '..');
-    const space = await statfs(volume).catch(() => null);
-    const needed = download * 5 + 2 * GIB;
-    if (space && space.bavail * space.bsize < needed) warnings.push(L(`This drive has ${GB(space.bavail * space.bsize)} GB free. About ${GB(needed)} GB is needed.`, `呢個磁碟剩低 ${GB(space.bavail * space.bsize)} GB，大約需要 ${GB(needed)} GB。`));
+    const free = await freeBytes(folder);
+    if (free !== null && free < needed) warnings.push(L(`This drive has ${GB(free)} GB free. About ${GB(needed)} GB is needed.`, `呢個磁碟剩低 ${GB(free)} GB，大約需要 ${GB(needed)} GB。`));
 
     return {
       steps: [
         { id: 'download', title: L('Download the appliance', '下載裝置映像'), detail: `${release.tag}, ${GB(download)} GB` },
         { id: 'convert', title: L('Make the virtual disks', '整虛擬磁碟'), detail: L('System disk and an empty data disk', '系統磁碟同一個空嘅資料磁碟') },
-        { id: 'create', title: L('Create the machine', '建立虛擬機'), detail: `${values.cpus} CPU, ${values.memory} MB, ${values.network}` },
+        { id: 'create', title: L('Create the machine', '建立虛擬機'), detail: L(`${values.cpus} CPU, ${values.memory} MB, ${values.network === 'nat' ? 'this computer only' : 'bridged to your network'}`, `${values.cpus} 個處理器，${values.memory} MB，${values.network === 'nat' ? '只限呢部電腦' : '橋接到你嘅網絡'}`) },
         { id: 'start', title: L('Start without a window', '無視窗啟動'), detail: tool.label },
         { id: 'check', title: L('Wait until it answers', '等佢回應'), detail: L('Up to 15 minutes', '最多 15 分鐘') },
       ],
@@ -281,10 +311,16 @@ export function vmTarget(driver, { title, summary }) {
     if (!TAG.test(release.tag)) throw new StepError(L('The release name is not valid.', '發佈名稱無效。'));
     const image = await fetchImage(ctx, release);
     const next = { ...record, system: systemDisk(release.tag), tag: release.tag, version: release.tag, commit: release.commit, status: 'incomplete' };
-    ctx.registry.update(record.id, next);
+    ctx.registry.update(record.id, { ...next, status: 'data-kept' });
     await qcow2ToVmdk(image.path, join(record.folder, next.system), { signal: ctx.signal, onProgress: percentLogger(ctx, 'Convert') });
     await writeFile(join(record.folder, SEED), seedImage(record.id, record.name));
-    await driver.create(ctx, tool, next);
+    try {
+      await driver.create(ctx, tool, next);
+    } catch (error) {
+      await driver.unregister(ctx, tool, next).catch(() => {});
+      throw error;
+    }
+    ctx.registry.update(record.id, { status: 'incomplete' });
     await startMachine(ctx, driver, tool, next);
     return check(ctx, tool, next);
   }
@@ -412,5 +448,5 @@ export function vmTarget(driver, { title, summary }) {
     };
   }
 
-  return { id: driver.id, title, summary, detect, fields, plan, deploy, actions, removal };
+  return { id: driver.id, title, summary, detect, fields, plan, deploy, actions, removal, calls };
 }

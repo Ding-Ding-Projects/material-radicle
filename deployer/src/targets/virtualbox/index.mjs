@@ -1,6 +1,6 @@
 // The appliance in VirtualBox, driven with VBoxManage. VirtualBox attaches the VMDK disks directly.
 import { existsSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { L } from '../../core/text.mjs';
 import { StepError, sleep } from '../../core/errors.mjs';
 import { vmTarget, hexMac, CONSOLE, SEED, DATA_DISK } from '../../appliance/vm.mjs';
@@ -30,7 +30,15 @@ async function info(ctx, tool, record) {
   return Object.fromEntries(out.stdout.split(/\r?\n/).map((l) => l.match(/^"?([^"=]+)"?="?(.*?)"?$/)).filter(Boolean).map((m) => [m[1], m[2]]));
 }
 
-const running = async (ctx, tool, record) => ['running', 'starting', 'paused', 'stopping'].includes((await info(ctx, tool, record))?.VMState);
+// A machine of the same name can belong to someone else, so only one whose settings file sits in
+// this instance's folder is ever stopped or unregistered.
+async function ownInfo(ctx, tool, record) {
+  const found = await info(ctx, tool, record);
+  const file = found?.CfgFile?.replaceAll('\\\\', '\\');
+  return file && resolve(dirname(file)).toLowerCase() === resolve(record.folder).toLowerCase() ? found : null;
+}
+
+const running = async (ctx, tool, record) => ['running', 'starting', 'paused', 'stopping'].includes((await ownInfo(ctx, tool, record))?.VMState);
 
 const attach = (ctx, tool, record, port, type, file) => vbox(ctx, tool, ['storageattach', record.name, '--storagectl', 'SATA', '--port', String(port), '--device', '0', '--type', type, '--medium', file === 'none' ? file : join(record.folder, file)]);
 
@@ -95,14 +103,14 @@ export const driver = {
   running,
   // The old disk is also dropped from VirtualBox's media list, without deleting the file.
   async setSystemDisk(ctx, tool, record, file) {
-    const before = (await info(ctx, tool, record))?.['SATA-0-0'];
+    const before = (await ownInfo(ctx, tool, record))?.['SATA-0-0'];
     await attach(ctx, tool, record, 0, 'hdd', 'none');
     if (before && before !== 'none') await vbox(ctx, tool, ['closemedium', 'disk', before], { allowFail: true });
     await attach(ctx, tool, record, 0, 'hdd', file);
   },
   // Disks are detached first, so unregistering can never delete a file the user wants kept.
   async unregister(ctx, tool, record) {
-    if (!(await info(ctx, tool, record))) return;
+    if (!(await ownInfo(ctx, tool, record))) return;
     for (const port of [0, 1, 2]) await vbox(ctx, tool, ['storageattach', record.name, '--storagectl', 'SATA', '--port', String(port), '--device', '0', '--medium', 'none'], { allowFail: true });
     for (const file of [record.system, DATA_DISK]) await vbox(ctx, tool, ['closemedium', 'disk', join(record.folder, file)], { allowFail: true });
     await vbox(ctx, tool, ['closemedium', 'dvd', join(record.folder, SEED)], { allowFail: true });
@@ -112,7 +120,7 @@ export const driver = {
   guestIps: async () => [],
 };
 
-export const { id, title, summary, detect, fields, plan, deploy, actions, removal } = vmTarget(driver, {
+export const { id, title, summary, detect, fields, plan, deploy, actions, removal, calls } = vmTarget(driver, {
   title: L('VirtualBox virtual machine', 'VirtualBox 虛擬機'),
   summary: L('Run the appliance in VirtualBox on this computer.', '喺呢部電腦嘅 VirtualBox 執行裝置映像。'),
 });
