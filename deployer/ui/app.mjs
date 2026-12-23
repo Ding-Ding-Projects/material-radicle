@@ -49,6 +49,30 @@ function dimSumSurprise() {
   document.body.append(el);
   setTimeout(() => el.remove(), 4000);
 }
+// "Did you clean the mess yet?" at most once every three hours, outside quiet hours. Never takes focus.
+const THREE_HOURS = 3 * 60 * 60 * 1000;
+function quietNow() {
+  const { quietFrom: a, quietTo: b } = state.settings; const h = new Date().getHours();
+  return a === b ? false : a < b ? h >= a && h < b : h >= a || h < b;
+}
+async function checkCleanReminder() {
+  const s = state.settings; const now = Date.now();
+  if (!s.cleanReminder || state.clean || quietNow()) return;
+  if (s.cleanLast && now - Date.parse(s.cleanLast) < THREE_HOURS) return;
+  if (s.cleanUntil && now < Date.parse(s.cleanUntil)) return;
+  state.clean = true;
+  await safely(async () => { await api.settingsSet({ cleanLast: new Date(now).toISOString() }); state.settings = await api.settingsGet(); });
+  draw();
+}
+function cleanCard() {
+  if (!state.clean) return nothing;
+  const close = () => { state.clean = false; draw(); };
+  const later = () => safely(async () => { await api.settingsSet({ cleanUntil: new Date(Date.now() + THREE_HOURS).toISOString() }); state.settings = await api.settingsGet(); close(); });
+  const off = () => safely(async () => { await api.settingsSet({ cleanReminder: false }); state.settings = await api.settingsGet(); close(); });
+  return html`<aside class="clean" role="status" aria-live="polite"><strong>${tr('cleanTitle')}</strong><span>${tr('cleanLine')}</span>
+    <div class="row"><md-text-button @click=${close}>${tr('dismiss')}</md-text-button><md-text-button @click=${later}>${tr('putOff')}</md-text-button><md-text-button @click=${off}>${tr('turnOff')}</md-text-button></div></aside>`;
+}
+const appName = () => state.settings.displayName || tr('app');
 const route = () => location.hash.replace(/^#\/?/, '').split('/');
 const go = (path) => { location.hash = `#/${path}`; };
 const errorText = (error) => String(error?.message ?? error).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '');
@@ -220,8 +244,16 @@ function closeMoment() {
 /* ---------- views ---------- */
 const icon = (name) => html`<md-icon aria-hidden="true">${name}</md-icon>`;
 
+function provenance() {
+  const when = state.info.source?.committed;
+  const lang = state.settings.language === 'zh-HK' ? 'zh-HK' : 'en-CA';
+  const stamp = when ? new Date(when).toLocaleString(lang, { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, timeZoneName: 'short' }) : null;
+  return `${tr('version')} ${state.info.version ?? '?'} · ${stamp ? `${tr('updated')} ${stamp}` : tr('updatedUnknown')}`;
+}
+
 function home() {
   return html`
+    <p class="provenance muted">${provenance()}</p>
     <h1 tabindex="-1">${tr('chooseTarget')}</h1>
     <md-text-button @click=${detect}>${tr('checkAgain')}</md-text-button>
     ${state.targets === null ? html`<p role="status">${tr('checking')}</p><md-linear-progress indeterminate aria-label=${tr('checking')}></md-linear-progress>` : html`
@@ -354,9 +386,12 @@ function instances() {
 
 function settingsView() {
   const s = state.settings;
-  const set = (patch) => safely(async () => { state.settings = await api.settingsSet(patch); applyTheme(state.settings); draw(); });
-  const select = (key, label, options) => html`<md-outlined-select label=${tr(label)} .value=${s[key]} @change=${(e) => e.target.value !== s[key] && set({ [key]: e.target.value })}>
-    ${options.map(([value, text]) => html`<md-select-option value=${value} ?selected=${value === s[key]}><div slot="headline">${text}</div></md-select-option>`)}</md-outlined-select>`;
+  const set = (patch) => safely(async () => { await api.settingsSet(patch); state.settings = await api.settingsGet(); applyTheme(state.settings); draw(); });
+  const from = (key) => html`<span class="from muted">${(s.fromFile ?? []).includes(key) ? tr('fromFile') : `${tr('fromDefault')} ${String(s.defaults?.[key] ?? '') || tr('empty')}`}</span>`;
+  const why = (key) => html`<details class="why"><summary>${tr('whatThisDoes')}</summary><p>${tr(`why_${key}`)}</p>${from(key)}</details>`;
+  const select = (key, label, options) => html`<div><md-outlined-select label=${tr(label)} .value=${String(s[key])} @change=${(e) => e.target.value !== String(s[key]) && set({ [key]: /^\d+$/.test(e.target.value) ? Number(e.target.value) : e.target.value })}>
+    ${options.map(([value, text]) => html`<md-select-option value=${value} ?selected=${String(value) === String(s[key])}><div slot="headline">${text}</div></md-select-option>`)}</md-outlined-select>${why(key)}</div>`;
+  const hours = Array.from({ length: 24 }, (_, h) => [String(h), `${String(h).padStart(2, '0')}:00`]);
   return html`
     <h1 tabindex="-1">${tr('settings')}</h1>
     <div class="form">
@@ -365,10 +400,14 @@ function settingsView() {
       ${select('theme', 'theme', [['system', tr('system')], ['light', tr('light')], ['dark', tr('dark')]])}
       ${select('motion', 'motion', [['system', tr('system')], ['full', tr('motionFull')], ['reduced', tr('motionReduced')]])}
       ${select('moments', 'moments', [['window', tr('momentsWindow')], ['notification', tr('momentsNotification')]])}
-      <label class="check"><md-switch aria-label=${tr('sound')} ?selected=${s.sound} @change=${(e) => set({ sound: e.target.selected })}></md-switch><span>${tr('sound')}</span></label>
-      <label class="check"><md-switch aria-label=${tr('dimSum')} ?selected=${s.dimSum} @change=${(e) => set({ dimSum: e.target.selected })}></md-switch><span>${tr('dimSum')}<br><span class="muted">${tr('dimSumHelp')}</span></span></label>
+      <label class="check"><md-switch aria-label=${tr('sound')} ?selected=${s.sound} @change=${(e) => set({ sound: e.target.selected })}></md-switch><span>${tr('sound')}</span></label>${why('sound')}
+      <div class="pick"><md-outlined-text-field label=${tr('displayName')} .value=${s.displayName} placeholder=${tr('app')} maxlength="60" @change=${(e) => set({ displayName: e.target.value })}></md-outlined-text-field>
+        <md-text-button ?disabled=${!s.displayName} @click=${() => set({ displayName: '' })}>${tr('resetName')}</md-text-button></div>${why('displayName')}
+      <label class="check"><md-switch aria-label=${tr('cleanReminder')} ?selected=${s.cleanReminder} @change=${(e) => set({ cleanReminder: e.target.selected })}></md-switch><span>${tr('cleanReminder')}</span></label>${why('cleanReminder')}
+      <div class="row">${select('quietFrom', 'quietFrom', hours)}${select('quietTo', 'quietTo', hours)}</div>
+      <label class="check"><md-switch aria-label=${tr('dimSum')} ?selected=${s.dimSum} @change=${(e) => set({ dimSum: e.target.selected })}></md-switch><span>${tr('dimSum')}<br><span class="muted">${tr('dimSumHelp')}</span></span></label>${why('dimSum')}
       <div class="pick"><md-outlined-text-field label=${tr('downloads')} .value=${s.downloads} readonly></md-outlined-text-field>
-        <md-outlined-button @click=${() => safely(async () => { const path = await api.pick('folder'); if (path) await set({ downloads: path }); })}>${tr('browse')}</md-outlined-button></div>
+        <md-outlined-button @click=${() => safely(async () => { const path = await api.pick('folder'); if (path) await set({ downloads: path }); })}>${tr('browse')}</md-outlined-button></div>${why('downloads')}
     </div>`;
 }
 
@@ -454,11 +493,12 @@ function draw() {
   render(html`
     <a class="skip" href="#main" @click=${(e) => { e.preventDefault(); document.querySelector('#main').focus(); }}>${tr('skip')}</a>
     <div ?inert=${modal}>
-      <header><span class="brand"><img src="./icon.svg" alt="">${tr('app')}</span>
-        <nav aria-label=${tr('app')}>${PAGES.map(([p, i]) => html`<a href="#/${p}" aria-current=${current === p ? 'page' : 'false'} aria-label=${p === 'confusion' ? tr('confusionName') : nothing}>${p === 'confusion' ? html`<span aria-hidden="true">🐤</span>` : html`${icon(i)}${tr(p)}`}</a>`)}</nav></header>
+      <header><span class="brand"><img src="./icon.svg" alt="">${appName()}</span>
+        <nav aria-label=${appName()}>${PAGES.map(([p, i]) => html`<a href="#/${p}" aria-current=${current === p ? 'page' : 'false'} aria-label=${p === 'confusion' ? tr('confusionName') : nothing}>${p === 'confusion' ? html`<span aria-hidden="true">🐤</span>` : html`${icon(i)}${tr(p)}`}</a>`)}</nav></header>
       <main id="main" tabindex="-1">${{ home, wizard, instances, confusion: confusionView, settings: settingsView, source: sourceView }[current]()}</main>
     </div>
-    ${overlays()}`, document.querySelector('#root'));
+    ${overlays()}${cleanCard()}`, document.querySelector('#root'));
+  document.title = appName();
   const after = document.querySelector('pre.log');
   if (after && follow) after.scrollTop = after.scrollHeight;
   mountPanel();
@@ -492,6 +532,8 @@ for (const query of ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: r
 state.settings = await api.settingsGet();
 applyTheme(state.settings);
 dimSumSurprise();
+checkCleanReminder();
+setInterval(checkCleanReminder, 60_000);
 state.info = await api.info();
 if (route()[0] === 'instances') loadInstances();
 draw();
