@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, chmodSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, chmodSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { mergePatch } from '../src/merge.mjs';
@@ -76,6 +76,52 @@ test('undoes the merge when the push fails', async () => {
   assert.match(r.error, /push failed/i);
   assert.equal(s.git('rev-parse', 'main'), before);
   assert.equal(s.git('status', '--porcelain'), '');
+});
+
+test('does not publish commits that were never pushed', async () => {
+  const s = setup();
+  const mine = s.commit('private.txt', 'not ready\n', 'unpushed');
+  s.git('switch', 'work');
+  const r = await s.merge();
+  assert.equal(r.ok, false);
+  assert.match(r.error, /not on Radicle yet/);
+  assert.equal(s.git('rev-parse', 'main'), mine);
+  assert.equal(s.git('rev-parse', '--abbrev-ref', 'HEAD'), 'work');
+  assert.throws(() => execFileSync('git', ['--git-dir', s.bare, 'cat-file', '-e', mine], { stdio: 'ignore' }));
+});
+
+test('returns to a detached commit', async () => {
+  const s = setup();
+  const base = s.git('rev-parse', 'HEAD');
+  s.git('switch', '--detach', base);
+  const r = await s.merge();
+  assert.equal(r.ok, true, r.error);
+  assert.equal(s.git('rev-parse', '--abbrev-ref', 'HEAD'), 'HEAD');
+  assert.equal(s.git('rev-parse', 'HEAD'), base);
+});
+
+test('keeps an ignored local file the patch would overwrite', async () => {
+  for (const [local, added] of [['secret.env', 'secret.env'], ['cache/mine.txt', 'cache'], ['data', 'data/x.txt']]) {
+    const s = setup();
+    s.commit('.gitignore', '/secret.env\n/cache\n/data\n', 'ignore');
+    s.git('push', 'rad', 'main');
+    s.git('switch', '-C', 'work', 'main');
+    mkdirSync(join(s.dir, added, '..'), { recursive: true });
+    writeFileSync(join(s.dir, added), 'theirs\n');
+    s.git('add', '-f', added);
+    s.git('commit', '-m', 'adds it');
+    const oid = s.git('rev-parse', 'HEAD');
+    s.git('switch', 'main');
+    rmSync(join(s.dir, added.split('/')[0]), { recursive: true, force: true });
+    mkdirSync(join(s.dir, local, '..'), { recursive: true });
+    writeFileSync(join(s.dir, local), 'MINE\n');
+    const before = s.git('rev-parse', 'main');
+    const r = await s.merge(oid);
+    assert.equal(r.ok, false, local);
+    assert.match(r.error, /overwrite/);
+    assert.equal(readFileSync(join(s.dir, local), 'utf8'), 'MINE\n');
+    assert.equal(s.git('rev-parse', 'main'), before);
+  }
 });
 
 test('checks every value of the merge', async () => {

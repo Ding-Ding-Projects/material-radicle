@@ -1,4 +1,5 @@
-# Builds the desktop app from a fresh checkout: tools, packages, tests, web app, unpacked app.
+# Builds both desktop apps from a fresh checkout: tools, packages, tests, web app, unpacked apps
+# (the Material Radicle client in desktop\ and Material Radicle Deploy in deployer\).
 param([switch]$Silent, [switch]$Run, [switch]$NoPublish)
 . (Join-Path $PSScriptRoot 'common.ps1')
 
@@ -24,6 +25,15 @@ try {
   $exe = Join-Path $Root 'desktop\release\win-unpacked\Material Radicle.exe'
   if (-not (Test-Path $exe)) { Fail "The build said it finished but $exe is missing." }
   Write-Ok "Built: $exe"
+  Write-Phase 'Building Material Radicle Deploy'
+  Push-Location (Join-Path $Root 'deployer')
+  try {
+    Invoke-Checked 'pack the source and build the page' { npm run prepare-app }
+    Invoke-Checked 'electron-builder --dir (deploy app)' { npx electron-builder --win --dir --publish never }
+  } finally { Pop-Location }
+  $deployExe = Join-Path $Root 'deployer\release\win-unpacked\Material Radicle Deploy.exe'
+  if (-not (Test-Path $deployExe)) { Fail "The build said it finished but $deployExe is missing." }
+  Write-Ok "Built: $deployExe"
   $launch = $Run
   if (-not $Run -and -not $Silent) { $launch = (Read-Host 'Start Material Radicle now? [y/N]') -match '^(y|yes)$' }
   if ($launch) { Write-Phase 'Starting the app'; Start-Process -FilePath $exe }

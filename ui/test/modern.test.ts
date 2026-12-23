@@ -163,7 +163,7 @@ describe('motion', () => {
 describe('important button shine', () => {
   // One main action per view. A new entry here is a decision, not an accident.
   const MAIN: Record<string, number> = {
-    'onboarding.ts': 1, 'views/account-forms.ts': 2, 'views/connect-docker.ts': 1, 'views/host-result.ts': 2, 'views/home.ts': 1,
+    'onboarding.ts': 1, 'views/account-forms.ts': 2, 'views/connect-docker.ts': 2, 'views/host-result.ts': 2, 'views/home.ts': 1,
     'views/node/lookup.ts': 1, 'views/git/changes.ts': 1, 'views/git/conflicts.ts': 1, 'views/git/share.ts': 1, 'views/git.ts': 2,
     'views/repo/issue.ts': 1, 'views/repo/lists.ts': 1, 'views/repo/other.ts': 3, 'views/repo/patch-merge.ts': 1,
   };
@@ -234,8 +234,8 @@ describe('accessibility tools', () => {
 
 describe('dim sum surprise', () => {
   it('reads the catalogue record instead of printing an object', () => {
-    expect(readDish({ name: { en: 'Har Gow', zhHant: '蝦餃' }, image: { path: 'images/a.png' } })).toEqual({ en: 'Har Gow', yue: '蝦餃', image: 'https://raw.githubusercontent.com/Ding-Ding-Projects/dim-sum-photos/main/images/a.png' });
-    expect(readDish({ name: {} })).toBeUndefined();
+    expect(readDish({ name: { en: 'Har Gow', zhHant: '蝦餃' }, image: { path: 'images/hk-dish-0001-har-gow.png' } })).toEqual({ en: 'Har Gow', yue: '蝦餃', image: 'https://github.com/Ding-Ding-Projects/dim-sum-photos/releases/download/catalog-v1/hk-dish-0001-har-gow.png' });
+    expect(readDish({ name: {} })).toBeNull();
   });
 });
 

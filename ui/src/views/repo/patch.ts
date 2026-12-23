@@ -29,7 +29,9 @@ export function splitMessage(message: string, title: string): string {
 }
 
 export function quoteLine(path: string, line: number, text: string): string {
-  return `On \`${path}\` line ${line}:\n\n> ${text.replace(/\s+$/, '')}\n\n`;
+  // Source is quoted as code, with a fence longer than any run of backticks in it.
+  const fence = '`'.repeat(Math.max(3, ...(text.match(/`+/g) ?? []).map((run) => run.length + 1)));
+  return `On \`${path}\` line ${line}:\n\n> ${fence}\n> ${text.replace(/\s+$/, '')}\n> ${fence}\n\n`;
 }
 
 /** Commits from `head` back to, but not including, `base`. */
@@ -112,7 +114,7 @@ function changes(repo: RepoSummary, p: Patch, update: () => void): TemplateResul
   const set = (next: { from: string; to: string }) => { compare.set(p.id, next); update(); };
   return html`${card(html`<div class="filter-row">${filterSelect('Compare from', c.from, froms, (from) => set({ ...c, from }))}
       ${filterSelect('to', c.to, p.revisions.map((r) => [r.oid, revisionLabel(p, r)]), (v) => set({ ...c, to: v }))}</div>
-    <p class="help">This rad version has no command that writes a comment on a single line, so there is nothing to resolve either. Select a line number to quote that line in a comment on revision ${number(p, to)}.</p>`)}
+    <p class="help">This rad version has no command that writes a comment on a single line. It can mark an existing review comment resolved (rad patch resolve), which this page does not do yet. Select a line number to quote that line in a comment on revision ${number(p, to)}.</p>`)}
     ${c.from === c.to ? html`<p>Both sides are the same commit, so there are no changes.</p>`
       : load(`diff:${repo.rid}:${c.from}:${c.to}`, () => api.diff(repo.rid, c.from, c.to), (files) => diffView(files, {
         key: `patch:${p.id}:${c.from}:${c.to}`, update, notes,

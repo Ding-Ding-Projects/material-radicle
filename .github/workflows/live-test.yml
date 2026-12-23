@@ -22,6 +22,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build the image
         run: docker build -f docker/Dockerfile -t material-radicle:test .
+      - name: Pre-made host account, on and off, against a real host start
+        run: node deployer/scripts/real-account-test.mjs material-radicle:test
       - name: Start two nodes on an isolated network
         run: |
           docker network create --internal radnet
@@ -44,7 +46,7 @@ jobs:
             echo "===== rad $c --help" >> out/rad-help.txt
             docker exec app rad $c --help >> out/rad-help.txt 2>&1 || true
           done
-          for c in "node connect" "node events" "node logs" "sync status" "issue react" "issue label" "issue assign" "issue edit" "issue comment" "patch review" "patch edit" "patch redact" "patch label" "patch ready" "patch archive" "patch checkout" "patch comment" "id update" "config set" "cob list"; do
+          for c in "node connect" "node events" "node logs" "sync status" "issue react" "issue label" "issue assign" "issue edit" "issue comment" "patch review" "patch edit" "patch redact" "patch label" "patch ready" "patch archive" "patch checkout" "patch comment" "id update" "config set" "inbox clear" "inbox list" "cob list"; do
             echo "===== rad $c --help" >> out/rad-help.txt
             docker exec app rad $c --help >> out/rad-help.txt 2>&1 || true
           done

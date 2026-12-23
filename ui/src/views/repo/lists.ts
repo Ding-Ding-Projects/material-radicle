@@ -7,7 +7,7 @@ import { empty, labels, person, when } from '../parts';
 import { t } from '../../i18n';
 import { exportData } from '../../exports';
 import { matcher, newSearch, searchBox } from '../search';
-import { filterSelect, paged, ridPath } from './common';
+import { filterSelect, paged, plural, ridPath } from './common';
 import { applyFilters, Filterable, Filters, noFilters } from './filters';
 
 const PER_PAGE = 30;
@@ -76,7 +76,7 @@ export function issuesView(repo: RepoSummary, state: string, update: () => void)
       const shown = applyFilters(list, issueFilters, matcher(issueSearch).test);
       return html`${filterBar(list, issueFilters, state === 'closed', update)}${results('issues', list, shown, done, (i) => html`<li>
         <a href=${ridPath(rid, 'issue', i.id)}>${icon(i.state === 'open' ? 'adjust' : 'check_circle')}<strong>${i.title}</strong></a>${labels(i.labels)}
-        <span class="muted">${shortId(i.id)} opened by ${person(i.author)} ${when(i.timestamp)} · ${Math.max(0, i.discussion.length - 1)} comments${i.state === 'closed' ? ` · closed${i.reason === 'solved' ? ' as solved' : ''}` : ''}</span></li>`, t('empty.issues'), 'task_alt', () => { Object.assign(issueFilters, noFilters()); issueSearch.text = ''; update(); })}`;
+        <span class="muted">${shortId(i.id)} opened by ${person(i.author)} ${when(i.timestamp)} · ${plural(Math.max(0, i.discussion.length - 1), 'comment')}${i.state === 'closed' ? ` · closed${i.reason === 'solved' ? ' as solved' : ''}` : ''}</span></li>`, t('empty.issues'), 'task_alt', () => { Object.assign(issueFilters, noFilters()); issueSearch.text = ''; update(); })}`;
     })}`;
 }
 
@@ -94,7 +94,7 @@ export function patchesView(repo: RepoSummary, state: string, update: () => void
       return html`${filterBar(list, patchFilters, false, update)}${results('patches', list, shown, done, (p) => {
         const reviews = p.revisions.flatMap((r) => r.reviews);
         return html`<li><a href=${ridPath(rid, 'patch', p.id)}>${icon('merge')}<strong>${p.title}</strong></a> <span class="badge state-${p.state}">${p.state}</span>${labels(p.labels)}
-          <span class="muted">${shortId(p.id)} by ${person(p.author)} ${when(p.timestamp)} · ${p.revisions.length} revisions · ${reviews.filter((r) => r.verdict === 'accept').length} accepted, ${reviews.filter((r) => r.verdict === 'reject').length} rejected</span></li>`;
+          <span class="muted">${shortId(p.id)} by ${person(p.author)} ${when(p.timestamp)} · ${plural(p.revisions.length, 'revision')} · ${reviews.filter((r) => r.verdict === 'accept').length} accepted, ${reviews.filter((r) => r.verdict === 'reject').length} rejected</span></li>`;
       }, t('empty.patches'), 'merge', () => { Object.assign(patchFilters, noFilters()); patchSearch.text = ''; update(); })}`;
     })}`;
 }

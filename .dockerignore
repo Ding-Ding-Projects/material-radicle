@@ -4,3 +4,6 @@ ui/dist
 desktop/release
 desktop/app-ui
 .git
+deployer/release
+deployer/app-ui
+deployer/resources

@@ -8,13 +8,32 @@ const FALLBACK = [
   { en: 'Cheung fun (rice noodle rolls)', yue: '腸粉' }, { en: 'Egg tart', yue: '蛋撻' }, { en: 'Lo mai gai (sticky rice in lotus leaf)', yue: '糯米雞' },
 ];
 
-/** One catalogue record: `name: {en, zhHant}` and `image: {path}`, relative to the catalogue root. */
-export function readDish(pick: any): { en: string; yue: string; image?: string } | undefined {
-  const en = pick?.name?.en;
-  if (typeof en !== 'string' || !en) return undefined;
-  const path = pick.image?.path;
-  const yue = typeof pick.name.zhHant === 'string' ? pick.name.zhHant : '';
-  return { en, yue, image: typeof path === 'string' && /^images\/[\w.-]+$/.test(path) ? new URL(`../${path}`, CATALOG).href : undefined };
+const words = (v: unknown) => (typeof v === 'string' ? v : '');
+
+const PICTURES = 'https://github.com/Ding-Ding-Projects/dim-sum-photos/releases/download/';
+
+/** The public address of a dish's picture. The files are release downloads, split over three releases by dish number. */
+export function pictureUrl(path: string): string | undefined {
+  const file = /^images\/(?:[\w-]+\/)*(hk-dish-(\d{4})-[a-z0-9-]+\.png)$/.exec(path);
+  if (!file) return undefined;
+  const n = Number(file[2]);
+  return `${PICTURES}${n < 996 ? 'catalog-v1' : n < 1986 ? 'catalog-v1-part-002' : 'catalog-v1-part-003'}/${file[1]}`;
+}
+
+/** Loads a picture fully, or gives null, so the card never opens around an empty frame. */
+async function loadPicture(src: string, alt: string): Promise<HTMLImageElement | null> {
+  const img = new Image();
+  img.alt = alt;
+  img.src = src;
+  const late = new Promise<never>((_, no) => setTimeout(() => no(new Error('late')), 15_000));
+  try { await Promise.race([img.decode(), late]); return img; } catch { return null; }
+}
+
+/** Reads one catalogue entry, or null when it has no usable name. */
+export function readDish(entry: any): { en: string; yue: string; image?: string } | null {
+  const en = words(entry?.name?.en);
+  if (!en) return null;
+  return { en, yue: words(entry?.name?.zhHant), image: pictureUrl(words(entry?.image?.path)) };
 }
 
 export async function maybeDimSum(): Promise<void> {
@@ -30,17 +49,11 @@ export async function maybeDimSum(): Promise<void> {
     const pick = list[Math.floor(Math.random() * list.length)];
     dish = readDish(pick) ?? dish;
   } catch { /* offline: show the dish by name only */ }
+  const picture = dish.image ? await loadPicture(dish.image, dish.en) : null;
   const el = document.createElement('aside');
   el.className = 'dim-sum';
   el.setAttribute('role', 'status');
-  el.innerHTML = '';
-  if (dish.image && /^https:\/\//.test(dish.image)) {
-    const img = document.createElement('img');
-    img.src = dish.image;
-    img.alt = dish.en;
-    img.onerror = () => img.remove(); // a dish without a published picture is shown by name alone
-    el.append(img);
-  }
+  if (picture) el.append(picture);
   const p = document.createElement('p');
   p.textContent = `${dish.en} ${dish.yue}`.trim();
   el.append(p);

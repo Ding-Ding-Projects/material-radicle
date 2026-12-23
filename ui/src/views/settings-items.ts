@@ -71,8 +71,9 @@ const sw = (label: string, on: boolean, onChange: (v: boolean) => void) => {
   const change = (e: Event) => onChange(Boolean((e.target as any).selected ?? (e.target as HTMLInputElement).checked));
   return plain() ? html`<input type="checkbox" aria-label=${label} .checked=${on} @change=${change}>` : html`<md-switch aria-label=${label} ?selected=${on} @change=${change}></md-switch>`;
 };
+// The row already shows the label, so the shared dropdown takes it as its name only.
 const pickOne = (label: string, value: string, options: [string, string][], onChange: (v: string) => void, id: string) =>
-  html`<select class="field" id=${id} aria-label=${label} @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}>${options.map(([v, l]) => html`<option value=${v} .selected=${v === value}>${l}</option>`)}</select>`;
+  html`<mr-select class="setting-pick" id=${id} name=${label} ?plain=${plain()} .options=${options} .value=${value} @change=${(e: Event) => onChange((e.target as HTMLElement & { value: string }).value)}></mr-select>`;
 const segmented = (label: string, value: string, options: [string, string][], onChange: (v: string) => void) =>
   html`<span class="seg" role="group" aria-label=${label}>${options.map(([v, l]) => html`<button type="button" aria-pressed=${String(v === value)} @click=${() => onChange(v)}>${l}</button>`)}</span>`;
 const textBox = (label: string, value: string, onInput: (v: string) => void, extra = '') =>

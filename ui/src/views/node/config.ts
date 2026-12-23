@@ -47,5 +47,5 @@ export function configSection() {
         ${textField('JSON value', other.value, (v) => (other.value = v))}
         ${btn('Set', () => save(other.key, other.value, null), { kind: 'tonal', icon: 'save', disabled: !canAct() || badKey || !other.key })}</form>
       ${badKey ? disabledWhy('A key is words separated by dots, like node.alias.') : nothing}${whyNoHost()}`)}
-    ${panel('Running node configuration', 'What the node is using now (rad node config). It differs from the file until a restart.', hostData('node-config', { op: 'node-config' }, () => html`<p>Read from the running node. Open the original text to see it.</p>`), 'node-config')}`;
+    ${panel('Running node configuration', 'What the node is using now (rad node config). It differs from the file until a restart.', hostData('node-config', { op: 'node-config' }, (o) => { const n = flattenConfig(o); return n ? html`<dl class="facts people-facts">${n.map((e) => html`<dt><code>${e.key}</code></dt><dd><code>${show(e.value) || '(empty)'}</code></dd>`)}</dl>` : html`<p class="help">See the original text.</p>`; }), 'node-config')}`;
 }

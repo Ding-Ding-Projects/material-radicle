@@ -55,7 +55,9 @@ export function buildPatch(diff, hunkIndex, selected, reverse) {
       return;
     }
     out.push(it.kind + it.body);
-    if (it.noEol) out.push(it.noEol);
+    // A line stays unterminated only if nothing follows it on the side or sides it is on.
+    const followed = it.noEol && kept.slice(i + 1).some((x) => (it.kind !== '+' && x.kind !== '+') || (it.kind !== '-' && x.kind !== '-'));
+    if (it.noEol && !followed) out.push(it.noEol);
     if (it.kind !== '+') oldCount++;
     if (it.kind !== '-') newCount++;
   });

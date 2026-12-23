@@ -3,7 +3,7 @@
 import { html, nothing } from 'lit';
 import { settings, defaults } from './settings';
 import { t, tf } from './i18n';
-import { btn, toggle, icon, plain } from './c';
+import { btn, toggle, icon, plain, select } from './c';
 import { openModal, Modal } from './modal';
 import { record, voices, pickVoice } from './ui';
 import { applyVocabulary } from './vocab';
@@ -70,7 +70,7 @@ export function openAccess(): void {
       <h3>${t('a11y.read')}</h3>
       ${speech ? html`<div class="row">${btn(t('a11y.start'), readAloud, { kind: 'tonal', icon: 'play_arrow' })}${btn(t('a11y.pause'), () => speechSynthesis.pause(), { kind: 'text', icon: 'pause' })}${btn(t('a11y.resume'), () => speechSynthesis.resume(), { kind: 'text' })}${btn(t('a11y.stop'), () => speechSynthesis.cancel(), { kind: 'text', icon: 'stop' })}</div>
         <p class="help">${tf('a11y.paragraphs', { count: readable().length })}</p>
-        <label class="access-row"><span>${t('set.voiceEn')}</span><select class="field" @change=${(e: Event) => settings.set({ narrationVoiceEn: (e.target as HTMLSelectElement).value })}><option value="">${t('set.voice.auto')}</option>${list.filter((v) => /^en/i.test(v.lang)).map((v) => html`<option value=${v.voiceURI} .selected=${v.voiceURI === s.narrationVoiceEn}>${v.name}</option>`)}</select></label>
+        <div class="access-row">${select(t('set.voiceEn'), s.narrationVoiceEn, [['', t('set.voice.auto')], ...list.filter((v) => /^en/i.test(v.lang)).map((v) => [v.voiceURI, v.name] as [string, string])], (v) => settings.set({ narrationVoiceEn: v }))}</div>
         <label class="access-row"><span>${t('set.rate')}</span><input type="range" min="0.5" max="2" step="0.1" .value=${String(s.narrationRate)} @change=${(e: Event) => settings.set({ narrationRate: Number((e.target as HTMLInputElement).value) })}><output>${s.narrationRate}x</output></label>`
         : html`<p class="why">${t('a11y.noSpeech')}</p>`}
       <p class="help">${t('a11y.private')}</p>

@@ -75,7 +75,7 @@ export function settingsView(params: string[], update: () => void) {
     if (item) requestAnimationFrame(() => {
       const el = document.getElementById(`setting-${item}`);
       el?.scrollIntoView?.({ block: 'center' });
-      el?.querySelector<HTMLElement>('.setting-control :is(input, select, button, md-switch, md-filled-tonal-button, md-outlined-button)')?.focus({ preventScroll: true });
+      el?.querySelector<HTMLElement>('.setting-control :is(input, select, button, mr-select, md-switch, md-filled-tonal-button, md-outlined-button)')?.focus({ preventScroll: true });
     });
   }
   const found = filterBy(search, ITEMS, searchText, update);

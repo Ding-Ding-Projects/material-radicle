@@ -27,6 +27,7 @@ details.original .cli-output { max-height: 320px; overflow: auto; }
 .log-error .log-level { color: var(--md-sys-color-error); }
 .log-warn .log-level { color: var(--md-sys-color-tertiary); }
 
+.people-panel .table-wrap:has(> table.stack) { overflow: visible; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 700px) {

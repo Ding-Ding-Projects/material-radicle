@@ -5,6 +5,7 @@ COPY package.json package-lock.json ./
 COPY ui/package.json ui/
 COPY server/package.json server/
 COPY desktop/package.json desktop/
+COPY deployer/package.json deployer/
 RUN npm ci --no-audit --no-fund --ignore-scripts -w ui -w server
 COPY ui ui
 COPY server server
