@@ -74,7 +74,8 @@ class Component extends DCLogic {
       rootRef: this.rootRef,
       motionState: (this.props.motion ?? true) ? 'on' : 'off',
       darkState: (this.props.dark ?? false) ? 'on' : 'off',
-      ...(function panels(s, self, set, flip) {
+      ...(() => {
+      return function panels(s, self, set, flip) {
       const lim = (n, lo, hi) => Math.round(Math.min(hi, Math.max(lo, n)));
       const W = () => { const el = self.root && self.root.querySelector('.area'); return el ? [el.clientWidth, el.clientHeight] : [1200, 620]; };
       // A panel can never be left where its header cannot be reached.
@@ -92,7 +93,7 @@ class Component extends DCLogic {
       menuOpen: s.menu, flipMenu: flip('menu'), q: s.q, setQ: (e) => self.setState({ q: e.target.value }), branches: b.map((n) => ({ n, on: n === 'main' ? 'true' : 'false' })), count: b.length ? b.length + (b.length === 1 ? ' branch' : ' branches') + (b.length > 5 ? ', scroll for more' : '') : 'No branch has that name',
       where: s.free ? 'Node details is ' + s.w + ' by ' + s.h + ' px, ' + s.x + ' px from the left and ' + s.y + ' px from the top. Kept for next time.' : 'Node details is closed. It opens again where you left it.',
       };
-      })(s, this, set, flip),
+      }; })()(s, this, set, flip),
     };
   }
 }

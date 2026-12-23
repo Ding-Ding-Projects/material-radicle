@@ -49,6 +49,18 @@
   {
    "id": "panels",
    "name": "Panels and filters"
+  },
+  {
+   "id": "schedules",
+   "name": "Schedules"
+  },
+  {
+   "id": "locks",
+   "name": "Locks and recovery"
+  },
+  {
+   "id": "codes",
+   "name": "Sign-in codes"
   }
  ],
  "boards": {
@@ -381,6 +393,86 @@
    "page": "panels",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Schedules.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1198,
+   "title": "Settings on a schedule",
+   "page": "schedules",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "School-Mode.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "School mode",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Element-Lock.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Lock one thing, for fun",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Locks.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 866,
+   "title": "All the locks",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Unlock-Ladder.dc.html": {
+   "x": 1940,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Play instead of waiting",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Support-Tickets.dc.html": {
+   "x": 0,
+   "y": 2046,
+   "w": 1440,
+   "h": 974,
+   "title": "Support tickets",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Authenticator.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Authenticator",
+   "page": "codes",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pair-Authenticator.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Pair an authenticator",
+   "page": "codes",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -416,7 +508,15 @@
   "Plain-Look-Compare.dc.html",
   "Motion-Editor.dc.html",
   "Floating-Panels.dc.html",
-  "Folded-Filters.dc.html"
+  "Folded-Filters.dc.html",
+  "Schedules.dc.html",
+  "School-Mode.dc.html",
+  "Element-Lock.dc.html",
+  "Locks.dc.html",
+  "Unlock-Ladder.dc.html",
+  "Support-Tickets.dc.html",
+  "Authenticator.dc.html",
+  "Pair-Authenticator.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -682,6 +782,70 @@
    "page": "panels",
    "fill": "blue",
    "text": "Filters and statistics that fold away\n\nShows: A list whose filters and numbers are folded. The folded bar still says which filters are on and how many rows they hide.\n\nTry: Remove a filter from the folded bar. Open the filters. Choose filters that match nothing.\n\nStill unbuilt: The repository filters fold today, but they start open, forget their state, and do not say what is active when folded."
+  },
+  "note-schedules": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "schedules",
+   "fill": "blue",
+   "text": "Settings on a schedule\n\nShows: Rules that change how the app looks or sounds at certain times. The bars show a Friday, and the line across shows the time you are looking at.\n\nTry: Move the time to see which rule wins. Move a rule up. Open the third rule and switch its Home Assistant answer.\n\nStill unbuilt: Schedules exist for four settings, with a time and weekdays. Dates, names, order, the day view, more settings and outside sources do not."
+  },
+  "note-school-mode": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "School mode\n\nShows: One switch every app of yours on this computer follows. With it on, some parts of the app are simply not there, and the page does not say which.\n\nTry: Turn it on, then off with the PIN 2468. Rename it. Try the states in the dashed row.\n\nStill unbuilt: A switch, a name and a PIN exist, but only inside one browser. Following other apps live, one shared record, saying when it cannot be read, and leaving parts out everywhere do not."
+  },
+  "note-element-lock": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "Lock one thing, for fun\n\nShows: Any one thing can be locked from its right-click menu. The wizard opens beside it, and a locked thing asks for its own PIN, password or code when it is used.\n\nTry: Go through the steps, then press the locked Delete button and use the keypad. The PIN is 2580. Type a wrong one too.\n\nStill unbuilt: All of it. The settings file has an empty list for locks and nothing uses it."
+  },
+  "note-locks": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "All the locks\n\nShows: Every lock in one list: what it is on, what it asks for and how long it stays open.\n\nTry: Search. Pick a few and unlock them. Switch to the empty list.\n\nStill unbuilt: All of it."
+  },
+  "note-unlock-ladder": {
+   "x": 3420,
+   "y": 1020,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "Play instead of waiting\n\nShows: After too many wrong passwords the sign-in page makes you wait. While you wait there are three small games. Winning ends the wait, and you still need the password.\n\nTry: Answer the dish wrong five times to reach the sums, then get a sum wrong to reach the moles.\n\nStill unbuilt: All of the games. The host only answers that you must wait some minutes. Questions and answers have to be made and marked on the host, each used once."
+  },
+  "note-support-tickets": {
+   "x": 1480,
+   "y": 2046,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "Support tickets\n\nShows: A pretend help desk for someone who forgot what opens a lock. The only thing that helps is deleting a folder yourself, and the desk opens that folder.\n\nTry: Send a ticket and watch its state move. Open the folder. Switch on the case where the folder cannot be opened.\n\nStill unbuilt: All of it. It is reached from the unlock question, the Locks page and Help."
+  },
+  "note-authenticator": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "codes",
+   "fill": "blue",
+   "text": "Authenticator\n\nShows: Six-digit sign-in codes for any account, made on this computer. The codes here are real ones for made-up accounts.\n\nTry: Copy a code, search, add one by pasting an otpauth:// address, and switch on the wrong clock.\n\nStill unbuilt: All of it. Secrets must go to the key store of the computer, never into settings, history or an export."
+  },
+  "note-pair-authenticator": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "codes",
+   "fill": "blue",
+   "text": "Pair an authenticator\n\nShows: Setting up a code for a lock. The square is a real code that an authenticator app can read, drawn without any network.\n\nTry: Show it, scan it with a phone or use Fill in the right code, then confirm. Try a wrong code first.\n\nStill unbuilt: All of it. The secret is made fresh each time, shown once, and never written to a file, log or picture."
   }
  },
  "designSystems": []

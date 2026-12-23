@@ -74,7 +74,8 @@ class Component extends DCLogic {
       rootRef: this.rootRef,
       motionState: (this.props.motion ?? true) ? 'on' : 'off',
       darkState: (this.props.dark ?? false) ? 'on' : 'off',
-      ...(function logo(s, self, set, flip) {
+      ...(() => {
+      return function logo(s, self, set, flip) {
       const pic = "url(\"data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 6v10' stroke='#5b3310' stroke-width='4'/><rect x='34' y='14' width='32' height='8' rx='3' fill='#8a4b14'/><ellipse cx='50' cy='50' rx='33' ry='29' fill='#d9371f'/><path d='M50 21v58M36 23c-9 15-9 39 0 54M64 23c9 15 9 39 0 54' stroke='#a11f10' stroke-width='2.5' fill='none'/><circle cx='50' cy='50' r='11' fill='#ffd257'/><rect x='34' y='77' width='32' height='7' rx='3' fill='#8a4b14'/><path d='M44 84v11M50 84v13M56 84v11' stroke='#d9371f' stroke-width='3'/></svg>") + "\")";
       const own = 'border-radius:' + s.round + '%;background:' + s.bg;
       const base = { hub: 'border-radius:28%;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)', ring: 'border-radius:50%;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)', leaf: 'border-radius:50% 12% 50% 12%;background:#20603a;color:#d6f5dc', tile: 'border-radius:8%;background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)', mono: 'color:var(--md-sys-color-on-surface)', own };
@@ -85,7 +86,7 @@ class Component extends DCLogic {
       for (const [c, n] of [['#fff3d6', 'Cream'], ['#1b1b21', 'Night'], ['#d7ecff', 'Sky'], ['transparent', 'Nothing']]) o['bg_' + n] = set({ bg: c });
       const num = (k) => (e) => self.setState({ [k]: Number(e.target.value) });
       return { ...o, own: s.pick === 'own', isHub: ['hub', 'tile', 'mono'].includes(s.pick), isLeaf: s.pick === 'leaf', isRing: s.pick === 'ring', zoom: s.zoom, x: s.x, y: s.y, round: s.round, safe: s.safe, flipSafe: flip('safe'), setZoom: num('zoom'), setX: num('x'), setY: num('y'), setRound: num('round'), notReady: s.pick === 'own' && s.view !== 'ready', reset: set({ pick: 'hub', view: 'ready', zoom: 100, x: 0, y: 0, round: 28, bg: '#fff3d6', fit: 'fill' }) };
-      })(s, this, set, flip),
+      }; })()(s, this, set, flip),
     };
   }
 }

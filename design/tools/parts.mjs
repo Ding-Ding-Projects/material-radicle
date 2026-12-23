@@ -2,7 +2,23 @@
 import { ic, iconBtn, row, v } from './lib.mjs';
 
 /** Turns a real function into the values of a board, so the logic is checked as code, not as text. */
-export const logic = (fn) => `...(${fn.toString()})(s, this, set, flip),`;
+/** helpers are named functions the logic calls. They travel with it. */
+export const logic = (fn, ...helpers) => `...(() => { ${helpers.map((h) => h.toString()).join('\n')}\nreturn ${fn.toString()}; })()(s, this, set, flip),`;
+
+/** One-time codes as in RFC 6238, from a base32 secret. */
+export async function totp(secret, seconds, o = {}) {
+  let bits = '';
+  for (const c of secret.replace(/\s|=/g, '').toUpperCase()) bits += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0');
+  const key = Uint8Array.from(bits.match(/.{8}/g) ?? [], (b) => parseInt(b, 2));
+  const msg = new DataView(new ArrayBuffer(8)); msg.setUint32(4, Math.floor(seconds / (o.period ?? 30)));
+  const k = await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: o.hash ?? 'SHA-1' }, false, ['sign']);
+  const h = new DataView(await crypto.subtle.sign('HMAC', k, msg)), n = o.digits ?? 6;
+  return String((h.getUint32(h.getUint8(h.byteLength - 1) & 15) & 0x7fffffff) % 10 ** n).padStart(n, '0');
+}
+/** Draws the board again once a second while it is on the page. */
+export function everySecond(self) {
+  self.beat ??= setInterval(() => { if (self.root && !self.root.isConnected) clearInterval(self.beat); else self.setState({ now: Date.now() }); }, 1000);
+}
 
 let rid = 0;
 /** A slider with its label on the left and its value on the right. name and on are value names. */
