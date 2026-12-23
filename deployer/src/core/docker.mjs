@@ -1,5 +1,6 @@
 // The shared Docker deployment: used on this computer and, through ssh, on another one.
 // A "host" says how to run docker there and how that machine can be reached.
+import { accountFields, checkAccount, seedOwner } from './owner.mjs';
 import { StepError, CancelledError, sleep, throwIfCancelled } from './errors.mjs';
 import { L } from './text.mjs';
 import { isPrivateAddress, HEALTH_PATH } from './net.mjs';
@@ -29,6 +30,7 @@ export function dockerFields() {
     { name: 'publicOk', type: 'checkbox', label: L('Allow access from the internet if that computer has a public address', '如果嗰部電腦有公開位址，容許由互聯網存取'), help: L('Anyone who finds the address could reach it. Leave this off unless that is what you want.', '搵到個位址嘅人都可以連到。除非你真係想咁，否則唔好剔。'), showIf: { name: 'reach', equals: 'lan' } },
     { name: 'webPort', type: 'port', label: L('Web port', '網頁連接埠'), min: 1024, help: L('Leave empty to pick a free one, starting at 8080.', '留空就由 8080 起自動揀一個空置嘅。') },
     { name: 'peerPort', type: 'port', label: L('Radicle peer port', 'Radicle 節點連接埠'), min: 1024, help: L('Leave empty to pick a free one, starting at 8776.', '留空就由 8776 起自動揀一個空置嘅。') },
+    ...accountFields(),
   ];
 }
 
@@ -75,6 +77,7 @@ export async function planDocker(ctx, host, targetId, values) {
   const web = await choose(values.webPort, 8080);
   const peer = await choose(values.peerPort, 8776);
 
+  const account = checkAccount(values);
   const warnings = [];
   const isPublic = await host.isPublic();
   if (values.reach === 'lan' && isPublic) {
@@ -100,6 +103,7 @@ export async function planDocker(ctx, host, targetId, values) {
     { id: 'engine', title: L('Check Docker', '檢查 Docker'), detail: `Docker ${engine}` },
     { id: 'image', title: values.imageSource === 'build' ? L('Build the image', '建置映像') : L('Download the image', '下載映像'), detail: image },
     { id: 'create', title: L('Create the data volume and container', '建立資料磁碟區同容器'), detail: name },
+    ...(account ? [{ id: 'account', title: L('Pre make the host account', '預先開好主機帳戶'), detail: account.username }] : []),
     { id: 'health', title: L('Wait until the node answers', '等節點回應'), detail: L('Up to 3 minutes', '最多 3 分鐘') },
     { id: 'address', title: L('Check the address', '檢查位址') },
   ];
@@ -209,6 +213,11 @@ export async function findAddress(ctx, host, record) {
   return { url: undefined, notes };
 }
 
+function withoutPasswords(values) {
+  const { accountPassword, accountPasswordAgain, ...rest } = values;
+  return rest;
+}
+
 export async function deployDocker(ctx, host, plan, values) {
   const { name, web, peer } = plan.data;
   ctx.step('engine', 'running');
@@ -225,7 +234,8 @@ export async function deployDocker(ctx, host, plan, values) {
     id: ctx.newId(), target: plan.data.targetId, name, hostKey: host.key, volume: `${name}-data`,
     image: got.image, tag: got.tag, imageSource: values.imageSource, version: got.version,
     ports: { web, peer }, reach: values.reach, status: 'incomplete',
-    values: { ...values, name: '', webPort: '', peerPort: '' },
+    values: withoutPasswords({ ...values, name: '', webPort: '', peerPort: '' }),
+    account: values.premakeAccount ? values.accountName : undefined,
     ...host.recordFields,
   };
   ctx.step('create', 'running');
@@ -234,6 +244,13 @@ export async function deployDocker(ctx, host, plan, values) {
   try {
     await host.docker(['volume', 'create', '--label', `${LABEL}=${record.id}`, record.volume]);
     ctx.left('volume', L(`Data volume ${record.volume} (remove it from Instances)`, `資料磁碟區 ${record.volume}（可喺「實例」移除）`));
+    if (values.premakeAccount) {
+      ctx.step('create', 'done');
+      ctx.step('account', 'running');
+      await seedOwner(host, record, values);
+      ctx.step('account', 'done', values.accountName);
+      ctx.step('create', 'running');
+    }
     await host.docker(runArgs(record));
     ctx.left('container', L(`Container ${name} (remove it from Instances)`, `容器 ${name}（可喺「實例」移除）`));
   } catch (error) {
@@ -255,7 +272,7 @@ export async function deployDocker(ctx, host, plan, values) {
   ctx.step('address', 'done', found.url ?? L('Reachable through ssh only', '只可以經 ssh 連線'));
   const notes = [...found.notes];
   if (!found.url) notes.push(L('No address answered from this computer. It was checked on that machine only. Run the ssh command, then open the local address.', '由呢部電腦冇位址回應，只喺嗰部機上面檢查過。請執行 ssh 指令，再開啟本機位址。'));
-  notes.push(OWNER_NOTE);
+  notes.push(values.premakeAccount ? L(`Sign in as ${values.accountName} with the password you chose.`, `用 ${values.accountName} 同你揀嘅密碼登入。`) : OWNER_NOTE);
   ctx.left('volume', null);
   ctx.left('container', null);
   const stored = { ...record, status: 'ready', url: found.url, tunnel };
