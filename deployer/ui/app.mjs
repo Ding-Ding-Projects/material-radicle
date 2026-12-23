@@ -10,11 +10,10 @@ import '@material/web/button/text-button.js';
 import '@material/web/checkbox/checkbox.js';
 import '@material/web/icon/icon.js';
 import '@material/web/progress/linear-progress.js';
-import '@material/web/select/outlined-select.js';
-import '@material/web/select/select-option.js';
 import '@material/web/switch/switch.js';
 import '@material/web/textfield/outlined-text-field.js';
 import './styles.css';
+import '../../ui/src/select-box.ts';
 import { applyTheme } from './theme.mjs';
 import { STRINGS } from './strings.mjs';
 import { form, defaults, visible } from './form.mjs';
@@ -389,8 +388,7 @@ function settingsView() {
   const set = (patch) => safely(async () => { await api.settingsSet(patch); state.settings = await api.settingsGet(); applyTheme(state.settings); draw(); });
   const from = (key) => html`<span class="from muted">${(s.fromFile ?? []).includes(key) ? tr('fromFile') : `${tr('fromDefault')} ${String(s.defaults?.[key] ?? '') || tr('empty')}`}</span>`;
   const why = (key) => html`<details class="why"><summary>${tr('whatThisDoes')}</summary><p>${tr(`why_${key}`)}</p>${from(key)}</details>`;
-  const select = (key, label, options) => html`<div><md-outlined-select label=${tr(label)} .value=${String(s[key])} @change=${(e) => e.target.value !== String(s[key]) && set({ [key]: /^\d+$/.test(e.target.value) ? Number(e.target.value) : e.target.value })}>
-    ${options.map(([value, text]) => html`<md-select-option value=${value} ?selected=${String(value) === String(s[key])}><div slot="headline">${text}</div></md-select-option>`)}</md-outlined-select>${why(key)}</div>`;
+  const select = (key, label, options) => html`<div><mr-select block label=${tr(label)} ?plain=${s.look === 'plain'} .options=${options.map(([value, text]) => ({ value: String(value), label: text }))} .value=${String(s[key])} @change=${(e) => e.target.value !== String(s[key]) && set({ [key]: /^\d+$/.test(e.target.value) ? Number(e.target.value) : e.target.value })}></mr-select>${why(key)}</div>`;
   const hours = Array.from({ length: 24 }, (_, h) => [String(h), `${String(h).padStart(2, '0')}:00`]);
   return html`
     <h1 tabindex="-1">${tr('settings')}</h1>

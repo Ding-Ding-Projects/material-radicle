@@ -24,7 +24,7 @@ export function settingsView(params: string[], update: () => void) {
     if (section) requestAnimationFrame(() => {
       const el = document.getElementById(item ? `setting-${item}` : `settings-${section}`);
       el?.scrollIntoView({ block: 'start' });
-      if (item) el?.querySelector<HTMLElement>('input, select, md-switch, md-slider, md-outlined-select, md-outlined-text-field, button')?.focus({ preventScroll: true });
+      if (item) el?.querySelector<HTMLElement>('input, select, md-switch, md-slider, md-outlined-select, mr-select, md-outlined-text-field, button')?.focus({ preventScroll: true });
     });
   }
   const found = filterBy(search, ITEMS, searchText, update);

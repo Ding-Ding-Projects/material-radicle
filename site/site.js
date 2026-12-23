@@ -18,8 +18,10 @@
   const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
   const plain = document.getElementById('plain-toggle');
   const lang = document.getElementById('lang');
+  lang.options = [{ value: 'en', label: 'English' }, { value: 'yue', label: '廣東話' }, { value: 'both', label: 'Both · 雙語' }];
   function apply() {
     document.getElementById('plain-look').disabled = !saved.plain;
+    lang.toggleAttribute('plain', !!saved.plain);
     document.getElementById('modern-look').disabled = !!saved.plain;
     plain.checked = !!saved.plain;
     lang.value = saved.lang || 'en';
