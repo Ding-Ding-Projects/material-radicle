@@ -12,6 +12,7 @@ const CSS = `
 :host { display: inline-block; position: relative; min-width: 180px; max-width: 100%; font: inherit; color: var(--md-sys-color-on-surface, #1b1b1f); }
 :host([block]) { display: block; }
 .field { display: flex; flex-direction: column; gap: 4px; }
+:host([hide-label]) .lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .lab { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--md-sys-color-on-surface-variant, #46464f); }
 button.trigger { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px 8px 16px; cursor: pointer;
   border-radius: var(--mr-select-radius, 12px); border: 1px solid var(--md-sys-color-outline, #777680); background: var(--md-sys-color-surface-container-lowest, #fff);

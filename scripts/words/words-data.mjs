@@ -116,7 +116,7 @@ export const PHRASES = [
   ['Only delegates and the people allowed below can get it.', 'Only maintainers and the people below have access.', '只有維護者和以下的人有存取權。'],
   ['Accept this revision?', 'Approve this settings change?', '批准這項設定變更？'], ['Reject this revision?', 'Decline this settings change?', '拒絕這項設定變更？'], ['Redact this revision?', 'Withdraw this settings change?', '撤回這項設定變更？'],
   ['The signed document that says who can change this repository and who can see it.', 'Who can merge into this repository and who can see it. The file behind this is signed by its maintainers.', '誰可以合併到這個倉庫、誰可以看到它。背後的檔案由維護者簽署。'],
-  ['A change takes effect when enough delegates accept it.', 'A change takes effect when more than half of the maintainers approve it.', '超過一半維護者批准後，更改才生效。'],
+  ['A change takes effect when more than half of the delegates accept it.', 'A change takes effect when more than half of the maintainers approve it.', '超過一半維護者批准後，更改才生效。'],
   ['All peer connections close. Nothing is fetched or announced until you start it again.', 'It disconnects from other servers. Nothing is copied or shared until you start it again.', '它會與其他伺服器斷線，重新啟動前不會複製或分享任何內容。'],
   ['Your node is online.', 'Your server is online.', '你的伺服器在線。'], ['Your node is not running.', 'Your server is not running.', '你的伺服器沒有執行。'],
   ['Every session your node has open with another node.', 'Other servers yours is talking to now.', '你的伺服器目前正在連接的其他伺服器。'],

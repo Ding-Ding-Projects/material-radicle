@@ -90,11 +90,11 @@ function updateBlock(repo: RepoSummary, p: Patch, r: Revision, n: number, update
     ${actionBtn(bi('Check out this update', '簽出呢次更新'), () => act({ op: 'patch-checkout', ...base }, bi('Checked out', '簽出咗')), { kind: 'text', icon: 'download' })}
     ${n > 1 ? actionBtn(bi('Redact update', '撤回呢次更新'), async () => { if (await superConfirm(say('revision and its comments from view'), r.id.slice(0, 7), bi('Redact', '撤回'))) await act({ op: 'patch-redact', rid: repo.rid, revision: r.id }, bi('Update redacted', '更新已撤回')); }, { kind: 'text', icon: 'visibility_off' }) : nothing}</div></details>`;
   return html`${n === 1 ? box(r.author, html`${bi('commented', '留言')} ${when(r.timestamp)}`, html`${body}${tools}`, bi('Author', '作者'))
-    : html`${event('commit', html`<strong data-user-text>${authorName(r.author)}</strong> ${bi('pushed update', '推送咗更新')} ${n} <code>${r.oid.slice(0, 7)}</code> ${when(r.timestamp)}`)}
+    : html`${event('commit', html`<strong data-user-text>${authorName(r.author)}</strong> ${bi('pushed update', '推送咗更新')} ${n}: <code>${r.oid.slice(0, 7)}</code> ${when(r.timestamp)}`)}
       ${box(r.author, html`${bi('described update', '講解更新')} ${n}`, html`${body}${tools}`)}`}
-    ${n === 1 ? event('commit', html`<strong data-user-text>${authorName(r.author)}</strong> ${bi('pushed update', '推送咗更新')} 1 <code>${r.oid.slice(0, 7)}</code> ${when(r.timestamp)}`) : nothing}
+    ${n === 1 ? event('commit', html`<strong data-user-text>${authorName(r.author)}</strong> ${bi('pushed update', '推送咗更新')} 1: <code>${r.oid.slice(0, 7)}</code> ${when(r.timestamp)}`) : nothing}
     ${r.discussions.length ? html`<div class="hub-thread">${thread(r.discussions, { key: `rev:${r.id}`, update, canUnreact: true, ...patchCommentActions(base) })}</div>` : nothing}
-    ${r.reviews.map((v) => html`${event(v.verdict === 'accept' ? 'check' : v.verdict === 'reject' ? 'close' : 'rate_review', html`<strong data-user-text>${authorName(v.author)}</strong> ${v.verdict === 'accept' ? bi('approved update', '批准咗更新') : v.verdict === 'reject' ? bi('requested changes on update', '要求改動更新') : bi('reviewed update', '審查咗更新')} ${n} ${when(v.timestamp)}`)}
+    ${r.reviews.map((v) => html`${event(v.verdict === 'accept' ? 'check' : v.verdict === 'reject' ? 'close' : 'rate_review', html`<strong data-user-text>${authorName(v.author)}</strong> ${v.verdict === 'accept' ? bi('approved update', '批准咗更新') : v.verdict === 'reject' ? bi('requested changes on update', '要求改動更新') : bi('reviewed update', '審查咗更新')} ${n}, ${when(v.timestamp)}`)}
       ${v.summary ? html`<div class="hub-review-text markdown">${md(v.summary)}</div>` : nothing}
       ${v.comments.map((c) => html`<div class="inline-note">${c.location ? html`<code>${c.location.path}${c.location.line ? `:${c.location.line}` : ''}</code> ` : nothing}<div class="markdown">${md(c.body)}</div></div>`)}`)}`;
 }

@@ -57,6 +57,7 @@
 .hub-tools { display: flex; flex-direction: column; align-items: flex-end; }
 .hub-event { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px 20px; color: var(--md-sys-color-on-surface-variant); }
 .hub-review-text, .hub-thread { margin: 0 0 14px 20px; }
+.hub-review-text { padding: 0 14px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 14px; }
 .hub-review-row { justify-content: flex-end; margin-bottom: 12px; }
 .hub-end { justify-content: flex-end; margin: 10px 0; }
 

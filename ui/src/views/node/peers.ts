@@ -81,5 +81,5 @@ export function overviewSection() {
     ${panel('Routing table', say('Which nodes seed which repositories, as far as your node knows.'), hostData('routing', { op: 'node-routing' }, routing), 'routing')}
     ${panel('Inventory', say('Repositories your node announces that it holds.'), hostData('inventory', { op: 'node-inventory' }, inventory), 'inventory')}
     ${panel('Local repositories', 'What is in local storage (rad ls).', canAct() ? localRepos() : whyNoHost(), 'ls')}
-    ${panel('Where Radicle keeps data', say('The folder with keys, storage and the node database (rad path).'), canAct() ? load('people:path', () => runBridge({ op: 'path' }), (r) => r.ok ? copyValue(r.output.trim(), 'folder path') : html`<p>That did not work: ${r.error}</p>`) : whyNoHost(), 'path')}`;
+    ${panel(say('Where Radicle keeps data'), say('The folder with keys, storage and the node database (rad path).'), canAct() ? load('people:path', () => runBridge({ op: 'path' }), (r) => r.ok ? copyValue(r.output.trim(), 'folder path') : html`<p>That did not work: ${r.error}</p>`) : whyNoHost(), 'path')}`;
 }

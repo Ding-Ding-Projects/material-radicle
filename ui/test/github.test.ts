@@ -8,6 +8,9 @@ import { mergeLines, missingCount, verdicts, MergeInput } from '../src/views/git
 import { changesOf, fromDoc, needed } from '../src/views/repo/settings-page';
 import { blocked, steps, NewRepo } from '../src/views/git/new';
 import type { IdentityDoc } from '../src/parse/identity';
+import { inboxText } from '../src/parse/inbox';
+import { removeWord } from '../src/views/repo/comments';
+import { say } from '../src/words';
 
 const ready: MergeInput = { state: 'open', merged: false, canAct: true, copy: 'demo', copyError: '', dirty: [], maintainer: true, approvals: 0, changesRequested: 0, threshold: 1 };
 const missing = (over: Partial<MergeInput>) => mergeLines({ ...ready, ...over }).filter((l) => l.state === 'missing').map((l) => l.id);
@@ -129,5 +132,33 @@ describe('route and feature parity between the two sets of words', () => {
     const patch = `${base}/patch/p1a2b3c4d5e6f70818293a4b5c6d7e8f90123456`;
     for (const tab of ['talk', 'merge']) expect((await show(`${patch}/${tab}`)).querySelector('#merge-box'), tab).not.toBeNull();
     expect(links(await show(patch))).not.toContain(`${patch}/merge`);
+  });
+});
+
+describe('words that are not in a template', () => {
+  it('turns the inbox type column into GitHub words and leaves titles alone', () => {
+    expect(inboxText('patch  Fix the patch list  open', true)).toBe('pull request  Fix the patch list  open');
+    expect(inboxText('patch  Fix the patch list  open', false)).toBe('patch  Fix the patch list  open');
+    expect(inboxText('issue  patch the roof', true)).toBe('issue  patch the roof');
+  });
+
+  it('calls removing a comment Delete with GitHub words and Redact with Radicle words', () => {
+    settings.set({ words: 'github', language: 'en' });
+    expect(removeWord()).toBe('Delete');
+    settings.set({ words: 'radicle' });
+    expect(removeWord()).toBe('Redact');
+  });
+
+  it('keeps the wording that needs more than half of the maintainers', () => {
+    settings.set({ words: 'github' });
+    expect(say('A change takes effect when more than half of the delegates accept it.')).toContain('more than half of the maintainers');
+    settings.set({ words: 'radicle' });
+  });
+
+  it('names the data folder and the publish message without the engine name in GitHub words', () => {
+    settings.set({ words: 'github' });
+    expect(say('Where Radicle keeps data')).toBe('Where your server keeps data');
+    expect(say('Shared on the Radicle network')).toBe('Repository created');
+    settings.set({ words: 'radicle' });
   });
 });

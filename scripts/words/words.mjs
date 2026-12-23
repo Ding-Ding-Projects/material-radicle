@@ -16,7 +16,7 @@ const ts = createRequire(process.env.TS_FROM ?? join(root, 'package.json'))('typ
 const walk = (d) => readdirSync(d).sort().flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.ts') ? [p] : []; });
 /** Splits a template into the pieces of text a reader sees, the way the app would have to swap them. Attributes that are read aloud count too. */
 const pieces = (t) => {
-  const spoken = [...t.matchAll(/(?:aria-label|title|placeholder|alt)="([^"]+)"/g)].map((m) => m[1]);
+  const spoken = [...t.matchAll(/(?:aria-label|title|placeholder|alt|label)="([^"]+)"/g)].map((m) => m[1]);
   const body = t.replace(/<code[^>]*>[^<]*<\/code>/g, '{code}').replace(/<\/?(strong|em|b|i)>/g, '').replace(/<[^>]*(>|$)/g, '\u0000').replace(/^[^<>]*"[^<>]*>/, '');
   return [...body.split('\u0000'), ...spoken].map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
 };

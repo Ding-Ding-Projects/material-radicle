@@ -64,7 +64,7 @@ function history(output: string) {
 
 async function decide(rid: string, p: Proposal, verb: 'accept' | 'reject' | 'redact') {
   const text = {
-    accept: [say('Accept this revision?'), say`Your signature is added to revision ${p.id}. Once enough delegates accept, it becomes the identity of the repository.`, 'Accept'],
+    accept: [say('Accept this revision?'), say`Your signature is added to revision ${p.id}. Once more than half of the delegates accept it, it becomes the identity of the repository.`, 'Accept'],
     reject: [say('Reject this revision?'), say`Revision ${p.id} gets your rejection. It cannot be taken back.`, 'Reject'],
     redact: [say('Redact this revision?'), say`Revision ${p.id} is withdrawn and its content is removed from the proposal list. It cannot be restored.`, 'Redact'],
   }[verb];
@@ -132,7 +132,7 @@ function proposeForm(rid: string) {
 export function identityPanel(rid: string) {
   return html`<div class="identity-doc">
     ${panel('Identity document', say('The signed document that says who can change this repository and who can see it.'), hostData(`id-doc:${rid}`, { op: 'inspect', rid, what: 'identity' }, (o) => document(parseIdentityDoc(o))), `id-doc:${rid}`)}
-    ${panel('Proposed changes', say('A change takes effect when enough delegates accept it.'), hostData(`id-list:${rid}`, { op: 'id-list', rid }, proposals(rid)), `id-list:${rid}`)}
+    ${panel('Proposed changes', say('A change takes effect when more than half of the delegates accept it.'), hostData(`id-list:${rid}`, { op: 'id-list', rid }, proposals(rid)), `id-list:${rid}`)}
     ${panel('Propose a change', '', proposeForm(rid))}
     ${panel('History', 'Every version of the document.', hostData(`id-history:${rid}`, { op: 'inspect', rid, what: 'history' }, history), `id-history:${rid}`)}
   </div>`;

@@ -17,7 +17,7 @@ export function radicle(dir: string, update: () => void): TemplateResult {
   return html`<div class="grid">${card(html`<h2 class="md-typescale-title-large">Share on the Radicle network</h2><p class="help">Turns this Git repository into a Radicle repository (rad init). Your node then seeds it.</p>
       ${textField('Name', initName || dir, (v) => { initName = v.trim(); })}${textField('Description', initDesc, (v) => (initDesc = v))}
       ${toggle(say('Private (only people you allow can fetch it)'), initPrivate, (v) => (initPrivate = v))}
-      <div class="row">${btn(say('Share with rad init'), () => act({ op: 'git-rad-init', dir, name: initName || dir, description: initDesc, private: initPrivate }, 'Shared on the Radicle network'), { icon: 'hub', important: true })}</div>`)}
+      <div class="row">${btn(say('Share with rad init'), () => act({ op: 'git-rad-init', dir, name: initName || dir, description: initDesc, private: initPrivate }, say('Shared on the Radicle network')), { icon: 'hub', important: true })}</div>`)}
     ${read(`radremotes:${dir}`, { op: 'git-rad-remote-list', dir }, (o) => o, (o) => card(html`<h2 class="md-typescale-title-large">Peer remotes</h2><p class="help">Add a person as a remote to fetch their branches.</p>
       <pre class="cli-output">${o || say('No peer remotes.')}</pre>
       ${textField(say('Node id'), remoteNid, (v) => { remoteNid = v.trim(); update(); }, { placeholder: 'z6Mk…' })}${textField('Name', remoteName, (v) => { remoteName = v.trim(); update(); })}

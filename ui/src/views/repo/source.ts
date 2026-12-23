@@ -37,7 +37,7 @@ async function tagsOf(rid: string): Promise<{ list: { name: string; sha: string 
   return r.ok ? { list: parseTags(r.output), why: '' } : { list: [], why: `Tags could not be read: ${r.error}` };
 }
 
-export function switcher(repo: RepoSummary, update: () => void): TemplateResult {
+export function switcher(repo: RepoSummary, update: () => void, compact = false): TemplateResult {
   if (!repo.head) return html``;
   return load(`refs:${repo.rid}:${canAct()}`, async () => {
     const [remotes, tags] = await Promise.all([api.remotes(repo.rid).catch(() => []), tagsOf(repo.rid)]);
@@ -48,8 +48,10 @@ export function switcher(repo: RepoSummary, update: () => void): TemplateResult 
   }, ({ refs, why }) => {
     const cur = headOf(repo);
     const chosen = Math.max(0, refs.findIndex((r) => r.sha === cur));
-    const opts = refs.map((r, i) => ({ value: String(i), label: `${r.label} · ${r.sha.slice(0, 7)}`, hint: r.group }));
-    return html`<div class="rev-row"><span class="rev-switch">${icon('account_tree')}<mr-select label="Branch, tag or peer" .options=${opts} .value=${String(chosen)} @change=${(e: Event) => {
+    const opts = refs.map((r, i) => (compact
+      ? { value: String(i), label: r.label, hint: `${r.group} · ${r.sha.slice(0, 7)}` }
+      : { value: String(i), label: `${r.label} · ${r.sha.slice(0, 7)}`, hint: r.group }));
+    return html`<div class="rev-row"><span class="rev-switch">${icon('account_tree')}<mr-select ?hide-label=${compact} label="Branch, tag or peer" .options=${opts} .value=${String(chosen)} @change=${(e: Event) => {
       const r = refs[Number((e.target as HTMLElement & { value: string }).value)];
       revision.set(repo.rid, r.sha);
       // Picking a branch leaves a pinned commit, or the choice would change nothing.

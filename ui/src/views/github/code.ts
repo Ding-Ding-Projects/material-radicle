@@ -87,7 +87,7 @@ export function hubCodeView(repo: RepoSummary, update: () => void): TemplateResu
         <a href=${ridPath(repo.rid, 'commits')}>${icon('history')} ${load(`hub-commits:${repo.rid}:${head}`, () => api.commits(repo.rid, head === repo.defaultBranch ? undefined : head, 0, 100), (c) => html`${c.length >= 100 ? '100+' : c.length} ${bi('commits', '次提交')}`, () => html`${bi('commits', '次提交')}`)}</a></div>` : nothing}
       ${load(`hub-last:${repo.rid}:${head}:${canAct()}`, () => lastCommits(repo.rid, tree.entries), (last) => files(repo, tree.entries, last, at), () => files(repo, tree.entries, new Map(), at))}`, 'hub-files')}`);
   return html`<div class="hub-columns"><div class="hub-main">
-      <div class="hub-bar">${switcher(repo, update)}
+      <div class="hub-bar">${switcher(repo, update, true)}
         ${load(`remotes:${repo.rid}`, () => api.remotes(repo.rid), (r) => html`<a href=${ridPath(repo.rid, 'peers')}>${new Set(r.flatMap((x) => Object.keys(x.heads))).size} ${bi('branches', '條分支')}</a>`, () => html``)}
         <span class="grow"></span>${codeButton(repo)}</div>
       ${list}
