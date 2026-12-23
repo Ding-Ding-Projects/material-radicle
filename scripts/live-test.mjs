@@ -173,9 +173,10 @@ async function main() {
     const l = await api(APP, `/repos/${rid}/patches?state=open`);
     if (Array.isArray(l.body) && l.body.length) return l;
     const ids = [...new Set((await bridge(APP, { op: 'cob-list', rid, type: 'xyz.radicle.patch' })).output.match(/\b[0-9a-f]{40}\b/g) ?? [])];
-    const body = (await Promise.all(ids.map(async (id) => (await api(APP, `/repos/${rid}/patches/${id}`)).body))).filter((x) => x?.state?.status === 'open');
-    return { ok: true, body };
-  }, (r) => (Array.isArray(r.body) && r.body.length ? true : 'no patches listed'));
+    const every = (await Promise.all(ids.map(async (id) => (await api(APP, `/repos/${rid}/patches/${id}`)).body)));
+    const body = every.filter((x) => x?.state?.status === 'open');
+    return { ok: true, body, states: every.map((x) => JSON.stringify(x?.state)) };
+  }, (r) => (Array.isArray(r.body) && r.body.length ? true : `no open patches; states: ${r.states?.join(', ')}`));
   const patch = patches.body?.[0];
   if (patch) {
     const id = patch.id;
