@@ -46,12 +46,14 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const browser = process.env.BROWSER ?? ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 if (!browser) throw new Error('No Chromium based browser found. Set BROWSER.');
 const profile = mkdtempSync(join(tmpdir(), 'deploy-boards-'));
-const child = spawn(browser, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+const child = spawn(browser, ['--headless=new', '--disable-extensions', '--disable-component-extensions-with-background-pages', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
 const wsUrl = await new Promise((ok, no) => { let t = ''; child.stderr.on('data', (d) => { t += d; const m = /ws:\/\/\S+/.exec(t); if (m) ok(m[0]); }); child.on('exit', () => no(new Error('The browser closed early.'))); });
 const ws = new WebSocket(wsUrl);
 await new Promise((r) => ws.addEventListener('open', r, { once: true }));
 let n = 0; const waits = new Map(); const errors = [];
-ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id) { const w = waits.get(m.id); waits.delete(m.id); m.error ? w[1](new Error(m.error.message)) : w[0](m.result); } else if (m.method === 'Runtime.exceptionThrown' && JSON.stringify(m.params).includes(base)) errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text); });
+ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id) { const w = waits.get(m.id); waits.delete(m.id); m.error ? w[1](new Error(m.error.message)) : w[0](m.result); } else if (m.method === 'Runtime.exceptionThrown' && JSON.stringify(m.params).includes(base)
+    // Edge's own built-in extensions report this one inside every page now and then. The boards have no listeners of that kind.
+    && !/message channel closed|Receiving end does not exist/.test(JSON.stringify(m.params))) errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text); });
 const send = (method, params = {}, sessionId) => new Promise((a, b) => { waits.set(++n, [a, b]); ws.send(JSON.stringify({ id: n, method, params, sessionId })); });
 
 // Runs inside the page: text cut off, controls outside the window, holes left as text, low contrast.

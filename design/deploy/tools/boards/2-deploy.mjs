@@ -1,6 +1,6 @@
 import { app, wizard, head, foot, btn, iconBtn, badge, group, box, row, col, code, mut, p, help, h2, facts, note, pre, iff, route, ic, line, bar, spin, dialog, v, LINE, MONO } from '../lib.mjs';
 
-const step = (state, title, detail, time) => {
+export const step = (state, title, detail, time) => {
   const icon = { done: ic('check_circle', 20, `color:${v('primary')}`), active: spin(20), todo: ic('radio_button_unchecked', 20, `color:${v('outline')}`), fail: ic('cancel', 20, 'color:var(--bad)'), skip: ic('remove_circle_outline', 20, `color:${v('outline')}`) }[state];
   const word = { done: 'Done', active: 'Working', todo: 'Waiting', fail: 'Failed', skip: 'Not started' }[state];
   return line(`${icon}<span style="flex:1 1 220px;min-width:0;line-height:20px"><span style="font-weight:${state === 'active' || state === 'fail' ? 650 : 500}">${title}</span>${detail ? `<span style="display:block;font-size:13px;color:${v('on-surface-variant')}">${detail}</span>` : ''}</span>${mut(time ?? '', 'font-variant-numeric:tabular-nums')}<span style="width:78px;text-align:right;font-size:13px;font-weight:600;color:${state === 'fail' ? 'var(--bad)' : v('on-surface-variant')}">${word}</span>`);

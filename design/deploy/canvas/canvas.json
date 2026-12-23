@@ -21,6 +21,30 @@
   {
    "id": "instances",
    "name": "Instances"
+  },
+  {
+   "id": "vm",
+   "name": "Virtual machines"
+  },
+  {
+   "id": "flash",
+   "name": "USB drive and Raspberry Pi"
+  },
+  {
+   "id": "aws",
+   "name": "Amazon Web Services"
+  },
+  {
+   "id": "app",
+   "name": "Settings and source"
+  },
+  {
+   "id": "states",
+   "name": "Empty, offline and missing tools"
+  },
+  {
+   "id": "small",
+   "name": "Small window, 900 x 640"
   }
  ],
  "boards": {
@@ -123,6 +147,176 @@
    "page": "instances",
    "expand": "fill",
    "is_interactive": true
+  },
+  "VM-Options.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "VMware and VirtualBox options",
+   "page": "vm",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "USB-Drive.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "Choose a USB drive with erase confirmation",
+   "page": "flash",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Raspberry-Pi.dc.html": {
+   "x": 1600,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "Raspberry Pi options",
+   "page": "flash",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Write-Progress.dc.html": {
+   "x": 0,
+   "y": 880,
+   "w": 1180,
+   "h": 760,
+   "title": "Write and verify progress",
+   "page": "flash",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pi-First-Boot.dc.html": {
+   "x": 1600,
+   "y": 880,
+   "w": 1180,
+   "h": 760,
+   "title": "Raspberry Pi first start and address help",
+   "page": "flash",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AWS-Sign-In.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "AWS sign-in and identity check",
+   "page": "aws",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AWS-Plan.dc.html": {
+   "x": 1600,
+   "y": 0,
+   "w": 1180,
+   "h": 900,
+   "title": "AWS plan with price and exposure",
+   "page": "aws",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AWS-Result.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1180,
+   "h": 760,
+   "title": "AWS result with link and SSH",
+   "page": "aws",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1180,
+   "h": 1170,
+   "title": "Settings",
+   "page": "app",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Included-Source.dc.html": {
+   "x": 1600,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "Included source",
+   "page": "app",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Empty.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "No instances yet",
+   "page": "states",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Offline.dc.html": {
+   "x": 1600,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "No internet connection",
+   "page": "states",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Tool-Missing.dc.html": {
+   "x": 0,
+   "y": 880,
+   "w": 1180,
+   "h": 760,
+   "title": "A tool is missing or stopped",
+   "page": "states",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Small-Target.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 900,
+   "h": 640,
+   "title": "Choose a target, 900 x 640",
+   "page": "small",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Small-Options.dc.html": {
+   "x": 1320,
+   "y": 0,
+   "w": 900,
+   "h": 640,
+   "title": "Docker options, 900 x 640",
+   "page": "small",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Small-Plan.dc.html": {
+   "x": 0,
+   "y": 760,
+   "w": 900,
+   "h": 640,
+   "title": "Plan review, 900 x 640",
+   "page": "small",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Small-Instances.dc.html": {
+   "x": 1320,
+   "y": 760,
+   "w": 900,
+   "h": 640,
+   "title": "Instances, 900 x 640",
+   "page": "small",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -135,7 +329,24 @@
   "Failure.dc.html",
   "Instances.dc.html",
   "Instance-Details.dc.html",
-  "Remove-Instance.dc.html"
+  "Remove-Instance.dc.html",
+  "VM-Options.dc.html",
+  "USB-Drive.dc.html",
+  "Raspberry-Pi.dc.html",
+  "Write-Progress.dc.html",
+  "Pi-First-Boot.dc.html",
+  "AWS-Sign-In.dc.html",
+  "AWS-Plan.dc.html",
+  "AWS-Result.dc.html",
+  "Settings.dc.html",
+  "Included-Source.dc.html",
+  "Empty.dc.html",
+  "Offline.dc.html",
+  "Tool-Missing.dc.html",
+  "Small-Target.dc.html",
+  "Small-Options.dc.html",
+  "Small-Plan.dc.html",
+  "Small-Instances.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -217,6 +428,142 @@
    "page": "instances",
    "fill": "blue",
    "text": "Remove an instance\n\nShows: Removing names each thing that goes and each thing that stays. The data is kept unless you choose otherwise and type the name.\n\nTry: Choose Delete the data as well, then type demo-garden. The button changes and unlocks.\n\nStill unbuilt: Exporting the data volume to a file before deleting it."
+  },
+  "note-vm-options": {
+   "x": 1220,
+   "y": 0,
+   "w": 300,
+   "page": "vm",
+   "fill": "blue",
+   "text": "VMware and VirtualBox options\n\nShows: One screen for both programs, because the choices are the same. If the chosen program is missing, the screen says so and helps install it.\n\nTry: Switch to VirtualBox. Then change the network choice and read the address on the right.\n\nStill unbuilt: Reading the address of the machine once it starts. If it cannot be found, ask the person to read it from the machine console."
+  },
+  "note-usb-drive": {
+   "x": 1220,
+   "y": 0,
+   "w": 300,
+   "page": "flash",
+   "fill": "blue",
+   "text": "Choose a USB drive with erase confirmation\n\nShows: Only removable drives, with what is on them now. The button stays locked until the person types the disk they mean to erase.\n\nTry: Type disk 3. Then choose the other drive: the typed text no longer matches and the button locks again.\n\nStill unbuilt: Read the serial number and size again just before writing. If either changed, stop. Built-in disks must never be offered."
+  },
+  "note-raspberry-pi": {
+   "x": 2820,
+   "y": 0,
+   "w": 300,
+   "page": "flash",
+   "fill": "blue",
+   "text": "Raspberry Pi options\n\nShows: What goes on the SD card, and the honest limit: the published image is for PC processors, so the Pi builds its own from the included source on first start.\n\nTry: Switch to Wi-Fi to see the two extra fields. Change the name and watch the address follow.\n\nStill unbuilt: A published image for ARM processors. Until there is one, that choice stays off and says why."
+  },
+  "note-write-progress": {
+   "x": 1220,
+   "y": 880,
+   "w": 300,
+   "page": "flash",
+   "fill": "blue",
+   "text": "Write and verify progress\n\nShows: Writing, then reading everything back. Finished means the read-back matched, not that the write ended.\n\nTry: Set the Phase tweak to verify. Press Stop to see what a stopped write leaves behind.\n\nStill unbuilt: What to show when a block does not match: the position, one more try, then advice to use another drive."
+  },
+  "note-pi-first-boot": {
+   "x": 2820,
+   "y": 880,
+   "w": 300,
+   "page": "flash",
+   "fill": "blue",
+   "text": "Raspberry Pi first start and address help\n\nShows: After the card is written: what to do at the Pi, and three ways to find its address.\n\nTry: Type an address and check it. The app counts it as found only when the host answers there.\n\nStill unbuilt: The live search. It may look only at the name and at devices this computer already sees. It does not scan the network."
+  },
+  "note-aws-sign-in": {
+   "x": 1220,
+   "y": 0,
+   "w": 300,
+   "page": "aws",
+   "fill": "blue",
+   "text": "AWS sign-in and identity check\n\nShows: The app uses the AWS CLI and its own profiles. It never asks for a key. Before anything else, it shows whose account this is.\n\nTry: Set the Session tweak to expired. The button becomes Sign in, which opens the browser.\n\nStill unbuilt: A plan for people with no profile yet: show the one CLI command that makes one, then check again."
+  },
+  "note-aws-plan": {
+   "x": 2820,
+   "y": 0,
+   "w": 300,
+   "page": "aws",
+   "fill": "blue",
+   "text": "AWS plan with price and exposure\n\nShows: Every billable thing with its price, and who can reach the server. The safest choice is already selected.\n\nTry: Choose Anyone on the internet. The button locks until the warning is accepted.\n\nStill unbuilt: Prices here are samples. Read them from the AWS price list. If that fails, write Price not available, never an old number."
+  },
+  "note-aws-result": {
+   "x": 1220,
+   "y": 1020,
+   "w": 300,
+   "page": "aws",
+   "fill": "blue",
+   "text": "AWS result with link and SSH\n\nShows: The working link, the same link as a plain SSH command, and what now costs money.\n\nTry: Reload to see the route complete. The link works only while the tunnel is open, and the screen says so.\n\nStill unbuilt: Opening the tunnel again by itself after sleep or a lost connection, and saying when it is closed."
+  },
+  "note-settings": {
+   "x": 1220,
+   "y": 0,
+   "w": 300,
+   "page": "app",
+   "fill": "blue",
+   "text": "Settings\n\nShows: A short settings page. Changes save at once. Tools shows what the app found, so a missing program is easy to spot.\n\nTry: Turn the switches on and off. There is no Save button, so there is no filled button here.\n\nStill unbuilt: Choosing a tool by hand when it is installed in an unusual place."
+  },
+  "note-included-source": {
+   "x": 2820,
+   "y": 0,
+   "w": 300,
+   "page": "app",
+   "fill": "blue",
+   "text": "Included source\n\nShows: The complete source this app was built from. It can build the host image without a checkout.\n\nTry: Read the check line. If one file differs, the build choice is off and the screen names the file.\n\nStill unbuilt: The file list with hashes that the check compares against. It is written when the app is packaged."
+  },
+  "note-empty": {
+   "x": 1220,
+   "y": 0,
+   "w": 300,
+   "page": "states",
+   "fill": "blue",
+   "text": "No instances yet\n\nShows: The first thing a new person sees. It says what is ready on this computer, so the next step is a real one.\n\nTry: Press the button to go to the targets.\n\nStill unbuilt: If nothing is ready, the list says so and offers the target that needs the least setup."
+  },
+  "note-offline": {
+   "x": 2820,
+   "y": 0,
+   "w": 300,
+   "page": "states",
+   "fill": "blue",
+   "text": "No internet connection\n\nShows: Losing the internet stops downloads, not the whole app. A copy that is already here can still be used.\n\nTry: Switch between the two choices. The button follows.\n\nStill unbuilt: When no copy is saved, only Wait is offered. Checks of hosts on your own network keep working."
+  },
+  "note-tool-missing": {
+   "x": 1220,
+   "y": 880,
+   "w": 300,
+   "page": "states",
+   "fill": "blue",
+   "text": "A tool is missing or stopped\n\nShows: Which check failed and the one thing that fixes it. The same layout serves every tool.\n\nTry: Set the Problem tweak to not installed, or too old.\n\nStill unbuilt: Returning here after the install and checking again without being asked."
+  },
+  "note-small-target": {
+   "x": 940,
+   "y": 0,
+   "w": 300,
+   "page": "small",
+   "fill": "blue",
+   "text": "Choose a target, 900 x 640\n\nShows: All seven targets fit without scrolling. The row descriptions go away, because the right side already says what each one makes.\n\nTry: Move through the targets with the arrow keys.\n\nStill unbuilt: At 200% scale the side panel moves under the list. Check that in the real window."
+  },
+  "note-small-options": {
+   "x": 2260,
+   "y": 0,
+   "w": 300,
+   "page": "small",
+   "fill": "blue",
+   "text": "Docker options, 900 x 640\n\nShows: The form scrolls. The step names, the summary and the buttons stay in place.\n\nTry: Scroll the form.\n\nStill unbuilt: Keep the focused field in view when the form scrolls."
+  },
+  "note-small-plan": {
+   "x": 940,
+   "y": 760,
+   "w": 300,
+   "page": "small",
+   "fill": "blue",
+   "text": "Plan review, 900 x 640\n\nShows: The whole list of steps is visible before the Deploy button is pressed.\n\nTry: Show the commands and scroll to read them.\n\nStill unbuilt: Nothing beyond the full-size board."
+  },
+  "note-small-instances": {
+   "x": 2260,
+   "y": 760,
+   "w": 300,
+   "page": "small",
+   "fill": "blue",
+   "text": "Instances, 900 x 640\n\nShows: Six instances with status, address and version. The second line of each cell is dropped, except the target.\n\nTry: Search for vm.\n\nStill unbuilt: The dropped lines must stay reachable in the details screen."
   }
  },
  "designSystems": []

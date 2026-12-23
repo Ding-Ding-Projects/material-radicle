@@ -18,13 +18,13 @@ export const targetVals = `
 on: Object.fromEntries(['docker','vmware','vbox','ssh','usb','pi','aws'].map((k) => [k, s.t === k])),
 pick: Object.fromEntries(['docker','vmware','vbox','ssh','usb','pi','aws'].map((k) => [k, set({ t: k })])),
 d: ({
-docker: { name: 'Docker', go: 'Continue with Docker', makes: 'One container and one data volume', where: 'This computer', open: 'An address on this computer or your network', need: 'Docker Desktop is running, version 27.4.0.', time: 'Downloads about 300 MB the first time.' },
-vmware: { name: 'VMware Workstation', go: 'Continue with VMware', makes: 'One virtual machine with a 12 GB disk', where: 'This computer', open: 'An address on your network', need: 'VMware Workstation 17 was found.', time: 'Downloads 452 MB and unpacks it to a 12 GB disk.' },
-vbox: { name: 'VirtualBox', go: 'Set up VirtualBox', makes: 'One virtual machine with a 12 GB disk', where: 'This computer', open: 'An address on your network', need: 'VirtualBox is not installed. The next screen helps you install it.', time: 'Downloads 452 MB and unpacks it to a 12 GB disk.' },
-ssh: { name: 'Docker over SSH', go: 'Continue with SSH', makes: 'One container and one data volume', where: 'A server you name next', open: 'An address on that server', need: 'You need an SSH key that can use Docker on the server.', time: 'The server downloads about 300 MB the first time.' },
-usb: { name: 'USB drive for a PC', go: 'Continue with USB', makes: 'A bootable drive', where: 'Any 64-bit PC with a network cable', open: 'The address shown on its screen', need: 'A USB drive of 16 GB or more. Everything on it is erased.', time: 'Downloads 452 MB, then writes 12.9 GB.' },
-pi: { name: 'Raspberry Pi', go: 'Continue with Raspberry Pi', makes: 'A bootable SD card', where: 'Raspberry Pi 4 or 5', open: 'A .local name or an address on your network', need: 'An SD card of 16 GB or more. Everything on it is erased.', time: 'The first start builds the host on the Pi and is slow.' },
-aws: { name: 'Amazon Web Services', go: 'Continue with AWS', makes: 'One server, one disk and one firewall group', where: 'Your AWS account', open: 'Only through a private tunnel, unless you choose otherwise', need: 'The AWS CLI is installed. You sign in on the next screen.', time: 'You see the price before anything is created.' },
+docker: { href: 'Docker-Options.dc.html', name: 'Docker', go: 'Continue with Docker', makes: 'One container and one data volume', where: 'This computer', open: 'An address on this computer or your network', need: 'Docker Desktop is running, version 27.4.0.', time: 'Downloads about 300 MB the first time.' },
+vmware: { href: 'VM-Options.dc.html', name: 'VMware Workstation', go: 'Continue with VMware', makes: 'One virtual machine with a 12 GB disk', where: 'This computer', open: 'An address on your network', need: 'VMware Workstation 17 was found.', time: 'Downloads 452 MB and unpacks it to a 12 GB disk.' },
+vbox: { href: 'VM-Options.dc.html', name: 'VirtualBox', go: 'Set up VirtualBox', makes: 'One virtual machine with a 12 GB disk', where: 'This computer', open: 'An address on your network', need: 'VirtualBox is not installed. The next screen helps you install it.', time: 'Downloads 452 MB and unpacks it to a 12 GB disk.' },
+ssh: { href: 'SSH-Options.dc.html', name: 'Docker over SSH', go: 'Continue with SSH', makes: 'One container and one data volume', where: 'A server you name next', open: 'An address on that server', need: 'You need an SSH key that can use Docker on the server.', time: 'The server downloads about 300 MB the first time.' },
+usb: { href: 'USB-Drive.dc.html', name: 'USB drive for a PC', go: 'Continue with USB', makes: 'A bootable drive', where: 'Any 64-bit PC with a network cable', open: 'The address shown on its screen', need: 'A USB drive of 16 GB or more. Everything on it is erased.', time: 'Downloads 452 MB, then writes 12.9 GB.' },
+pi: { href: 'Raspberry-Pi.dc.html', name: 'Raspberry Pi', go: 'Continue with Raspberry Pi', makes: 'A bootable SD card', where: 'Raspberry Pi 4 or 5', open: 'A .local name or an address on your network', need: 'An SD card of 16 GB or more. Everything on it is erased.', time: 'The first start builds the host on the Pi and is slow.' },
+aws: { href: 'AWS-Sign-In.dc.html', name: 'Amazon Web Services', go: 'Continue with AWS', makes: 'One server, one disk and one firewall group', where: 'Your AWS account', open: 'Only through a private tunnel, unless you choose otherwise', need: 'The AWS CLI is installed. You sign in on the next screen.', time: 'You see the price before anything is created.' },
 })[s.t],
 `;
 export const targetSide = `${route([
@@ -32,7 +32,7 @@ export const targetSide = `${route([
   ['place', 'Runs on', '{{ d.where }}', ''],
   ['link', 'You open', '{{ d.open }}', '', 'todo'],
 ], { title: '{{ d.name }}' })}${col(`${h2('Before you continue')}${p('{{ d.need }}')}${help('{{ d.time }}')}`, 6)}`;
-export const targetFoot = foot(btn('Cancel', { kind: 'text', href: 'Instances.dc.html' }), btn('{{ d.go }}', { kind: 'filled', href: 'Docker-Options.dc.html' }));
+export const targetFoot = foot(btn('Cancel', { kind: 'text', href: 'Instances.dc.html' }), btn('{{ d.go }}', { kind: 'filled', href: '{{ d.href }}' }));
 
 const exposure = (o = {}) => group('Who can open it', col(
   radio('who', 'Devices on my network', o.lan ?? `Phones and computers at home or work use ${code('http://192.0.2.20:8080')}.`, 'lan', 'pickLan')
