@@ -35,7 +35,7 @@ async function step(feature, label, fn, check = () => true) {
     catch (e) { ok = false; why = String(e); }
   }
   results.push({ feature, label, ok, output: short(r?.output ?? JSON.stringify(r?.body ?? '')), error: ok ? '' : short(why) });
-  console.log(`${ok ? 'PASS' : 'FAIL'}  ${feature.padEnd(20)} ${label}${ok ? '' : `\n      ${short(why)}`}`);
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${feature.padEnd(20)} ${label}\n      ${ok ? short(r?.output ?? JSON.stringify(r?.body ?? '')).slice(0, 160) : short(why)}`);
   return r;
 }
 const b = (op) => () => bridge(APP, op);
@@ -107,7 +107,8 @@ async function main() {
   await writeFile(join(WORKSPACE, dir, 'feature.txt'), 'feature\n');
   await bridge(APP, { op: 'git-stage', dir, files: ['feature.txt'] });
   await step('git-commit', 'commit on branch', b({ op: 'git-commit', dir, message: 'Add feature' }));
-  await step('patch-open', 'push a patch', b({ op: 'git-push-patch', dir }), (r) => true);
+  await step('patch-open', 'push a patch', b({ op: 'git-push-patch', dir }));
+  await step('rad-cob', 'cob list (patches)', b({ op: 'cob-list', rid, type: 'xyz.radicle.patch' }));
   await step('git-branches', 'list branches', b({ op: 'git-branches', dir }), has(/feature/));
   await step('git-branches', 'switch to main', b({ op: 'git-switch', dir, name: 'main' }));
   await step('git-branches', 'create and delete a branch', async () => { await bridge(APP, { op: 'git-branch-create', dir, name: 'tmp' }); await bridge(APP, { op: 'git-switch', dir, name: 'main' }); return bridge(APP, { op: 'git-branch-delete', dir, name: 'tmp' }); });
@@ -151,6 +152,8 @@ async function main() {
     await step('issue-react', 'react', b({ op: 'issue-react', rid, id: issue, emoji: '🎉' }));
     await step('issue-label', 'add and remove label', b({ op: 'issue-label', rid, id: issue, add: ['bug'], remove: ['test'] }));
     await step('issue-assign', 'assign self', b({ op: 'issue-assign', rid, id: issue, add: [did] }));
+    const cm = (await api(APP, `/repos/${rid}/issues/${issue}`)).body?.discussion?.[1]?.id;
+    if (cm) await step('issue-edit', 'edit a comment', b({ op: 'issue-comment-edit', rid, id: issue, comment: cm, body: 'An edited comment.' }));
     await step('issue-edit', 'edit', b({ op: 'issue-edit', rid, id: issue, title: 'Live test issue (edited)', description: 'Edited.' }));
     await step('issue-state', 'close', b({ op: 'issue-state', rid, id: issue, state: 'closed' }));
     await step('issue-state', 'reopen', b({ op: 'issue-state', rid, id: issue, state: 'open' }));
@@ -177,6 +180,7 @@ async function main() {
     await step('patch-archive', 'unarchive', b({ op: 'patch-archive', rid, id, undo: true }));
     await step('patch-edit-redact', 'edit message', b({ op: 'patch-edit', rid, id, message: 'Add feature\n\nEdited by the live test.' }));
     await step('patch-checkout', 'checkout', () => bridge(APP, { op: 'patch-checkout', rid, id }));
+    await step('patch-label-assign', 'assign self', b({ op: 'patch-assign', rid, id, add: [did] }));
     await step('rad-cob', 'cob list (patches)', b({ op: 'cob-list', rid, type: 'xyz.radicle.patch' }), has(/[0-9a-f]{7}/));
     if (rev) await step('patch-edit-redact', 'redact revision (expected to refuse the only revision)', b({ op: 'patch-redact', rid, revision: rev }), () => true);
   }

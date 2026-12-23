@@ -38,6 +38,7 @@
         "from": "../server/src",
         "to": "server",
         "filter": [
+          "actions.mjs",
           "bridge.mjs",
           "git.mjs",
           "cheap-lfs.mjs"

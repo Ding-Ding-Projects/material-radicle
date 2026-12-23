@@ -5,7 +5,7 @@ import { t } from '../i18n';
 import { btn, chip, icon, textField, info, disabledWhy } from '../c';
 import { pageHeader, card, idChip, person, when, stateBadge, empty, labels } from './parts';
 import { md } from '../markdown';
-import { copy, toast, sound, record, superConfirm } from '../ui';
+import { copy, toast, sound, record, superConfirm, promptText } from '../ui';
 import { bridgeAvailable, runBridge, WHY_NO_BRIDGE } from '../bridge';
 import { newSearch, searchBox, matcher } from './search';
 import { exportData } from '../exports';
@@ -147,6 +147,7 @@ function discussion(list: Issue['discussion'], rid: string, kind: 'issue' | 'pat
     <header>${person(c.author)} ${idx === 0 ? 'opened this' : 'commented'} ${when(c.timestamp)}${c.edits > 1 ? html` · edited` : nothing}</header>
     <div class="markdown">${md(c.body)}</div>
     <footer>${c.reactions.map((r) => html`<span class="reaction" title=${r.authors.length + ' people'}>${r.emoji} ${r.authors.length}</span>`)}
+      ${kind === 'issue' && idx > 0 ? html`<button class="react-btn" aria-label="Edit comment" ?disabled=${!canAct} title=${canAct ? 'Edit this comment' : WHY_NO_BRIDGE} @click=${async () => { const body = await promptText('Edit comment', c.body); if (body && body !== c.body) act({ op: 'issue-comment-edit', rid, id, comment: c.id, body } as any, 'Comment edited'); }}><span class="material-symbols-rounded" aria-hidden="true">edit</span></button>` : nothing}
       ${kind === 'issue' ? ['👍', '🎉', '❤️', '👀'].map((e) => html`<button class="react-btn" aria-label="React ${e}" ?disabled=${!canAct} title=${canAct ? `React ${e}` : WHY_NO_BRIDGE} @click=${() => act({ op: 'issue-react', rid, id, comment: c.id, emoji: e }, 'Reaction added')}>${e}</button>`) : nothing}
     </footer></li>`)}</ol>`;
 }
@@ -205,6 +206,7 @@ function patches(repo: RepoSummary, state: string, update: () => void) {
 
 const reviewDraft = { summary: '' };
 let patchLabel = '';
+let patchAssignee = '';
 let patchMessage = '';
 function patchDetail(repo: RepoSummary, id: string, update: () => void) {
   return load(`patch:${repo.rid}:${id}`, () => api.patch(repo.rid, id), (p) => {
@@ -232,6 +234,8 @@ function patchDetail(repo: RepoSummary, id: string, update: () => void) {
         ${latest ? btn('Redact latest revision', async () => { if (await superConfirm('revision', latest.id.slice(0, 7), 'Redact')) act({ op: 'patch-redact', rid: repo.rid, revision: latest.id } as any, 'Revision redacted'); }, { kind: 'text', icon: 'visibility_off', disabled: !canAct, why: WHY_NO_BRIDGE }) : nothing}</div>
         <p class="help">To push a new revision or merge, check the patch out and use the Git page: commit, then Push to Radicle on the patch branch, or merge it into the default branch and push.</p></details>
       <div class="row">${textField('Add a label', patchLabel, (v) => (patchLabel = v.trim()))}${btn('Add', () => act({ op: 'patch-label', rid: repo.rid, id: p.id, add: [patchLabel] }, 'Label added'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
+      <div class="row">${textField('Person (did:key:…)', patchAssignee, (v) => (patchAssignee = v.trim()))}${btn('Assign', () => act({ op: 'patch-assign', rid: repo.rid, id: p.id, add: [patchAssignee] } as any, 'Assigned'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE })}${btn('Unassign', () => act({ op: 'patch-assign', rid: repo.rid, id: p.id, remove: [patchAssignee] } as any, 'Unassigned'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
+      <div class="row">${btn('Delete patch', async () => { if (await superConfirm('patch', p.title, 'Delete')) act({ op: 'patch-delete', rid: repo.rid, id: p.id } as any, 'Patch deleted'); }, { kind: 'text', icon: 'delete', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
       <p class="help">Check it out locally: <code>rad patch checkout ${shortId(p.id)}</code> ${info('This makes a local branch with the patch so you can build and test it.')}</p>`)}</aside></div>`;
   });
 }

@@ -26,7 +26,7 @@ export function buildArgs(op) {
       const r = repo(op.rid);
       if (!r || !text(op.title, 300) || (op.description && !text(op.description, 50_000))) return null;
       const labels = Array.isArray(op.labels) ? op.labels.filter((l) => text(l, 50) && /^[\w\-. ]+$/.test(l)).slice(0, 20) : [];
-      return ['issue', 'open', ...r, '--title', op.title, '--description', op.description ?? '', ...labels.flatMap((l) => ['--label', l]), '--no-announce'];
+      return ['issue', 'open', ...r, '--title', op.title, '--description', op.description ?? '', ...labels.flatMap((l) => ['--labels', l]), '--no-announce'];
     }
     case 'issue-comment': {
       const r = repo(op.rid);
@@ -81,12 +81,10 @@ export function buildArgs(op) {
       if (!r || !OID.test(op.id) || !add.length) return null;
       return ['patch', 'label', op.id, ...r, ...add.flatMap((l) => ['--add', l])];
     }
-    case 'patch-checkout': { const r = repo(op.rid); return r && OID.test(op.id) ? ['patch', 'checkout', op.id, ...r] : null; }
     case 'sync': return RID.test(op.rid) ? ['sync', op.rid, ...(op.mode === 'fetch' ? ['--fetch'] : op.mode === 'announce' ? ['--announce'] : [])] : null;
     case 'sync-status': return RID.test(op.rid) ? ['sync', 'status', op.rid] : null;
     case 'node-routing': return ['node', 'routing'];
     case 'node-sessions': return ['node', 'sessions'];
-    case 'node-logs': return ['node', 'logs'];
     case 'node-inventory': return ['node', 'inventory'];
     case 'node-config': return ['node', 'config'];
     case 'inspect': return RID.test(op.rid) ? ['inspect', op.rid, ...(['payload', 'identity', 'refs', 'delegates', 'policy', 'history'].includes(op.what) ? [`--${op.what}`] : [])] : null;
@@ -100,6 +98,19 @@ export function buildArgs(op) {
     case 'cob-list': return RID.test(op.rid) && /^[a-z0-9.]{3,80}$/.test(op.type ?? '') ? ['cob', 'list', '--repo', op.rid, '--type', op.type] : null;
     case 'patch-edit': { const r = repo(op.rid); return r && OID.test(op.id) && text(op.message, 50_000) ? ['patch', 'edit', op.id, ...r, '--message', op.message] : null; }
     case 'patch-redact': { const r = repo(op.rid); return r && OID.test(op.revision) ? ['patch', 'redact', op.revision, ...r] : null; }
+    case 'patch-assign': {
+      const r = repo(op.rid);
+      const add = (op.add ?? []).filter((d) => DID.test(d)).slice(0, 20);
+      const del = (op.remove ?? []).filter((d) => DID.test(d)).slice(0, 20);
+      if (!r || !OID.test(op.id) || (!add.length && !del.length)) return null;
+      return ['patch', 'assign', op.id, ...r, ...add.flatMap((d) => ['--add', d]), ...del.flatMap((d) => ['--delete', d])];
+    }
+    case 'patch-delete': { const r = repo(op.rid); return r && OID.test(op.id) ? ['patch', 'delete', op.id, ...r] : null; }
+    case 'issue-comment-edit': {
+      const r = repo(op.rid);
+      if (!r || !OID.test(op.id) || !OID.test(op.comment) || !text(op.body, 50_000)) return null;
+      return ['issue', 'comment', op.id, ...r, '--edit', op.comment, '--message', op.body];
+    }
     case 'fork': return RID.test(op.rid) ? ['fork', op.rid] : null;
     case 'publish': return RID.test(op.rid) ? ['publish', op.rid] : null;
     default: return null;

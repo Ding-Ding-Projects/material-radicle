@@ -9,7 +9,7 @@ import { existsSync } from 'node:fs';
 const here = dirname(fileURLToPath(import.meta.url));
 const uiDir = join(here, '..', 'app-ui');
 const serverDir = app.isPackaged ? join(process.resourcesPath, 'server') : join(here, '..', '..', 'server', 'src');
-const bridgePath = join(serverDir, 'bridge.mjs');
+const actionsPath = join(serverDir, 'actions.mjs');
 
 // Squirrel.Windows runs the app with these flags during install, update and uninstall.
 const squirrel = process.argv.find((a) => a.startsWith('--squirrel-'));
@@ -56,15 +56,9 @@ app.whenReady().then(async () => {
     if (!file.startsWith(uiDir) || !existsSync(file)) return net.fetch(pathToFileURL(join(uiDir, 'index.html')).toString());
     return net.fetch(pathToFileURL(file).toString());
   });
-  const { buildArgs } = await import(pathToFileURL(bridgePath).toString());
+  const { runAction } = await import(pathToFileURL(actionsPath).toString());
   ipcMain.handle('bridge:available', async () => (await rad(['--version'], 10_000)).ok);
-  const { runGit } = await import(pathToFileURL(join(serverDir, 'git.mjs')).toString());
-  ipcMain.handle('bridge:run', async (_e, op) => {
-    if (typeof op?.op === 'string' && (op.op.startsWith('git-') || op.op.startsWith('lfs-'))) return runGit(op);
-    const args = buildArgs(op);
-    if (!args) return { ok: false, output: '', error: 'That action is not allowed.' };
-    return rad(args);
-  });
+  ipcMain.handle('bridge:run', async (_e, op) => runAction(op, (args) => rad(args)));
   ipcMain.on('window', (e, what) => {
     const w = BrowserWindow.fromWebContents(e.sender);
     if (!w) return;

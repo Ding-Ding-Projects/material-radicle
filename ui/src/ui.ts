@@ -49,6 +49,13 @@ export async function confirm(title: string, body: string, yes = 'Continue'): Pr
   return (await dialog(title, body, [{ label: 'Cancel', value: 'cancel' }, { label: yes, value: 'ok', primary: true }], 'confirm')) === 'ok';
 }
 
+/** Asks for a piece of text in a dialog; resolves to the text, or null if the person cancels. */
+export async function promptText(title: string, initial = ''): Promise<string | null> {
+  let value = initial;
+  const body = html`<label class="plain-field prompt-field"><span>${title}</span><textarea rows="6" .value=${initial} @input=${(e: Event) => { value = (e.target as HTMLTextAreaElement).value; }}></textarea></label>`;
+  return (await dialog(title, body, [{ label: 'Cancel', value: 'cancel' }, { label: 'Save', value: 'ok', primary: true }], 'info')) === 'ok' ? value.trim() : null;
+}
+
 /**
  * Two-key confirmation for destructive actions: the person types the exact name of the thing,
  * then holds the button. Either step alone does nothing.
