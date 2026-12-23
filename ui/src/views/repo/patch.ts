@@ -14,6 +14,8 @@ import { commitList } from './commits';
 import { assigneeEditor, labelEditor } from './people';
 import { mergePanel } from './patch-merge';
 import { html, say } from '../../words';
+import { hub } from '../github/l';
+import { hubPull } from '../github/pull';
 
 const TABS: [string, string][] = [['talk', 'Conversation'], ['changes', 'Changes'], ['commits', 'Commits'], ['merge', 'Merge']];
 const edits = new Map<string, { title: string; description: string }>();
@@ -61,6 +63,16 @@ function selected(p: Patch, update: () => void): { r: Revision; picker: Template
   return { r, picker: html`<div class="filter-row">${pickRevision(p, say('Revision'), r.id, (id) => { chosen.set(p.id, id); update(); })}</div>` };
 }
 
+/** The comment actions of one revision, shared by both layouts. */
+export function patchCommentActions(base: { rid: string; id: string; revision: string }) {
+  return {
+    comment: (body: string, replyTo?: string) => act({ op: "patch-comment", ...base, body, replyTo }, "Comment posted"),
+    edit: (edit: string, body: string) => act({ op: "patch-comment", ...base, body, edit }, "Comment edited"),
+    react: (comment: string, emoji: string, undo: boolean) => act({ op: "patch-comment-react", ...base, comment, emoji, undo }, undo ? "Reaction removed" : "Reaction added"),
+    redact: (comment: string) => act({ op: "patch-comment-redact", ...base, comment }, "Comment redacted"),
+  };
+}
+
 function revisionCard(repo: RepoSummary, p: Patch, r: Revision, update: () => void): TemplateResult {
   const rid = repo.rid;
   const n = number(p, r);
@@ -87,10 +99,7 @@ function revisionCard(repo: RepoSummary, p: Patch, r: Revision, update: () => vo
       ${v.comments.map((c) => html`<div class="inline-note">${c.location ? html`<code>${c.location.path}${c.location.line ? `:${c.location.line}` : ''}</code> ` : nothing}<div class="markdown">${md(c.body)}</div></div>`)}</div>`)}
     ${r.discussions.length ? thread(r.discussions, {
       key: `rev:${r.id}`, update, canUnreact: true,
-      comment: (body, replyTo) => act({ op: 'patch-comment', ...base, body, replyTo }, 'Comment posted'),
-      edit: (edit, body) => act({ op: 'patch-comment', ...base, body, edit }, 'Comment edited'),
-      react: (comment, emoji, undo) => act({ op: 'patch-comment-react', ...base, comment, emoji, undo }, undo ? 'Reaction removed' : 'Reaction added'),
-      redact: (comment) => act({ op: 'patch-comment-redact', ...base, comment }, 'Comment redacted'),
+      ...patchCommentActions(base),
     }) : nothing}
     ${composer(`rev:${r.id}`, say`Comment on revision ${n} (Markdown)`, (body) => act({ op: 'patch-comment', ...base, body }, 'Comment posted'), update)}
   </details></li>`;
@@ -101,7 +110,7 @@ function talk(repo: RepoSummary, p: Patch, update: () => void): TemplateResult {
     <p class="help">To add a revision, check the patch out, commit, then push from the Git page.</p>`);
 }
 
-function changes(repo: RepoSummary, p: Patch, update: () => void): TemplateResult {
+export function changes(repo: RepoSummary, p: Patch, update: () => void): TemplateResult {
   const latest = p.revisions[p.revisions.length - 1];
   const c = compare.get(p.id) ?? { from: latest.base, to: latest.oid };
   const to = p.revisions.find((r) => r.oid === c.to) ?? latest;
@@ -133,7 +142,7 @@ function changes(repo: RepoSummary, p: Patch, update: () => void): TemplateResul
     }, update, { onCancel: () => { lineNote.delete(noteKey); update(); } }))}</div>` : nothing}`;
 }
 
-function commitsTab(repo: RepoSummary, p: Patch, update: () => void): TemplateResult {
+export function commitsTab(repo: RepoSummary, p: Patch, update: () => void): TemplateResult {
   const { r, picker } = selected(p, update);
   return html`${picker}${load(`patch-commits:${repo.rid}:${r.base}:${r.oid}`, () => commitsBetween((page) => api.commits(repo.rid, r.oid, page, 50), r.base), ({ list, complete }) => card(html`
     ${complete ? nothing : html`<p class="help">The base commit was not reached, so this is the newest ${list.length} commits of the revision's history.</p>`}
@@ -153,10 +162,14 @@ function reviewBox(repo: RepoSummary, p: Patch, update: () => void): TemplateRes
     <div class="row">${actionBtn('Accept', () => send('accept'), { kind: 'tonal', icon: 'thumb_up' })}${actionBtn('Reject', () => send('reject'), { kind: 'outlined', icon: 'thumb_down' })}</div>`;
 }
 
-function heading(repo: RepoSummary, p: Patch, update: () => void): TemplateResult {
+/** Starts editing the title and description of a patch. */
+export function editTitle(p: Patch): void { edits.set(p.id, { title: p.title, description: splitMessage(p.revisions[0]?.description ?? "", p.title) }); }
+
+/** The form for the title and description, while they are being edited. */
+export function titleEditor(repo: RepoSummary, p: Patch, update: () => void): TemplateResult | undefined {
   const draft = edits.get(p.id);
-  if (draft) {
-    return html`<form class="guided-form" aria-label="Edit patch" @submit=${(e: Event) => e.preventDefault()}>
+  if (!draft) return undefined;
+  return html`<form class="guided-form" aria-label="Edit patch" @submit=${(e: Event) => e.preventDefault()}>
       ${textField('Title', draft.title, (v) => { draft.title = v; })}
       ${textField('Description (Markdown)', draft.description, (v) => { draft.description = v; }, { multiline: true, rows: 6 })}
       <div class="row">${actionBtn('Save changes', async () => {
@@ -164,13 +177,18 @@ function heading(repo: RepoSummary, p: Patch, update: () => void): TemplateResul
         const message = `${draft.title.trim()}\n\n${draft.description.trim()}`.trim();
         if (await act({ op: 'patch-edit', rid: repo.rid, id: p.id, message }, say('Patch edited'))) { edits.delete(p.id); update(); }
       }, { kind: 'tonal' })}${btn(t('action.cancel'), () => { edits.delete(p.id); update(); }, { kind: 'text' })}</div></form>`;
-  }
+}
+
+function heading(repo: RepoSummary, p: Patch, update: () => void): TemplateResult {
+  const editor = titleEditor(repo, p, update);
+  if (editor) return editor;
   return html`<div class="title-row"><h2 class="md-typescale-headline-small">${p.title} ${stateBadge(p.state)}</h2>
-    ${actionBtn('Edit title and description', () => { edits.set(p.id, { title: p.title, description: splitMessage(p.revisions[0]?.description ?? '', p.title) }); update(); }, { kind: 'text', icon: 'edit' })}</div>`;
+    ${actionBtn('Edit title and description', () => { editTitle(p); update(); }, { kind: 'text', icon: 'edit' })}</div>`;
 }
 
 export function patchDetail(repo: RepoSummary, id: string, tab: string, update: () => void): TemplateResult {
   return load(`patch:${repo.rid}:${id}`, () => api.patch(repo.rid, id), (p) => {
+    if (hub()) return hubPull(repo, p, tab, update);
     const rid = repo.rid;
     const base = { rid, id: p.id };
     const current = TABS.some(([k]) => k === tab) ? tab : 'talk';

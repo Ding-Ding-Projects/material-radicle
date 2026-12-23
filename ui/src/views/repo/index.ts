@@ -17,11 +17,16 @@ import { patchDetail } from './patch';
 import { activity, gitLink, peers, repoNetwork } from './other';
 import './demo-samples';
 import { html, say } from '../../words';
+import { hub } from '../github/l';
+import { hubHeader } from '../github/header';
+import { hubCodeView } from '../github/code';
+import { settingsPage } from './settings-page';
 
 const SECTIONS: [string, string, string, string[]][] = [
   ['source', 'repo.source', 'code', ['source', 'tree', 'blob']], ['commits', 'repo.commits', 'commit', ['commits', 'commit']],
   ['issues', 'repo.issues', 'adjust', ['issues', 'issue', 'new-issue']], ['patches', 'repo.patches', 'merge', ['patches', 'patch']],
   ['peers', 'repo.remotes', 'group', ['peers']], ['activity', 'nav.activity', 'bolt', ['activity']], ['network', 'nav.network', 'sync', ['network']], ['git', 'nav.git', 'account_tree', ['git']],
+  ['settings', '', 'settings', ['settings']],
 ];
 
 export function repoView(params: string[], update: () => void): TemplateResult {
@@ -29,10 +34,10 @@ export function repoView(params: string[], update: () => void): TemplateResult {
   if (!rid) return empty('No repository chosen.');
   // "#/repo/<rid>/tree?at=<commit>" puts the query on the section name.
   const name = section.replace(/\?.*$/, '');
-  return load(`repo:${rid}`, () => api.repo(rid), (repo) => html`
+  return load(`repo:${rid}`, () => api.repo(rid), (repo) => (hub() ? html`${hubHeader(repo, name, update)}<div class="repo-body hub-body">${body(repo, name, rest, update)}</div>` : html`
     ${header(repo, update)}
-    <nav class="sub-tabs" aria-label="Repository sections">${SECTIONS.map(([id, key, ic, owns]) => html`<a href=${ridPath(rid, id)} class=${owns.includes(name) ? 'active' : ''} aria-current=${owns.includes(name) ? 'page' : nothing}>${icon(ic)}${t(key)}${id === 'issues' ? html`<span class="count-pill">${repo.issues.open}</span>` : id === 'patches' ? html`<span class="count-pill">${repo.patches.open}</span>` : nothing}</a>`)}</nav>
-    <div class="repo-body">${body(repo, name, rest, update)}</div>`);
+    <nav class="sub-tabs" aria-label="Repository sections">${SECTIONS.map(([id, key, ic, owns]) => html`<a href=${ridPath(rid, id)} class=${owns.includes(name) ? 'active' : ''} aria-current=${owns.includes(name) ? 'page' : nothing}>${icon(ic)}${key ? t(key) : say('Identity document')}${id === 'issues' ? html`<span class="count-pill">${repo.issues.open}</span>` : id === 'patches' ? html`<span class="count-pill">${repo.patches.open}</span>` : nothing}</a>`)}</nav>
+    <div class="repo-body">${body(repo, name, rest, update)}</div>`));
 }
 
 function header(repo: RepoSummary, update: () => void): TemplateResult {
@@ -51,6 +56,7 @@ function header(repo: RepoSummary, update: () => void): TemplateResult {
 
 function body(repo: RepoSummary, section: string, rest: string[], update: () => void): TemplateResult {
   switch (section) {
+    case 'settings': return settingsPage(repo, update);
     case 'tree': return folderView(repo, pathOf(rest.join('/')), update);
     case 'blob': return fileView(repo, rest.join('/'), update);
     case 'commits': return commitsView(repo, update);
@@ -64,6 +70,6 @@ function body(repo: RepoSummary, section: string, rest: string[], update: () => 
     case 'git': return gitLink(repo);
     case 'network': return repoNetwork(repo);
     case 'activity': return activity(repo);
-    default: return folderView(repo, '', update);
+    default: return hub() ? hubCodeView(repo, update) : folderView(repo, '', update);
   }
 }

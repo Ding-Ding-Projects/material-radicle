@@ -1,5 +1,5 @@
 // The peers, Git, network and activity sections.
-import { TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { api, authorName, Commit, Issue, Patch, RepoSummary } from '../../api';
 import { load } from '../../load';
 import { btn, disabledWhy, icon, select, textField } from '../../c';
@@ -11,6 +11,7 @@ import { act, actionBtn, ridPath } from './common';
 import { listPatches } from './lists';
 import { identityPanel } from '../node/identity-doc';
 import { html, say } from '../../words';
+import { hub } from '../github/l';
 
 let seedScope = 'followed';
 const watching = { ref: 'refs/heads/main', target: '' };
@@ -43,7 +44,7 @@ export function repoNetwork(repo: RepoSummary): TemplateResult {
   ${card(html`<h2 class="md-typescale-title-large">Watch a ref</h2><p class="help">Wait up to 55 seconds for a branch or tag to change, or to reach a commit.</p>
     <form class="row" @submit=${(e: Event) => e.preventDefault()}>${textField('Ref', watching.ref, (v) => (watching.ref = v.trim()), { placeholder: 'refs/heads/main' })}${textField('Target commit (optional)', watching.target, (v) => (watching.target = v.trim()))}
     ${actionBtn('Watch', () => act({ op: 'watch', rid, ref: watching.ref, target: watching.target || undefined, seconds: 55 }, 'The ref changed'), { kind: 'tonal', icon: 'visibility' })}</form>`)}
-  ${identityPanel(rid)}
+  ${hub() ? nothing : identityPanel(rid)}
   <div class="grid">
     ${cliPanel('Sync status', say('Which seeds have the same refs as you.'), { op: 'sync-status', rid }, canAct(), `sync:${rid}`)}
     ${cliPanel('Refs', say('Every signed ref of every peer.'), { op: 'inspect', rid, what: 'refs' }, canAct(), `refs:${rid}`)}

@@ -10,6 +10,7 @@ import { matcher, newSearch, searchBox } from '../search';
 import { filterSelect, paged, plural, ridPath } from './common';
 import { applyFilters, Filterable, Filters, noFilters } from './filters';
 import { html, say } from '../../words';
+import { hub } from '../github/l';
 
 const PER_PAGE = 30;
 const ISSUE_STATES = ['open', 'closed', 'all'];
@@ -60,7 +61,7 @@ function results<T extends Filterable & { id: string }>(kind: 'issues' | 'patche
   if (!items.length) return empty(emptyText, iconName);
   return html`<p class="count">${shown.length} of ${items.length}${done ? '' : ' loaded'} ${kind}${done ? '' : '. Filters look at what is loaded; load more to search further.'}
       ${btn(t('action.export'), () => exportData(kind, shown), { kind: 'text', icon: 'download' })}</p>
-    ${shown.length ? html`<ul class="cob-list">${shown.map(row)}</ul>` : empty('Nothing loaded matches these filters.', 'filter_alt')}`;
+    ${shown.length ? html`<ul class="cob-list ${hub() ? 'hub-rows hub-cob' : ''}">${shown.map(row)}</ul>` : empty('Nothing loaded matches these filters.', 'filter_alt')}`;
 }
 
 export function issuesView(repo: RepoSummary, state: string, update: () => void): TemplateResult {
@@ -70,7 +71,7 @@ export function issuesView(repo: RepoSummary, state: string, update: () => void)
     ? everyState(['open', 'closed'], (s) => api.issues(rid, s, page, PER_PAGE))
     : api.issues(rid, state, page, PER_PAGE));
   const counts: Record<string, number> = { open: repo.issues.open, closed: repo.issues.closed };
-  return html`<div class="list-toolbar">${stateLinks(rid, 'issues', ISSUE_STATES, state, (s) => counts[s])}
+  return html`<div class="list-toolbar ${hub() ? 'hub-list-bar' : ''}">${stateLinks(rid, 'issues', ISSUE_STATES, state, (s) => counts[s])}
       ${searchBox('Search issues', issueSearch, update)}
       ${btn(t('action.newIssue'), () => (location.hash = ridPath(rid, 'new-issue')), { icon: 'add', important: true, disabled: !canAct(), why: WHY_NO_BRIDGE })}</div>
     ${paged<Issue>(`issues:${rid}:${state}`, fetchPage, state === 'all' ? 1 : PER_PAGE, (i) => i.id, update, (list, done) => {
@@ -88,7 +89,7 @@ export function patchesView(repo: RepoSummary, state: string, update: () => void
     ? everyState(PATCH_STATES.slice(0, -1), (s) => listPatches(rid, s, page))
     : listPatches(rid, state, page));
   const counts = repo.patches as unknown as Record<string, number>;
-  return html`<div class="list-toolbar">${stateLinks(rid, 'patches', PATCH_STATES, state, (s) => counts[s])}${searchBox(say('Search patches'), patchSearch, update)}</div>
+  return html`<div class="list-toolbar ${hub() ? 'hub-list-bar' : ''}">${stateLinks(rid, 'patches', PATCH_STATES, state, (s) => counts[s])}${searchBox(say('Search patches'), patchSearch, update)}</div>
     <p class="help">To open a patch, commit on a branch and use "Push as patch" on the Git page.</p>
     ${paged<Patch>(`patches:${rid}:${state}`, fetchPage, state === 'all' ? 1 : PER_PAGE, (p) => p.id, update, (list, done) => {
       const shown = applyFilters(list, patchFilters, matcher(patchSearch).test);

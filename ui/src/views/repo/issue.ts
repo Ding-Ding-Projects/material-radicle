@@ -10,6 +10,8 @@ import { act, actionBtn, ridPath } from './common';
 import { composer, thread } from './comments';
 import { assigneeEditor, labelEditor, LABEL } from './people';
 import { html, say } from '../../words';
+import { hub } from '../github/l';
+import { hubIssue } from '../github/issue';
 
 const edits = new Map<string, { title: string; description: string }>();
 
@@ -30,6 +32,7 @@ function heading(repo: RepoSummary, i: Issue, update: () => void): TemplateResul
 
 export function issueDetail(repo: RepoSummary, id: string, update: () => void): TemplateResult {
   return load(`issue:${repo.rid}:${id}`, () => api.issue(repo.rid, id), (i) => {
+    if (hub()) return hubIssue(repo, i, edits.has(i.id) ? heading(repo, i, update) : undefined, () => { edits.set(i.id, { title: i.title, description: i.discussion[0]?.body ?? '' }); update(); }, update);
     const rid = repo.rid;
     const base = { rid, id: i.id };
     const state = (s: 'open' | 'closed', reason: string | undefined, done: string) => act({ op: 'issue-state', ...base, state: s, reason }, done);
