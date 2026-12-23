@@ -49,6 +49,18 @@
   {
    "id": "api-safety",
    "name": "API client: sign in and safety"
+  },
+  {
+   "id": "api-runs",
+   "name": "API client: scripts and runs"
+  },
+  {
+   "id": "api-live",
+   "name": "API client: live and special"
+  },
+  {
+   "id": "api-share",
+   "name": "API client: share"
   }
  ],
  "boards": {
@@ -336,7 +348,7 @@
    "x": 0,
    "y": 1204,
    "w": 1440,
-   "h": 1083,
+   "h": 1082,
    "title": "Body and request settings",
    "page": "api-requests",
    "expand": "fill",
@@ -376,7 +388,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 942,
+   "h": 941,
    "title": "Variables and environments",
    "page": "api-collections",
    "expand": "fill",
@@ -386,7 +398,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 925,
+   "h": 924,
    "title": "Sign in to an API",
    "page": "api-safety",
    "expand": "fill",
@@ -396,9 +408,139 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 972,
+   "h": 970,
    "title": "Allowed addresses",
    "page": "api-safety",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Scripts.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1044,
+   "title": "Scripts and tests",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Runner.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1262,
+   "title": "Run a collection",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Compare.dc.html": {
+   "x": 0,
+   "y": 1422,
+   "w": 1440,
+   "h": 860,
+   "title": "Compare two runs",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Elsewhere.dc.html": {
+   "x": 1940,
+   "y": 1422,
+   "w": 1440,
+   "h": 907,
+   "title": "Run somewhere else",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Live.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Live connections",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Calls.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "GraphQL and gRPC",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Capture.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Record requests",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Browser.dc.html": {
+   "x": 1940,
+   "y": 1020,
+   "w": 1440,
+   "h": 1117,
+   "title": "In the browser demo",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Code.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 923,
+   "title": "Make code from a request",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Import.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 993,
+   "title": "Import",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Export.dc.html": {
+   "x": 0,
+   "y": 1153,
+   "w": 1440,
+   "h": 905,
+   "title": "Export and share",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Mocks.dc.html": {
+   "x": 1940,
+   "y": 1153,
+   "w": 1440,
+   "h": 898,
+   "title": "Mock server",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Docs.dc.html": {
+   "x": 0,
+   "y": 2218,
+   "w": 1440,
+   "h": 869,
+   "title": "Documentation",
+   "page": "api-share",
    "expand": "fill",
    "is_interactive": true
   }
@@ -438,7 +580,20 @@
   "Api-Collections.dc.html",
   "Api-Variables.dc.html",
   "Api-Auth.dc.html",
-  "Api-Allowed.dc.html"
+  "Api-Allowed.dc.html",
+  "Api-Scripts.dc.html",
+  "Api-Runner.dc.html",
+  "Api-Compare.dc.html",
+  "Api-Elsewhere.dc.html",
+  "Api-Live.dc.html",
+  "Api-Calls.dc.html",
+  "Api-Capture.dc.html",
+  "Api-Browser.dc.html",
+  "Api-Code.dc.html",
+  "Api-Import.dc.html",
+  "Api-Export.dc.html",
+  "Api-Mocks.dc.html",
+  "Api-Docs.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -720,6 +875,110 @@
    "page": "api-safety",
    "fill": "blue",
    "text": "Allowed addresses\n\nShows: The guard on the host. It sends requests for you, so it only goes to addresses the owner allowed. Private networks need a separate yes and some addresses are never reached.\n\nTry: Press Ask to see the question a new address brings up. Type 192.168.1.1 and id.example.com in the box.\n\nStill unbuilt: All of it, and it has to exist before the first request can be sent from a host. The rules run on the host, not in the page."
+  },
+  "note-api-scripts": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Scripts and tests\n\nShows: A script that runs before or after a request, what it printed, and what its tests said. Scripts can change variables and send allowed requests. They cannot reach files or programs.\n\nTry: Switch between before and after. Press Run. Look at the script that tried to open a file.\n\nStill unbuilt: All of it. Names follow Postman (pm.test, pm.expect), so imported scripts keep working."
+  },
+  "note-api-runner": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Run a collection\n\nShows: Running every request of a collection for each row of a data file, with results as they arrive.\n\nTry: Press Start the run. Stop it half way. Then look at the finished and the failed run.\n\nStill unbuilt: All of it, and the same engine as a command for build servers, so a run gives the same result in both places."
+  },
+  "note-api-compare": {
+   "x": 1480,
+   "y": 1422,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Compare two runs\n\nShows: Two runs side by side: what broke, what was fixed and what became slower.\n\nTry: Show only what changed. Pick another earlier run.\n\nStill unbuilt: All of it."
+  },
+  "note-api-elsewhere": {
+   "x": 3420,
+   "y": 1422,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Run somewhere else\n\nShows: Running a collection in a throwaway container, here or on another computer over SSH. Making, running and removing are three separate steps with one log.\n\nTry: Go through the places. Run it and watch the steps. Then remove what was made.\n\nStill unbuilt: All of it. It needs the command line runner first. Only what the run made is removed, never other containers."
+  },
+  "note-api-live": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "Live connections\n\nShows: A connection that stays open: WebSocket, server-sent events, Socket.IO or MQTT, with every message in order.\n\nTry: Send a message. Disconnect and connect again. Switch to server-sent events, which only listen.\n\nStill unbuilt: All of it. MQTT needs the host or the desktop app, because a browser cannot open that kind of connection."
+  },
+  "note-api-calls": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "GraphQL and gRPC\n\nShows: Two kinds of API that describe themselves. The list on the left comes from the server, and picking a name writes the request.\n\nTry: Switch to gRPC. Pick another call. Look at the state where the server does not describe itself.\n\nStill unbuilt: All of it. gRPC needs the host or the desktop app."
+  },
+  "note-api-capture": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "Record requests\n\nShows: Recording what a program on this computer sends, so it can become a request. It is off until a person starts it, and stops with one press.\n\nTry: Start and stop it. Read what it can and cannot see.\n\nStill unbuilt: All of it. The app never changes the system proxy or installs a certificate by itself."
+  },
+  "note-api-browser": {
+   "x": 3420,
+   "y": 1020,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "In the browser demo\n\nShows: The API client on the project’s website, where a browser decides what a page may read. It says what happened and never makes up an answer.\n\nTry: Send to a server that allows this page, then to one that does not.\n\nStill unbuilt: All of it."
+  },
+  "note-api-code": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Make code from a request\n\nShows: The current request as code in thirteen languages. A secret always stays a name, whatever is chosen.\n\nTry: Pick a language. Keep the variables as names. Turn the comments on.\n\nStill unbuilt: All of it. Each language has to be proved by running its code against a test server."
+  },
+  "note-api-import": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Import\n\nShows: Bringing in someone else’s collection: what was found, what could not be read, and scripts held back until they are trusted.\n\nTry: Look at a clean file, one with gaps and one that is not readable.\n\nStill unbuilt: All of it. Nothing may be dropped in silence: every part that is not understood is listed by name."
+  },
+  "note-api-export": {
+   "x": 1480,
+   "y": 1153,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Export and share\n\nShows: Saving a collection as a file, with a check that no secret is inside before anything is written.\n\nTry: Change the format. Look at the state where a secret was typed straight into a header.\n\nStill unbuilt: All of it. The secret check also runs for logs, history and run results."
+  },
+  "note-api-mocks": {
+   "x": 3420,
+   "y": 1153,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Mock server\n\nShows: A small server on this computer that answers with the saved examples, so work can go on while the real one is down.\n\nTry: Start and stop it. Choose which answer a request gets. See the state where the port is taken.\n\nStill unbuilt: All of it. It listens on this computer only."
+  },
+  "note-api-docs": {
+   "x": 1480,
+   "y": 2218,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Documentation\n\nShows: Pages written from a collection: what each request is for, its parameters and a real answer. This one describes the app’s own API.\n\nTry: Switch the example between languages. See what is still missing a description.\n\nStill unbuilt: All of it. The same pages can go on the project’s website."
   }
  },
  "designSystems": []
