@@ -4,6 +4,7 @@
 //
 //   APP=http://127.0.0.1:8080 PEER=http://peer:8080 PEER_HOST=peer node scripts/live-test.mjs
 import { writeFile, mkdir } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
 const APP = process.env.APP ?? 'http://127.0.0.1:8080';
@@ -13,12 +14,29 @@ const WORKSPACE = process.env.WORKSPACE_DIR ?? join(process.env.RAD_HOME ?? '/ra
 const OUT = process.env.OUT ?? '/tmp/live-results.json';
 const results = [];
 
+// Host sign-in. The test registers the owner of each fresh node and sends the session, the CSRF
+// token and the Origin with every action. For a node that already has an owner, set OWNER_PASSWORD.
+const OWNER_NAME = process.env.OWNER_NAME ?? 'live-test';
+const OWNER_PASSWORD = process.env.OWNER_PASSWORD ?? randomBytes(24).toString('base64url');
+const sessions = new Map();
+
+async function signIn(base) {
+  const origin = new URL(base).origin;
+  const body = JSON.stringify({ username: OWNER_NAME, password: OWNER_PASSWORD });
+  const send = (path) => fetch(`${base}${path}`, { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body });
+  let r = await send('/auth/register');
+  if (r.status === 409) r = await send('/auth/login');
+  if (!r.ok) throw new Error(`Could not sign in to ${base}: HTTP ${r.status} ${await r.text()}`);
+  const { csrf } = await r.json();
+  sessions.set(base, { origin, cookie: r.headers.get('set-cookie').split(';')[0], 'x-csrf-token': csrf });
+}
+
 async function bridge(base, op) {
-  const r = await fetch(`${base}/bridge/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(op) });
+  const r = await fetch(`${base}/bridge/run`, { method: 'POST', headers: { ...sessions.get(base), 'content-type': 'application/json' }, body: JSON.stringify(op) });
   try { return await r.json(); } catch { return { ok: false, output: '', error: `HTTP ${r.status}` }; }
 }
 async function api(base, path) {
-  const r = await fetch(`${base}/api/v1${path}`);
+  const r = await fetch(`${base}/api/v1${path}`, { headers: { cookie: sessions.get(base)?.cookie ?? '' } });
   let body; try { body = await r.json(); } catch { body = null; }
   return { ok: r.ok, status: r.status, body };
 }
@@ -43,6 +61,10 @@ const p = (op) => () => bridge(PEER, op);
 const has = (re) => (r) => (re.test(r.output ?? '') ? true : `output did not match ${re}`);
 
 async function main() {
+  await signIn(APP);
+  if (PEER) await signIn(PEER);
+  const anonymous = await fetch(`${APP}/bridge/run`, { method: 'POST', headers: { origin: new URL(APP).origin, 'content-type': 'application/json' }, body: '{"op":"status"}' });
+  await step('host-sign-in', 'actions are refused without a session', async () => ({ ok: anonymous.status === 401, output: `HTTP ${anonymous.status}` }));
   // Identity and node basics.
   const self = await step('rad-self', 'rad self', b({ op: 'self' }), has(/did:key:z6Mk/));
   const did = (self.output.match(/did:key:z6Mk\w+/) ?? [''])[0];

@@ -21,12 +21,16 @@ test('allows only known actions with checked values', () => {
 });
 
 test('serves health and refuses unknown bridge actions', async () => {
-  const srv = createServer().listen(0);
+  const srv = createServer({ dataDir: mkdtempSync(join(tmpdir(), 'mr-data-')) }).listen(0);
   const port = srv.address().port;
+  const origin = `http://127.0.0.1:${port}`;
   try {
     const h = await fetch(`http://127.0.0.1:${port}/healthz`);
     assert.equal(h.status, 200);
-    const r = await fetch(`http://127.0.0.1:${port}/bridge/run`, { method: 'POST', body: JSON.stringify({ op: 'rm' }) });
+    const owner = await fetch(`${origin}/auth/register`, { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ username: 'owner', password: 'correct horse battery' }) });
+    const { csrf } = await owner.json();
+    const headers = { origin, 'content-type': 'application/json', cookie: owner.headers.get('set-cookie').split(';')[0], 'x-csrf-token': csrf };
+    const r = await fetch(`${origin}/bridge/run`, { method: 'POST', headers, body: JSON.stringify({ op: 'rm' }) });
     assert.equal(r.status, 400);
     const p = await fetch(`http://127.0.0.1:${port}/api/v1`);
     assert.equal(p.status, 502);

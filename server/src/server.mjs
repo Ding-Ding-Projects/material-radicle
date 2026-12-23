@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 import { runAction } from './actions.mjs';
 import { run as runTool } from './git.mjs';
+import { createAuth } from './auth.mjs';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const HOST = process.env.HOST ?? '0.0.0.0';
@@ -18,8 +19,8 @@ const BRIDGE = process.env.BRIDGE !== 'off';
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.map': 'application/json' };
 const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY' };
 
-function send(res, code, body, type = 'application/json') {
-  res.writeHead(code, { 'content-type': type, ...SECURITY });
+function send(res, code, body, type = 'application/json', headers = {}) {
+  res.writeHead(code, { 'content-type': type, ...SECURITY, ...headers });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 
@@ -46,6 +47,7 @@ async function readBody(req, max = 64 * 1024) {
 }
 
 async function proxy(req, res) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'This API is read only.', code: 405 });
   const target = new URL(req.url, HTTPD);
   try {
     const r = await fetch(target, { method: req.method, headers: { accept: 'application/json' } });
@@ -74,18 +76,27 @@ async function serveStatic(req, res) {
   }
 }
 
-export function createServer() {
+export function createServer(options = {}) {
+  const auth = createAuth({ send, readBody, ...options });
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/healthz') return send(res, 200, { ok: true });
-    if (url.pathname.startsWith('/api/')) return proxy(req, res);
+    if (url.pathname.startsWith('/auth/')) return auth.handle(req, res, url.pathname);
+    if (url.pathname.startsWith('/api/')) {
+      let allowed = false;
+      try { allowed = await auth.mayRead(req); } catch (e) { console.error(e.message); }
+      return allowed ? proxy(req, res) : send(res, 401, { error: 'Sign in to read from this host.', code: 401 });
+    }
     if (url.pathname === '/bridge/status') {
       if (!BRIDGE) return send(res, 404, { ok: false });
+      if (req.method !== 'GET') return send(res, 405, { ok: false });
+      if (!auth.guard(req, res)) return;
       const r = await run(['--version'], 10_000);
       return send(res, r.ok ? 200 : 503, { ok: r.ok, version: r.output.trim(), error: r.error });
     }
     if (url.pathname === '/bridge/run' && req.method === 'POST') {
       if (!BRIDGE) return send(res, 404, { ok: false, output: '', error: 'Actions are turned off on this host.' });
+      if (!auth.guard(req, res)) return;
       try {
         const op = JSON.parse(await readBody(req, 128 * 1024));
         const r = await runAction(op, (args) => run(args));
