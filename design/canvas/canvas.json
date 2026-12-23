@@ -1,0 +1,181 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T07:09:00Z"
+ },
+ "title": "Material Radicle",
+ "launch": {
+  "view": "canvas",
+  "page": "home"
+ },
+ "pages": [
+  {
+   "id": "access",
+   "name": "Setup and sign in"
+  },
+  {
+   "id": "navigation",
+   "name": "Navigation and search"
+  }
+ ],
+ "boards": {
+  "Create-Owner.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 777,
+   "title": "Create the owner account",
+   "page": "access",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Sign-In.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 721,
+   "title": "Sign in",
+   "page": "access",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Connect-Host.dc.html": {
+   "x": 0,
+   "y": 937,
+   "w": 1440,
+   "h": 860,
+   "title": "Connect to a host",
+   "page": "access",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Onboarding.dc.html": {
+   "x": 1940,
+   "y": 937,
+   "w": 1440,
+   "h": 720,
+   "title": "First run",
+   "page": "access",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "New-Tab-Catalog.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 976,
+   "title": "New tab catalog",
+   "page": "navigation",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Command-Palette.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 760,
+   "title": "Search",
+   "page": "navigation",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Regex-Builder.dc.html": {
+   "x": 0,
+   "y": 1136,
+   "w": 1440,
+   "h": 1085,
+   "title": "Regex builder",
+   "page": "navigation",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Confusion.dc.html": {
+   "x": 1940,
+   "y": 1136,
+   "w": 1440,
+   "h": 860,
+   "title": "Confusion",
+   "page": "navigation",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Create-Owner.dc.html",
+  "Sign-In.dc.html",
+  "Connect-Host.dc.html",
+  "Onboarding.dc.html",
+  "New-Tab-Catalog.dc.html",
+  "Command-Palette.dc.html",
+  "Regex-Builder.dc.html",
+  "Confusion.dc.html"
+ ],
+ "notes": {
+  "note-create-owner": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "access",
+   "fill": "blue",
+   "text": "Create the owner account\n\nShows: The first visit to a host that has no accounts yet. Whoever fills this in owns the host.\n\nTry: Type a short password to see the rule under the field, then fix it. Use the eye button to show it.\n\nStill unbuilt: The host server has one shared access token today. Named accounts, this form and the setup code are new."
+  },
+  "note-sign-in": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "access",
+   "fill": "blue",
+   "text": "Sign in\n\nShows: The sign in page of a shared host, with its three states: ready, wrong password and paused after too many tries.\n\nTry: Switch the state above the form.\n\nStill unbuilt: Today the app asks for the host access token in Settings. This page, the pause after five tries and passkeys are new."
+  },
+  "note-connect-host": {
+   "x": 1480,
+   "y": 937,
+   "w": 340,
+   "page": "access",
+   "fill": "blue",
+   "text": "Connect to a host\n\nShows: Pointing the app at a Radicle host: address, access token, the check that runs before saving, and the hosts already saved.\n\nTry: Press Check and watch the four steps. Then choose the host that refuses the token.\n\nStill unbuilt: Settings has one address and one token today. Saved hosts, the step by step check and finding hosts on the network are new."
+  },
+  "note-onboarding": {
+   "x": 3420,
+   "y": 937,
+   "w": 340,
+   "page": "access",
+   "fill": "blue",
+   "text": "First run\n\nShows: The four first run steps: what this is, where data comes from, look and language, and what to do next.\n\nTry: Go through it with Next and Back, or jump with the step names.\n\nStill unbuilt: The four steps exist. The check of the chosen host inside step 2 and picking up at the step you left are new."
+  },
+  "note-new-tab-catalog": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "navigation",
+   "fill": "blue",
+   "text": "New tab catalog\n\nShows: The dialog behind the plus button. Every page, setting and tool, with what is already open marked.\n\nTry: Type in the search box, for example \"seed\". Turn on Regex to search with a pattern. Pages already open say so.\n\nStill unbuilt: The plus button opens every tab at once today. This dialog, its search and opening a setting in its own tab are new."
+  },
+  "note-command-palette": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "navigation",
+   "fill": "blue",
+   "text": "Search\n\nShows: Search over pages, settings, repositories, issues, patches and actions, from any page with Ctrl+Shift+F.\n\nTry: Move with Up and Down in the search box. Filter to one kind.\n\nStill unbuilt: The palette and its keyboard use exist. Filters by kind and results from inside repositories are new."
+  },
+  "note-regex-builder": {
+   "x": 1480,
+   "y": 1136,
+   "w": 340,
+   "page": "navigation",
+   "fill": "blue",
+   "text": "Regex builder\n\nShows: Building a search pattern from named pieces, with live matches against real titles, an explanation and what to do when a pattern is broken.\n\nTry: Edit the pattern, switch flags, or press a piece to add it. Break it with an open bracket to see the error.\n\nStill unbuilt: A short list of pieces exists beside the search boxes. The live test, capture groups, explanation, time limit and saved patterns are new."
+  },
+  "note-confusion": {
+   "x": 3420,
+   "y": 1136,
+   "w": 340,
+   "page": "navigation",
+   "fill": "blue",
+   "text": "Confusion\n\nShows: One page for \"what is it doing and why did that not work\": jobs running now, jobs waiting, recent problems with the next step, and short answers.\n\nTry: Open the output of the failed push. Cancel the running fetch.\n\nStill unbuilt: The page and its five sections exist. Putting the fix on the problem itself, and cancelling a job on the host, are new."
+  }
+ },
+ "designSystems": []
+}
