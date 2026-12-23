@@ -1,3 +1,4 @@
-// Extra wizard panel for the virtualbox target, for what the generic form cannot show.
-// Export default { mount(element, api) } to use it (see deployer/README.md). null means none.
-export default null;
+// Which virtual machine program is used, and whether the drive has room.
+import { mountVmOptions } from '../vm-options.mjs';
+
+export default { top: true, mount: (element, api) => mountVmOptions(element, api, 'virtualbox') };
