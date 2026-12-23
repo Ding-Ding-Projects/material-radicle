@@ -22,7 +22,7 @@ One web app, shipped four ways: a Docker host, a bootable appliance image, a des
 | Git in the GUI | Status, staging, commit, branches, graph, merge, rebase, stash, tags, cherry-pick, revert, blame, compare, worktrees, submodules, push to Radicle, rad init and peer remotes. Tested against real Git. |
 | Cheap LFS | Pins large files into a store on the host and leaves a `desktop-material/cheap-lfs/v1` pointer; restores only after the SHA-256 matches. Tested. |
 | [Docker host](#run-the-docker-host) | Works. CI starts the image and waits until the real Radicle node answers through the app before pushing `ghcr.io/ding-ding-projects/material-radicle`. |
-| Appliance image | Builds; the KVM boot check before publishing is still being fixed. |
+| Appliance image | Works. CI boots the qcow2 under KVM, waits until the real Radicle node answers through the app (about a minute), then publishes the qcow2 and a raw `.img.zst` for USB sticks. |
 | Desktop app | Squirrel.Windows installer and portable exe published by CI on every push to `main`, built with `build-installer.bat`. Not yet installed and opened on a real Windows PC. Radicle has no Windows node, so on Windows point it at a node such as the Docker host. |
 | Landing page (`site/`) | Written; goes live once GitHub Pages is turned on for the repository. |
 | Feature checklist | [docs/FEATURES.md](docs/FEATURES.md): every upstream Radicle feature with app and design state. |

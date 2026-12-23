@@ -86,6 +86,6 @@ Run `node scripts/features.mjs` for the counts.
 | `git-submodules` | Git | partial | done | Submodules |
 | `cheap-lfs` | Git | partial | done | Cheap LFS: pin large files as release assets, pointers in Git, verified restore |
 | `docker-host` | Hosts | done | done | Docker host with a real radicle-node, radicle-httpd and the app |
-| `appliance` | Hosts | missing | done | Bootable appliance image |
+| `appliance` | Hosts | done | done | Bootable appliance image |
 | `desktop` | Hosts | partial | done | Desktop app with Squirrel installer and portable exe |
 | `landing` | Hosts | partial | done | Landing page with plain look |
