@@ -1,7 +1,7 @@
 {
   "name": "material-radicle-deploy",
   "productName": "Material Radicle Deploy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Puts a Material Radicle host on a target you choose and gives back a checked link.",
   "author": "Ding-Ding-Projects",
   "license": "MIT",
@@ -64,6 +64,7 @@
     "portable": {
       "artifactName": "Material-Radicle-Deploy-${version}-portable.exe"
     },
+    "afterPack": "../scripts/brand-exe.mjs",
     "npmRebuild": false,
     "nodeGypRebuild": false,
     "buildDependenciesFromSource": false

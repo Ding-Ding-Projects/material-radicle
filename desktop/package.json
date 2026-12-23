@@ -1,7 +1,7 @@
 {
   "name": "material-radicle-desktop",
   "productName": "Material Radicle",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Material Design 3 desktop client for the Radicle peer-to-peer code collaboration network.",
   "author": "Ding-Ding-Projects",
   "license": "MIT",
@@ -74,6 +74,7 @@
       "category": "public.app-category.developer-tools",
       "identity": null
     },
+    "afterPack": "../scripts/brand-exe.mjs",
     "npmRebuild": false,
     "nodeGypRebuild": false,
     "buildDependenciesFromSource": false

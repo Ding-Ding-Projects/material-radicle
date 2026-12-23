@@ -13,8 +13,10 @@ let show: 'all' | 'pinned' = 'all';
 let onlyFav = false;
 let filtersOpen = true;
 
+const newButton = () => btn(t('repos.new'), () => { location.hash = '#/git/new'; }, { icon: 'create_new_folder', important: true });
+
 export function reposView(update: () => void) {
-  return html`${pageHeader(t('nav.repos'), 'Repositories this node seeds. Open one to browse its source, issues and patches.')}
+  return html`${pageHeader(t('nav.repos'), 'Repositories this node seeds. Open one to browse its source, issues and patches.', newButton())}
   <details class="filters" ?open=${filtersOpen} @toggle=${(e: Event) => { filtersOpen = (e.target as HTMLDetailsElement).open; }}>
     <summary>Search and filters</summary>
     ${searchBox('Search repositories', search, update)}

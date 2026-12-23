@@ -1,12 +1,15 @@
 # Closeout prompt
 
-Copy the block below into a new session to continue. State as of 2026-12-23 14:30 EST.
+Copy the block below into a new session to continue. State as of 2026-12-23 16:45 EST.
 
 ```text
 Continue Ding-Ding-Projects/material-radicle (public). Goal: finish the app, the deploy app, GitHub
 mode, the website and the remaining required features, landing small checked pieces on main often.
 
 ON MAIN
+- New repository page (#/git/new), "Set up now" and "Update now" in the desktop app (desktop/src/setup.mjs).
+  Tried in the packaged app against a real container. Installing Docker itself was only tested with stand-ins.
+- The installers carry the app's own name and icon (scripts/brand-exe.mjs); before, shortcuts said "Electron".
 - Radicle and Git pages, patches, reviews, hosting and sign-in. The first account registered owns the
   host; there is no setup code.
 - New Settings page and shared modern look (audited).

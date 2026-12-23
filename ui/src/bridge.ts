@@ -46,6 +46,8 @@ export interface Capabilities {
   hostUrl?: string;
   /** Why nothing can run, when the reason is more specific than "no tool". */
   state?: 'ready' | 'signed-out' | 'no-host';
+  /** Desktop only: the host is too old to make a new repository. */
+  outdated?: boolean;
 }
 
 interface DesktopBridge { run(op: BridgeOp): Promise<BridgeResult>; capabilities(): Promise<Capabilities> }
@@ -65,11 +67,15 @@ export function canAct(): boolean { return current.rad; }
 /** Whether Git actions can run right now. Git does not need rad. */
 export function canGit(): boolean { return current.git; }
 export function capabilities(): Capabilities { return current; }
+/** Whether the host has answered since the page opened. */
+export const checked = (): boolean => current !== NONE;
 /** Runs when what the host can do changes, so the page can redraw. */
 export function onAvailability(fn: () => void): void { watchers.add(fn); }
 
 const WHY_RAD_DEFAULT = 'This needs a Radicle identity on the machine. Use the desktop app or the Docker host, or install the rad command line tool on the server, to make this usable.';
+const WHY_RAD_DESKTOP = 'Radicle is not set up on this computer yet.';
 const WHY_GIT_DEFAULT = 'This needs Git on the machine that runs the actions. Use the desktop app with Git installed, or the Docker host.';
+export const WHY_OUTDATED = 'Your Radicle host needs an update before it can make new repositories.';
 const WHY_SIGNED_OUT = 'Sign in to this host to use this. Open the Account page.';
 
 /** Why rad actions are unavailable. A live binding: importers always see the current reason. */
@@ -78,9 +84,9 @@ export let WHY_NO_BRIDGE = WHY_RAD_DEFAULT;
 export let WHY_NO_GIT = WHY_GIT_DEFAULT;
 
 function apply(next: Capabilities): void {
-  const changed = next.git !== current.git || next.rad !== current.rad || next.docker !== current.docker || next.state !== current.state;
+  const changed = next.git !== current.git || next.rad !== current.rad || next.docker !== current.docker || next.state !== current.state || next.outdated !== current.outdated;
   current = next;
-  WHY_NO_BRIDGE = next.state === 'signed-out' ? WHY_SIGNED_OUT : WHY_RAD_DEFAULT;
+  WHY_NO_BRIDGE = next.state === 'signed-out' ? WHY_SIGNED_OUT : desktop() ? WHY_RAD_DESKTOP : WHY_RAD_DEFAULT;
   WHY_NO_GIT = next.state === 'signed-out' ? WHY_SIGNED_OUT : WHY_GIT_DEFAULT;
   if (changed) for (const w of watchers) w();
 }

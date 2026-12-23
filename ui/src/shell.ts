@@ -26,6 +26,7 @@ import { helpView, changelogView, historyView } from './views/help';
 import { notificationsView } from './views/notifications';
 import { gitView } from './views/git';
 import { userView } from './views/user';
+import { setupBanner } from './setup';
 // Host pages: account and connections.
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
@@ -118,6 +119,7 @@ export function draw(): void {
       <div class="main">
         ${tabStrip(tabKey(current), openCatalog)}
         ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span class="demo-long" title=${t('demo.banner')}>${t('demo.banner')}</span><span class="demo-short" title=${t('demo.banner')}>${t('shell.demo')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
+        ${setupBanner()}
         <main id="content" tabindex="-1">${content(current)}</main>
       </div>
       ${narrow ? bottomBar() : nothing}

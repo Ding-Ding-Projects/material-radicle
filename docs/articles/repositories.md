@@ -14,6 +14,9 @@ A Radicle repository is a Git repository with an identity document and signed co
 
 ## How to do it
 
+- **Make a new repository.** On the Repositories page choose **New repository**, give it a name, choose public or private, and press **Create repository**. The app makes the folder, a README and a first commit, then shares it with `rad init`.
+- **Set up the Windows app.** If Radicle is missing, choose **Set up now**. The app installs and starts Docker if needed, runs a host, makes your account and signs in. Windows asks for permission once. The account is saved encrypted for your Windows user; **Hosts, Copy sign-in details** shows it to you.
+- **Update an older host.** If the app says the host needs an update, choose **Update now**. Your data is kept, and the old version comes back if the new one does not start.
 - **Share a local repository.** On the Git page, open the Radicle tab of the working copy, give a name and description, choose public or private, and press **Share with rad init**.
 - **Clone by id.** On the Git page, paste the repository id, optionally a seed node, and press Clone.
 - **Check out a seeded repository.** Use Check out with the id to get a working copy.

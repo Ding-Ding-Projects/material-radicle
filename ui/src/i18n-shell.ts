@@ -2,6 +2,14 @@
 // [English, Hong Kong Cantonese in Traditional Chinese].
 export const SHELL: Record<string, [string, string]> = {
   'nav.notifications': ['Notifications', '通知'],
+  'setup.needed': ['Radicle is not set up on this computer yet.', '呢部電腦未設定好 Radicle。'],
+  'setup.signIn': ['Sign in to your Radicle host to make changes.', '登入你部 Radicle 主機先可以改嘢。'],
+  'setup.outdated': ['Your Radicle host needs an update before it can make new repositories. Your data is kept.', '你部 Radicle 主機要更新先可以開新倉庫，資料會保留。'],
+  'setup.update': ['Update now', '而家更新'],
+  'setup.start': ['Set up now', '而家設定'],
+  'setup.finish': ['Sign in', '登入'],
+  'setup.starting': ['Starting setup', '開始設定'],
+  'repos.new': ['New repository', '新倉庫'],
   'shell.nav': ['Main', '主要導覽'],
   'shell.more': ['More', '更多'],
   'shell.skip': ['Skip to the page content', '跳到頁面內容'],
