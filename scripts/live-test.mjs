@@ -139,6 +139,19 @@ async function main() {
   await step('git-push-pull', 'fetch', b({ op: 'git-fetch', dir }));
   await step('git-push-pull', 'pull', b({ op: 'git-pull', dir }));
 
+  // Git page: single-file diffs, line staging, state, history tools and remotes.
+  await writeFile(join(WORKSPACE, dir, 'docs', 'notes.txt'), 'one\ntwo changed\nthree\n');
+  const changed = await step('git-status-stage', 'diff of one file', b({ op: 'git-diff-file', dir, file: 'docs/notes.txt', area: 'unstaged' }), has(/two changed/));
+  const hunk = changed.output.slice(changed.output.indexOf('@@')).replace(/\n$/, '');
+  await step('git-status-stage', 'stage one hunk', b({ op: 'git-apply-lines', dir, file: 'docs/notes.txt', action: 'stage', hunk: 0, lines: null, expect: hunk }));
+  await step('git-status-stage', 'state of the working copy', b({ op: 'git-state', dir }), has(/"operation":null/));
+  await step('git-stash', 'stash what was staged', b({ op: 'git-stash-push', dir, message: 'staged notes' }));
+  await step('git-stash', 'preview a stash', b({ op: 'git-stash-show', dir, ref: 'stash@{0}' }), has(/two changed/));
+  await step('git-stash', 'drop a stash', b({ op: 'git-stash-drop', dir, ref: 'stash@{0}' }));
+  await step('git-graph', 'reflog', b({ op: 'git-reflog', dir }), has(/HEAD@/));
+  await step('git-worktrees', 'remove worktree', b({ op: 'git-worktree-remove', dir, name: `${name}-wt` }));
+  await step('git-push-pull', 'add and remove a remote', async () => { const added = await bridge(APP, { op: 'git-remote-add', dir, name: 'extra', url: 'https://example.invalid/x.git' }); return added.ok ? bridge(APP, { op: 'git-remote-remove', dir, name: 'extra' }) : added; });
+
   // Cheap LFS.
   await writeFile(join(WORKSPACE, dir, 'big.bin'), Buffer.alloc(256 * 1024, 7));
   await step('cheap-lfs', 'pin a large file', b({ op: 'lfs-pin', dir, file: 'big.bin' }));
