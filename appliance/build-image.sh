@@ -29,7 +29,7 @@ docker cp "$cid:/entrypoint.sh" "$WORK/root/opt/material-radicle/entrypoint.sh"
 docker rm "$cid" >/dev/null
 cp "$HERE/material-radicle.service" "$WORK/material-radicle.service"
 cp "$HERE/issue" "$WORK/issue"
-tar -C "$WORK/root" -czf "$WORK/payload.tgz" .
+tar -C "$WORK/root" -cf "$WORK/payload.tar" .
 
 echo "==> Building the disk"
 qemu-img convert -O qcow2 "$WORK/$NAME" "$WORK/disk.qcow2"
@@ -37,7 +37,7 @@ qemu-img resize "$WORK/disk.qcow2" 12G
 virt-customize -a "$WORK/disk.qcow2" --network \
   --run-command 'growpart /dev/sda 1 || true; resize2fs /dev/sda1 || true' \
   --install git,openssh-client,ca-certificates \
-  --tar-in "$WORK/payload.tgz:/" \
+  --tar-in "$WORK/payload.tar:/" \
   --upload "$WORK/material-radicle.service:/etc/systemd/system/material-radicle.service" \
   --upload "$WORK/issue:/etc/issue" \
   --run-command 'useradd --system --home /var/lib/radicle --create-home --shell /usr/sbin/nologin radicle' \
