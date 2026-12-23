@@ -34,6 +34,8 @@ jobs:
           sudo apt-get update -q
           sudo apt-get install -y -q libguestfs-tools qemu-utils qemu-system-x86 zstd cloud-guest-utils >/dev/null
           sudo chmod 0644 /boot/vmlinuz-*
+          # libguestfs fails to start passt on this runner; without it, it falls back to slirp networking.
+          sudo apt-get remove -y -q passt >/dev/null 2>&1 || true
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Get the checked Docker host image
