@@ -3,6 +3,8 @@ import { html, render, nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { plain } from './c';
 import { history } from './history';
+import { t, tf } from './i18n';
+import { openModal } from './modal';
 
 let toastHost: HTMLElement | null = null;
 
@@ -16,7 +18,7 @@ export function toast(message: string, o: { action?: string; onAction?: () => vo
   }
   const el = document.createElement('div');
   el.className = `toast ${o.tone ?? 'info'}`;
-  render(html`<span>${message}</span>${o.action ? html`<button class="toast-action" @click=${() => { o.onAction?.(); el.remove(); }}>${o.action}</button>` : nothing}<button class="toast-close" aria-label="Dismiss" @click=${() => el.remove()}>×</button>`, el);
+  render(html`<span>${message}</span>${o.action ? html`<button class="toast-action" @click=${() => { o.onAction?.(); el.remove(); }}>${o.action}</button>` : nothing}<button class="toast-close" aria-label=${t('action.dismiss')} @click=${() => el.remove()}>×</button>`, el);
   toastHost.append(el);
   setTimeout(() => el.remove(), o.timeout ?? 5000);
   narrate(message, 'info');
@@ -45,15 +47,15 @@ export function dialog(title: string, body: TemplateResult | string, actions: { 
   });
 }
 
-export async function confirm(title: string, body: string, yes = 'Continue'): Promise<boolean> {
-  return (await dialog(title, body, [{ label: 'Cancel', value: 'cancel' }, { label: yes, value: 'ok', primary: true }], 'confirm')) === 'ok';
+export async function confirm(title: string, body: string, yes = t('action.continue')): Promise<boolean> {
+  return (await dialog(title, body, [{ label: t('action.cancel'), value: 'cancel' }, { label: yes, value: 'ok', primary: true }], 'confirm')) === 'ok';
 }
 
 /** Asks for a piece of text in a dialog; resolves to the text, or null if the person cancels. */
 export async function promptText(title: string, initial = ''): Promise<string | null> {
   let value = initial;
   const body = html`<label class="plain-field prompt-field"><span>${title}</span><textarea rows="6" .value=${initial} @input=${(e: Event) => { value = (e.target as HTMLTextAreaElement).value; }}></textarea></label>`;
-  return (await dialog(title, body, [{ label: 'Cancel', value: 'cancel' }, { label: 'Save', value: 'ok', primary: true }], 'info')) === 'ok' ? value.trim() : null;
+  return (await dialog(title, body, [{ label: t('action.cancel'), value: 'cancel' }, { label: t('action.save'), value: 'ok', primary: true }], 'info')) === 'ok' ? value.trim() : null;
 }
 
 /**
@@ -62,28 +64,24 @@ export async function promptText(title: string, initial = ''): Promise<string | 
  */
 export function superConfirm(what: string, name: string, action: string): Promise<boolean> {
   return new Promise((resolve) => {
-    const host = document.createElement('div');
-    document.body.append(host);
     let typed = '';
+    let result = false;
     let timer: number | undefined;
-    const done = (v: boolean) => { resolve(v); host.remove(); };
-    const draw = () => render(html`<div class="scrim" @click=${(e: Event) => e.target === e.currentTarget && done(false)}>
-      <div class="super-confirm" role="alertdialog" aria-modal="true" aria-labelledby="sc-title">
-        <h2 id="sc-title">${settings.effective().dialogEmoji ? '⚠️ ' : ''}${action} ${what}?</h2>
-        <p>This cannot be undone from the app. Type <strong>${name}</strong> and then press and hold the button for two seconds.</p>
-        <label class="plain-field"><span>Name</span><input autocomplete="off" .value=${typed} @input=${(e: Event) => { typed = (e.target as HTMLInputElement).value; draw(); }}></label>
-        <div class="actions">
-          <button class="plain-btn" @click=${() => done(false)}>Cancel</button>
+    const title = `${action} ${what}?`;
+    const arm = (e: Event) => { (e.currentTarget as HTMLElement).classList.add('holding'); timer = window.setTimeout(() => { result = true; modal.close(); }, 2000); };
+    const release = (e: Event) => { (e.currentTarget as HTMLElement).classList.remove('holding'); clearTimeout(timer); };
+    const modal = openModal(() => html`
+        <h2>${settings.effective().dialogEmoji ? '⚠️ ' : ''}${title}</h2>
+        <p>${t('confirm.lost')} <strong>${name}</strong></p>
+        <label class="plain-field"><span>${t('confirm.name')}</span><input autocomplete="off" autofocus data-no-draft .value=${typed} @input=${(e: Event) => { typed = (e.target as HTMLInputElement).value; modal.redraw(); }}></label>
+        <div class="actions row">
+          <button class="plain-btn" @click=${() => modal.close()}>${t('action.cancel')}</button>
           <button class="hold-btn" ?disabled=${typed !== name}
-            @pointerdown=${(e: PointerEvent) => { (e.currentTarget as HTMLElement).classList.add('holding'); timer = window.setTimeout(() => done(true), 2000); }}
-            @pointerup=${(e: PointerEvent) => { (e.currentTarget as HTMLElement).classList.remove('holding'); clearTimeout(timer); }}
-            @pointerleave=${(e: PointerEvent) => { (e.currentTarget as HTMLElement).classList.remove('holding'); clearTimeout(timer); }}
-            @keydown=${(e: KeyboardEvent) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && typed === name) timer = window.setTimeout(() => done(true), 2000); }}
-            @keyup=${() => clearTimeout(timer)}>Hold to ${action.toLowerCase()}</button>
-          ${typed !== name ? html`<span class="why">Type the exact name first to make the button usable.</span>` : nothing}
-        </div>
-      </div></div>`, host);
-    draw();
+            @pointerdown=${arm} @pointerup=${release} @pointerleave=${release} @pointercancel=${release}
+            @keydown=${(e: KeyboardEvent) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && typed === name) arm(e); }}
+            @keyup=${release}>${tf('confirm.hold', { action: action.toLowerCase() })}</button>
+          ${typed !== name ? html`<span class="why">${t('confirm.why')}</span>` : nothing}
+        </div>`, { label: title, className: 'super-confirm', alert: true, onClose: () => { clearTimeout(timer); resolve(result); } });
   });
 }
 
@@ -181,15 +179,34 @@ export function contextMenu(x: number, y: number, items: MenuItem[]): void {
   });
 }
 
+/**
+ * The one way to show a time. Uses the chosen zone (America/Toronto unless changed) and a 24-hour
+ * clock unless the person picks 12-hour. Takes milliseconds.
+ */
+export function formatTime(ms: number, o: { date?: boolean; seconds?: boolean; zone?: boolean } = {}): string {
+  const s = settings.effective();
+  const { date = true, seconds = false, zone = true } = o;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: s.timeZone === 'device' ? undefined : s.timeZone,
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hourCycle: s.clock === '12' ? 'h12' : 'h23',
+    timeZoneName: 'short',
+  }).formatToParts(new Date(ms));
+  const p = (type: Intl.DateTimeFormatPartTypes) => parts.find((x) => x.type === type)?.value ?? '';
+  const half = s.clock === '12' ? (/^p/i.test(p('dayPeriod')) ? ' PM' : ' AM') : '';
+  const time = `${p('hour')}:${p('minute')}${seconds ? ':' + p('second') : ''}${half}`;
+  return [date ? `${p('year')}-${p('month')}-${p('day')}` : '', time, zone ? p('timeZoneName') : ''].filter(Boolean).join(' ');
+}
+
 export function relTime(seconds: number): string {
   if (!seconds) return '';
   const d = Date.now() / 1000 - seconds;
-  const abs = new Date(seconds * 1000).toLocaleString();
   if (d < 60) return 'just now';
   if (d < 3600) return `${Math.floor(d / 60)} min ago`;
   if (d < 86400) return `${Math.floor(d / 3600)} h ago`;
   if (d < 86400 * 30) return `${Math.floor(d / 86400)} days ago`;
-  return abs;
+  return formatTime(seconds * 1000);
 }
 
 export function record(kind: string, detail: string): void {
