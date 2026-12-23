@@ -90,7 +90,7 @@ async function main() {
   // Reading it back through radicle-httpd.
   await step('repo-list', 'GET /repos?show=all', () => api(APP, '/repos?show=all'), (r) => (JSON.stringify(r.body).includes(rid) ? true : 'repository not listed'));
   await step('repo-overview', 'GET /repos/:rid', () => api(APP, `/repos/${rid}`));
-  await step('source-browse', 'GET tree', () => api(APP, `/repos/${rid}/tree/HEAD/`));
+  await step('source-browse', 'GET tree', async () => { const c = await api(APP, `/repos/${rid}/commits`); const sha = c.body?.[0]?.id ?? c.body?.commits?.[0]?.commit?.id; return api(APP, `/repos/${rid}/tree/${sha}/`); });
   await step('commits', 'GET commits', () => api(APP, `/repos/${rid}/commits`));
   await step('rad-inspect', 'rad inspect', b({ op: 'inspect', rid }), has(/rad:z/));
   for (const what of ['identity', 'refs', 'delegates', 'policy', 'payload', 'history']) await step('rad-inspect', `rad inspect --${what}`, b({ op: 'inspect', rid, what }));
@@ -143,7 +143,7 @@ async function main() {
 
   // Issues.
   const opened = await step('issue-open', 'open issue', b({ op: 'issue-open', rid, title: 'Live test issue', description: 'Opened by the live test.', labels: ['test'] }));
-  const issues = await api(APP, `/repos/${rid}/issues?state=all`);
+  const issues = await api(APP, `/repos/${rid}/issues?state=open`);
   const issue = issues.body?.[0]?.id ?? (opened.output.match(/[0-9a-f]{40}/) ?? [''])[0];
   await step('issue-list', 'GET issues', () => api(APP, `/repos/${rid}/issues?state=open`), (r) => (Array.isArray(r.body) && r.body.length ? true : 'no issues listed'));
   if (issue) {
@@ -157,11 +157,11 @@ async function main() {
     await step('issue-view', 'GET issue', () => api(APP, `/repos/${rid}/issues/${issue}`), (r) => (r.body?.title?.includes('edited') ? true : 'edit not visible'));
   }
   const second = await bridge(APP, { op: 'issue-open', rid, title: 'Delete me', description: '' });
-  const secondId = ((await api(APP, `/repos/${rid}/issues?state=all`)).body ?? []).find((i) => i.title === 'Delete me')?.id ?? (second.output?.match(/[0-9a-f]{40}/) ?? [''])[0];
+  const secondId = ((await api(APP, `/repos/${rid}/issues?state=open`)).body ?? []).find((i) => i.title === 'Delete me')?.id ?? (second.output?.match(/[0-9a-f]{40}/) ?? [''])[0];
   if (secondId) await step('issue-delete', 'delete', b({ op: 'issue-delete', rid, id: secondId }));
 
   // Patches.
-  const patches = await step('patch-list', 'GET patches', () => api(APP, `/repos/${rid}/patches?state=all`), (r) => (Array.isArray(r.body) && r.body.length ? true : 'no patches listed'));
+  const patches = await step('patch-list', 'GET patches', () => api(APP, `/repos/${rid}/patches?state=open`), (r) => (Array.isArray(r.body) && r.body.length ? true : 'no patches listed'));
   const patch = patches.body?.[0];
   if (patch) {
     const id = patch.id;

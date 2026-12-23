@@ -46,6 +46,9 @@ jobs:
             echo "===== rad $c --help" >> out/rad-help.txt
             docker exec app rad $c --help >> out/rad-help.txt 2>&1 || true
           done
+      - name: Show the rad command help
+        if: always()
+        run: cat out/rad-help.txt
       - name: Drive every action
         run: |
           docker cp scripts/live-test.mjs app:/tmp/live-test.mjs

@@ -82,7 +82,7 @@ export async function materialize(dir, file) {
 }
 
 export async function list(dir) {
-  const r = await run('git', ['ls-files', '-z'], dir);
+  const r = await run('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], dir);
   if (!r.ok) return r;
   const out = [];
   for (const f of r.output.split('\0').filter(Boolean)) {

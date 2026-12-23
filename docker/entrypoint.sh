@@ -16,8 +16,11 @@ git config --global user.name >/dev/null 2>&1 || git config --global user.name "
 git config --global user.email >/dev/null 2>&1 || git config --global user.email "$ALIAS@radicle.local"
 
 echo "Starting radicle-node on 0.0.0.0:${RAD_NODE_PORT:-8776}"
-radicle-node --listen "0.0.0.0:${RAD_NODE_PORT:-8776}" &
+# The node writes to node/node.log, where `rad node logs` reads it; the log is also shown here.
+mkdir -p "$RAD_HOME/node"
+radicle-node --listen "0.0.0.0:${RAD_NODE_PORT:-8776}" >>"$RAD_HOME/node/node.log" 2>&1 &
 NODE=$!
+tail -n 0 -F "$RAD_HOME/node/node.log" &
 echo "Starting radicle-httpd on 127.0.0.1:8081"
 radicle-httpd --listen 127.0.0.1:8081 &
 HTTPD=$!
