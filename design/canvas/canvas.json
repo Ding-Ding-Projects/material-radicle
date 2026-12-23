@@ -49,6 +49,10 @@
   {
    "id": "base64",
    "name": "Base64"
+  },
+  {
+   "id": "types-json",
+   "name": "Types and JSON"
   }
  ],
  "boards": {
@@ -216,7 +220,7 @@
    "x": 0,
    "y": 1080,
    "w": 1440,
-   "h": 905,
+   "h": 897,
    "title": "Repository network",
    "page": "repositories",
    "expand": "fill",
@@ -409,6 +413,45 @@
    "title": "Phone: Base64",
    "page": "base64",
    "is_interactive": true
+  },
+  "Types-Generate.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1111,
+   "title": "Types and JSON: make types",
+   "page": "types-json",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "JSON-Editor.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 902,
+   "title": "Types and JSON: editor",
+   "page": "types-json",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "JSON-Check.dc.html": {
+   "x": 0,
+   "y": 1271,
+   "w": 1440,
+   "h": 886,
+   "title": "Types and JSON: check and tidy",
+   "page": "types-json",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-JSON.dc.html": {
+   "x": 0,
+   "y": 2317,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: JSON editor",
+   "page": "types-json",
+   "is_interactive": true
   }
  },
  "order": [
@@ -447,7 +490,11 @@
   "Base64-Files.dc.html",
   "Base64-Data-URL.dc.html",
   "Base64-History.dc.html",
-  "Phone-Base64.dc.html"
+  "Phone-Base64.dc.html",
+  "Types-Generate.dc.html",
+  "JSON-Editor.dc.html",
+  "JSON-Check.dc.html",
+  "Phone-JSON.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -737,6 +784,38 @@
    "page": "base64",
    "fill": "blue",
    "text": "Phone: Base64\n\nShows: Base64 on a phone: one box above the other, the choices in a sheet, and Copy always in reach.\n\nTry: Type in the top box. Switch to Decode. Press the sliders.\n\nStill unbuilt: All of it. Files, data addresses and history stay one press away in the row under the title."
+  },
+  "note-types-generate": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "types-json",
+   "fill": "blue",
+   "text": "Types and JSON: make types\n\nShows: Sample data on the left, ready types on the right, made again as you type. Every language in one searchable list.\n\nTry: Change the data, turn off Spot repeated words, choose Rust. Delete a comma to see the mistake pointed at.\n\nStill unbuilt: All of it. Four languages really work here; the app makes all 27. Schema and GraphQL sources show the same garden. In the app the source is coloured too."
+  },
+  "note-json-editor": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "types-json",
+   "fill": "blue",
+   "text": "Types and JSON: editor\n\nShows: One document as a tree, as text, as both, or as a table. Every edit is named, and any earlier point can be gone back to.\n\nTry: Change a value, add a field, undo. Type $..crop or $.plots[*].size in the path box. Edit the text in Split.\n\nStill unbuilt: All of it. Dragging rows to a new place is not on this board; Move up and down are. The text is coloured in the app."
+  },
+  "note-json-check": {
+   "x": 1480,
+   "y": 1271,
+   "w": 340,
+   "page": "types-json",
+   "fill": "blue",
+   "text": "Types and JSON: check and tidy\n\nShows: Does the document keep to its shape, what is in it, and safe ways to tidy it.\n\nTry: Press a problem to go to its line. Put Peas back as a number. Open the file with comments, then Remove empty values.\n\nStill unbuilt: All of it. The check here reads a few rules; the app reads all of JSON Schema."
+  },
+  "note-phone-json": {
+   "x": 400,
+   "y": 2317,
+   "w": 340,
+   "page": "types-json",
+   "fill": "blue",
+   "text": "Phone: JSON editor\n\nShows: The JSON tree on a phone. Press a row and everything you can do with it comes up in a sheet.\n\nTry: Press crop, change it, close the sheet and undo.\n\nStill unbuilt: All of it. Text, Table, Make types and Check are behind the menu at the top right."
   }
  },
  "designSystems": []

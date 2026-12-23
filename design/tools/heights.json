@@ -18,6 +18,8 @@
  "Git-Graph": 860,
  "Hunk-Staging": 860,
  "Installer": 700,
+ "JSON-Check": 886,
+ "JSON-Editor": 902,
  "Main": 872,
  "Merge-Patch": 890,
  "New-Tab-Catalog": 976,
@@ -28,9 +30,10 @@
  "Plain-Look": 1026,
  "Regex-Builder": 1085,
  "Repositories": 860,
- "Repository-Network": 905,
+ "Repository-Network": 897,
  "Sign-In": 721,
  "Source": 920,
  "Start-Docker": 860,
- "Tools-Home": 720
+ "Tools-Home": 720,
+ "Types-Generate": 1111
 }
