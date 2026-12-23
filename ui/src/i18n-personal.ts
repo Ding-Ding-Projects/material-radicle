@@ -1,0 +1,22 @@
+// Names used by the personalisation pages and settings, where search needs both languages at once.
+export const PERSONAL_COPY: Record<string, [string, string]> = {
+  'nav.appearance': ['Appearance', '外觀'],
+  'nav.animation': ['Animation', '動畫'],
+  'nav.locks': ['Locks', '鎖'],
+  'nav.tickets': ['Support Tickets', '支援單'],
+  'nav.authenticator': ['Authenticator', '驗證碼'],
+  'set.studio': ['Edit colours, the logo and single things', '改顏色、標誌同單一元件'],
+  'set.studio.help': ['Right-click anything and choose Edit appearance, or open the Appearance page.', '喺任何嘢按右鍵揀「改外觀」，或者打開外觀頁。'],
+  'set.animation': ['Animation and transition editor', '動畫同轉場編輯器'],
+  'set.animation.help': ['Choose what moves, for how long and on which curve.', '揀邊樣嘢郁、郁幾耐、用咩曲線。'],
+  'set.memory': ['Compare the two looks and their memory', '比較兩個外觀同記憶體'],
+  'set.memory.help': ['Measured on this computer, never guessed.', '喺呢部機量出嚟，唔靠估。'],
+  'set.next': ['My one next thing', '我下一件要做嘅嘢'],
+  'set.next.help': ['Shown while One thing at a time is on. It stays until you change it.', '開咗「一次一件事」就會顯示，改之前一直喺度。'],
+  'set.narratorTest': ['Try the narrator', '試聽旁白'],
+  'set.narratorTest.help': ['Speaks one line with the voices and speed you chose.', '用你揀嘅聲同速度讀一句。'],
+  'set.drumroll': ['Actions-off drumroll', 'Actions 停用鼓聲'],
+  'set.drumroll.help': ['A full-screen reveal when GitHub says Actions is turned off. Off shows a notification instead.', 'GitHub 話 Actions 停用嗰陣全屏揭曉。關咗就只出通知。'],
+  'set.locksLink': ['Toy locks', '玩具鎖'],
+  'set.locksLink.help': ['Lock any one thing from its right-click menu. It is for fun, not security.', '喺任何嘢嘅右鍵選單鎖住佢。純粹好玩，唔係保安。'],
+};

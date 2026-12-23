@@ -4,6 +4,7 @@ import { settings } from './settings';
 import { applyVocabulary } from './vocab';
 import { SHELL } from './i18n-shell';
 import { SETTINGS_COPY } from './i18n-settings';
+import { PERSONAL_COPY } from './i18n-personal';
 
 type Variants = string | string[];
 interface Entry { en: Variants; yue: Variants }
@@ -86,7 +87,7 @@ const S: Record<string, Entry> = {
   'update.soon': { en: 'Update coming soon', yue: '更新即將推出' },
 };
 
-for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY })) S[key] = { en, yue };
+for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...PERSONAL_COPY })) S[key] = { en, yue };
 
 export function level(lang: 'en' | 'yue'): number {
   const s = settings.effective();
@@ -104,13 +105,29 @@ export function tr(key: string, lang: 'en' | 'yue'): string {
   return pickVariant(e[lang], level(lang));
 }
 
+/** A renamed School mode is only ever called by the chosen name. */
+function renamed(text: string): string {
+  const name = settings.effective().schoolModeName;
+  return name === 'School mode' ? text : text.replace(/School mode|學校模式/g, () => name);
+}
+
+/** Text written where it is used, as an English and a Cantonese wording (or five of each). */
+export function tp(en: Variants, yue: Variants): string {
+  const s = settings.effective();
+  const mode = s.schoolMode ? 'en' : s.language;
+  const english = renamed(applyVocabulary(pickVariant(en, level('en'))));
+  if (mode === 'en') return english;
+  const cantonese = renamed(pickVariant(yue, level('yue')));
+  return mode === 'yue' ? cantonese : `${english} · ${cantonese}`;
+}
+
 /** The text to show for a key in the current language mode. */
 export function t(key: string): string {
   const s = settings.effective();
   const mode = s.schoolMode ? 'en' : s.language;
-  const en = applyVocabulary(tr(key, 'en'));
+  const en = renamed(applyVocabulary(tr(key, 'en')));
   if (mode === 'en') return en;
-  const yue = tr(key, 'yue');
+  const yue = renamed(tr(key, 'yue'));
   if (mode === 'yue') return yue;
   return `${en} · ${yue}`;
 }

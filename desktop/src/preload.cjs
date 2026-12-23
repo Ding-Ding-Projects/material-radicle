@@ -25,6 +25,19 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     setRequireSignIn: invoke('hosts:set-require-sign-in'),
     api: invoke('hosts:api'),
   },
+  // Lock and one-time code secrets, encrypted by the operating system.
+  vault: {
+    available: invoke('vault:available'),
+    put: invoke('vault:put'),
+    get: invoke('vault:get'),
+    remove: invoke('vault:remove'),
+  },
+  dataFolder: {
+    path: invoke('data:folder'),
+    open: invoke('data:open'),
+  },
+  schedule: { fetch: invoke('schedule:fetch') },
+  accessibility: { screenReader: invoke('accessibility:screen-reader') },
   docker: {
     status: invoke('docker:status'),
     start: invoke('docker:start'),

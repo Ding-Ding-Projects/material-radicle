@@ -1,6 +1,6 @@
 // Material Radicle desktop: a frameless Material 3 window around the web app. Actions run either on
 // this computer (allow-listed Git and `rad` commands) or on a signed-in Material Radicle host.
-import { app, BrowserWindow, ipcMain, shell, protocol, net, session } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, protocol, net, session, safeStorage } from 'electron';
 import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -10,6 +10,7 @@ import { POLICIES, resolveInside } from './app-protocol.mjs';
 import { createHosts } from './hosts.mjs';
 import { createDockerHost } from './docker-host.mjs';
 import { registerHandlers } from './ipc.mjs';
+import { createVault } from './vault.mjs';
 import { openSignInWindow } from './sign-in-window.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -77,6 +78,7 @@ app.whenReady().then(async () => {
     dockerHost: createDockerHost(),
     localRun: (op) => runAction(op, (args) => rad(args)),
     localCapabilities,
+    vault: { vault: createVault({ file: join(app.getPath('userData'), 'vault.json'), safeStorage }), dataDir: app.getPath('userData'), shell },
     signInWindow: (parent, config, submit) => openSignInWindow(parent, join(here, 'preload-prompt.cjs'), config, submit),
   });
   ipcMain.on('window', (e, what) => {
