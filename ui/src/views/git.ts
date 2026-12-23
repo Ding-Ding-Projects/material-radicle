@@ -56,6 +56,8 @@ let newBranch = '';
 let tagName = '';
 let checkoutRid = '';
 let newRepo = '';
+let cloneRid = '';
+let cloneSeed = '';
 let blameFile = '';
 let compareFrom = '';
 let compareTo = '';
@@ -66,6 +68,9 @@ export function gitHome(update: () => void): TemplateResult {
   ${card(html`<h2 class="md-typescale-title-large">Check out a repository</h2><form class="row" @submit=${(e: Event) => e.preventDefault()}>
     ${textField('Repository id', checkoutRid, (v) => (checkoutRid = v.trim()), { placeholder: 'rad:z…' })}
     ${btn('Check out', () => op({ op: 'git-checkout-rid', rid: checkoutRid }, 'Checked out'), { icon: 'download', important: true, disabled: !canAct(), why: WHY_NO_BRIDGE })}</form>`)}
+  ${card(html`<h2 class="md-typescale-title-large">Clone a repository</h2><p class="help">Find seeds through your node and clone into the workspace (rad clone).</p><form class="row" @submit=${(e: Event) => e.preventDefault()}>
+    ${textField('Repository id', cloneRid, (v) => (cloneRid = v.trim()), { placeholder: 'rad:z…' })}${textField('Seed node (optional)', cloneSeed, (v) => (cloneSeed = v.trim()), { placeholder: 'z6Mk…' })}
+    ${btn('Clone', () => op({ op: 'clone', rid: cloneRid, seeds: cloneSeed ? [cloneSeed] : [] }, 'Cloned'), { icon: 'download', disabled: !canAct(), why: WHY_NO_BRIDGE })}</form>`)}
   ${card(html`<h2 class="md-typescale-title-large">Start a new repository</h2><form class="row" @submit=${(e: Event) => e.preventDefault()}>
     ${textField('Folder name', newRepo, (v) => (newRepo = v.trim()), { placeholder: 'my-project' })}
     ${btn('Create', () => op({ op: 'git-init', name: newRepo }, 'Repository created'), { icon: 'create_new_folder', disabled: !canAct() || !/^[A-Za-z0-9._-]{1,100}$/.test(newRepo), why: canAct() ? 'Use letters, digits, dots, dashes or underscores.' : WHY_NO_BRIDGE })}</form>`)}

@@ -18,7 +18,18 @@ export function buildArgs(op) {
     case 'node-start': return ['node', 'start'];
     case 'node-stop': return ['node', 'stop'];
     case 'node-connect': return ADDR.test(op.address) ? ['node', 'connect', op.address] : null;
-    case 'seed': return RID.test(op.rid) ? ['seed', op.rid] : null;
+    case 'seed': {
+      if (!RID.test(op.rid)) return null;
+      const from = (Array.isArray(op.from) ? op.from : []).filter((n) => NID.test(n)).slice(0, 10);
+      return ['seed', op.rid, ...(['all', 'followed'].includes(op.scope) ? ['--scope', op.scope] : []), ...from.flatMap((n) => ['--from', n]), ...(op.noFetch ? ['--no-fetch'] : [])];
+    }
+    case 'seeding-default': return ['allow', 'block'].includes(op.policy) ? ['config', 'set', 'node.seedingPolicy.default', op.policy] : null;
+    case 'seeding-scope': return ['all', 'followed'].includes(op.scope) ? ['config', 'set', 'node.seedingPolicy.scope', op.scope] : null;
+    case 'watch': {
+      if (!RID.test(op.rid) || !/^refs\/[A-Za-z0-9._\-/]{1,200}$/.test(op.ref ?? '') || op.ref.includes('..')) return null;
+      const secs = Math.min(Math.max(Number(op.seconds) || 30, 1), 55);
+      return ['watch', '--repo', op.rid, '--refstr', op.ref, '--timeout', `${secs}sec`, ...(OID.test(op.target ?? '') ? ['--target', op.target] : []), ...(NID.test(op.node ?? '') ? ['--node', op.node] : [])];
+    }
     case 'unseed': return RID.test(op.rid) ? ['unseed', op.rid] : null;
     case 'follow': return NID.test(op.nid) ? ['follow', op.nid, ...(text(op.alias, 64) ? ['--alias', op.alias] : [])] : null;
     case 'unfollow': return NID.test(op.nid) ? ['unfollow', op.nid] : null;

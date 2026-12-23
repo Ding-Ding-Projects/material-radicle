@@ -98,6 +98,11 @@ async function main() {
   await step('rad-ls', 'rad ls', b({ op: 'ls' }), (r) => (r.output.includes(rid.slice(4, 14)) || r.output.includes(name) ? true : 'repository not in rad ls'));
   await step('rad-seed', 'unseed', b({ op: 'unseed', rid }));
   await step('rad-seed', 'seed again', b({ op: 'seed', rid }));
+  await step('seeding-policy', 'seed with scope followed', b({ op: 'seed', rid, scope: 'followed', noFetch: true }));
+  await step('seeding-policy', 'set the default policy', b({ op: 'seeding-default', policy: 'block' }));
+  await step('seeding-policy', 'set the default scope', b({ op: 'seeding-scope', scope: 'followed' }));
+  await step('seeding-policy', 'policy shows in config', b({ op: 'config' }), has(/seedingPolicy|"block"/));
+  await step('rad-auth', 'refuses to replace an existing identity', async () => { const r = await bridge(APP, { op: 'auth', alias: 'again' }); return { ok: !r.ok && /already/.test(r.error ?? ''), output: r.error }; });
   await step('rad-sync', 'sync status', b({ op: 'sync-status', rid }));
   await step('rad-sync', 'sync announce', b({ op: 'sync', rid, mode: 'announce' }));
   await step('rad-remote', 'rad remote list', b({ op: 'git-rad-remote-list', dir }));
@@ -225,6 +230,16 @@ async function main() {
     await step('rad-seed', 'peer: seed', p({ op: 'seed', rid }));
     await step('rad-sync', 'peer: sync fetch', p({ op: 'sync', rid, mode: 'fetch' }));
     await step('rad-checkout', 'peer: rad checkout', p({ op: 'git-checkout-rid', rid }));
+    await step('rad-clone', 'peer: rad clone into the workspace', p({ op: 'clone', rid, name: `${name}-clone`, seeds: [nid] }));
+    const head = (await bridge(APP, { op: 'git-log', dir, limit: 1 })).output.split('\x1f')[0];
+    const watch = bridge(APP, { op: 'watch', rid, ref: 'refs/heads/main', seconds: 40 });
+    await new Promise((r) => setTimeout(r, 3000));
+    await writeFile(join(WORKSPACE, dir, 'watched.txt'), 'changed\n');
+    await bridge(APP, { op: 'git-stage', dir, files: ['watched.txt'] });
+    await bridge(APP, { op: 'git-commit', dir, message: 'Change main for the watch' });
+    await bridge(APP, { op: 'git-push', dir, remote: 'rad', branch: 'main' });
+    await step('rad-watch', 'watch sees main change', () => watch);
+    void head;
     await step('rad-fork', 'peer: fork', p({ op: 'fork', rid }));
     await step('rad-remote', 'add peer as remote', b({ op: 'git-rad-remote-add', dir, nid: peerNid, name: 'peer' }));
     await step('rad-remote', 'remove peer remote', b({ op: 'git-rad-remote-rm', dir, name: 'peer' }));

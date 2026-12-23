@@ -55,6 +55,11 @@ jobs:
         run: |
           docker cp scripts/live-test.mjs app:/tmp/live-test.mjs
           docker exec -e APP=http://127.0.0.1:8080 -e PEER=http://peer:8080 -e PEER_HOST=peer -e OUT=/tmp/live-results.json app node /tmp/live-test.mjs
+      - name: Create an identity on a fresh home, the way the app does
+        run: |
+          docker exec -e RAD_HOME=/tmp/fresh-home app node -e "import('/app/server/src/actions.mjs').then((m) => m.auth({ alias: 'fresh' })).then((r) => { console.log(JSON.stringify(r)); process.exit(r.ok ? 0 : 1); })"
+          docker exec -e RAD_HOME=/tmp/fresh-home app rad self --alias | grep -qx fresh
+          echo "PASS  rad-auth             identity created on a fresh home"
       - name: Collect results
         if: always()
         run: |

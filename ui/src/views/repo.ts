@@ -2,7 +2,7 @@ import { html, nothing, TemplateResult } from 'lit';
 import { api, authorName, cloneCommand, Commit, DiffFile, Issue, Patch, RepoSummary, shortId } from '../api';
 import { load, refresh } from '../load';
 import { t } from '../i18n';
-import { btn, chip, icon, textField, info, disabledWhy } from '../c';
+import { btn, chip, icon, textField, info, disabledWhy, select } from '../c';
 import { pageHeader, card, idChip, person, when, stateBadge, empty, labels } from './parts';
 import { md } from '../markdown';
 import { copy, toast, sound, record, superConfirm, promptText } from '../ui';
@@ -205,6 +205,9 @@ function patches(repo: RepoSummary, state: string, update: () => void) {
 const reviewDraft = { summary: '' };
 let patchLabel = '';
 let patchAssignee = '';
+let netScope = 'followed';
+let watchRef = 'refs/heads/main';
+let watchTarget = '';
 let patchMessage = '';
 function patchDetail(repo: RepoSummary, id: string, update: () => void) {
   return load(`patch:${repo.rid}:${id}`, () => api.patch(repo.rid, id), (p) => {
@@ -273,6 +276,13 @@ function repoNetwork(repo: RepoSummary) {
     ${btn('Fetch only', () => act({ op: 'sync', rid, mode: 'fetch' }, 'Fetched'), { kind: 'tonal', disabled: !canAct(), why: WHY_NO_BRIDGE })}
     ${btn('Announce only', () => act({ op: 'sync', rid, mode: 'announce' }, 'Announced'), { kind: 'tonal', disabled: !canAct(), why: WHY_NO_BRIDGE })}
     ${btn('Remove local copy', async () => { if (await superConfirm('the local copy of this repository', repo.name, 'Remove')) act({ op: 'clean', rid }, 'Removed'); }, { kind: 'text', icon: 'delete', disabled: !canAct(), why: WHY_NO_BRIDGE })}</div>`)}
+  ${card(html`<h2 class="md-typescale-title-large">Seeding</h2><p class="help">Seed this repository with a scope: followed fetches only delegates and people you follow; all fetches everyone.</p>
+    <div class="row">${select('Scope', netScope, [['followed', 'Followed'], ['all', 'All']], (v) => (netScope = v))}
+    ${btn('Seed', () => act({ op: 'seed', rid, scope: netScope } as any, 'Seeding policy saved'), { kind: 'tonal', icon: 'eco', disabled: !canAct(), why: WHY_NO_BRIDGE })}
+    ${btn('Stop seeding', () => act({ op: 'unseed', rid }, 'Stopped seeding'), { kind: 'text', disabled: !canAct(), why: WHY_NO_BRIDGE })}</div>`)}
+  ${card(html`<h2 class="md-typescale-title-large">Watch a ref</h2><p class="help">Wait up to 55 seconds for a branch or tag to change, or to reach a commit.</p>
+    <form class="row" @submit=${(e: Event) => e.preventDefault()}>${textField('Ref', watchRef, (v) => (watchRef = v.trim()), { placeholder: 'refs/heads/main' })}${textField('Target commit (optional)', watchTarget, (v) => (watchTarget = v.trim()))}
+    ${btn('Watch', () => act({ op: 'watch', rid, ref: watchRef, target: watchTarget || undefined, seconds: 55 } as any, 'The ref changed'), { kind: 'tonal', icon: 'visibility', disabled: !canAct(), why: WHY_NO_BRIDGE })}</form>`)}
   <div class="grid">
     ${cliPanel('Sync status', 'Which seeds have the same refs as you.', { op: 'sync-status', rid }, canAct(), `sync:${rid}`)}
     ${cliPanel('Delegates', 'Who can sign changes to this repository.', { op: 'inspect', rid, what: 'delegates' }, canAct(), `del:${rid}`)}

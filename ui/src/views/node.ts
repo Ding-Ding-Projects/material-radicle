@@ -2,7 +2,7 @@ import { html, nothing } from 'lit';
 import { api } from '../api';
 import { load } from '../load';
 import { t } from '../i18n';
-import { btn, textField, disabledWhy } from '../c';
+import { btn, textField, disabledWhy, select } from '../c';
 import { pageHeader, card, idChip, empty } from './parts';
 import { bridgeAvailable, runBridge, WHY_NO_BRIDGE, canAct } from '../bridge';
 import { toast } from '../ui';
@@ -27,6 +27,12 @@ export function nodesView(update: () => void) {
     ${btn('Connect', async () => { const r = await runBridge({ op: 'node-connect', address: connectAddr }); toast(r.ok ? 'Connected' : `Could not connect: ${r.error ?? r.output}`, { tone: r.ok ? 'info' : 'error' }); }, { kind: 'tonal', icon: 'link', disabled: !canAct(), why: WHY_NO_BRIDGE })}</form>
     <div class="row">${btn('Start node', async () => { const r = await runBridge({ op: 'node-start' }); toast(r.ok ? 'Node started' : `${r.error ?? r.output}`, { tone: r.ok ? 'info' : 'error' }); }, { kind: 'text', icon: 'play_arrow', disabled: !canAct(), why: WHY_NO_BRIDGE })}
     ${btn('Stop node', async () => { const r = await runBridge({ op: 'node-stop' }); toast(r.ok ? 'Node stopped' : `${r.error ?? r.output}`, { tone: r.ok ? 'info' : 'error' }); }, { kind: 'text', icon: 'stop', disabled: !canAct(), why: WHY_NO_BRIDGE })}</div>`)}
+  ${card(html`<h2 class="md-typescale-title-large">Seeding policy</h2>
+    <p class="help">What your node does with repositories it hears about. Allow seeds everything by default; block seeds only what you choose. The scope says whose changes it fetches.</p>
+    <div class="row">${select('Default policy', seedPolicy, [['block', 'Block: seed only what I pick'], ['allow', 'Allow: seed everything']], (v) => (seedPolicy = v))}
+    ${btn('Save policy', async () => { const r = await runBridge({ op: 'seeding-default', policy: seedPolicy } as any); toast(r.ok ? 'Seeding policy saved. Restart the node to apply it.' : `${r.error ?? r.output}`, { tone: r.ok ? 'info' : 'error' }); }, { kind: 'tonal', disabled: !canAct(), why: WHY_NO_BRIDGE })}</div>
+    <div class="row">${select('Default scope', seedScope, [['followed', 'Followed: delegates and people I follow'], ['all', 'All: everyone']], (v) => (seedScope = v))}
+    ${btn('Save scope', async () => { const r = await runBridge({ op: 'seeding-scope', scope: seedScope } as any); toast(r.ok ? 'Scope saved. Restart the node to apply it.' : `${r.error ?? r.output}`, { tone: r.ok ? 'info' : 'error' }); }, { kind: 'tonal', disabled: !canAct(), why: WHY_NO_BRIDGE })}</div>`)}
   <div class="grid">
     ${cliPanel('Live events', 'What your node did in the last few seconds: connections, fetches and announcements.', { op: 'node-events', seconds: 5 } as any, canAct(), 'events')}
     ${cliPanel('Node status', 'Whether your node runs, and how many peers it has.', { op: 'status' }, canAct(), 'status')}
@@ -40,10 +46,14 @@ export function nodesView(update: () => void) {
   </div>`;
 }
 let connectAddr = '';
+let seedPolicy = 'block';
+let seedScope = 'followed';
 
 let followNid = '';
 let followAlias = '';
 let blockTarget = '';
+let authAlias = '';
+let authPass = '';
 export function identityView() {
   return html`${pageHeader(t('nav.identity'), 'Your Radicle identity: your DID, your node id and the alias other people see.')}
     ${card(html`<h2 class="md-typescale-title-large">Follow a person</h2><p class="help">Following means your node fetches what they publish.</p><form class="row" @submit=${(e: Event) => e.preventDefault()}>
@@ -54,7 +64,12 @@ export function identityView() {
       ${btn('Block', async () => { const r = await runBridge({ op: 'block', target: blockTarget }); toast(r.ok ? 'Blocked' : `${r.error ?? r.output}`, { tone: r.ok ? 'info' : 'error' }); }, { kind: 'outlined', icon: 'block', disabled: !canAct(), why: WHY_NO_BRIDGE })}</form>`)}
     ${cliPanel('Configuration', 'Your Radicle settings (rad config).', { op: 'config' }, canAct(), 'config')}
     ${load('bridge:self', async () => (await bridgeAvailable()) ? runBridge({ op: 'self' }) : null, (r) => r ? card(html`<pre class="cli-output">${r.ok ? r.output : r.error}</pre>`)
-      : card(html`<p>Your identity lives on the machine that runs your node.</p>${disabledWhy(WHY_NO_BRIDGE)}<p>On that machine, run <code>rad self</code> to see it, or <code>rad auth</code> to create one.</p>`))}`;
+      : card(html`<p>Your identity lives on the machine that runs your node.</p>${disabledWhy(WHY_NO_BRIDGE)}<p>On that machine, run <code>rad self</code> to see it, or <code>rad auth</code> to create one.</p>`))}
+    ${card(html`<h2 class="md-typescale-title-large">Create an identity</h2>
+      <p class="help">Only for a computer with no Radicle identity yet. The passphrase locks your key; leave it empty for none. It goes straight to rad and is not kept by the app.</p>
+      <form class="row" @submit=${(e: Event) => e.preventDefault()}>${textField('Alias', authAlias, (v) => (authAlias = v.trim()), { placeholder: 'my-name' })}
+      ${textField('Passphrase (optional)', authPass, (v) => (authPass = v), { type: 'password' })}
+      ${btn('Create identity', async () => { const r = await runBridge({ op: 'auth', alias: authAlias, passphrase: authPass } as any); authPass = ''; toast(r.ok ? 'Identity created' : `${r.error ?? r.output}`, { tone: r.ok ? 'info' : 'error' }); }, { icon: 'key', disabled: !canAct(), why: WHY_NO_BRIDGE })}</form>`)}`;
 }
 
 export function inboxView() {
