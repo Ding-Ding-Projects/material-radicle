@@ -336,9 +336,10 @@ function wizard() {
     <h1 tabindex="-1">${tx(target?.title ?? w.id)}</h1>
     <ol class="stages">${stages.map((s) => html`<li aria-current=${w.stage === s ? 'step' : 'false'}>${tr(s)}</li>`)}</ol>
     ${w.stage === 'options' ? html`
+      ${Panel?.top ? html`<div id="panel"></div>` : nothing}
       <form class="form" @submit=${(e) => { e.preventDefault(); reviewPlan(); }} @keydown=${(e) => { if (e.key === 'Enter' && e.target.tagName === 'MD-OUTLINED-TEXT-FIELD') reviewPlan(); }}>
         ${form({ fields: w.fields, values: w.values, tx, tr, set: setValue, browse: async (name, kind) => { const path = await safely(() => api.pick(kind)); if (path) setValue(name, path); } })}
-        ${Panel ? html`<div id="panel"></div>` : nothing}
+        ${Panel && !Panel.top ? html`<div id="panel"></div>` : nothing}
         ${w.error ? html`<div class="card error" role="alert">${failureFacts(w.error)}</div>` : nothing}
         ${w.busy ? html`<p role="status">${tr('planning')}</p><md-linear-progress indeterminate aria-label=${tr('planning')}></md-linear-progress>` : nothing}
         <div class="row"><md-outlined-button type="button" @click=${() => go('home')}>${tr('back')}</md-outlined-button>
@@ -548,10 +549,24 @@ function mountAfter() {
 function mountPanel() {
   const holder = document.querySelector('#panel');
   const panel = state.wizard && panels[`./targets/${state.wizard.id}.mjs`];
-  if (!holder || !panel || holder.dataset.mounted) return;
-  holder.dataset.mounted = 'true';
+  if (!holder || !panel) return;
   const id = state.wizard.id;
-  panel.mount(holder, { values: () => state.wizard.values, setValue, call: (name, args) => api.call(id, name, args), t: tx, lang: state.settings.language });
+  // A panel may return a function that is called after every redraw.
+  if (holder.dataset.mounted === id) return holder.update?.();
+  if (!state.wizard.fields.length) return;
+  holder.dataset.mounted = id;
+  holder.replaceChildren();
+  const content = document.createElement('div');
+  holder.append(content);
+  holder.update = panel.mount(content, {
+    values: () => state.wizard.values, setValue, call: (name, args) => api.call(id, name, args), t: tx, lang: state.settings.language,
+    // What both programs ask for stays filled in when the program is switched.
+    open: (target) => {
+      const keep = ['name', 'cpus', 'memory', 'network', 'dataGb', 'folder', 'publicOk'];
+      const preset = Object.fromEntries(Object.entries(state.wizard.values).filter(([name]) => keep.includes(name)));
+      return startWizard(target, preset).then(() => go(`wizard/${target}`));
+    },
+  });
 }
 
 const focusHeading = () => requestAnimationFrame(() => document.querySelector('main h1')?.focus());

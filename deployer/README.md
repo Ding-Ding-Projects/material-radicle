@@ -20,7 +20,8 @@ app) on a target you choose and gives back a link that was checked. It is not th
 |---|---|
 | `docker-local` | Docker on this computer |
 | `docker-ssh` | Docker on another machine through your own `ssh` |
-| `vmware`, `virtualbox`, `usb`, `raspberry-pi`, `aws-container`, `aws-appliance` | replaced one by one; a placeholder says "Not built yet" |
+| `vmware`, `virtualbox` | the published appliance in a virtual machine on this computer, see below |
+| `usb`, `raspberry-pi`, `aws-container`, `aws-appliance` | replaced one by one; a placeholder says "Not built yet" |
 
 The Docker targets use `docker run` with a named volume and a label that marks the instance. Docker
 Compose is reported when present but not required. A checked address means this computer reached
@@ -32,6 +33,7 @@ it; a firewall can still block other devices, and the app says so.
 src/main.mjs, preload.cjs, ipc.mjs   window and the validated bridge
 src/core/                            shared contract (below)
 src/targets/<id>/index.mjs           one target each; src/targets/index.mjs lists them
+src/appliance/                       the appliance images and what the VM targets share
 ui/                                  renderer (built by Vite into app-ui/)
 ui/targets/<id>.mjs                  optional extra wizard panel for a target
 scripts/                             source archive, screen captures
@@ -54,7 +56,7 @@ export function removal(ctx, record);      // optional: { removes: [{ kind, name
 ```
 
 `fields` entries: `{ name, type, label, help?, default?, required?, pattern?, patternHelp?, options?:
-[{ value, label }], min?, max?, showIf?: { name, equals } }` with type `text`, `port`, `number`,
+[{ value, label }], min?, max?, showIf?: { name, equals } or a list of them that must all match }` with type `text`, `port`, `number`,
 `select`, `checkbox`, `secret`, `file`, `folder` or `hidden` (set by a panel). Values are checked
 against these before `plan`; unknown names are refused. `secret` values are masked everywhere and
 must not be put in the record.
@@ -127,7 +129,29 @@ export const actions = {
 ### Wizard panel
 
 `ui/targets/<id>.mjs` exports `{ mount(element, api) }` or `null`. `api` has `values()`,
-`setValue(name, value)` (declare a `hidden` field for it), `call(name, args)`, `t(text)` and `lang`.
+`setValue(name, value)` (declare a `hidden` field for it), `call(name, args)`, `t(text)`, `lang` and
+`open(targetId)`. A panel with `top: true` sits above the form, and `mount` may return a function that
+is called after every redraw.
+
+## Virtual machines
+
+The VMware and VirtualBox targets run the published appliance on this computer.
+
+- The `qcow2` release file is downloaded (resumed if it was cut off), joined from its parts and checked
+  against `APPLIANCE-SHA256SUMS.txt`. It is converted to a sparse VMDK in Node, which both programs
+  attach directly, so there is no converter to install and no zstd step.
+- The system disk and the data disk are separate. A small NoCloud seed disk formats the empty data
+  disk on first start, mounts it at `/var/lib/radicle` and prints the address on the serial console.
+  An update replaces only the system disk, and puts the old one back if the new one does not answer.
+- The default is 2 processors, 2 GB and a bridged network. "This computer only" uses NAT; VirtualBox
+  forwards the ports to `127.0.0.1` unless other devices are allowed, and VMware adds a forward to its
+  shared NAT settings only when asked.
+- Removing a machine keeps the data disk unless you tick the box. Nothing is touched in a folder
+  that lacks this app's note for the instance.
+
+What has and has not been exercised: planning, failure, cancel, update and removal run in tests
+against fake `vmrun` and `VBoxManage`. VMware's own disk tool read a converted disk back byte for
+byte. No appliance has yet been booted by this app in VMware or VirtualBox.
 
 ## Commands
 

@@ -53,12 +53,13 @@ test('the image is downloaded, checked, unpacked and joined from parts', async (
     assert.ok(readFileSync(got.path).equals(releases.image));
     const arm = await getImage({ arch: 'arm64', folder, fetchImpl: releases.fetchImpl });
     assert.equal(arm.version, 'appliance-arm64-13-0123456789ab');
+    assert.equal(arm.sha256, sha(releases.armImage));
   }
 });
 
 test('a damaged download is rejected and deleted', async () => {
   const releases = fakeReleases();
-  for (const [url] of releases.files) if (url.endsWith('.zst')) releases.files.set(url, Buffer.from('not the image'));
+  for (const [url] of releases.files) if (url.endsWith('.qcow2')) releases.files.set(url, Buffer.from('not the image'));
   const folder = temp();
   await assert.rejects(getImage({ folder, fetchImpl: releases.fetchImpl }), /checksum/);
   assert.ok(!existsSync(join(folder, 'appliance-12-0123456789ab', 'material-radicle-appliance.img')));
@@ -92,7 +93,7 @@ test('writing a USB drive: every step, the job the writer gets, and a record wit
   assert.equal(end.type, 'result', JSON.stringify(end.failure));
   const job = world.fake.jobs[0];
   assert.deepEqual(job.target, { kind: 'disk', number: 3, serial: 'AA00117C21', size: 32_000_000_000, bus: 'USB' });
-  assert.equal(job.image.bytes, 300_000);
+  assert.equal(job.image.bytes, 8 * 65536);
   const last = new Map(world.events.filter((e) => e.type === 'step').map((e) => [e.step.id, e.step.state]));
   assert.deepEqual([...last], [['download', 'done'], ['check', 'done'], ['write', 'done'], ['verify', 'done']]);
   const [record] = world.registry.list();

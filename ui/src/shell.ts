@@ -20,6 +20,7 @@ import { reposView } from './views/repos';
 import { repoView } from './views/repo';
 import { nodesView, identityView, inboxView } from './views/node';
 import { settingsView } from './views/settings';
+import { accessButton, openAccess } from './a11y';
 import { confusionView } from './views/confusion';
 import { helpView, changelogView, historyView } from './views/help';
 import { notificationsView } from './views/notifications';
@@ -94,6 +95,7 @@ function titleBar(): TemplateResult {
     ${s.adhd.timeAwareness ? html`<span class="clock">${formatTime(Date.now(), { date: false })}</span>` : nothing}
     <button class="palette-btn" style="-webkit-app-region: no-drag" @click=${openPalette} title="${t('palette.placeholder')} (Ctrl+Shift+F)" aria-label=${t('palette.placeholder')}>${icon('search')}<span>${t('palette.placeholder')}</span><kbd>Ctrl+Shift+F</kbd></button>
     <span class="busy" aria-live="polite"></span>
+    ${accessButton()}
     <a class="bell" style="-webkit-app-region: no-drag" href="#/notifications" aria-label="${t('nav.notifications')}, ${tf('notices.unreadCount', { count: unread })}" title=${t('nav.notifications')}>${plain() ? html`${t('nav.notifications')} (${unread})` : html`${icon('notifications')}${unread ? html`<span class="nav-count" aria-hidden="true">${unread > 99 ? '99+' : unread}</span>` : nothing}`}</a>
     ${desktop ? html`<span class="window-controls" style="-webkit-app-region: no-drag">
       <button aria-label=${t('window.minimise')} @click=${() => desktop.minimize()}>${icon('remove')}</button>
@@ -101,6 +103,8 @@ function titleBar(): TemplateResult {
       <button aria-label=${t('action.close')} class="close" @click=${() => desktop.close()}>${icon('close')}</button></span>` : nothing}
   </header>`;
 }
+
+let bannerClosed = false;
 
 export function draw(): void {
   const s = settings.effective();
@@ -113,14 +117,14 @@ export function draw(): void {
       ${narrow ? nothing : rail()}
       <div class="main">
         ${tabStrip(tabKey(current), openCatalog)}
-        ${isDemo() ? html`<div class="demo-banner" role="note">${t('demo.banner')}</div>` : nothing}
+        ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span class="demo-long" title=${t('demo.banner')}>${t('demo.banner')}</span><span class="demo-short" title=${t('demo.banner')}>${t('shell.demo')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
         <main id="content" tabindex="-1">${content(current)}</main>
       </div>
       ${narrow ? bottomBar() : nothing}
     </div>
   </div>`, root);
   drawBusyOnly();
-  queueMicrotask(() => drafts.sync(root));
+  queueMicrotask(() => { drafts.sync(root); root.querySelector('.tab.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); });
 }
 
 function arrive(): void {
@@ -151,6 +155,7 @@ export function startShell(el: HTMLElement): void {
   addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
     if (e.ctrlKey && e.shiftKey && key === 'f') { e.preventDefault(); openPalette(); }
+    if (e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyA') { e.preventDefault(); openAccess(); }
     if (e.ctrlKey && !e.shiftKey && key === 'w') { e.preventDefault(); closeTab(tabKey(current)); }
     if (e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyT') { e.preventDefault(); reopenTab(); }
   });

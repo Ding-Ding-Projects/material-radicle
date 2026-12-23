@@ -53,7 +53,7 @@ On Windows with Docker Desktop, `host.bat` does the same with `docker/docker-com
 
 ## Deploy with one click
 
-**Material Radicle Deploy** ([deployer/](deployer/README.md)) is a separate Windows app. Choose a target, review what will be created, and get back a link that was checked. Docker on this computer and Docker on another machine over your own `ssh` work today; the virtual machine, USB, Raspberry Pi and AWS targets say "Not built yet" until they are. It is tested with fake tools and has not yet made a real deployment.
+**Material Radicle Deploy** ([deployer/](deployer/README.md)) is a separate Windows app. Choose a target, review what will be created, and get back a link that was checked. Docker on this computer, Docker on another machine over your own `ssh`, VMware and VirtualBox are built; the USB, Raspberry Pi and AWS targets say "Not built yet" until they are. Everything is tested with stand-in tools, and no real deployment has been made with it yet.
 
 ## Build on Windows
 

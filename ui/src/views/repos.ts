@@ -24,7 +24,7 @@ export function reposView(update: () => void) {
     const m = matcher(search);
     const favs = settings.get().favourites;
     const list = repos.filter((r) => m.test(`${r.name} ${r.description} ${r.rid}`) && (!onlyFav || favs.includes(r.rid)));
-    if (!repos.length) return empty(t('empty.repos'), 'folder_off');
+    if (!repos.length) return empty(t('empty.repos'), 'folder_off', btn(t('banner.connect'), () => { location.hash = '#/connect'; }, { kind: 'tonal', icon: 'lan' }));
     return html`<p class="count">${list.length} of ${repos.length} repositories ${btn(t('action.export'), () => exportData('repositories', list), { kind: 'text', icon: 'download' })}</p>
     <div class="repo-grid">${list.map((r) => repoCard(r, update))}</div>`;
   })}`;

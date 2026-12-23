@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { connect } from 'node:net';
 import { sleep } from '../src/core/errors.mjs';
+import { qcow2Fixture, CLUSTER, PLAIN, PACKED as PACKED_CLUSTER } from './qcow2-fixture.mjs';
 
 export const sha = (data) => createHash('sha256').update(data).digest('hex');
 
@@ -25,10 +26,13 @@ const PACKED = 'KLUv/aDgkwQAVAAAEAcHAQD7/znAAgIAEAcDnwQH';
 
 // A release list holding one checked image per processor, and the files themselves.
 export function fakeReleases({ arm64 = true, split = false } = {}) {
-  const image = Buffer.alloc(300_000, 7);
-  const packed = Buffer.from(PACKED, 'base64');
+  // What each download must end up as: the x86_64 qcow2 turned into a raw disk, the arm64 file unpacked.
+  const image = Buffer.alloc(8 * CLUSTER);
+  PLAIN.copy(image, CLUSTER);
+  PACKED_CLUSTER.copy(image, 5 * CLUSTER);
+  const armImage = Buffer.alloc(300_000, 7);
   const files = new Map();
-  const release = (tag, name) => {
+  const release = (tag, name, packed) => {
     const pieces = split ? [[`${name}.part-00`, packed.subarray(0, 10)], [`${name}.part-01`, packed.subarray(10)]] : [[name, packed]];
     const sums = [...pieces.map(([n, data]) => `${sha(data)}  ${n}`), `${sha(packed)}  ${name}`].join('\n');
     const assets = [...pieces, ['APPLIANCE-SHA256SUMS.txt', Buffer.from(sums)]].map(([n, data]) => {
@@ -38,15 +42,15 @@ export function fakeReleases({ arm64 = true, split = false } = {}) {
     });
     return { tag_name: tag, draft: false, assets };
   };
-  const list = [release('appliance-12-0123456789ab', 'material-radicle-appliance.img.zst')];
-  if (arm64) list.unshift(release('appliance-arm64-13-0123456789ab', 'material-radicle-appliance-arm64.img.zst'));
+  const list = [release('appliance-12-0123456789ab', 'material-radicle-appliance.qcow2', qcow2Fixture())];
+  if (arm64) list.unshift(release('appliance-arm64-13-0123456789ab', 'material-radicle-appliance-arm64.img.zst', Buffer.from(PACKED, 'base64')));
   const fetchImpl = async (url) => {
     const address = String(url);
     if (address.startsWith('https://api.github.com/')) return new Response(JSON.stringify(list), { status: 200 });
     const data = files.get(address);
     return data ? new Response(data, { status: 200, headers: { 'content-length': String(data.length) } }) : new Response('missing', { status: 404 });
   };
-  return { fetchImpl, files, image };
+  return { fetchImpl, files, image, armImage };
 }
 
 const decode = (base64) => Buffer.from(base64, 'base64').toString('utf16le');
