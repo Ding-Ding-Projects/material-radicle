@@ -33,18 +33,12 @@ export function load<T>(key: string, fetcher: () => Promise<T>, view: (v: T) => 
 
 export function errorView(error: Error, retry: () => void): TemplateResult {
   const status = error instanceof ApiError ? error.status : 0;
-  const hint = !(error instanceof ApiError)
-    ? 'Something went wrong inside the app. Try again; the technical details below say what failed.'
-    : status === 401
-    ? 'This host asks you to sign in before it shows anything. Sign in on the Account page.'
-    : status === 0
-    ? 'The app could not reach the Radicle HTTP API. Check the node address below, start your node, or look around with sample data.'
-    : status === 404 ? 'The node does not have this item. It may not be seeded here yet.' : 'The node answered with an error.';
+  const hint = t(!(error instanceof ApiError) ? 'error.hint.app' : status === 401 ? 'error.hint.signin' : status === 0 ? 'error.hint.unreachable' : status === 404 ? 'error.hint.missing' : 'error.hint.node');
   return html`<section class="poke-panel" role="alert">
     <h2>${t('error.title')}</h2>
     <p class="plain-words">${hint}</p>
     ${status === 0 && error instanceof ApiError ? quickAddress({ retry: true, sample: true }) : ''}
-    <details><summary>Technical details</summary><pre>${error.message}</pre></details>
-    <div class="row">${btn(t('action.retry'), retry, { icon: 'refresh' })}${status === 401 ? btn('Open Account', () => (location.hash = '#/signin'), { kind: 'tonal' }) : ''}${btn('Open settings', () => (location.hash = '#/settings/connection'), { kind: 'text' })}</div>
+    <details><summary>${t('error.details')}</summary><pre>${error.message}</pre></details>
+    <div class="row">${btn(t('action.retry'), retry, { icon: 'refresh' })}${status === 401 ? btn(t('error.account'), () => (location.hash = '#/signin'), { kind: 'tonal' }) : ''}${btn(t('error.settings'), () => (location.hash = '#/settings/connection'), { kind: 'text' })}</div>
   </section>`;
 }
