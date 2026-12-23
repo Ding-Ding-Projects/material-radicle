@@ -19,7 +19,8 @@ export function load<T>(key: string, fetcher: () => Promise<T>, view: (v: T) => 
   if (!e) {
     e = { state: 'loading' };
     cache.set(key, e);
-    fetcher().then(
+    // Start after this render: a fetcher may announce a job, and a render inside a render breaks lit.
+    Promise.resolve().then(fetcher).then(
       (value) => { cache.set(key, { state: 'ok', value }); rerender(); },
       (error) => { cache.set(key, { state: 'error', error }); rerender(); },
     );
@@ -31,7 +32,9 @@ export function load<T>(key: string, fetcher: () => Promise<T>, view: (v: T) => 
 
 export function errorView(error: Error, retry: () => void): TemplateResult {
   const status = error instanceof ApiError ? error.status : 0;
-  const hint = status === 0
+  const hint = !(error instanceof ApiError)
+    ? 'Something went wrong inside the app. Try again; the technical details below say what failed.'
+    : status === 0
     ? 'The app could not reach the Radicle HTTP API. Check the node address in Settings, start your node, or turn on demo data to look around.'
     : status === 404 ? 'The node does not have this item. It may not be seeded here yet.' : 'The node answered with an error.';
   return html`<section class="poke-panel" role="alert">
