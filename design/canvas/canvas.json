@@ -37,6 +37,42 @@
   {
    "id": "git",
    "name": "Git"
+  },
+  {
+   "id": "mc-servers",
+   "name": "Minecraft: servers"
+  },
+  {
+   "id": "mc-run",
+   "name": "Minecraft: run a server"
+  },
+  {
+   "id": "mc-settings",
+   "name": "Minecraft: settings"
+  },
+  {
+   "id": "mc-players",
+   "name": "Minecraft: players"
+  },
+  {
+   "id": "mc-approval",
+   "name": "Minecraft: whitelist approval"
+  },
+  {
+   "id": "mc-worlds",
+   "name": "Minecraft: worlds and backups"
+  },
+  {
+   "id": "mc-generator",
+   "name": "Minecraft: world generator"
+  },
+  {
+   "id": "mc-addons",
+   "name": "Minecraft: add-ons"
+  },
+  {
+   "id": "mc-phone",
+   "name": "Minecraft: phone, 360px"
   }
  ],
  "boards": {
@@ -44,7 +80,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 872,
    "title": "Home",
    "page": "home",
    "expand": "fill",
@@ -54,7 +90,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 1026,
    "title": "Plain look",
    "page": "home",
    "expand": "fill",
@@ -104,7 +140,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Start a host with Docker",
    "page": "hosting",
    "expand": "fill",
@@ -114,7 +150,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 925,
    "title": "Docker host",
    "page": "hosting",
    "expand": "fill",
@@ -122,9 +158,9 @@
   },
   "Appliance.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1085,
    "w": 1440,
-   "h": 900,
+   "h": 935,
    "title": "Appliance",
    "page": "hosting",
    "expand": "fill",
@@ -132,9 +168,9 @@
   },
   "Installer.dc.html": {
    "x": 1940,
-   "y": 1060,
+   "y": 1085,
    "w": 1440,
-   "h": 900,
+   "h": 700,
    "title": "Windows installer",
    "page": "hosting",
    "expand": "fill",
@@ -184,7 +220,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Repositories",
    "page": "repositories",
    "expand": "fill",
@@ -194,7 +230,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 920,
    "title": "Source",
    "page": "repositories",
    "expand": "fill",
@@ -202,9 +238,9 @@
   },
   "Repository-Network.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1080,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "title": "Repository network",
    "page": "repositories",
    "expand": "fill",
@@ -244,7 +280,7 @@
    "x": 1940,
    "y": 1308,
    "w": 1440,
-   "h": 869,
+   "h": 890,
    "title": "Merge a patch",
    "page": "patches",
    "expand": "fill",
@@ -299,6 +335,273 @@
    "page": "git",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Server-List.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Minecraft servers",
+   "page": "mc-servers",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Create.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1176,
+   "title": "New server",
+   "page": "mc-servers",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Install.dc.html": {
+   "x": 0,
+   "y": 1336,
+   "w": 1440,
+   "h": 860,
+   "title": "Creating a server",
+   "page": "mc-servers",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Targets.dc.html": {
+   "x": 1940,
+   "y": 1336,
+   "w": 1440,
+   "h": 946,
+   "title": "Where servers run",
+   "page": "mc-servers",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Adopt.dc.html": {
+   "x": 0,
+   "y": 2442,
+   "w": 1440,
+   "h": 885,
+   "title": "Find existing servers",
+   "page": "mc-servers",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Overview.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 953,
+   "title": "Server overview",
+   "page": "mc-run",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Console.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 885,
+   "title": "Console",
+   "page": "mc-run",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Schedule.dc.html": {
+   "x": 0,
+   "y": 1113,
+   "w": 1440,
+   "h": 860,
+   "title": "Schedule",
+   "page": "mc-run",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1126,
+   "title": "Server settings",
+   "page": "mc-settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Rules.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 920,
+   "title": "Game rules",
+   "page": "mc-settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Network.dc.html": {
+   "x": 0,
+   "y": 1286,
+   "w": 1440,
+   "h": 860,
+   "title": "Server network",
+   "page": "mc-settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Players.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 990,
+   "title": "Players",
+   "page": "mc-players",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Approval-Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1090,
+   "title": "Whitelist approval",
+   "page": "mc-approval",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Approval-Message.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Message in the game",
+   "page": "mc-approval",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Approval-Visitor.dc.html": {
+   "x": 0,
+   "y": 1250,
+   "w": 1440,
+   "h": 700,
+   "title": "The page players open",
+   "page": "mc-approval",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Worlds.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 861,
+   "title": "Worlds",
+   "page": "mc-worlds",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Backups.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Backups",
+   "page": "mc-worlds",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Version.dc.html": {
+   "x": 0,
+   "y": 1021,
+   "w": 1440,
+   "h": 886,
+   "title": "Change the version",
+   "page": "mc-worlds",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Generator-World.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1186,
+   "title": "Generator: the world",
+   "page": "mc-generator",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Generator-Flat.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 914,
+   "title": "Generator: superflat layers",
+   "page": "mc-generator",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Generator-Area.dc.html": {
+   "x": 0,
+   "y": 1346,
+   "w": 1440,
+   "h": 1099,
+   "title": "Generator: area and place",
+   "page": "mc-generator",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Generator-Run.dc.html": {
+   "x": 1940,
+   "y": 1346,
+   "w": 1440,
+   "h": 934,
+   "title": "Generator: make it",
+   "page": "mc-generator",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Addons.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Installed add-ons",
+   "page": "mc-addons",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Addon-Browse.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Browse add-ons",
+   "page": "mc-addons",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Servers.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Servers on a phone",
+   "page": "mc-phone",
+   "is_interactive": true
+  },
+  "Phone-Server.dc.html": {
+   "x": 860,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "One server on a phone",
+   "page": "mc-phone",
+   "is_interactive": true
+  },
+  "Phone-Area.dc.html": {
+   "x": 1720,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Drawing the area on a phone",
+   "page": "mc-phone",
+   "is_interactive": true
   }
  },
  "order": [
@@ -327,7 +630,34 @@
   "Git-Graph.dc.html",
   "Hunk-Staging.dc.html",
   "Conflict-Resolver.dc.html",
-  "Cheap-LFS.dc.html"
+  "Cheap-LFS.dc.html",
+  "Server-List.dc.html",
+  "Server-Create.dc.html",
+  "Server-Install.dc.html",
+  "Server-Targets.dc.html",
+  "Server-Adopt.dc.html",
+  "Server-Overview.dc.html",
+  "Server-Console.dc.html",
+  "Server-Schedule.dc.html",
+  "Server-Settings.dc.html",
+  "Server-Rules.dc.html",
+  "Server-Network.dc.html",
+  "Server-Players.dc.html",
+  "Approval-Settings.dc.html",
+  "Approval-Message.dc.html",
+  "Approval-Visitor.dc.html",
+  "Server-Worlds.dc.html",
+  "Server-Backups.dc.html",
+  "Server-Version.dc.html",
+  "Generator-World.dc.html",
+  "Generator-Flat.dc.html",
+  "Generator-Area.dc.html",
+  "Generator-Run.dc.html",
+  "Server-Addons.dc.html",
+  "Addon-Browse.dc.html",
+  "Phone-Servers.dc.html",
+  "Phone-Server.dc.html",
+  "Phone-Area.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -396,7 +726,7 @@
   },
   "note-appliance": {
    "x": 1480,
-   "y": 1060,
+   "y": 1085,
    "w": 340,
    "page": "hosting",
    "fill": "blue",
@@ -404,7 +734,7 @@
   },
   "note-installer": {
    "x": 3420,
-   "y": 1060,
+   "y": 1085,
    "w": 340,
    "page": "hosting",
    "fill": "blue",
@@ -460,11 +790,11 @@
   },
   "note-repository-network": {
    "x": 1480,
-   "y": 1060,
+   "y": 1080,
    "w": 340,
    "page": "repositories",
    "fill": "blue",
-   "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status and the trend are new."
+   "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status is new."
   },
   "note-patches": {
    "x": 1480,
@@ -537,6 +867,222 @@
    "page": "git",
    "fill": "blue",
    "text": "Large files\n\nShows: Files too large for Git, kept in a store on the host with a small pointer in the repository.\n\nTry: Read the state column: here, missing and damaged each have their own action.\n\nStill unbuilt: The table, pinning and restoring exist. Progress while restoring, checking all files and space used are new."
+  },
+  "note-server-list": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-servers",
+   "fill": "blue",
+   "text": "Minecraft servers\n\nShows: Every Minecraft server in one table, on all four places they can run, with what is wrong said in words.\n\nTry: Select two servers and use the bar that appears. Type in the search. Switch to First time.\n\nStill unbuilt: All of it. Names, versions and numbers are sample data."
+  },
+  "note-server-create": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-servers",
+   "fill": "blue",
+   "text": "New server\n\nShows: One form for every kind and version, with a summary that says what will happen. The licence is a question for the person, never ticked for them.\n\nTry: Choose b1.7.3 to see a version with no server file. Turn on the snapshot filter. Tick the licence.\n\nStill unbuilt: All of it. The version list has to come from Mojang and be read to the end, and each flavour needs its own list."
+  },
+  "note-server-install": {
+   "x": 1480,
+   "y": 1336,
+   "w": 340,
+   "page": "mc-servers",
+   "fill": "blue",
+   "text": "Creating a server\n\nShows: What happens after Create: each step, how far it is, and what to do when a step fails.\n\nTry: Go through the four states.\n\nStill unbuilt: All of it. The checksum has to come from the publisher, not from the download itself."
+  },
+  "note-server-targets": {
+   "x": 3420,
+   "y": 1336,
+   "w": 340,
+   "page": "mc-servers",
+   "fill": "blue",
+   "text": "Where servers run\n\nShows: The four places a server can run, what each one needs, and why one cannot be used right now.\n\nTry: Press Add a computer. Read the key question before trusting it.\n\nStill unbuilt: All of it. SSH and Docker over SSH have not been tried on a real computer."
+  },
+  "note-server-adopt": {
+   "x": 1480,
+   "y": 2442,
+   "w": 340,
+   "page": "mc-servers",
+   "fill": "blue",
+   "text": "Find existing servers\n\nShows: Looking for servers that were not made here. Looking changes nothing. Taking one over needs a yes for each.\n\nTry: Press Take over and read what changes and what does not.\n\nStill unbuilt: All of it."
+  },
+  "note-server-overview": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-run",
+   "fill": "blue",
+   "text": "Server overview\n\nShows: One running server: how it feels to players, who is on, what happened, and what comes next.\n\nTry: Go through the five states. Press Stop and read who it affects.\n\nStill unbuilt: All of it. The three lines need numbers from the server itself, and older versions cannot give ticks per second."
+  },
+  "note-server-console": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-run",
+   "fill": "blue",
+   "text": "Console\n\nShows: The live log and a command builder. Commands come from this exact version, and each part has its own control.\n\nTry: Choose a different command. Hide the plain lines with Warnings only.\n\nStill unbuilt: All of it. The command list has to be read from the server file of the chosen version."
+  },
+  "note-server-schedule": {
+   "x": 1480,
+   "y": 1113,
+   "w": 340,
+   "page": "mc-run",
+   "fill": "blue",
+   "text": "Schedule\n\nShows: Things the server does by itself, and the editor for one of them.\n\nTry: Change the days and the time and read the next runs. Turn one off.\n\nStill unbuilt: All of it. Jobs run while the app or its host is running, so the page says what happens to a missed one."
+  },
+  "note-server-settings": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-settings",
+   "fill": "blue",
+   "text": "Server settings\n\nShows: Every setting of this version with the right control, its default, and when a change takes effect.\n\nTry: Change the view distance and the difficulty, then read the bar at the bottom. Search for spawn.\n\nStill unbuilt: All of it. The list, limits and defaults must be read from the chosen version, never typed in here."
+  },
+  "note-server-rules": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-settings",
+   "fill": "blue",
+   "text": "Game rules\n\nShows: All rules of this world. Rules that differ from the default can be shown alone.\n\nTry: Turn on Changed only. Set everything back.\n\nStill unbuilt: All of it. Rules are read from the command list of the version, so a switch or a number is never a guess."
+  },
+  "note-server-network": {
+   "x": 1480,
+   "y": 1286,
+   "w": 340,
+   "page": "mc-settings",
+   "fill": "blue",
+   "text": "Server network\n\nShows: Which ports are open to whom, and how a proxy sends players on.\n\nTry: Set the port to 25566 and read the conflict.\n\nStill unbuilt: All of it. The app does not open a router or a firewall by itself. It says what to change."
+  },
+  "note-server-players": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-players",
+   "fill": "blue",
+   "text": "Players\n\nShows: Everyone who has been here, their rights and their place on the whitelist, and what each operator level may do.\n\nTry: Filter to Banned. Select two players. Press Ban in the menu bar and read the question.\n\nStill unbuilt: All of it. Bedrock has other roles (visitor, member, operator) and its own list."
+  },
+  "note-approval-settings": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-approval",
+   "fill": "blue",
+   "text": "Whitelist approval\n\nShows: The owner turns the whitelist on, lets players approve themselves with a short code, and sees each result as the server has it.\n\nTry: Turn off self approval and read the question. Go through the four states.\n\nStill unbuilt: All of it. The code in the message needs a small plugin for each flavour, so each one is proven alone."
+  },
+  "note-approval-message": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-approval",
+   "fill": "blue",
+   "text": "Message in the game\n\nShows: The words a player sees when the server turns them away, with the code in it, as it looks in the game.\n\nTry: Type a web address in the message and read why it is refused. Remove {code}.\n\nStill unbuilt: All of it. The look of the game screen here is a drawing, not a picture of the game."
+  },
+  "note-approval-visitor": {
+   "x": 1480,
+   "y": 1250,
+   "w": 340,
+   "page": "mc-approval",
+   "fill": "blue",
+   "text": "The page players open\n\nShows: The only page a visitor gets. No sign in, no player list, no way to the owner's pages.\n\nTry: Type a code. Go through the eight states.\n\nStill unbuilt: All of it. The name on the page comes from the join, so a visitor cannot type another one."
+  },
+  "note-server-worlds": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-worlds",
+   "fill": "blue",
+   "text": "Worlds\n\nShows: The worlds of one server, their size and age, and moving them in and out.\n\nTry: Press Delete on old-spawn and read what is asked.\n\nStill unbuilt: All of it. Moving a world to an older version is refused, because the server cannot read it."
+  },
+  "note-server-backups": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-worlds",
+   "fill": "blue",
+   "text": "Backups\n\nShows: Every backup, whether it was checked, and putting one back.\n\nTry: Press Put back. Go through the four states.\n\nStill unbuilt: All of it. A backup counts as checked only after its files were read again."
+  },
+  "note-server-version": {
+   "x": 1480,
+   "y": 1021,
+   "w": 340,
+   "page": "mc-worlds",
+   "fill": "blue",
+   "text": "Change the version\n\nShows: Moving to another version or flavour: what fits, what does not, the backup first, and going back when it fails.\n\nTry: Choose 1.20.4 to see a change that is refused. Go through the states.\n\nStill unbuilt: All of it. \"Not known\" is shown when a plugin does not say what it supports."
+  },
+  "note-generator-world": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-generator",
+   "fill": "blue",
+   "text": "Generator: the world\n\nShows: Every choice about the new world with its own control. All lists are read from the server file of the chosen version.\n\nTry: Choose Superflat or One biome. Set the height to 100 and read the check. Switch to 1.18.2 and Bedrock.\n\nStill unbuilt: All of it. The lists need Java to run the data report once for each version. That does not start a server."
+  },
+  "note-generator-flat": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-generator",
+   "fill": "blue",
+   "text": "Generator: superflat layers\n\nShows: Building a flat world from layers, with a picture of the stack beside the list.\n\nTry: Add a layer, move it, change its height, remove it. Start from a ready made set.\n\nStill unbuilt: All of it. The app stores layers from the bottom up, as the game does, and shows them from the top down."
+  },
+  "note-generator-area": {
+   "x": 1480,
+   "y": 1346,
+   "w": 340,
+   "page": "mc-generator",
+   "fill": "blue",
+   "text": "Generator: area and place\n\nShows: How much of the world to make now, drawn on a map or typed, and where the result goes. It starts at 100 by 100 chunks.\n\nTry: Drag on the map to draw. Drag inside to move and a corner to resize. With the keyboard: arrows move, Shift and arrows resize. Switch to ZIP.\n\nStill unbuilt: All of it. The time and size are guesses until a first run on this computer."
+  },
+  "note-generator-run": {
+   "x": 3420,
+   "y": 1346,
+   "w": 340,
+   "page": "mc-generator",
+   "fill": "blue",
+   "text": "Generator: make it\n\nShows: Making the world step by step. Each square is one step of at most 256 chunks.\n\nTry: Go through the five states.\n\nStill unbuilt: All of it. No world has been made yet. The licence tick is for the person at the screen only."
+  },
+  "note-server-addons": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-addons",
+   "fill": "blue",
+   "text": "Installed add-ons\n\nShows: Plugins on this server with on and off, updates, and the ones the app cannot manage in full.\n\nTry: Turn one off and read the bar. Switch to Vanilla server.\n\nStill unbuilt: All of it. Settings of an add-on open only when the app knows its format."
+  },
+  "note-addon-browse": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-addons",
+   "fill": "blue",
+   "text": "Browse add-ons\n\nShows: Finding an add-on that fits this server, and everything known about it before it is installed.\n\nTry: Choose another result. Turn off Only what fits. Go through the states.\n\nStill unbuilt: All of it. Both catalogues have to be read page by page to the end."
+  },
+  "note-phone-servers": {
+   "x": 400,
+   "y": 0,
+   "w": 340,
+   "page": "mc-phone",
+   "fill": "blue",
+   "text": "Servers on a phone\n\nShows: The list with one action at the end of each row. Search opens over the title.\n\nTry: Compare with the wide list: everything is here or behind the row.\n\nStill unbuilt: All of it."
+  },
+  "note-phone-server": {
+   "x": 1260,
+   "y": 0,
+   "w": 340,
+   "page": "mc-phone",
+   "fill": "blue",
+   "text": "One server on a phone\n\nShows: One server with its sections in a sheet, because eleven tabs do not fit.\n\nTry: Close the sheet and open it with Sections.\n\nStill unbuilt: All of it."
+  },
+  "note-phone-area": {
+   "x": 2120,
+   "y": 0,
+   "w": 340,
+   "page": "mc-phone",
+   "fill": "blue",
+   "text": "Drawing the area on a phone\n\nShows: The map first and large, then exact numbers. One finger draws, the corners are big enough to hold.\n\nTry: Use plus and minus and watch the square.\n\nStill unbuilt: All of it. Two fingers to zoom is new too. The wide board has the drawing itself."
   }
  },
  "designSystems": []

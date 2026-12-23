@@ -11,7 +11,11 @@ const heights = existsSync(heightsFile) ? JSON.parse(readFileSync(heightsFile, '
 const pages = [['home', 'Home'], ['access', 'Setup and sign in'], ['hosting', 'Hosting and install'], ['navigation', 'Navigation and search'], ['notifications', 'Notifications'], ['repositories', 'Repositories'], ['issues', 'Issues'], ['patches', 'Patches'], ['git', 'Git'], ['network', 'Radicle network'], ['identity', 'Identity and people'], ['settings', 'Settings'], ['phone', 'Phone, 360px'], ['website', 'Website']];
 
 const boards = [];
-for (const f of readdirSync(join(here, 'boards')).filter((x) => x.endsWith('.mjs')).sort()) boards.push(...(await import(pathToFileURL(join(here, 'boards', f)).href)).default);
+for (const f of readdirSync(join(here, 'boards')).filter((x) => x.endsWith('.mjs')).sort()) {
+  const m = await import(pathToFileURL(join(here, 'boards', f)).href);
+  boards.push(...m.default);
+  if (m.pages) pages.push(...m.pages); // a suite brings its own canvas pages
+}
 boards.sort((a, b) => pages.findIndex((p) => p[0] === a.page) - pages.findIndex((p) => p[0] === b.page));
 const main = boards.findIndex((b) => b.name === 'Main');
 if (main > 0) boards.unshift(...boards.splice(main, 1));
