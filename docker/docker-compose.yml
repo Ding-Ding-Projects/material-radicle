@@ -1,0 +1,14 @@
+services:
+  material-radicle:
+    image: ghcr.io/ding-ding-projects/material-radicle:latest
+    build: { context: .., dockerfile: docker/Dockerfile }
+    restart: unless-stopped
+    ports:
+      - "8080:8080"   # the web app
+      - "8776:8776"   # Radicle peers
+    environment:
+      RAD_ALIAS: ${RAD_ALIAS:-material-radicle}
+    volumes:
+      - radicle-home:/radicle
+volumes:
+  radicle-home:
