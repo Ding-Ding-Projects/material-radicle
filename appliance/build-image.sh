@@ -29,6 +29,7 @@ docker cp "$cid:/entrypoint.sh" "$WORK/root/opt/material-radicle/entrypoint.sh"
 docker rm "$cid" >/dev/null
 cp "$HERE/material-radicle.service" "$WORK/material-radicle.service"
 cp "$HERE/issue" "$WORK/issue"
+cp "$HERE/50-material-radicle-dhcp.yaml" "$WORK/50-material-radicle-dhcp.yaml"
 tar -C "$WORK/root" -cf "$WORK/payload.tar" .
 
 echo "==> Building the disk"
@@ -40,6 +41,9 @@ virt-customize -a "$WORK/disk.qcow2" --network \
   --tar-in "$WORK/payload.tar:/" \
   --upload "$WORK/material-radicle.service:/etc/systemd/system/material-radicle.service" \
   --upload "$WORK/issue:/etc/issue" \
+  --upload "$WORK/50-material-radicle-dhcp.yaml:/etc/netplan/50-material-radicle-dhcp.yaml" \
+  --run-command 'chmod 600 /etc/netplan/50-material-radicle-dhcp.yaml' \
+  --run-command 'mkdir -p /etc/cloud/cloud.cfg.d && printf "network: {config: disabled}\n" > /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg' \
   --run-command 'useradd --system --home /var/lib/radicle --create-home --shell /usr/sbin/nologin radicle' \
   --run-command 'chmod 0755 /usr/local/bin/rad /usr/local/bin/radicle-node /usr/local/bin/git-remote-rad /usr/local/bin/radicle-httpd /usr/local/bin/node' \
   --run-command 'systemctl enable material-radicle.service' \

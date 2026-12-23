@@ -1,0 +1,10 @@
+# Every wired network port asks for an address by DHCP.
+network:
+  version: 2
+  ethernets:
+    all-wired:
+      match:
+        name: "e*"
+      dhcp4: true
+      dhcp6: true
+      optional: true
