@@ -1,9 +1,11 @@
 // One place that turns an app action into work, shared by the web host and the desktop app.
+import { configSet } from './rad-config.mjs';
 import { readFile, stat, mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { buildArgs } from './bridge.mjs';
 import { runGit, workingCopies, run, WORKSPACE } from './git.mjs';
+import { mergePatch } from './merge.mjs';
 
 const RAD = process.env.RAD_BIN ?? 'rad';
 const RAD_HOME = process.env.RAD_HOME ?? join(homedir(), '.radicle');
@@ -26,7 +28,8 @@ export async function patchCheckout(op) {
   if (!RID.test(op.rid ?? '') || !OID.test(op.id ?? '')) return { ok: false, output: '', error: 'That action is not allowed.' };
   const copy = (await workingCopies()).find((w) => w.rid === op.rid);
   if (!copy) return { ok: false, output: '', error: 'Check this repository out on the Git page first, then check out the patch.' };
-  return run(RAD, ['patch', 'checkout', op.id, '--force'], join(WORKSPACE, copy.name));
+  if (op.revision !== undefined && !OID.test(op.revision)) return { ok: false, output: '', error: 'That action is not allowed.' };
+  return run(RAD, ['patch', 'checkout', op.id, ...(op.revision ? ['--revision', op.revision] : []), '--force'], join(WORKSPACE, copy.name));
 }
 
 /** Clones a repository into the Git page's workspace (rad clone). */
@@ -56,6 +59,8 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
   if (op.op === 'patch-checkout') return patchCheckout(op);
   if (op.op === 'clone') return clone(op);
   if (op.op === 'auth') return auth(op);
+  if (op.op === 'config-set') return configSet(op, rad);
+  if (op.op === 'patch-merge') return mergePatch(op);
   const args = buildArgs(op);
   if (!args) return { ok: false, output: '', error: 'That action is not allowed.' };
   const r = await rad(args);

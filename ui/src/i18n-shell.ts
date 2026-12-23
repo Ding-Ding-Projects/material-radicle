@@ -13,6 +13,11 @@ export const SHELL: Record<string, [string, string]> = {
   'window.maximise': ['Maximise', '最大化'],
   'menu.copySelection': ['Copy selection', '複製揀咗嘅文字'],
   'menu.copyLink': ['Copy link', '複製連結'],
+  'copy.failed': ['Could not copy. Select and copy by hand:', '複製唔到，請自己揀嚟複製：'],
+  'export.title': ['Export {name}', '匯出 {name}'],
+  'export.body': ['Choose a format. The file is made on this device.', '揀格式。檔案喺呢部機整。'],
+  'common.loading': ['Loading', '載入緊'],
+  'common.whatIsThis': ['What is this?', '呢個係乜？'],
   'action.dismiss': ['Dismiss', '收起'],
   'action.continue': ['Continue', '繼續'],
 

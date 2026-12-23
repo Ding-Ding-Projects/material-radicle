@@ -2,7 +2,8 @@
 // Radicle identity on the machine. The desktop app and the Docker host run the `rad` command line
 // tool for these. In a plain browser with no host, the controls say why they are unavailable.
 import { jobs } from './jobs';
-import { apiBase, isDemo } from './api';
+import { apiBase, isDemo, setRemoteBase } from './api';
+import { csrfToken, hostStatus } from './auth';
 
 export type BridgeOp =
   | { op: 'status' }
@@ -10,10 +11,15 @@ export type BridgeOp =
   | { op: 'inbox' }
   | { op: 'issue-open'; rid: string; title: string; description: string; labels?: string[] }
   | { op: 'issue-comment'; rid: string; id: string; body: string; replyTo?: string }
-  | { op: 'issue-state'; rid: string; id: string; state: 'open' | 'closed' }
+  | { op: 'issue-state'; rid: string; id: string; state: 'open' | 'closed'; reason?: 'solved' }
   | { op: 'issue-react'; rid: string; id: string; comment: string; emoji: string }
-  | { op: 'patch-comment'; rid: string; id: string; body: string }
-  | { op: 'patch-review'; rid: string; id: string; verdict: 'accept' | 'reject'; summary: string }
+  // --- Repository pages: patches ---
+  | { op: 'patch-comment'; rid: string; id: string; body: string; revision?: string; replyTo?: string; edit?: string }
+  | { op: 'patch-comment-react'; rid: string; id: string; revision: string; comment: string; emoji: string; undo?: boolean }
+  | { op: 'patch-comment-redact'; rid: string; id: string; revision: string; comment: string }
+  | { op: 'patch-review'; rid: string; id: string; revision?: string; verdict: 'accept' | 'reject'; summary: string }
+  | { op: 'patch-merge'; rid: string; id: string; revision: string; oid: string; branch: string }
+  // --- end of repository pages ---
   | { op: 'seed'; rid: string }
   | { op: 'unseed'; rid: string }
   | { op: 'follow'; nid: string; alias?: string }
@@ -29,39 +35,102 @@ export type BridgeOp =
 
 export interface BridgeResult { ok: boolean; output: string; error?: string }
 
-interface DesktopBridge { run(op: BridgeOp): Promise<BridgeResult>; available(): Promise<boolean> }
+/** What the current host can do. Each tool is reported on its own: Git works without rad. */
+export interface Capabilities {
+  git: boolean;
+  rad: boolean;
+  docker: boolean;
+  version?: string;
+  /** Desktop only: the address of the remote host in use, if one is selected. */
+  hostUrl?: string;
+  /** Why nothing can run, when the reason is more specific than "no tool". */
+  state?: 'ready' | 'signed-out' | 'no-host';
+}
+
+interface DesktopBridge { run(op: BridgeOp): Promise<BridgeResult>; capabilities(): Promise<Capabilities> }
 
 function desktop(): DesktopBridge | undefined {
   return (globalThis as any).materialRadicle?.bridge as DesktopBridge | undefined;
 }
 
-let availability: Promise<boolean> | null = null;
-let usable = false;
+const NONE: Capabilities = { git: false, rad: false, docker: false, state: 'no-host' };
+let current: Capabilities = NONE;
+let pending: Promise<Capabilities> | null = null;
+let generation = 0;
 const watchers = new Set<() => void>();
 
-/** Whether host actions can run right now. Views read this each time they draw. */
-export function canAct(): boolean { return usable; }
-/** Runs when the answer of canAct() changes, so the page can redraw. */
+/** Whether rad actions can run right now. Views read this each time they draw. */
+export function canAct(): boolean { return current.rad; }
+/** Whether Git actions can run right now. Git does not need rad. */
+export function canGit(): boolean { return current.git; }
+export function capabilities(): Capabilities { return current; }
+/** Runs when what the host can do changes, so the page can redraw. */
 export function onAvailability(fn: () => void): void { watchers.add(fn); }
 
-export function bridgeAvailable(): Promise<boolean> {
-  availability ??= (async () => {
-    if (isDemo()) return true; // demo answers come from demo-bridge.ts and change nothing
-    const d = desktop();
-    if (d) return d.available();
-    try {
-      const r = await fetch(`${apiBase()}/bridge/status`, { method: 'GET' });
-      return r.ok;
-    } catch {
-      return false;
-    }
-  })().then((v) => { if (v !== usable) { usable = v; for (const w of watchers) w(); } return v; });
-  return availability;
+const WHY_RAD_DEFAULT = 'This needs a Radicle identity on the machine. Use the desktop app or the Docker host, or install the rad command line tool on the server, to make this usable.';
+const WHY_GIT_DEFAULT = 'This needs Git on the machine that runs the actions. Use the desktop app with Git installed, or the Docker host.';
+const WHY_SIGNED_OUT = 'Sign in to this host to use this. Open the Account page.';
+
+/** Why rad actions are unavailable. A live binding: importers always see the current reason. */
+export let WHY_NO_BRIDGE = WHY_RAD_DEFAULT;
+/** Why Git actions are unavailable. */
+export let WHY_NO_GIT = WHY_GIT_DEFAULT;
+
+function apply(next: Capabilities): void {
+  const changed = next.git !== current.git || next.rad !== current.rad || next.docker !== current.docker || next.state !== current.state;
+  current = next;
+  WHY_NO_BRIDGE = next.state === 'signed-out' ? WHY_SIGNED_OUT : WHY_RAD_DEFAULT;
+  WHY_NO_GIT = next.state === 'signed-out' ? WHY_SIGNED_OUT : WHY_GIT_DEFAULT;
+  if (changed) for (const w of watchers) w();
 }
 
-export function resetBridgeCache(): void { availability = null; void bridgeAvailable(); }
+async function detect(): Promise<Capabilities> {
+  if (isDemo()) return { git: true, rad: true, docker: false, state: 'ready' }; // demo answers come from demo-bridge.ts and change nothing
+  const d = desktop();
+  if (d) {
+    const c = { ...NONE, state: 'ready' as const, ...(await d.capabilities()) };
+    setRemoteBase(c.hostUrl ?? null);
+    return c;
+  }
+  try {
+    // Signed out means nothing can run. A host without sign-in answers null and is probed directly.
+    const host = await hostStatus().catch(() => null);
+    if (host && !host.signedIn) return { ...NONE, state: 'signed-out' };
+    const r = await fetch(`${apiBase()}/bridge/status`, { headers: { 'content-type': 'application/json' } });
+    if (r.status === 401) return { ...NONE, state: 'signed-out' };
+    if (!r.ok) return NONE;
+    const b = (await r.json()) as { git?: boolean; rad?: boolean; ok?: boolean; version?: string };
+    return { git: Boolean(b.git), rad: Boolean(b.rad ?? b.ok), docker: false, version: b.version, state: 'ready' };
+  } catch {
+    return NONE;
+  }
+}
 
-export const WHY_NO_BRIDGE = 'This needs a Radicle identity on the machine. Use the desktop app or the Docker host, or install the rad command line tool on the server, to make this usable.';
+export function bridgeCapabilities(): Promise<Capabilities> {
+  if (!pending) {
+    const mine = ++generation;
+    pending = detect().catch(() => NONE).then((c) => { if (mine === generation) apply(c); return c; });
+  }
+  return pending;
+}
+
+/** Whether rad actions can run, once the host has answered. */
+export function bridgeAvailable(): Promise<boolean> {
+  return bridgeCapabilities().then((c) => c.rad);
+}
+
+export function resetBridgeCache(): void { pending = null; void bridgeCapabilities(); }
+
+/** Runs one action on the web host, with the session cookie and the CSRF token. */
+async function runOnHost(op: BridgeOp): Promise<BridgeResult> {
+  if (!csrfToken()) await hostStatus().catch(() => null);
+  const post = () => fetch(`${apiBase()}/bridge/run`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken() }, body: JSON.stringify(op) });
+  let res = await post();
+  // Refused before anything ran: the token may be from before a new sign-in in another tab.
+  if (res.status === 403) { await hostStatus().catch(() => null); res = await post(); }
+  if (res.status === 401) resetBridgeCache();
+  return (await res.json()) as BridgeResult;
+}
 
 export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
   const job = jobs.start('Action', op.op, ['Asked the host']);
@@ -70,10 +139,7 @@ export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
     const d = desktop();
     if (isDemo()) r = (await import('./demo-bridge')).answerDemo(op);
     else if (d) r = await d.run(op);
-    else {
-      const res = await fetch(`${apiBase()}/bridge/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(op) });
-      r = (await res.json()) as BridgeResult;
-    }
+    else r = await runOnHost(op);
     if (r.ok) jobs.finish(job);
     else jobs.fail(job, r.error ?? r.output);
     return r;

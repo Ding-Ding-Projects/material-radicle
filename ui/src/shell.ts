@@ -25,6 +25,9 @@ import { helpView, changelogView, historyView } from './views/help';
 import { notificationsView } from './views/notifications';
 import { gitView } from './views/git';
 import { userView } from './views/user';
+// Host pages: account and connections.
+import { accountView } from './views/signin';
+import { connectView } from './views/connect';
 
 export { PAGES, type Page } from './pages';
 export { initTabs, closeTab, openEveryTab } from './tabs';
@@ -45,6 +48,9 @@ function content(l: Location): TemplateResult {
     case 'user': return userView(l.params);
     case 'nodes': return nodesView(draw);
     case 'identity': return identityView();
+    // Host pages: account and connections.
+    case 'signin': return accountView(draw);
+    case 'connect': return connectView(draw);
     case 'confusion': return confusionView();
     case 'history': return historyView(draw);
     case 'changelog': return changelogView();
@@ -64,7 +70,7 @@ function navLabel(p: Page) {
 
 function navLink(p: Page) {
   const unread = p.id === 'notifications' ? notifications.unread() : 0;
-  return html`<a href="#/${p.id}" class=${isActive(p) ? 'active' : ''} aria-current=${isActive(p) ? 'page' : nothing}>${p.emojiOnly ? nothing : icon(p.icon)}${navLabel(p)}${unread ? html`<span class="nav-count" aria-label=${tf('notices.unreadCount', { count: unread })}>${unread > 99 ? '99+' : unread}</span>` : nothing}</a>`;
+  return html`<a href="#/${p.id}" class=${isActive(p) ? 'active' : ''} aria-current=${isActive(p) ? 'page' : nothing}>${p.emojiOnly ? nothing : icon(p.icon)}${navLabel(p)}${unread ? html` <span class="nav-count" aria-label=${tf('notices.unreadCount', { count: unread })}>${unread > 99 ? '99+' : unread}</span>` : nothing}</a>`;
 }
 
 function rail(): TemplateResult {
@@ -87,7 +93,7 @@ function titleBar(): TemplateResult {
     ${isDemo() ? html`<span class="demo-pill" title=${t('demo.banner')}>${t('shell.demo')}</span>` : nothing}
     ${s.adhd.timeAwareness ? html`<span class="clock">${formatTime(Date.now(), { date: false })}</span>` : nothing}
     <button class="palette-btn" style="-webkit-app-region: no-drag" @click=${openPalette} title="${t('palette.placeholder')} (Ctrl+Shift+F)" aria-label=${t('palette.placeholder')}>${icon('search')}<span>${t('palette.placeholder')}</span><kbd>Ctrl+Shift+F</kbd></button>
-    <span class="busy" aria-live="polite">${busyText()}</span>
+    <span class="busy" aria-live="polite"></span>
     <a class="bell" style="-webkit-app-region: no-drag" href="#/notifications" aria-label="${t('nav.notifications')}, ${tf('notices.unreadCount', { count: unread })}" title=${t('nav.notifications')}>${plain() ? html`${t('nav.notifications')} (${unread})` : html`${icon('notifications')}${unread ? html`<span class="nav-count" aria-hidden="true">${unread > 99 ? '99+' : unread}</span>` : nothing}`}</a>
     ${desktop ? html`<span class="window-controls" style="-webkit-app-region: no-drag">
       <button aria-label=${t('window.minimise')} @click=${() => desktop.minimize()}>${icon('remove')}</button>
@@ -113,6 +119,7 @@ export function draw(): void {
       ${narrow ? bottomBar() : nothing}
     </div>
   </div>`, root);
+  drawBusyOnly();
   queueMicrotask(() => drafts.sync(root));
 }
 
@@ -173,6 +180,7 @@ export function startShell(el: HTMLElement): void {
   draw();
 }
 
+/** The only place that draws into .busy; the shell template leaves it empty so two renders never share it. */
 function drawBusyOnly(): void {
   const el = root.querySelector('.busy');
   if (el) render(busyText(), el as HTMLElement);
