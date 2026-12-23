@@ -8,7 +8,8 @@ import { existsSync } from 'node:fs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const uiDir = join(here, '..', 'app-ui');
-const bridgePath = app.isPackaged ? join(process.resourcesPath, 'bridge.mjs') : join(here, '..', '..', 'server', 'src', 'bridge.mjs');
+const serverDir = app.isPackaged ? join(process.resourcesPath, 'server') : join(here, '..', '..', 'server', 'src');
+const bridgePath = join(serverDir, 'bridge.mjs');
 
 // Squirrel.Windows runs the app with these flags during install, update and uninstall.
 const squirrel = process.argv.find((a) => a.startsWith('--squirrel-'));
@@ -57,7 +58,9 @@ app.whenReady().then(async () => {
   });
   const { buildArgs } = await import(pathToFileURL(bridgePath).toString());
   ipcMain.handle('bridge:available', async () => (await rad(['--version'], 10_000)).ok);
+  const { runGit } = await import(pathToFileURL(join(serverDir, 'git.mjs')).toString());
   ipcMain.handle('bridge:run', async (_e, op) => {
+    if (typeof op?.op === 'string' && (op.op.startsWith('git-') || op.op.startsWith('lfs-'))) return runGit(op);
     const args = buildArgs(op);
     if (!args) return { ok: false, output: '', error: 'That action is not allowed.' };
     return rad(args);

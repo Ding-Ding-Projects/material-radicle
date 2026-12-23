@@ -246,3 +246,14 @@ pre.code .ln, .dl .ln { display: inline-block; width: 3.5em; color: var(--md-sys
   .rail a { width: 72px; flex: none; }
   .palette-btn span, .palette-btn kbd { display: none; }
 }
+.file-list, .branch-list, .graph { list-style: none; margin: 0; padding: 0; }
+.file-list label { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: var(--r-s); cursor: pointer; }
+.file-list label:hover { background: var(--md-sys-color-surface-container); }
+.file-list .xy { width: 2.4em; font-family: var(--mono); font-weight: 700; color: var(--md-sys-color-tertiary); }
+.branch-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--r-m); }
+.branch-list li.current { background: var(--md-sys-color-secondary-container); }
+.graph li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 0; }
+.graph .subject { flex: 1 1 240px; }
+.blame .who { color: var(--md-sys-color-on-surface-variant); }
+.data-table { width: 100%; border-collapse: collapse; } .data-table th, .data-table td { padding: 10px 8px; text-align: start; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+.table-wrap { overflow-x: auto; }

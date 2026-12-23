@@ -11,6 +11,7 @@ const S: Record<string, Entry> = {
   'nav.repos': { en: 'Repositories', yue: '倉庫' },
   'nav.inbox': { en: 'Inbox', yue: '收件匣' },
   'nav.nodes': { en: 'Nodes', yue: '節點' },
+  'nav.git': { en: 'Git', yue: 'Git 操作' },
   'nav.identity': { en: 'Identity', yue: '身份' },
   'nav.settings': { en: 'Settings', yue: '設定' },
   'nav.help': { en: 'Help', yue: '幫助' },

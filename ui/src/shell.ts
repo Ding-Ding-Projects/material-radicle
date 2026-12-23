@@ -16,12 +16,14 @@ import { settingsView } from './views/settings';
 import { confusionView } from './views/confusion';
 import { helpView, changelogView, historyView } from './views/help';
 import { openPalette } from './palette';
+import { gitView } from './views/git';
 
 export interface Page { id: string; key: string; icon: string; emojiOnly?: string }
 export const PAGES: Page[] = [
   { id: 'home', key: 'nav.home', icon: 'home' },
   { id: 'repos', key: 'nav.repos', icon: 'folder_open' },
   { id: 'inbox', key: 'nav.inbox', icon: 'inbox' },
+  { id: 'git', key: 'nav.git', icon: 'account_tree' },
   { id: 'nodes', key: 'nav.nodes', icon: 'hub' },
   { id: 'identity', key: 'nav.identity', icon: 'fingerprint' },
   { id: 'confusion', key: 'confusion.title', icon: 'help', emojiOnly: '🐤' },
@@ -37,11 +39,13 @@ let current: Location = parse();
 
 function tabKey(l: Location): string {
   if (l.name === 'repo') return `repo/${l.params[0]}`;
+  if (l.name === 'git' && l.params[0]) return `git/${l.params[0]}`;
   return l.name;
 }
 
 function tabTitle(key: string): string {
   if (key.startsWith('repo/')) return key.slice(5).replace(/^rad:/, '').slice(0, 10) + '…';
+  if (key.startsWith('git/')) return `Git: ${key.slice(4)}`;
   const p = PAGES.find((x) => x.id === key);
   return p ? (p.emojiOnly ?? t(p.key)) : key;
 }
@@ -80,6 +84,7 @@ function content(l: Location): TemplateResult {
     case 'repos': return reposView(draw);
     case 'repo': return repoView(l.params, draw);
     case 'inbox': return inboxView();
+    case 'git': return gitView(l.params, draw);
     case 'nodes': return nodesView(draw);
     case 'identity': return identityView();
     case 'confusion': return confusionView();
@@ -118,7 +123,7 @@ function tabStrip(): TemplateResult {
   const tabs = s.adhd.oneThing ? s.openTabs.filter((k) => k === active) : s.openTabs;
   return html`<div class="tab-strip" role="tablist" aria-label="Open pages">
     ${tabs.map((k) => html`<div class="tab ${k === active ? 'active' : ''}" role="presentation">
-      <a role="tab" aria-selected=${String(k === active)} href=${'#/' + (k.startsWith('repo/') ? `repo/${encodeURIComponent(k.slice(5))}/source` : k)}>${tabTitle(k)}</a>
+      <a role="tab" aria-selected=${String(k === active)} href=${'#/' + (k.startsWith('repo/') ? `repo/${encodeURIComponent(k.slice(5))}/source` : k.startsWith('git/') ? `git/${encodeURIComponent(k.slice(4))}/changes` : k)}>${tabTitle(k)}</a>
       <button class="tab-close" aria-label="Close ${tabTitle(k)}" @click=${() => closeTab(k)}>${icon('close')}</button></div>`)}
     <button class="tab-new" title=${t('action.openEveryTab')} aria-label=${t('action.openEveryTab')} @click=${openEveryTab}>${icon('add')}</button>
   </div>`;

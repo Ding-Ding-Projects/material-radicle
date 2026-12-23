@@ -5,6 +5,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, normalize, extname } from 'node:path';
 import { spawn } from 'node:child_process';
 import { buildArgs } from './bridge.mjs';
+import { runGit } from './git.mjs';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const HOST = process.env.HOST ?? '0.0.0.0';
@@ -85,7 +86,8 @@ export function createServer() {
     if (url.pathname === '/bridge/run' && req.method === 'POST') {
       if (!BRIDGE) return send(res, 404, { ok: false, output: '', error: 'Actions are turned off on this host.' });
       try {
-        const op = JSON.parse(await readBody(req));
+        const op = JSON.parse(await readBody(req, 128 * 1024));
+        if (typeof op?.op === 'string' && (op.op.startsWith('git-') || op.op.startsWith('lfs-'))) return send(res, 200, await runGit(op));
         const args = buildArgs(op);
         if (!args) return send(res, 400, { ok: false, output: '', error: 'That action is not allowed.' });
         return send(res, 200, await run(args));

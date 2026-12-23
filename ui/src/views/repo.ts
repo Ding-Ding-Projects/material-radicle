@@ -11,7 +11,7 @@ import { newSearch, searchBox, matcher } from './search';
 import { exportData } from '../exports';
 
 const SECTIONS: [string, string, string][] = [
-  ['source', 'repo.source', 'code'], ['commits', 'repo.commits', 'commit'], ['issues', 'repo.issues', 'adjust'], ['patches', 'repo.patches', 'merge'], ['peers', 'repo.remotes', 'group'],
+  ['source', 'repo.source', 'code'], ['commits', 'repo.commits', 'commit'], ['issues', 'repo.issues', 'adjust'], ['patches', 'repo.patches', 'merge'], ['peers', 'repo.remotes', 'group'], ['git', 'nav.git', 'account_tree'],
 ];
 
 let canAct = false;
@@ -49,6 +49,7 @@ function section_(repo: RepoSummary, section: string, rest: string[], update: ()
     case 'patches': return patches(repo, rest[0] ?? 'open', update);
     case 'patch': return patchDetail(repo, rest[0], update);
     case 'peers': return peers(repo);
+    case 'git': return gitLink(repo);
     default: return source(repo, '');
   }
 }
@@ -202,4 +203,13 @@ function patchDetail(repo: RepoSummary, id: string, update: () => void) {
 function peers(repo: RepoSummary) {
   return load(`remotes:${repo.rid}`, () => api.remotes(repo.rid), (list) => list.length ? card(html`<ul class="peer-list">${list.map((r) => html`<li>${person({ id: r.id, alias: r.alias })}${r.delegate ? html`<span class="badge">delegate</span>` : nothing}
     <span class="heads">${Object.entries(r.heads).map(([b, sha]) => html`<code title=${sha}>${b} ${sha.slice(0, 7)}</code> `)}</span></li>`)}</ul>`) : empty('No peers have pushed to this repository yet.', 'group_off'));
+}
+
+function gitLink(repo: RepoSummary) {
+  if (!canAct) return card(html`<p>Git operations run on the host.</p>${disabledWhy(WHY_NO_BRIDGE)}`);
+  return load(`git:link:${repo.rid}`, async () => JSON.parse((await runBridge({ op: 'git-workspaces' } as any)).output || '[]') as { name: string; rid: string }[], (list) => {
+    const w = list.find((x) => x.rid === repo.rid);
+    return card(w ? html`<p>This repository is checked out as <strong>${w.name}</strong>.</p>${btn('Open in Git', () => (location.hash = `#/git/${encodeURIComponent(w.name)}/changes`), { icon: 'account_tree', important: true })}`
+      : html`<p>No working copy yet.</p>${btn('Check out', () => act({ op: 'git-checkout-rid', rid: repo.rid } as any, 'Checked out'), { icon: 'download', important: true })}`);
+  });
 }

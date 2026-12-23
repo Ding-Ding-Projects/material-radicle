@@ -14,7 +14,7 @@ Run `node scripts/features.mjs` for the counts.
 | `rad-block` | Identity | missing | missing | Block a person or repository (rad block) |
 | `rad-init` | Repositories | missing | done | Share a local Git repository on the network (rad init) |
 | `rad-clone` | Repositories | partial | done | Clone an repository by id, copy the clone command (rad clone) |
-| `rad-checkout` | Repositories | missing | missing | Check out a working copy of a seeded repository (rad checkout) |
+| `rad-checkout` | Repositories | partial | missing | Check out a working copy of a seeded repository (rad checkout) |
 | `rad-fork` | Repositories | missing | missing | Fork an repository into your namespace (rad fork) |
 | `rad-ls` | Repositories | done | done | List local repositories (rad ls) |
 | `rad-inspect` | Repositories | partial | missing | Inspect an repository: id, identity, refs, payload (rad inspect) |
@@ -47,7 +47,7 @@ Run `node scripts/features.mjs` for the counts.
 | `patch-list` | Patches | done | done | List patches by state with search |
 | `patch-show` | Patches | done | done | Show revisions, reviews, merges and discussion |
 | `patch-diff` | Patches | partial | done | Diff of the latest revision and between revisions |
-| `patch-open` | Patches | missing | done | Open a patch from a branch (git push rad HEAD:refs/patches) |
+| `patch-open` | Patches | partial | done | Open a patch from a branch (git push rad HEAD:refs/patches) |
 | `patch-update` | Patches | missing | missing | Push a new revision |
 | `patch-comment` | Patches | partial | done | Comment on a patch |
 | `patch-review` | Patches | partial | done | Accept or reject with a summary |
@@ -72,19 +72,19 @@ Run `node scripts/features.mjs` for the counts.
 | `user-page` | Browse | missing | missing | A person's page: their repositories and activity |
 | `node-lookup` | Browse | done | done | Look up any node by id |
 | `activity` | Browse | missing | missing | repository activity feed |
-| `git-status-stage` | Git | missing | done | Working tree status, stage and unstage files |
-| `git-commit` | Git | missing | done | Commit with message, amend, signed by the Radicle key |
-| `git-branches` | Git | missing | done | Create, switch, merge, rebase and delete branches |
-| `git-push-pull` | Git | missing | done | Fetch, pull and push to rad |
-| `git-graph` | Git | missing | done | History graph across branches |
-| `git-stash` | Git | missing | done | Stash |
-| `git-tags` | Git | missing | done | Tags |
-| `git-cherry-revert` | Git | missing | done | Cherry-pick and revert |
-| `git-blame` | Git | missing | done | Blame |
-| `git-compare` | Git | missing | done | Compare any two pre-dews |
-| `git-worktrees` | Git | missing | done | Worktrees |
-| `git-submodules` | Git | missing | done | Submodules |
-| `cheap-lfs` | Git | missing | done | Cheap LFS: pin large files as release assets, pointers in Git, verified restore |
+| `git-status-stage` | Git | partial | done | Working tree status, stage and unstage files |
+| `git-commit` | Git | partial | done | Commit with message, amend, signed by the Radicle key |
+| `git-branches` | Git | partial | done | Create, switch, merge, rebase and delete branches |
+| `git-push-pull` | Git | partial | done | Fetch, pull and push to rad |
+| `git-graph` | Git | partial | done | History graph across branches |
+| `git-stash` | Git | partial | done | Stash |
+| `git-tags` | Git | partial | done | Tags |
+| `git-cherry-revert` | Git | partial | done | Cherry-pick and revert |
+| `git-blame` | Git | partial | done | Blame |
+| `git-compare` | Git | partial | done | Compare any two commits |
+| `git-worktrees` | Git | partial | done | Worktrees |
+| `git-submodules` | Git | partial | done | Submodules |
+| `cheap-lfs` | Git | partial | done | Cheap LFS: pin large files as release assets, pointers in Git, verified restore |
 | `docker-host` | Hosts | missing | done | Docker host with a real radicle-node, radicle-httpd and the app |
 | `appliance` | Hosts | missing | done | Bootable appliance image |
 | `desktop` | Hosts | partial | done | Desktop app with Squirrel installer and portable exe |

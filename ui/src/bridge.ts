@@ -21,7 +21,8 @@ export type BridgeOp =
   | { op: 'clone'; rid: string; dir?: string }
   | { op: 'node-start' }
   | { op: 'node-stop' }
-  | { op: 'node-connect'; address: string };
+  | { op: 'node-connect'; address: string }
+  | { op: `git-${string}` | `lfs-${string}`; dir?: string; [k: string]: unknown };
 
 export interface BridgeResult { ok: boolean; output: string; error?: string }
 

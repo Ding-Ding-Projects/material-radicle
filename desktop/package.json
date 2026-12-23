@@ -35,8 +35,13 @@
     ],
     "extraResources": [
       {
-        "from": "../server/src/bridge.mjs",
-        "to": "bridge.mjs"
+        "from": "../server/src",
+        "to": "server",
+        "filter": [
+          "bridge.mjs",
+          "git.mjs",
+          "cheap-lfs.mjs"
+        ]
       }
     ],
     "win": {
