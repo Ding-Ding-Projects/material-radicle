@@ -1,6 +1,8 @@
 // Every word the app itself shows: [English, Traditional Chinese as used in Hong Kong].
 export const STRINGS = {
   version: ['Version', '版本'],
+  findAddress: ['Find address', '搵地址'],
+  waitingAddress: ['Address not found yet', '未搵到地址'],
   updated: ['updated', '更新於'],
   updatedUnknown: ['update time unavailable in this build', '呢個版本冇更新時間'],
   whatThisDoes: ['What this does', '呢個做乜'],

@@ -14,25 +14,24 @@ export function parseSums(text) {
   return Object.fromEntries(text.split('\n').map((l) => l.trim().match(/^([0-9a-f]{64})\s+\*?(.+)$/i)).filter(Boolean).map((m) => [m[2], m[1].toLowerCase()]));
 }
 
-export function pickRelease(releases) {
-  return releases.find((r) => !r.draft && /^appliance-\d+-[0-9a-f]{12}$/.test(r.tag_name ?? '') && r.assets?.some((a) => a.name === 'APPLIANCE-SHA256SUMS.txt'));
+export function pickRelease(releases, tag = /^appliance-\d+-[0-9a-f]{12}$/) {
+  return releases.find((r) => !r.draft && tag.test(r.tag_name ?? '') && r.assets?.some((a) => a.name === 'APPLIANCE-SHA256SUMS.txt'));
 }
 
-export async function latestAppliance({ fetchImpl = fetch, signal } = {}) {
+export async function latestAppliance({ fetchImpl = fetch, signal, tag } = {}) {
   const response = await fetchImpl(RELEASES_API, { signal, headers: { accept: 'application/vnd.github+json', 'user-agent': 'material-radicle-deploy' } });
   if (!response.ok) throw new StepError(L(`The release list answered HTTP ${response.status}.`, `發佈清單回應 HTTP ${response.status}。`));
-  const release = pickRelease(await response.json());
+  const release = pickRelease(await response.json(), tag);
   if (!release) throw new StepError(L('No appliance release was found.', '搵唔到任何裝置映像發佈。'));
   return { tag: release.tag_name, commit: release.tag_name.split('-').pop(), assets: release.assets.map((a) => ({ name: a.name, url: a.browser_download_url, size: a.size })) };
 }
 
 // Downloads one image, joining .part-NN pieces, and verifies every file against the published sums.
-export async function fetchAppliance(ctx, kind, release) {
-  const name = FILES[kind];
+export async function fetchAppliance(ctx, kind, release, name = FILES[kind]) {
   const found = release ?? (await latestAppliance({ signal: ctx.signal }));
   const sumsAsset = found.assets.find((a) => a.name === 'APPLIANCE-SHA256SUMS.txt');
   const folder = join(ctx.settings.downloads, found.tag);
-  const sums = parseSums(await (await fetch(sumsAsset.url, { signal: ctx.signal })).text());
+  const sums = parseSums(await (await (ctx.fetch ?? fetch)(sumsAsset.url, { signal: ctx.signal })).text());
   const parts = found.assets.filter((a) => a.name === name || a.name.startsWith(`${name}.part-`)).sort((a, b) => a.name.localeCompare(b.name));
   if (!parts.length || parts.some((a) => !sums[a.name])) throw new StepError(L(`Release ${found.tag} has no checked ${name}.`, `發佈 ${found.tag} 冇已校驗嘅 ${name}。`));
   const files = [];

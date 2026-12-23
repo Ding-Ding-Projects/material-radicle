@@ -23,7 +23,7 @@ const panels = import.meta.glob('./targets/*.mjs', { eager: true, import: 'defau
 
 const state = {
   settings: { language: 'en', theme: 'system', motion: 'system', moments: 'window', sound: true, dimSum: true, look: 'modern', downloads: '' },
-  info: {}, targets: null, wizard: null, jobs: new Map(), instances: [], health: {}, moment: null, ask: null, removal: null, logs: null, toast: '', announce: '', verify: null,
+  info: {}, targets: null, wizard: null, jobs: new Map(), find: null, stop: null, instances: [], health: {}, moment: null, ask: null, removal: null, logs: null, toast: '', announce: '', verify: null,
 };
 
 // Bilingual shows English then Hong Kong Chinese; identical words are shown once.
@@ -172,6 +172,22 @@ async function retry(values) {
   go(`wizard/${w.id}`);
 }
 
+function stopRun(jobId, job) {
+  job.cancelling = true;
+  state.stop = null;
+  api.cancel(jobId);
+  draw();
+}
+
+// Some runs erase something first: the target says what stopping now would leave.
+function cancelRun(w, job) {
+  const warning = panels[`./targets/${w.id}.mjs`]?.stopWarning?.(job);
+  if (!warning) return stopRun(w.jobId, job);
+  state.stop = { ...warning, jobId: w.jobId };
+  draw();
+  document.querySelector('#stop-no')?.focus();
+}
+
 /* ---------- job events ---------- */
 function jobOf(id) {
   if (!state.jobs.has(id)) state.jobs.set(id, { steps: new Map(), lines: [], end: null, cancelling: false });
@@ -203,6 +219,7 @@ api.onEvent((event) => {
   }
   job.end = event;
   state.ask = null;
+  if (state.stop?.jobId === event.jobId) state.stop = null;
   if (event.job === 'deploy') {
     if (state.wizard?.jobId === event.jobId) state.wizard.stage = 'result';
     ended(event);
@@ -280,7 +297,8 @@ function stepList(planned, job) {
     const live = job?.steps.get(id);
     const status = live?.state ?? 'pending';
     return html`<li class=${status}>${icon(icons[status])}<div><strong>${tx(plan?.title ?? live?.detail ?? id)}</strong>
-      <span class="muted">${job ? tr(status) : ''}</span><br><span class="muted">${tx(live?.detail ?? plan?.detail ?? '')}</span></div></li>`;
+      <span class="muted">${job ? tr(status) : ''}</span><br><span class="muted">${tx(live?.detail ?? plan?.detail ?? '')}</span>
+      ${status === 'running' && live?.progress !== undefined ? html`<md-linear-progress .value=${live.progress} aria-label=${tx(plan?.title ?? id)}></md-linear-progress>` : nothing}</div></li>`;
   })}</ol>`;
 }
 
@@ -329,11 +347,12 @@ function wizard() {
       ${w.plan.warnings.length ? html`<section class="card warning"><h2>${tr('warnings')}</h2><ul>${w.plan.warnings.map((x) => html`<li>${tx(x)}</li>`)}</ul></section>` : nothing}
       <section class="card"><h2>${tr('willCreate')}</h2><dl>${w.plan.creates.map((c) => html`<dt>${tx(c.kind)}</dt><dd>${tx(c.name)}${c.cost ? html` (${tx(c.cost)})` : nothing}</dd>`)}</dl></section>
       <section class="card"><h2>${tr('steps')}</h2>${stepList(w.plan.steps)}</section>
-      <div class="row"><md-outlined-button @click=${() => { w.stage = 'options'; draw(); }}>${tr('back')}</md-outlined-button><md-filled-button @click=${deploy}>${tr('deploy')}</md-filled-button></div>` : nothing}
+      <div class="row"><md-outlined-button @click=${() => { w.stage = 'options'; draw(); }}>${tr('back')}</md-outlined-button><md-filled-button class=${w.plan.danger ? 'danger' : ''} @click=${deploy}>${w.plan.deployLabel ? tx(w.plan.deployLabel) : tr('deploy')}</md-filled-button></div>` : nothing}
     ${w.stage === 'progress' || w.stage === 'result' ? html`
       ${w.stage === 'result' && job.end ? html`<section class="card ${job.end.type === 'failure' ? 'error' : ''}">
         <h2>${tr(job.end.type === 'result' ? 'succeeded' : job.end.type === 'failure' ? 'failedTitle' : 'cancelledTitle')}</h2>
         ${job.end.type === 'result' ? resultFacts(job.end.result) : nothing}
+        ${job.end.type === 'result' && Panel?.after ? html`<div class="after" data-record=${job.end.result.record.id}></div>` : nothing}
         ${job.end.type === 'failure' ? html`${failureFacts(job.end.failure)}${leftFacts(job.end.left)}` : nothing}
         ${job.end.type === 'cancelled' ? leftFacts(job.end.left) : nothing}
         <div class="row">
@@ -342,7 +361,7 @@ function wizard() {
           <md-text-button @click=${() => go('home')}>${tr('deployAnother')}</md-text-button>
         </div></section>` : nothing}
       <section class="card">${stepList(w.plan.steps, job)}
-        ${w.stage === 'progress' ? html`<div class="row"><md-outlined-button ?disabled=${job.cancelling} @click=${() => { job.cancelling = true; api.cancel(w.jobId); draw(); }}>${tr(job.cancelling ? 'cancelling' : 'cancel')}</md-outlined-button></div>` : nothing}
+        ${w.stage === 'progress' ? html`<div class="row"><md-outlined-button ?disabled=${job.cancelling} @click=${() => cancelRun(w, job)}>${tr(job.cancelling ? 'cancelling' : 'cancel')}</md-outlined-button></div>` : nothing}
       </section>
       <section class="card"><h2>${tr('output')}</h2><pre class="log" tabindex="0" aria-label=${tr('output')}>${job.lines.join('\n')}</pre></section>` : nothing}`;
 }
@@ -361,7 +380,7 @@ function instances() {
       const button = (name, label = name) => (can(name) ? html`<md-outlined-button ?disabled=${busy(item.id)} aria-label="${tr(label)}: ${item.name}" @click=${() => act(item, name)}>${tr(label)}</md-outlined-button>` : nothing);
       return html`<section class="card" aria-labelledby="i-${item.id}">
         <div class="row"><h2 id="i-${item.id}">${item.name}</h2>
-          <span class="chip ${health ? (health.ok ? 'ok' : 'bad') : ''}">${icon(health ? (health.ok ? 'check_circle' : 'error') : 'hourglass_empty')}${health ? tr(health.ok ? 'healthy' : 'unhealthy') : tr('checking')}</span></div>
+          <span class="chip ${health && !health.pending ? (health.ok ? 'ok' : 'bad') : ''}">${icon(health && !health.pending ? (health.ok ? 'check_circle' : 'error') : 'hourglass_empty')}${health ? tr(health.pending ? 'waitingAddress' : health.ok ? 'healthy' : 'unhealthy') : tr('checking')}</span></div>
         <dl>
           <dt>${tr('target')}</dt><dd>${tx(state.targets?.find((t) => t.id === item.target)?.title ?? item.target)}</dd>
           <dt>${tr('version')}</dt><dd>${tx(item.version ?? '')}</dd>
@@ -375,6 +394,7 @@ function instances() {
           ${button('start')}${button('stop')}${button('restart')}
           ${item.url ? html`<md-filled-tonal-button aria-label="${tr('open')}: ${item.name}" @click=${() => open(item.url)}>${tr('open')}</md-filled-tonal-button>
             <md-outlined-button aria-label="${tr('copyLink')}: ${item.name}" @click=${() => copy(item.url)}>${tr('copyLink')}</md-outlined-button>` : nothing}
+          ${!item.url && panels[`./targets/${item.target}.mjs`]?.after ? html`<md-filled-tonal-button aria-label="${tr('findAddress')}: ${item.name}" @click=${() => { state.find = item; draw(); document.querySelector('#find-close')?.focus(); }}>${tr('findAddress')}</md-filled-tonal-button>` : nothing}
           ${button('logs')}${button('update')}${button('duplicate')}
           ${can('remove') ? html`<md-text-button ?disabled=${busy(item.id)} aria-label="${tr('remove')}: ${item.name}" @click=${() => safely(async () => { state.removal = { item, preview: await api.removal(item.id), deleteData: false }; draw(); document.querySelector('#remove-no')?.focus(); })}>${tr('remove')}</md-text-button>` : nothing}
           <md-text-button aria-label="${tr('refresh')}: ${item.name}" @click=${() => checkHealth(item.id)}>${tr('refresh')}</md-text-button>
@@ -470,6 +490,13 @@ function overlays() {
       <h2 id="ask-title">${tx(q.title)}</h2><p>${tx(q.body)}</p>
       ${q.facts?.length ? html`<pre tabindex="0">${q.facts.map(tx).join('\n')}</pre>` : nothing}
       <div class="row"><md-outlined-button id="ask-no" @click=${() => answer(false)}>${tr('cancel')}</md-outlined-button><md-filled-button @click=${() => answer(true)}>${tx(q.confirmLabel)}</md-filled-button></div></div></div>` : nothing}
+    ${state.find ? html`<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-label="${tr('findAddress')}: ${state.find.name}">
+      <div class="after" data-record=${state.find.id}></div>
+      <div class="row"><md-outlined-button id="find-close" @click=${() => { state.find = null; loadInstances(); }}>${tr('close')}</md-outlined-button></div></div></div>` : nothing}
+    ${state.stop ? html`<div class="scrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="stop-title">
+      <h2 id="stop-title">${tx(state.stop.title)}</h2><p>${tx(state.stop.body)}</p><ul>${state.stop.facts.map((x) => html`<li>${tx(x)}</li>`)}</ul>
+      <div class="row"><md-outlined-button id="stop-no" @click=${() => { state.stop = null; draw(); }}>${tx(state.stop.keepLabel)}</md-outlined-button>
+        <md-filled-button class="danger" @click=${() => stopRun(state.stop.jobId, jobOf(state.stop.jobId))}>${tx(state.stop.confirmLabel)}</md-filled-button></div></div></div>` : nothing}
     ${state.toast ? html`<div class="toast" role="status">${state.toast}</div>` : nothing}
     <div class="sr" aria-live="polite">${state.announce}</div>`;
 }
@@ -485,7 +512,7 @@ const PAGES = [['home', 'home'], ['instances', 'dns'], ['confusion', 'help'], ['
 function draw() {
   const [page] = route();
   const current = page === 'wizard' && state.wizard ? 'wizard' : PAGES.some(([p]) => p === page) ? page : 'home';
-  const modal = !!(state.moment || state.removal || state.ask || state.logs);
+  const modal = !!(state.moment || state.removal || state.ask || state.logs || state.find || state.stop);
   const log = document.querySelector('pre.log');
   const follow = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   render(html`
@@ -500,6 +527,21 @@ function draw() {
   const after = document.querySelector('pre.log');
   if (after && follow) after.scrollTop = after.scrollHeight;
   mountPanel();
+  mountAfter();
+}
+
+// What a target shows after its run, or from Instances while its address is still unknown.
+function mountAfter() {
+  for (const holder of document.querySelectorAll('div.after')) {
+    const id = holder.dataset.record;
+    if (holder.dataset.mounted === id) continue;
+    const job = [...state.jobs.values()].find((j) => j.end?.result?.record?.id === id);
+    const record = state.instances.find((i) => i.id === id) ?? job?.end.result.record;
+    const panel = record && panels[`./targets/${record.target}.mjs`];
+    if (!panel?.after) continue;
+    holder.dataset.mounted = id;
+    panel.after(holder, { record, t: tx, call: (name, args) => api.call(record.target, name, args), open, copy, changed: loadInstances });
+  }
 }
 
 function mountPanel() {
@@ -516,6 +558,7 @@ const focusHeading = () => requestAnimationFrame(() => document.querySelector('m
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (state.ask) return answer(false);
+  if (state.stop || state.find) { state.stop = null; state.find = null; return draw(); }
   if (state.moment) return closeMoment();
   if (state.removal || state.logs) { state.removal = null; state.logs = null; draw(); }
 });

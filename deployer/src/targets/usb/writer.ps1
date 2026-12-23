@@ -105,7 +105,7 @@ public static class MrdNative {
     return [MrdNative]::DeviceIoControl($handle, $code, [IntPtr]::Zero, 0, [IntPtr]::Zero, 0, [ref]$returned, [IntPtr]::Zero)
   }
 
-  $faults = $null
+  $script:faults = $null
   $script:swapped = $false
   function Get-Target {
     if (-not $isFile) {
@@ -130,8 +130,7 @@ public static class MrdNative {
 
   function Assert-Same {
     $disk = Get-Target
-    if (([string]$disk.serial -ne [string]$job.target.serial -and -not $isFile) -or
-        ($isFile -and [string]$disk.serial -ne [string]$job.target.serial) -or
+    if ([string]$disk.serial -ne [string]$job.target.serial -or
         [long]$disk.size -ne [long]$job.target.size -or [string]$disk.bus -ne [string]$job.target.bus) {
       Stop-With 'changed' 'This is not the disk you chose. Its serial number, size or connection changed.'
     }
@@ -146,7 +145,7 @@ public static class MrdNative {
   $source = New-Object System.IO.FileStream($imagePath, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::Read)
   if ($source.Length -ne $total -or $total -le 0) { Stop-With 'image' 'The image file does not have the expected size.' }
   $chunk = 4194304
-  if ($faults -and $faults.chunk) { $chunk = [int]$faults.chunk }
+  if ($script:faults -and $script:faults.chunk) { $chunk = [int]$script:faults.chunk }
   Enter-Stage 'image'
   if ((Get-StreamHash $source $total $chunk) -ne [string]$job.image.sha256) { Stop-With 'image' 'The image file does not match its checksum.' }
 
@@ -169,7 +168,7 @@ public static class MrdNative {
 
   # Identity once more, immediately before the first write.
   Assert-NotCancelled
-  if ($isFile -and $faults -and $faults.swapBeforeWrite) { $script:swapped = $true }
+  if ($isFile -and $script:faults -and $script:faults.swapBeforeWrite) { $script:swapped = $true }
   $disk = Assert-Same
 
   if ($isFile) {
@@ -182,7 +181,7 @@ public static class MrdNative {
   # The first block holds the partition table. It is cleared first and written last, so Windows
   # does not mount half a drive and a stopped write does not look finished.
   $head = 1048576
-  if ($faults -and $faults.head) { $head = [int]$faults.head }
+  if ($script:faults -and $script:faults.head) { $head = [int]$script:faults.head }
   [long]$padded = [Math]::Ceiling($total / 4096) * 4096
   $zero = New-Object byte[] $head
   Enter-Stage 'erasing'
@@ -198,12 +197,12 @@ public static class MrdNative {
     if ((Read-Full $source $buffer $want) -ne $want) { Stop-With 'image' 'The image file ended early.' }
     $length = [int]([Math]::Ceiling($want / 4096) * 4096)
     if ($length -gt $want) { [Array]::Clear($buffer, $want, $length - $want) }
-    if ($faults -and $faults.removeAfter -ne $null -and $offset -ge [long]$faults.removeAfter) { throw (New-Object System.IO.IOException('The device is not ready.')) }
-    if (-not ($faults -and $faults.dropAfter -ne $null -and $offset -ge [long]$faults.dropAfter)) {
+    if ($script:faults -and $script:faults.removeAfter -ne $null -and $offset -ge [long]$script:faults.removeAfter) { throw (New-Object System.IO.IOException('The device is not ready.')) }
+    if (-not ($script:faults -and $script:faults.dropAfter -ne $null -and $offset -ge [long]$script:faults.dropAfter)) {
       $device.Position = $offset
       $device.Write($buffer, 0, $length)
     }
-    if ($faults -and $faults.slowMs) { Start-Sleep -Milliseconds ([int]$faults.slowMs) }
+    if ($script:faults -and $script:faults.slowMs) { Start-Sleep -Milliseconds ([int]$script:faults.slowMs) }
     return $want
   }
 
@@ -226,10 +225,10 @@ public static class MrdNative {
   }
   $device.Flush($true)
   Send-Progress $total $total
-  if ($faults -and $faults.corruptAt -ne $null) {
-    $device.Position = [long]$faults.corruptAt
+  if ($script:faults -and $script:faults.corruptAt -ne $null) {
+    $device.Position = [long]$script:faults.corruptAt
     $byte = $device.ReadByte()
-    $device.Position = [long]$faults.corruptAt
+    $device.Position = [long]$script:faults.corruptAt
     $device.WriteByte([byte](($byte + 1) % 256))
     $device.Flush()
   }
