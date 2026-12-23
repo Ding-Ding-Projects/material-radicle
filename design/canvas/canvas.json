@@ -41,6 +41,10 @@
   {
    "id": "records",
    "name": "History and records"
+  },
+  {
+   "id": "updates",
+   "name": "Updates"
   }
  ],
  "boards": {
@@ -353,6 +357,36 @@
    "page": "records",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Updates.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 920,
+   "title": "Updates",
+   "page": "updates",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Update-Coming-Soon.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 914,
+   "title": "Update coming soon",
+   "page": "updates",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Changelog.dc.html": {
+   "x": 0,
+   "y": 1080,
+   "w": 1440,
+   "h": 911,
+   "title": "Changelog",
+   "page": "updates",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -386,7 +420,10 @@
   "Export.dc.html",
   "Bulk-Actions.dc.html",
   "Data-Folder.dc.html",
-  "Problem-Log.dc.html"
+  "Problem-Log.dc.html",
+  "Updates.dc.html",
+  "Update-Coming-Soon.dc.html",
+  "Changelog.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -636,6 +673,30 @@
    "page": "records",
    "fill": "blue",
    "text": "Private problem log\n\nShows: An optional, private record of what goes wrong, sent at most once an hour to a repository only you can read. You see the exact text first.\n\nTry: Walk through Off, Sign in and On. Then Paused: the repository became public, so sending stopped by itself.\n\nStill unbuilt: All of it. Problems are only kept in memory today and are gone after a restart."
+  },
+  "note-updates": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "updates",
+   "fill": "blue",
+   "text": "Updates\n\nShows: The updater in every state. It finds and prepares updates by itself, and installs only when you press Restart.\n\nTry: Step through the strip. Ready also shows the bar that stays at the bottom of every page. Later closes it. Unsaved text asks first.\n\nStill unbuilt: All of it. The app is installed by Squirrel but never asks for updates. Every build is still numbered 0.1.0, so the updater would find nothing until each release gets its own version number."
+  },
+  "note-update-coming-soon": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "updates",
+   "fill": "blue",
+   "text": "Update coming soon\n\nShows: A newer build that is still being made: each stage, each step, how long it has run, and what will be in it. It installs nothing.\n\nTry: Step through the strip. Failed opens the problem and marks the line. Pause the console, then follow it again.\n\nStill unbuilt: All of it. Stages and steps can be read from GitHub without an account, 60 times an hour. Console text needs a GitHub sign-in and comes in when a step ends, so the live view is only as fast as that."
+  },
+  "note-changelog": {
+   "x": 1480,
+   "y": 1080,
+   "w": 340,
+   "page": "updates",
+   "fill": "blue",
+   "text": "Changelog\n\nShows: What changed in every version, with the commit behind each line. Search, kind and dates work together, and the export holds what you see.\n\nTry: Type \"image\", or press Security. Set From to 2026-12-01. Versions with nothing recorded say so.\n\nStill unbuilt: One version with three lines and no commit links exists. Kinds, commit links checked at build time, search, dates and the export are new. The versions here are sample data."
   }
  },
  "designSystems": []

@@ -1,6 +1,7 @@
 {
  "Appliance": 935,
  "Bulk-Actions": 860,
+ "Changelog": 911,
  "Cheap-LFS": 860,
  "Command-Palette": 760,
  "Conflict-Resolver": 860,
@@ -29,5 +30,7 @@
  "Repository-Network": 905,
  "Sign-In": 721,
  "Source": 920,
- "Start-Docker": 860
+ "Start-Docker": 860,
+ "Update-Coming-Soon": 914,
+ "Updates": 920
 }
