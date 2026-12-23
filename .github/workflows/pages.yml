@@ -1,0 +1,41 @@
+name: Pages
+
+# Publishes the landing page, with the web app in demo mode under /app/.
+# Runs by hand until GitHub Pages is turned on for this repository (Settings, Pages,
+# Source: GitHub Actions); then add a push trigger on main.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build -w ui
+      - name: Put the site together
+        run: |
+          mkdir -p _site/app
+          cp -r site/* _site/
+          cp -r ui/dist/* _site/app/
+          # The hosted copy has no node behind it, so it starts in demo mode.
+          sed -i 's#<head>#<head><script>try{var k="material-radicle.settings.v1",s=JSON.parse(localStorage.getItem(k)||"{}");if(!s.apiBase\&\&s.demo===undefined){s.demo=true;localStorage.setItem(k,JSON.stringify(s));}}catch(e){}</script>#' _site/app/index.html
+      - uses: actions/upload-pages-artifact@v3
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
