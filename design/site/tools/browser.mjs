@@ -26,7 +26,7 @@ export async function launch() {
   const exe = CANDIDATES.find((p) => existsSync(p));
   if (!exe) throw new Error('No Edge or Chrome found. Set BROWSER_PATH.');
   const profile = mkdtempSync(join(tmpdir(), 'mr-boards-'));
-  const child = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--force-color-profile=srgb', '--mute-audio', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+  const child = spawn(exe, ['--headless=new', '--disable-sync', '--disable-features=msImplicitSignin', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--force-color-profile=srgb', '--mute-audio', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
   const ws = await new Promise((resolve, reject) => {
     let out = '';
     child.stderr.on('data', (d) => { out += d; const m = out.match(/ws:\/\/\S+/); if (m) resolve(m[0]); });
