@@ -39,6 +39,14 @@
    "name": "Git"
   },
   {
+   "id": "controls",
+   "name": "Values and paths"
+  },
+  {
+   "id": "editing",
+   "name": "Editing and drawing"
+  },
+  {
    "id": "workspace",
    "name": "Workspace and docking"
   }
@@ -304,6 +312,46 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Live-Values.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 892,
+   "title": "Change it where you see it",
+   "page": "controls",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Path-Drop.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 925,
+   "title": "Path boxes with a drop target",
+   "page": "controls",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Editor-Presets.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 920,
+   "title": "Start points for empty editors",
+   "page": "editing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Draw-On-Image.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Draw on a picture",
+   "page": "editing",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Workspace-Layout.dc.html": {
    "x": 0,
    "y": 0,
@@ -361,6 +409,10 @@
   "Hunk-Staging.dc.html",
   "Conflict-Resolver.dc.html",
   "Cheap-LFS.dc.html",
+  "Live-Values.dc.html",
+  "Path-Drop.dc.html",
+  "Editor-Presets.dc.html",
+  "Draw-On-Image.dc.html",
   "Workspace-Layout.dc.html",
   "Workspace-Saved-Layouts.dc.html",
   "Workspace-Phone.dc.html"
@@ -573,6 +625,38 @@
    "page": "git",
    "fill": "blue",
    "text": "Large files\n\nShows: Files too large for Git, kept in a store on the host with a small pointer in the repository.\n\nTry: Read the state column: here, missing and damaged each have their own action.\n\nStill unbuilt: The table, pinning and restoring exist. Progress while restoring, checking all files and space used are new."
+  },
+  "note-live-values": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "controls",
+   "fill": "blue",
+   "text": "Change it where you see it\n\nShows: Real controls inside list rows and search results, each doing what its Settings page does. A plain value appears only where it cannot be changed, and says why.\n\nTry: Change Text size in the search results and watch the same value on the right. Change who is seeded in a row. Switch to \"Refused by the node\".\n\nStill unbuilt: Search results can turn a switch on or off, but show no control. Seeding is changed on its own page, not in the list."
+  },
+  "note-path-drop": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "controls",
+   "fill": "blue",
+   "text": "Path boxes with a drop target\n\nShows: Every box that takes a folder or a file has a drop target beside it. Typing and Browse stay.\n\nTry: Drag a real file or folder from your computer onto a target, or use the switches at the top. A wrong drop leaves the box as it was and says why.\n\nStill unbuilt: Everything here. Paths are typed by hand today, and a dropped file is only read as a wording file. On the board the full path is made up, because a browser never tells a page where a file is."
+  },
+  "note-editor-presets": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "editing",
+   "fill": "blue",
+   "text": "Start points for empty editors\n\nShows: A new issue starts with a choice of three start points, each saying exactly what it fills in. The description is plain Markdown with a preview.\n\nTry: Pick Bug report, look at what it set, then undo it. Type something first and pick another: it asks before replacing your words.\n\nStill unbuilt: The three start points and undo. The form, the description box and labels exist. A start point is a normal change in History."
+  },
+  "note-draw-on-image": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "editing",
+   "fill": "blue",
+   "text": "Draw on a picture\n\nShows: Drawing on a picture from the repository before adding it to an issue. One toolbar changes shape for pens, colours and sizes, and folds to a disc.\n\nTry: Draw with each pen, slowly and fast. Hold Shift for straight lines. Rub out part of a line. Use the letter keys. Undo, clear, and open \"Save a copy\".\n\nStill unbuilt: All of it. A picture can only be looked at today. The app draws this natively, because the known drawing package needs React. Saving a file does nothing on the board."
   },
   "note-workspace-layout": {
    "x": 1480,
