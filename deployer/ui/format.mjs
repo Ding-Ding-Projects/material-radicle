@@ -72,3 +72,16 @@ export function submitted(fields, values, touched, suggested, visible) {
     return [f.name, untouched ? '' : values[f.name]];
   }));
 }
+
+// The instance search: plain text, or a regular expression when asked. A broken pattern says why
+// and keeps the whole list.
+export function filterInstances(items, query, regex, textOf) {
+  if (!query) return { list: items };
+  let pattern;
+  try {
+    pattern = new RegExp(regex ? query : query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  } catch (error) {
+    return { list: items, error: error.message };
+  }
+  return { list: items.filter((item) => textOf(item).some((part) => pattern.test(part ?? ''))) };
+}
