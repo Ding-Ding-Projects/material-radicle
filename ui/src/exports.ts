@@ -2,6 +2,7 @@
 import { dialog } from './ui';
 import { html } from 'lit';
 import { record } from './ui';
+import { t, tf } from './i18n';
 
 function flatten(o: any, prefix = '', out: Record<string, string> = {}): Record<string, string> {
   for (const [k, v] of Object.entries(o ?? {})) {
@@ -42,8 +43,8 @@ export function download(filename: string, text: string, type: string): void {
 }
 
 export async function exportData(name: string, rows: any[]): Promise<void> {
-  const choice = await dialog(`Export ${name}`, html`<p>Choose a format. The file is made on this device.</p>`, [
-    { label: 'Cancel', value: 'cancel' }, { label: 'CSV', value: 'csv' }, { label: 'Markdown', value: 'md' }, { label: 'HTML', value: 'html' }, { label: 'JSON', value: 'json', primary: true },
+  const choice = await dialog(tf('export.title', { name }), html`<p>${t('export.body')}</p>`, [
+    { label: t('action.cancel'), value: 'cancel' }, { label: 'CSV', value: 'csv' }, { label: 'Markdown', value: 'md' }, { label: 'HTML', value: 'html' }, { label: 'JSON', value: 'json', primary: true },
   ], 'info');
   const stamp = new Date().toISOString().slice(0, 10);
   if (choice === 'json') download(`${name}-${stamp}.json`, JSON.stringify(rows, null, 2), 'application/json');

@@ -2,6 +2,7 @@
 // render the browser's own stock controls, with the same labels, values and handlers.
 import { html, nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
+import { t } from './i18n';
 
 export const plain = () => settings.effective().look === 'plain';
 
@@ -76,7 +77,7 @@ export function chip(label: string, selected: boolean, onClick: () => void): Tem
 }
 
 export function progress(): TemplateResult {
-  return plain() ? html`<progress aria-label="Loading"></progress>` : html`<md-linear-progress indeterminate aria-label="Loading"></md-linear-progress>`;
+  return plain() ? html`<progress aria-label=${t('common.loading')}></progress>` : html`<md-linear-progress indeterminate aria-label=${t('common.loading')}></md-linear-progress>`;
 }
 
 export function divider(): TemplateResult {
@@ -89,6 +90,6 @@ export function info(text: string): TemplateResult {
     e.stopPropagation();
     import('./ui').then((m) => m.toast(text, { timeout: 8000 }));
   };
-  if (plain()) return html`<button class="plain-btn info" aria-label="What is this?" title=${text} @click=${show}>?</button>`;
-  return html`<md-icon-button class="info" aria-label="What is this?" title=${text} @click=${show}><md-icon>info</md-icon></md-icon-button>`;
+  if (plain()) return html`<button class="plain-btn info" aria-label=${t('common.whatIsThis')} title=${text} @click=${show}>?</button>`;
+  return html`<md-icon-button class="info" aria-label=${t('common.whatIsThis')} title=${text} @click=${show}><md-icon>info</md-icon></md-icon-button>`;
 }

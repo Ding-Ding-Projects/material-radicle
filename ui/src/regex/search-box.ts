@@ -27,7 +27,7 @@ const answers = new Map<string, RegexAnswer | 'running'>();
 function lookup(state: SearchState, texts: string[], onChange: () => void, factory?: WorkerFactory): RegexAnswer | undefined {
   const key = JSON.stringify([state.text, cleanFlags(state.flags), texts]);
   const found = answers.get(key);
-  if (found && found !== 'running') { state.runError = found.error; return found; }
+  if (found && found !== 'running') return found;
   if (!found) {
     if (answers.size > 40) answers.clear();
     answers.set(key, 'running');
@@ -49,6 +49,7 @@ export function filterBy<T>(state: SearchState, items: T[], textOf: (item: T) =>
   if (invalid) return { items: [], pending: false, error: invalid };
   const a = lookup(state, items.map(textOf), onChange, factory);
   if (!a) return { items: [], pending: true };
+  state.runError = a.error;
   return { items: a.error ? [] : items.filter((_, n) => a.matches[n]), pending: false, error: a.error };
 }
 
@@ -69,7 +70,7 @@ function testResult(state: SearchState, onChange: () => void): TemplateResult {
   const a = lookup(state, [state.sample], onChange);
   if (!a) return html`<p class="help">${t('regex.running')}</p>`;
   const m = a.matches[0];
-  if (a.error) return html``;
+  if (a.error) return html`<p class="regex-error" role="alert">${t('regex.error')}: ${a.error}</p>`;
   if (!m) return html`<p class="help">${t('regex.test.none')}</p>`;
   return html`<p class="help">${t('regex.test.count')}: ${m.ranges.length}</p><pre class="regex-sample">${highlighted(state.sample, m.ranges)}</pre>`;
 }
