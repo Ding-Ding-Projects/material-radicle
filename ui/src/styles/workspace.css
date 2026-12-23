@@ -46,3 +46,17 @@ main.dock-main { flex: 1; min-height: 0; padding: 0; position: relative; animati
 .preset-title { font-size: .8125rem; font-weight: 600; line-height: 40px; }
 .preset { display: grid; justify-items: start; gap: 2px; max-width: 220px; }
 .preset small { font-size: .75rem; color: var(--md-sys-color-on-surface-variant); }
+.draw-stage { position: relative; display: grid; gap: 8px; max-width: max(360px, min(1120px, calc((100vh - 470px) * 16 / 9))); }
+.draw-board { position: relative; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; overflow: hidden; background: #fff; touch-action: none; cursor: crosshair; }
+.draw-board svg { display: block; width: 100%; height: auto; }
+.draw-cross { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+.draw-board:focus-visible .draw-cross { visibility: visible; }
+.draw-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px; border-radius: 28px; background: var(--md-sys-color-surface-container-high); justify-self: center; }
+.draw-tools.dock-top { order: -1; }
+.draw-tools.dock-left { position: absolute; left: 8px; top: 8px; flex-direction: column; flex-wrap: nowrap; max-height: calc(100% - 16px); overflow-y: auto; }
+.draw-btn { display: grid; place-items: center; min-width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--md-sys-color-on-surface); font: inherit; cursor: pointer; padding: 0 8px; }
+.draw-btn[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.draw-ink { width: 44px; height: 44px; border: 8px solid transparent; border-radius: 999px; background: var(--ink) padding-box; box-shadow: inset 0 0 0 1px var(--md-sys-color-outline); cursor: pointer; }
+.draw-ink[aria-pressed="true"] { border-width: 4px; }
+.file-btn { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 40px; }
+.file-btn input { max-width: 100%; }

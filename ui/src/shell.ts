@@ -11,6 +11,7 @@ import { bridgeAvailable, onAvailability } from './bridge';
 import { contextMenu, copy, toast, sound, formatTime } from './ui';
 import { PAGES, BOTTOM_BAR, Page } from './pages';
 import { tabKey, ensureTab, closeTab, reopenTab, openEveryTab } from './tabs';
+import { drawView } from './views/draw';
 import { syncDock, dockMenu, openLayouts, openTabSearch, resetLayout, scrollTop } from './dock';
 import { openCatalog } from './catalog';
 import { openPalette } from './palette';
@@ -47,6 +48,7 @@ function content(l: Location): TemplateResult {
     case 'notifications': return notificationsView(draw);
     case 'git': return gitView(l.params, draw);
     case 'user': return userView(l.params);
+    case 'draw': return drawView(draw);
     case 'nodes': return nodesView(draw);
     case 'identity': return identityView();
     // Host pages: account and connections.
