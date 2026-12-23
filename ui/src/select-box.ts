@@ -196,7 +196,7 @@ export class MrSelect extends HTMLElement {
     const msg = sr.querySelector('.msg')!;
     msg.className = `msg${error ? ' bad' : ''}`;
     const all = this._options.length;
-    msg.textContent = error ? `${words('That pattern does not work:', '呢個規則寫法唔得：')} ${error}` : this.query ? words(`${list.length} of ${all} match`, `${all} 項入面有 ${list.length} 項啱`) : words(`${all} choices`, `有 ${all} 個選擇`);
+    msg.textContent = error ? `${words('That pattern does not work:', '呢個規則寫法唔得：')} ${error}` : this.query ? words(`${list.length} of ${all} match`, `${all} 項入面有 ${list.length} 項啱`) : words(all === 1 ? '1 choice' : `${all} choices`, `有 ${all} 個選擇`);
     const ul = sr.querySelector('ul')!;
     ul.innerHTML = list.length ? list.map((o, i) => `<li role="option" id="${this.uidKey}-o${i}" data-i="${i}" aria-selected="${o.value === this._value}" ${o.disabled ? 'aria-disabled="true"' : ''} class="${i === this.active ? 'active' : ''}">
       <span>${marked(o.label, error ? undefined : re)}</span>${o.hint ? `<span class="hint">${marked(o.hint, error ? undefined : re)}</span>` : ''}</li>`).join('')

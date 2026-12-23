@@ -251,6 +251,8 @@ a.pill { text-decoration: none; }
 
 @media (max-width: 700px) {
   md-outlined-text-field { --md-outlined-field-top-space: 12px; --md-outlined-field-bottom-space: 12px; }
+  .seg { display: flex; }
+  .seg button { flex: 1 1 auto; border-top: 1px solid var(--md-sys-color-outline); margin-top: -1px; }
   .demo-banner .demo-long { display: none; }
   .demo-banner .demo-short { display: block; }
   .bottom-bar .nav-label { font-size: .6875rem; letter-spacing: -.01em; }
