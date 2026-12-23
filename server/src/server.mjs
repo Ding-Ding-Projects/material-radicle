@@ -32,7 +32,7 @@ function run(args, timeoutMs = 60_000) {
     child.stdout.on('data', (d) => { out += d; if (out.length > 1e6) child.kill(); });
     child.stderr.on('data', (d) => { err += d; });
     child.on('error', (e) => { clearTimeout(timer); resolve({ ok: false, output: out, error: e.code === 'ENOENT' ? 'The rad command line tool is not installed on this host.' : e.message }); });
-    child.on('close', (code) => { clearTimeout(timer); resolve({ ok: code === 0, output: out, error: code === 0 ? undefined : err.trim() || `rad exited with code ${code}` }); });
+    child.on('close', (code) => { clearTimeout(timer); resolve({ ok: code === 0, output: out, error: code === 0 ? undefined : err.trim() || out.trim().split('\n').slice(-3).join(' ') || `rad exited with code ${code}` }); });
   });
 }
 

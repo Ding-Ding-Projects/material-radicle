@@ -34,7 +34,7 @@ export function run(cmd, args, cwd, input, timeoutMs = 120_000) {
     child.stderr.on('data', (d) => { err += d; });
     if (input !== undefined) child.stdin.end(input); else child.stdin.end();
     child.on('error', (e) => { clearTimeout(t); done({ ok: false, output: out, error: e.code === 'ENOENT' ? `${cmd} is not installed on this host.` : e.message }); });
-    child.on('close', (code) => { clearTimeout(t); done({ ok: code === 0, output: out, error: code === 0 ? undefined : (err.trim() || `${cmd} exited with code ${code}`) }); });
+    child.on('close', (code) => { clearTimeout(t); done({ ok: code === 0, output: out, error: code === 0 ? undefined : (err.trim() || out.trim().split('\n').slice(-3).join(' ') || `${cmd} exited with code ${code}`) }); });
   });
 }
 
