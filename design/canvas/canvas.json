@@ -37,6 +37,18 @@
   {
    "id": "git",
    "name": "Git"
+  },
+  {
+   "id": "api-requests",
+   "name": "API client: requests"
+  },
+  {
+   "id": "api-collections",
+   "name": "API client: collections"
+  },
+  {
+   "id": "api-safety",
+   "name": "API client: sign in and safety"
   }
  ],
  "boards": {
@@ -44,7 +56,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 872,
    "title": "Home",
    "page": "home",
    "expand": "fill",
@@ -54,7 +66,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 1026,
    "title": "Plain look",
    "page": "home",
    "expand": "fill",
@@ -104,7 +116,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Start a host with Docker",
    "page": "hosting",
    "expand": "fill",
@@ -114,7 +126,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 925,
    "title": "Docker host",
    "page": "hosting",
    "expand": "fill",
@@ -122,9 +134,9 @@
   },
   "Appliance.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1085,
    "w": 1440,
-   "h": 900,
+   "h": 935,
    "title": "Appliance",
    "page": "hosting",
    "expand": "fill",
@@ -132,9 +144,9 @@
   },
   "Installer.dc.html": {
    "x": 1940,
-   "y": 1060,
+   "y": 1085,
    "w": 1440,
-   "h": 900,
+   "h": 700,
    "title": "Windows installer",
    "page": "hosting",
    "expand": "fill",
@@ -184,7 +196,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Repositories",
    "page": "repositories",
    "expand": "fill",
@@ -194,7 +206,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 920,
    "title": "Source",
    "page": "repositories",
    "expand": "fill",
@@ -202,9 +214,9 @@
   },
   "Repository-Network.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1080,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "title": "Repository network",
    "page": "repositories",
    "expand": "fill",
@@ -244,7 +256,7 @@
    "x": 1940,
    "y": 1308,
    "w": 1440,
-   "h": 869,
+   "h": 890,
    "title": "Merge a patch",
    "page": "patches",
    "expand": "fill",
@@ -299,6 +311,96 @@
    "page": "git",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Api-Start.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "API client, first open",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Request.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1044,
+   "title": "Send a request",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Body.dc.html": {
+   "x": 0,
+   "y": 1204,
+   "w": 1440,
+   "h": 1083,
+   "title": "Body and request settings",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Answer.dc.html": {
+   "x": 1940,
+   "y": 1204,
+   "w": 1440,
+   "h": 1116,
+   "title": "Read an answer",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-History.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 1440,
+   "h": 860,
+   "title": "History",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Collections.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 980,
+   "title": "Organise a collection",
+   "page": "api-collections",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Variables.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 942,
+   "title": "Variables and environments",
+   "page": "api-collections",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Auth.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 925,
+   "title": "Sign in to an API",
+   "page": "api-safety",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Allowed.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 972,
+   "title": "Allowed addresses",
+   "page": "api-safety",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -327,7 +429,16 @@
   "Git-Graph.dc.html",
   "Hunk-Staging.dc.html",
   "Conflict-Resolver.dc.html",
-  "Cheap-LFS.dc.html"
+  "Cheap-LFS.dc.html",
+  "Api-Start.dc.html",
+  "Api-Request.dc.html",
+  "Api-Body.dc.html",
+  "Api-Answer.dc.html",
+  "Api-History.dc.html",
+  "Api-Collections.dc.html",
+  "Api-Variables.dc.html",
+  "Api-Auth.dc.html",
+  "Api-Allowed.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -396,7 +507,7 @@
   },
   "note-appliance": {
    "x": 1480,
-   "y": 1060,
+   "y": 1085,
    "w": 340,
    "page": "hosting",
    "fill": "blue",
@@ -404,7 +515,7 @@
   },
   "note-installer": {
    "x": 3420,
-   "y": 1060,
+   "y": 1085,
    "w": 340,
    "page": "hosting",
    "fill": "blue",
@@ -460,11 +571,11 @@
   },
   "note-repository-network": {
    "x": 1480,
-   "y": 1060,
+   "y": 1080,
    "w": 340,
    "page": "repositories",
    "fill": "blue",
-   "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status and the trend are new."
+   "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status is new."
   },
   "note-patches": {
    "x": 1480,
@@ -537,6 +648,78 @@
    "page": "git",
    "fill": "blue",
    "text": "Large files\n\nShows: Files too large for Git, kept in a store on the host with a small pointer in the repository.\n\nTry: Read the state column: here, missing and damaged each have their own action.\n\nStill unbuilt: The table, pinning and restoring exist. Progress while restoring, checking all files and space used are new."
+  },
+  "note-api-start": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "API client, first open\n\nShows: The first time someone opens the API client. The example collection is already there and covers every address this app itself uses.\n\nTry: Send the first request. Open what the example needs before it can work.\n\nStill unbuilt: All of it. The example is built from the project’s own Postman collection, which has to be written first."
+  },
+  "note-api-request": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "Send a request\n\nShows: The main screen: the collection on the left, the request in the middle and its answer beside it. The address and the parameter table are the same thing shown twice.\n\nTry: Change show or perPage and watch the address. Press Send. Use the dashed row to see a slow, a failed and a refused request.\n\nStill unbuilt: All of it. Requests go through the host or the desktop app, never straight from the page, so the host needs a new guarded route."
+  },
+  "note-api-body": {
+   "x": 1480,
+   "y": 1204,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "Body and request settings\n\nShows: What a request can carry, and the settings for one request. The sample is the app’s own action address.\n\nTry: Switch the kind of body. Turn certificate checking off and read what changes.\n\nStill unbuilt: All of it. HTTP/2 and client certificates only work in the desktop app and on the host."
+  },
+  "note-api-answer": {
+   "x": 3420,
+   "y": 1204,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "Read an answer\n\nShows: One answer on the full page: the body with a search, the headers, the cookies, what the tests said and where the time went.\n\nTry: Search with a path. Switch to a picture, to web page text and to something too large.\n\nStill unbuilt: All of it. Web pages from an answer are shown in a sealed frame with scripts off."
+  },
+  "note-api-history": {
+   "x": 1480,
+   "y": 2480,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "History\n\nShows: Every request that was sent, newest first. Secrets are not kept, only the names of the variables that held them.\n\nTry: Filter by result. Search. Select a few and see the actions change.\n\nStill unbuilt: All of it. The app’s own history keeps app actions only."
+  },
+  "note-api-collections": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-collections",
+   "fill": "blue",
+   "text": "Organise a collection\n\nShows: One collection as a table: order, folders, what each request inherits, saved examples and earlier versions.\n\nTry: Select requests. Open the menu on a row. Look at an earlier version.\n\nStill unbuilt: All of it. Dragging to reorder also needs Move up and Move down for the keyboard."
+  },
+  "note-api-variables": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-collections",
+   "fill": "blue",
+   "text": "Variables and environments\n\nShows: The values requests use, which one wins when the same name is set twice, and secrets that stay on this device.\n\nTry: Switch environment. Show the secret for a moment. Delete the value of base and see the warning.\n\nStill unbuilt: All of it. Secrets use the system’s protected storage in the desktop app and the encrypted store on the host."
+  },
+  "note-api-auth": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-safety",
+   "fill": "blue",
+   "text": "Sign in to an API\n\nShows: Every way to sign in to an API, with only the boxes that way needs, and the tokens it has now.\n\nTry: Pick API key, Basic and OAuth 2.0. Get a token and watch the steps.\n\nStill unbuilt: All of it. The build starts with none, API key, Bearer, Basic and OAuth 2.0. The rest stay listed with a plain \"Not ready yet\"."
+  },
+  "note-api-allowed": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-safety",
+   "fill": "blue",
+   "text": "Allowed addresses\n\nShows: The guard on the host. It sends requests for you, so it only goes to addresses the owner allowed. Private networks need a separate yes and some addresses are never reached.\n\nTry: Press Ask to see the question a new address brings up. Type 192.168.1.1 and id.example.com in the box.\n\nStill unbuilt: All of it, and it has to exist before the first request can be sent from a host. The rules run on the host, not in the page."
   }
  },
  "designSystems": []

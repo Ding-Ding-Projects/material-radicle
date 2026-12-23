@@ -1,4 +1,13 @@
 {
+ "Api-Allowed": 970,
+ "Api-Answer": 1116,
+ "Api-Auth": 924,
+ "Api-Body": 1082,
+ "Api-Collections": 980,
+ "Api-History": 860,
+ "Api-Request": 1044,
+ "Api-Start": 860,
+ "Api-Variables": 941,
  "Appliance": 935,
  "Cheap-LFS": 860,
  "Command-Palette": 760,
