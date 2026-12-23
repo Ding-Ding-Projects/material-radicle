@@ -25,6 +25,8 @@ The image `ghcr.io/ding-ding-projects/material-radicle:latest` starts three thin
 4. Open the Account page and create the owner account straight away. The first account that registers becomes the owner.
 5. Look at the Identity page. The first start created a Radicle identity for the node.
 
+On Windows, `host.bat` in the repository starts the host from the Compose file and prints the link. The separate [deploy app](deploy.md) does it with a few clicks.
+
 The repository also has `docker/docker-compose.yml`, which publishes ports 8080 and 8776 on every network interface and keeps data in a volume called `radicle-home`.
 
 ## Settings

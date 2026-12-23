@@ -1,7 +1,7 @@
 // Moves the "How a patch travels" illustration between its steps.
 (function () {
   const root = document.getElementById('guide');
-  const { steps, labels, alt, shots } = JSON.parse(document.getElementById('guide-data').textContent);
+  const { steps, labels, words, alt, shots } = JSON.parse(document.getElementById('guide-data').textContent);
   const $ = (s) => root.querySelector(s);
   const names = ['Alice', 'Bo', 'Chen'];
   let at = 0, away = false, timer = null;
@@ -9,9 +9,9 @@
   function draw() {
     const step = steps[at], gone = away ? step.away ?? {} : {};
     const has = gone.has ?? step.has, hop = gone.hop ?? step.hop;
-    $('[data-count]').textContent = `Step ${at + 1} of ${steps.length}`;
-    $('[data-title]').textContent = gone.t ?? step.t;
-    $('[data-text]').textContent = gone.d ?? step.d;
+    $('[data-count]').innerHTML = step.count;
+    $('[data-title]').innerHTML = gone.t ?? step.t;
+    $('[data-text]').innerHTML = gone.d ?? step.d;
     $('[data-cmd]').textContent = step.cmd;
     $('[data-sends]').textContent = hop.length ? `${hop.map(([a, b]) => `${names[a]} sends to ${names[b]}`).join('. ')}.` : '';
     const shot = $('[data-shot]');
@@ -22,12 +22,12 @@
     for (const peer of root.querySelectorAll('[data-peer]')) {
       const p = +peer.dataset.peer;
       peer.classList.toggle('off', p === 0 && off);
-      peer.querySelector('em').textContent = p === 0 && off ? 'away' : '';
+      peer.querySelector('em').innerHTML = p === 0 && off ? words.away : '';
       for (const row of peer.querySelectorAll('[data-row]')) {
         const i = +row.dataset.row, v = has[p][i];
         const fresh = i === 0 ? v === 2 || at === 6 : v > 0;
         row.className = (v ? 'has' : '') + (v === 2 ? ' new' : '');
-        row.querySelector('span').textContent = labels[i][fresh ? 2 : 1];
+        row.querySelector(':scope > span').innerHTML = labels[i][fresh ? 2 : 1];
       }
     }
     // The travelling dots, only when motion is wanted.
@@ -52,7 +52,7 @@
     timer = null;
     const play = $('[data-play]');
     play.setAttribute('aria-pressed', 'false');
-    play.querySelector('span').textContent = 'Play';
+    play.querySelector(':scope > span').innerHTML = words.play;
   }
   function go(to) { at = Math.max(0, Math.min(steps.length - 1, to)); draw(); }
 
@@ -63,7 +63,7 @@
       if (timer) { stop(); return; }
       if (at === steps.length - 1) go(0);
       b.setAttribute('aria-pressed', 'true');
-      b.querySelector('span').textContent = 'Pause';
+      b.querySelector(':scope > span').innerHTML = words.pause;
       timer = setInterval(() => { go(at + 1); if (at === steps.length - 1) stop(); }, 5000);
       return;
     }

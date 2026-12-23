@@ -4,7 +4,8 @@ const API = 'https://api.github.com/repos/Ding-Ding-Projects/material-radicle/re
 
 export function pickReleases(list) {
   const newest = (prefix) => {
-    const r = list.find((x) => !x.draft && !x.prerelease && x.tag_name.startsWith(prefix));
+    // The API does not list releases in the order they were published.
+    const r = list.filter((x) => !x.draft && !x.prerelease && x.tag_name.startsWith(prefix)).sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)))[0];
     if (!r) return null;
     return {
       tag: r.tag_name, date: String(r.published_at).slice(0, 10), url: r.html_url,

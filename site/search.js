@@ -9,7 +9,8 @@
   const builder = box.querySelector('.builder');
   const status = box.querySelector('.status');
   const idle = status.innerHTML;
-  const features = target.dataset.mode === 'features';
+  const features = target.dataset.mode !== 'all';
+  const noun = target.dataset.noun || 'feature';
   const LIMIT = 500;
   let regex = false, run = 0, index = null;
   const chosen = { state: '', area: '' };
@@ -52,7 +53,7 @@
     index ??= await fetch(target.dataset.index).then((r) => r.json()).catch(() => null);
     if (mine !== run) return;
     if (!index) { say('The search list could not be loaded. Reload the page to try again.', true); return; }
-    const answer = await match(query, index.map((e) => `${e.title} ${e.where} ${e.text}`));
+    const answer = await match(query, index.map((e) => `${e.title} ${e.where} ${e.text} ${e.more ?? ''}`));
     if (mine !== run) return;
     if (answer.error) { target.hidden = true; say(answer.error, true); return; }
     const found = index.filter((_, i) => answer.hits[i]);
@@ -93,7 +94,7 @@
     });
     for (const section of target.querySelectorAll('[data-area]')) section.hidden = !section.querySelector('li:not([hidden])');
     target.querySelector('.none').hidden = shown > 0;
-    say(query || chosen.state || chosen.area ? count(shown, 'feature') : null);
+    say(query || chosen.state || chosen.area ? count(shown, noun) : null);
   }
 
   input.addEventListener('input', update);
