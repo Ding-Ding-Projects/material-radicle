@@ -35,13 +35,19 @@ docker run -d --name material-radicle -p 8080:8080 -p 8776:8776 -v radicle-home:
 
 Open http://localhost:8080. Port 8776 lets other Radicle nodes reach yours.
 
+On Windows with Docker Desktop, `host.bat` does the same with `docker/docker-compose.yml`: it pulls the published image, starts it, waits until the node answers and prints the network link. `host.bat --detached` returns after the check, `host.bat --logs` follows the logs and leaves the containers running, and a double click shows a key menu.
+
+## Deploy with one click
+
+**Material Radicle Deploy** ([deployer/](deployer/README.md)) is a separate Windows app. Choose a target, review what will be created, and get back a link that was checked. Docker on this computer and Docker on another machine over your own `ssh` work today; the virtual machine, USB, Raspberry Pi and AWS targets say "Not built yet" until they are. It is tested with fake tools and has not yet made a real deployment.
+
 ## Build on Windows
 
 ```bat
 .\build.bat --run
 ```
 
-`build.bat` fetches a pinned, checksum-verified Node into your user folder, installs packages, runs the tests, builds the app and starts it after a good build. `build-installer.bat` builds the Squirrel.Windows installer and the portable exe and prints their SHA-256; with `--no-publish` it stops there, otherwise it makes a GitHub release from a clean, pushed checkout. Both accept `/s` for a silent run.
+`build.bat` fetches a pinned, checksum-verified Node into your user folder, installs packages, runs the tests, builds both desktop apps and, with `--run`, starts the client after a good build. `build-installer.bat` builds the Squirrel.Windows installer and the portable exe of each app and prints their SHA-256; with `--no-publish` it stops there, otherwise it makes a GitHub release from a clean, pushed checkout. Both accept `/s` for a silent run.
 
 ## What it does
 
@@ -68,6 +74,7 @@ Point `RADICLE_API` at any `radicle-httpd`. With no node, turn on **Settings, Co
 | `ui/` | The web app (TypeScript, Lit, Material Web components) |
 | `server/` | The host server: serves the app, forwards `/api` to `radicle-httpd`, runs allow-listed `rad` and Git actions and Cheap LFS |
 | `desktop/` | The Electron desktop app |
+| `deployer/` | Material Radicle Deploy, the one-click deploy app |
 | `docker/` | The Docker host image |
 | `appliance/` | The bootable appliance image |
 | `site/` | The landing page |
