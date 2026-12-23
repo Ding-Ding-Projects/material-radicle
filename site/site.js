@@ -95,3 +95,19 @@
     setTimeout(() => card.remove(), 6000);
   }
 })();
+
+// Point the download button at the exact installer of the newest desktop release, with its version.
+// The address written when the site was built stays when GitHub does not answer.
+(async () => {
+  const main = document.getElementById('dl-main'), version = document.getElementById('dl-version');
+  if (!main) return;
+  try {
+    const r = await fetch('https://api.github.com/repos/Ding-Ding-Projects/material-radicle/releases?per_page=20', { headers: { accept: 'application/vnd.github+json' } });
+    if (!r.ok) return;
+    const release = (await r.json()).find((x) => /^desktop-/.test(x.tag_name) && !x.draft && !x.prerelease);
+    const asset = release?.assets?.find((a) => /^Material-Radicle-[\d.]+-Setup\.exe$/.test(a.name));
+    if (!asset) return;
+    main.href = asset.browser_download_url;
+    if (version) version.textContent = `${asset.name.match(/Material-Radicle-([\d.]+)-Setup/)[1]} · ${String(release.published_at).slice(0, 10)}`;
+  } catch { /* keep the link written at build time */ }
+})();

@@ -40,6 +40,8 @@ export interface Hosts {
 }
 
 export interface DockerHost {
+  /** Opens the separate deploy app, or its download page. */
+  openDeploy?(): Promise<Outcome>;
   status(): Promise<DockerStatus>;
   start(options: { port: number; lan: boolean }): Promise<Outcome>;
   stop(): Promise<Outcome>;
@@ -55,7 +57,8 @@ export function desktopHosts(): Hosts | undefined {
   return (globalThis as any).materialRadicle?.hosts as Hosts | undefined;
 }
 export function desktopDocker(): DockerHost | undefined {
-  return (globalThis as any).materialRadicle?.docker as DockerHost | undefined;
+  const bridge = (globalThis as any).materialRadicle;
+  return bridge?.docker ? ({ ...bridge.docker, openDeploy: bridge.deploy?.open } as DockerHost) : undefined;
 }
 
 const refused = async (): Promise<Outcome> => ({ ok: false, error: DEMO_REFUSAL });

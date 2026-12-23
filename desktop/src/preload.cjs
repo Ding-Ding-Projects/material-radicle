@@ -25,6 +25,7 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     setRequireSignIn: invoke('hosts:set-require-sign-in'),
     api: invoke('hosts:api'),
   },
+  deploy: { open: invoke('deploy:open') },
   docker: {
     status: invoke('docker:status'),
     start: invoke('docker:start'),

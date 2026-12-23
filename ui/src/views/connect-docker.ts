@@ -35,12 +35,20 @@ async function run(label: string, docker: DockerHost, action: () => Promise<Outc
 }
 
 export function dockerCard(docker: DockerHost, update: () => void): TemplateResult {
-  return card(html`<h2 class="md-typescale-title-large">Start a host on this computer</h2>
-    <p>Runs a real Radicle node and Material Radicle in Docker, so Radicle actions work on this computer.</p>
-    ${load('docker:status', () => docker.status(), (s) => dockerBody(docker, s, update))}
+  return card(html`<h2 class="md-typescale-title-large">Host on this computer</h2>
+    ${load('docker:status', () => docker.status(), (s) => s.docker && s.container !== 'none' ? html`<p>Your host from earlier runs in Docker here. You can keep managing it below. New hosts are made with Material Radicle Deploy.</p>${dockerBody(docker, s, update)}` : deployBody(docker, s, update))}
     ${busy ? html`<div aria-busy="true">${progress()}<p role="status">${busy}…</p></div>` : nothing}
     ${lines.length ? html`<pre class="cli-output" role="log" aria-label="Docker progress">${lines.join('\n')}</pre>` : nothing}
     ${failure ? html`<p class="host-result bad" role="alert">${failure}</p>` : nothing}`);
+}
+
+/** No host from earlier: new hosts come from the separate deploy app. */
+function deployBody(docker: DockerHost, s: DockerStatus, update: () => void): TemplateResult {
+  return html`<p>Material Radicle Deploy puts a host on this computer, another machine over SSH, a VM, a USB stick or the cloud. It can make the host account for you, then gives back a link that was checked. Add that link above to use the host here.</p>
+    <div class="row">${btn('Open Material Radicle Deploy', async () => { const r = await (docker.openDeploy?.() ?? Promise.resolve({ ok: false, error: 'This version cannot open the deploy app.' })); if (r.ok) toast(r.message ?? 'Opening'); else { failure = r.error ?? 'That did not work.'; update(); } }, { icon: 'rocket_launch', important: true })}
+    ${s.docker ? btn('Delete data from an earlier host', async () => {
+      if (await superConfirm('the Radicle identity, repositories and owner account of the local host', 'delete', 'Delete')) await run('Deleting data', docker, () => docker.deleteData(), 'Data deleted', update);
+    }, { kind: 'text', icon: 'delete_forever', disabled: Boolean(busy) }) : nothing}</div>`;
 }
 
 function dockerBody(docker: DockerHost, s: DockerStatus, update: () => void): TemplateResult {
