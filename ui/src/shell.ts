@@ -1,4 +1,5 @@
 // The app frame: title bar, navigation rail or bottom bar, tabs, content and keyboard shortcuts.
+import { openInEditor } from './editor';
 import { html, render, nothing, TemplateResult } from 'lit';
 import { settings, SHIPPED_NAME } from './settings';
 import { t, tf, tParts } from './i18n';
@@ -162,6 +163,7 @@ export function startShell(el: HTMLElement): void {
   addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
     if (e.ctrlKey && e.shiftKey && key === 'f') { e.preventDefault(); openPalette(); }
+    if (e.ctrlKey && !e.shiftKey && key === 'e') { e.preventDefault(); void openInEditor(current.name === 'git' ? current.params[0] ?? '' : ''); }
     if (e.ctrlKey && !e.shiftKey && key === 'w') { e.preventDefault(); closeTab(tabKey(current)); }
     if (e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyT') { e.preventDefault(); reopenTab(); }
   });

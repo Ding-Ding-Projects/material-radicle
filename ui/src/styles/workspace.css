@@ -60,3 +60,13 @@ main.dock-main { flex: 1; min-height: 0; padding: 0; position: relative; animati
 .draw-ink[aria-pressed="true"] { border-width: 4px; }
 .file-btn { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 40px; }
 .file-btn input { max-width: 100%; }
+.path-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 100%; }
+.path-field > md-outlined-text-field, .path-field > .plain-field { flex: 1 1 240px; }
+.path-drop { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px; border: 1px dashed var(--md-sys-color-outline); border-radius: 12px; font-size: .8125rem; color: var(--md-sys-color-on-surface-variant); }
+.path-drop.over { border-color: var(--md-sys-color-primary); background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.path-drop.ok { border-style: solid; border-color: #2e7d32; }
+.path-drop.bad { border-color: var(--md-sys-color-error); color: var(--md-sys-color-error); }
+.path-message { flex: 1 1 100%; margin: 0; font-size: .8125rem; }
+.path-message:empty { display: none; }
+.path-message.bad { color: var(--md-sys-color-error); }
+.editor-setting { display: grid; gap: 8px; }

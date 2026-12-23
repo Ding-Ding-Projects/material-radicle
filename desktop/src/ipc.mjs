@@ -4,7 +4,7 @@ import { BrowserWindow, dialog, ipcMain } from 'electron';
 import { LOCAL } from './hosts.mjs';
 import { VOLUME } from './docker-host.mjs';
 
-export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow }) {
+export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, editors, pathInfo }) {
   const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => {
     if (!event.senderFrame?.url.startsWith('app://ui/')) throw new Error('Refused.');
     return fn(event, ...args);
@@ -32,6 +32,23 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
   handle('hosts:sign-out', (_e, id) => hosts.signOut(id));
   handle('hosts:set-require-sign-in', (_e, id, on) => hosts.setRequireSignIn(id, on));
   handle('hosts:api', (_e, path) => hosts.api(path));
+
+  // While another host is in use its files are not on this computer, so there is nothing to open.
+  const here = (fn) => (...args) => (hosts.activeHost() ? { ok: false, message: 'The working copies are on another host, not on this computer.' } : fn(...args));
+  handle('editor:list', () => editors.list());
+  handle('editor:choose', (_e, id) => editors.choose(id));
+  handle('editor:add', async (event, args) => {
+    // The program is picked in a dialog the main process opens, so the page cannot name one.
+    const r = await dialog.showOpenDialog(windowOf(event), { title: 'Choose your editor program', properties: ['openFile'] });
+    return r.canceled ? { ok: false, message: '' } : editors.add(r.filePaths[0], args || undefined);
+  });
+  handle('editor:open', here((_e, target) => editors.open(target ?? {})));
+  handle('editor:export', (_e, file) => editors.openExport(file ?? {}));
+  handle('paths:info', (_e, path) => pathInfo(path));
+  handle('paths:browse', async (event, kind) => {
+    const r = await dialog.showOpenDialog(windowOf(event), { properties: [kind === 'folder' ? 'openDirectory' : 'openFile'] });
+    return r.canceled ? { exists: false } : pathInfo(r.filePaths[0]);
+  });
 
   handle('docker:status', () => dockerHost.status());
   handle('docker:start', async (event, options) => {

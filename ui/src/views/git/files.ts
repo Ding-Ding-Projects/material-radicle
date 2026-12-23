@@ -1,4 +1,8 @@
 // Who wrote each line, the history of one file, and comparing two points.
+import { t } from '../../i18n';
+import { openInEditor } from '../../editor';
+import { editorApi } from '../../local';
+import { pathField } from '../../pathfield';
 import { html, TemplateResult } from 'lit';
 import { btn, textField } from '../../c';
 import { card, empty } from '../parts';
@@ -19,7 +23,8 @@ export function files(dir: string, update: () => void): TemplateResult {
   const c = compared?.dir === dir ? compared : null;
   return html`${card(html`<h2 class="md-typescale-title-large">One file</h2>
       <form class="row" @submit=${(e: Event) => { e.preventDefault(); if (path) look('blame'); }}>
-        ${textField('File path', path, (v) => { path = v.trim(); update(); }, { placeholder: 'src/main.rs' })}
+        ${pathField({ id: 'git-file-path', label: 'File path', value: path, kind: 'file', within: dir, placeholder: 'src/main.rs', onChange: (v) => { path = v.trim(); update(); }, update })}
+        ${editorApi() ? btn(t('editor.open'), () => void openInEditor(`${dir}/${path}`), { kind: 'text', icon: 'open_in_new', disabled: !path }) : ''}
         ${btn('Who wrote each line', () => look('blame'), { kind: 'tonal', icon: 'history_edu', disabled: !path, why: 'Type a file path first.' })}
         ${btn('File history', () => look('log'), { kind: 'tonal', icon: 'history', disabled: !path })}</form>
       ${a?.what === 'blame' ? read(`blame:${dir}:${a.path}`, { op: 'git-blame', dir, file: a.path }, parseBlame, (rows) => html`<pre class="code blame" tabindex="0" aria-label="Lines of ${a.path} with authors">${rows.slice(0, 3000).map((r) => html`<a class="who" href="#/git/${encodeURIComponent(dir)}/history/${r.oid}" title=${r.oid}>${r.author.padEnd(14).slice(0, 14)} ${r.oid.slice(0, 7)}</a> ${r.line}\n`)}</pre>`) : ''}

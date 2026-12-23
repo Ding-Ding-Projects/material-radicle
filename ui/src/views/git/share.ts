@@ -1,4 +1,5 @@
 // Sharing a working copy on the Radicle network, and Cheap LFS large files.
+import { pathField } from '../../pathfield';
 import { html, nothing, TemplateResult } from 'lit';
 import { btn, textField, toggle } from '../../c';
 import { card, empty } from '../parts';
@@ -28,7 +29,7 @@ interface Large { file: string; state: string; size: number; sha256: string }
 export function lfs(dir: string, update: () => void): TemplateResult {
   return html`${card(html`<h2 class="md-typescale-title-large">Cheap LFS</h2>
       <p>Large files are kept in a store on the host, and the repository keeps a small pointer text file in their place. This is not Git LFS. A restore only replaces the pointer after the SHA-256 matches.</p>
-      <div class="row">${textField('File to pin', pinPath, (v) => { pinPath = v.trim(); update(); }, { placeholder: 'assets/video.mp4' })}${btn('Pin as a large file', () => act({ op: 'lfs-pin', dir, file: pinPath }, 'Pinned. Commit the pointer to share it.'), { icon: 'cloud_upload', important: true, disabled: !pinPath, why: 'Type the path of a file in this working copy first.' })}</div>`)}
+      <div class="row">${pathField({ id: 'lfs-pin-path', label: 'File to pin', value: pinPath, kind: 'file', within: dir, placeholder: 'assets/video.mp4', onChange: (v) => { pinPath = v.trim(); update(); }, update })}${btn('Pin as a large file', () => act({ op: 'lfs-pin', dir, file: pinPath }, 'Pinned. Commit the pointer to share it.'), { icon: 'cloud_upload', important: true, disabled: !pinPath, why: 'Type the path of a file in this working copy first.' })}</div>`)}
     ${read(`lfs:${dir}`, { op: 'lfs-list', dir }, (o) => JSON.parse(o || '[]') as Large[], (list) => card(list.length ? html`
       <div class="row">${btn('Restore all', async () => { for (const f of list.filter((x) => x.state === 'pointer')) if (!(await act({ op: 'lfs-materialize', dir, file: f.file }, `Restored ${f.file}`))) break; }, { kind: 'tonal', icon: 'cloud_download', disabled: !list.some((f) => f.state === 'pointer'), why: 'Every large file is already restored.' })}</div>
       <div class="table-wrap"><table class="data-table"><thead><tr><th>Path</th><th>Size</th><th>State</th><th>SHA-256</th><th>Action</th></tr></thead><tbody>${list.map((f) => html`<tr><td><code>${f.file}</code></td><td>${(f.size / 1048576).toFixed(1)} MB</td><td><span class="badge ${f.state === 'restored' ? 'state-open' : 'state-draft'}">${f.state === 'restored' ? 'Restored' : 'Pointer only'}</span></td><td><code>${f.sha256.slice(0, 12)}…</code></td>

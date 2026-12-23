@@ -1,4 +1,6 @@
 // Git in the app for working copies on the host. Each page lives in ./git/; this file picks one.
+import { t } from '../i18n';
+import { openInEditor, whyNoEditor } from '../editor';
 import { html, nothing, TemplateResult } from 'lit';
 import { btn, disabledWhy, icon, textField } from '../c';
 import { pageHeader, card, empty } from './parts';
@@ -59,6 +61,7 @@ export function gitView(params: string[], update: () => void): TemplateResult {
   const current = SECTIONS.find(([id]) => id === section) ?? SECTIONS[0];
   const off = { disabled: !canGit(), why: WHY_NO_GIT };
   return html`${pageHeader(dir, 'Working copy on the host', canGit() ? html`
+      ${btn(t('editor.open'), () => void openInEditor(dir), { kind: 'outlined', icon: 'open_in_new', disabled: !!whyNoEditor(), title: whyNoEditor() || undefined })}
       ${btn('Fetch', () => act({ op: 'git-fetch', dir }, 'Fetched'), { kind: 'tonal', icon: 'sync', ...off })}
       ${btn('Pull', () => act({ op: 'git-pull', dir }, 'Pulled'), { kind: 'tonal', icon: 'download', title: 'Only moves forward; stops if both sides have new commits' })}
       ${btn('Pull and rebase', () => act({ op: 'git-pull', dir, mode: 'rebase' }, 'Pulled and rebased'), { kind: 'text' })}

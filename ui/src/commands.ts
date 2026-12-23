@@ -1,4 +1,5 @@
 // Everything the command palette can do: every page, every setting and every action.
+import { openInEditor } from './editor';
 import { PAGES } from './pages';
 import { settings } from './settings';
 import { t, tf, tr } from './i18n';
@@ -41,6 +42,7 @@ export function buildCommands(repos: RepoSummary[] = [], extra: { newTab?: () =>
     action('close-others', 'tabs.closeOthers', () => closeOtherTabs(here())),
     action('reopen-tab', 'tabs.reopen', reopenTab),
     action('pin-tab', 'command.pin', () => pinTab(here())),
+    action('open-editor', 'command.editor.open', () => void openInEditor(here().startsWith('git/') ? here().slice(4) : '')),
     action('layout-reset', 'command.layout.reset', resetLayout),
     action('layout-find', 'command.layout.find', openTabSearch),
     action('layout-save', 'command.layout.save', openLayouts),

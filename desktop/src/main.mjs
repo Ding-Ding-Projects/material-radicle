@@ -10,6 +10,8 @@ import { POLICIES, resolveInside } from './app-protocol.mjs';
 import { createHosts } from './hosts.mjs';
 import { createDockerHost } from './docker-host.mjs';
 import { registerHandlers } from './ipc.mjs';
+import { createEditors } from './editors.mjs';
+import { pathInfo } from './paths.mjs';
 import { openSignInWindow } from './sign-in-window.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -72,7 +74,10 @@ app.whenReady().then(async () => {
   });
   session.defaultSession.setPermissionRequestHandler((_contents, permission, allow) => allow(permission === 'clipboard-sanitized-write'));
   const { runAction } = await import(pathToFileURL(actionsPath).toString());
+  const { WORKSPACE, isInside } = await import(pathToFileURL(join(serverDir, 'git-safe.mjs')).toString());
   registerHandlers({
+    editors: createEditors({ file: join(app.getPath('userData'), 'editors.json'), exportDir: join(app.getPath('userData'), 'exports'), workspace: WORKSPACE, isInside }),
+    pathInfo: (path) => pathInfo(path, { workspace: WORKSPACE, isInside }),
     hosts: await createHosts({ file: join(app.getPath('userData'), 'hosts.json') }),
     dockerHost: createDockerHost(),
     localRun: (op) => runAction(op, (args) => rad(args)),
