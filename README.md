@@ -52,4 +52,4 @@ Point `RADICLE_API` at any `radicle-httpd`. With no node, turn on **Settings, Co
 
 ## Licence
 
-MIT, with the additional terms in [ADDITIONAL-TERMS.md](ADDITIONAL-TERMS.md). Radicle itself is a separate project under MIT and Apache 2.0.
+MIT, with additional terms (the Dim Sum clause and one clause per protected feature) at the end of the same [LICENSE](LICENSE) file. Radicle itself is a separate project under MIT and Apache 2.0.
