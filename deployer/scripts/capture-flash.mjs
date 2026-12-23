@@ -50,7 +50,7 @@ async function main() {
   const options = windowOptions();
   win = new BrowserWindow({ ...options, minWidth: 0, minHeight: 0, width: 1440, height: 900, useContentSize: true, enableLargerThanScreen: true, webPreferences: { ...options.webPreferences, offscreen: true } });
   win.webContents.on('console-message', (_e, level, message) => { if (level >= 2) problems.push(message); });
-  const js = (code) => win.webContents.executeJavaScript(code);
+  const js = (code) => win.webContents.executeJavaScript(code).catch((error) => { throw new Error(`${error.message}\nwhile running: ${code}`); });
   const wait = (ms = 900) => sleep(ms);
   let width = 1440;
   // The whole page: the window grows to the page height for the picture.
@@ -85,7 +85,9 @@ async function main() {
     await setUp('Set up: USB drive');
     await wait(1200);
     await choose(3);
+    await wait(1200);
     await shot('02-usb-drive');
+    console.log(await js(`document.querySelector('.form')?.innerHTML ?? document.body.innerHTML.slice(0,3000)`)); app.exit(3); return;
     await type('.confirm', 'disk 3');
     await click('Review plan');
     await shot('03-usb-plan');
@@ -103,6 +105,7 @@ async function main() {
     await setUp('Set up: Raspberry Pi');
     await wait(1200);
     await choose(4);
+    await wait(1200);
     await type('.confirm', 'disk 4');
     await shot('07-pi-options');
     await click('Review plan');
