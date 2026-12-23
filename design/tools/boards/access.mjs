@@ -6,7 +6,7 @@ const title = (t, s) => `<div><h1 style="margin:0;font-size:26px;line-height:32p
 export default [
   {
     name: 'Create-Owner', title: 'Create the owner account', page: 'access', min: 720,
-    note: { shows: 'The first visit to a host that has no accounts yet. Whoever fills this in owns the host.', try: 'Type a short password to see the rule under the field, then fix it. Use the eye button to show it.', unbuilt: 'All of it. The host has no accounts, password or token today, so anyone who can open its address can act with its identity. This board and Sign in are how that ends.' },
+    note: { shows: 'The first visit to a host that has no accounts yet. Whoever fills this in owns the host.', try: 'Type a short password to see the rule under the field, then fix it. Use Show to show it.', unbuilt: 'All of it. The host has no accounts, password or token today, so anyone who can open its address can act with its identity. This board and Sign in are how that ends.' },
     state: "{ name: 'demo-alice', pass: 'garden', again: '', show: false, done: false }",
     body: plainFrame(card(`${title('Create the owner account', 'This host has no accounts yet. The owner can add people, change settings and use the Radicle identity on this host.')}
 ${panel('', `${field('Setup code', '4821-7730', { mono: true, help: `Shown once in the host's log. Find it with ${code('docker logs material-radicle')}.` })}
