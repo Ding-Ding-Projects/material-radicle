@@ -5,8 +5,7 @@ import { changePassword, hostStatus, register, setRequireSignInToRead, signIn, s
 import { apiBase, isDemo } from '../api';
 import { bridgeCapabilities, resetBridgeCache } from '../bridge';
 import { btn, toggle } from '../c';
-import { DEMO_NO_CHANGE } from '../demo-bridge';
-import { demoHosts, desktopHosts, Hosts, LOCAL, Outcome, SavedHost } from '../hosts';
+import { DEMO_REFUSAL, desktopHosts, Hosts, LOCAL, Outcome, SavedHost } from '../hosts';
 import { load, refresh } from '../load';
 import { t } from '../i18n';
 import { toast } from '../ui';
@@ -22,7 +21,7 @@ async function apply(action: () => Promise<AuthResult | Outcome>, done: string, 
   busy = true;
   problem = '';
   update();
-  const r = isDemo() ? { ok: false, error: DEMO_NO_CHANGE } : await action();
+  const r = isDemo() ? { ok: false, error: DEMO_REFUSAL } : await action();
   busy = false;
   if (r.ok) {
     toast(done);

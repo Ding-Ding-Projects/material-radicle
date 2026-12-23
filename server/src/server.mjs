@@ -91,8 +91,9 @@ export function createServer(options = {}) {
       if (!BRIDGE) return send(res, 404, { ok: false });
       if (req.method !== 'GET') return send(res, 405, { ok: false });
       if (!auth.guard(req, res)) return;
-      const r = await run(['--version'], 10_000);
-      return send(res, r.ok ? 200 : 503, { ok: r.ok, version: r.output.trim(), error: r.error });
+      // rad and Git are reported separately: Git actions work on a host without rad.
+      const [r, git] = await Promise.all([run(['--version'], 10_000), runTool('git', ['--version'], undefined, undefined, 10_000)]);
+      return send(res, 200, { ok: r.ok, rad: r.ok, git: git.ok, docker: false, version: r.output.trim(), error: r.error });
     }
     if (url.pathname === '/bridge/run' && req.method === 'POST') {
       if (!BRIDGE) return send(res, 404, { ok: false, output: '', error: 'Actions are turned off on this host.' });

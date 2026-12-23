@@ -63,7 +63,8 @@ const yesNo = (v: boolean) => (v ? 'available' : 'not found');
 
 function localCard(hosts: Hosts, list: HostList, update: () => void): TemplateResult {
   const active = list.active === LOCAL;
-  const can = capabilities();
+  // The sample matches the sample Docker card below it.
+  const can = isDemo() ? { git: true, rad: false, docker: true } : capabilities();
   return card(html`<div class="host-head"><h2 class="md-typescale-title-large">This computer</h2>${active ? inUse : nothing}</div>
     ${active ? html`<dl class="facts"><dt>Git</dt><dd>${yesNo(can.git)}</dd><dt>Radicle (rad)</dt><dd>${can.rad ? 'available' : 'not found. There is no Radicle node for Windows; use a host for Radicle actions.'}</dd><dt>Docker</dt><dd>${yesNo(can.docker)}</dd></dl>`
       : html`<p>Run Git and Radicle actions with the tools installed here.</p>`}

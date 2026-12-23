@@ -89,6 +89,10 @@ test('every bridge route needs a session, JSON, a matching origin and a CSRF tok
     assert.equal((await run({ session, headers: { 'content-type': 'text/plain' } })).status, 415);
     assert.equal((await run({ session: { cookie: session.cookie, csrf: 'wrong' } })).status, 403);
     assert.equal((await run({ session })).status, 400); // past every check, refused by the allow list
+    const tools = await h.call('/bridge/status', { method: 'GET', session });
+    assert.equal(tools.status, 200);
+    assert.equal(typeof tools.json.rad, 'boolean');
+    assert.equal(tools.json.git, true);
   } finally { h.close(); }
 });
 

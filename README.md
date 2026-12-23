@@ -35,6 +35,20 @@ docker run -d --name material-radicle -p 8080:8080 -p 8776:8776 -v radicle-home:
 
 Open http://localhost:8080. Port 8776 lets other Radicle nodes reach yours.
 
+### Sign-in
+
+The web app listens on your network, so actions need an account. **The first account registered owns the host.** There is no setup code, so open the Account page and create it right after the first start.
+
+- Passwords are stored with scrypt in `material-radicle/owner.json` under `RAD_HOME` (or in `DATA_DIR` if set), readable only by the host's user.
+- Sessions last up to seven days, end after a day without use, and end when the host restarts.
+- Reading repositories, issues and patches stays public until the owner turns on **Require sign-in to read**.
+- Behind a reverse proxy that changes the `Host` header, list the public addresses in `ALLOWED_ORIGINS` (comma separated), and have the proxy send `X-Forwarded-Proto: https` so the cookie is marked Secure.
+- Sign-in attempts are limited per client address. Behind a reverse proxy all clients share the proxy's address.
+- Forgot the password? Delete `owner.json` on the host and register again.
+- Use https, or a network you trust: over plain http the password is not encrypted on the way.
+
+The desktop app can use this computer or any such host (the Hosts page), and can start one here with Docker. It keeps sessions in memory only, so you sign in again after restarting it.
+
 ## Build on Windows
 
 ```bat

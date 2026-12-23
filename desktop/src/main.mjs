@@ -1,14 +1,19 @@
-// Material Radicle desktop: a frameless Material 3 window around the web app, with a bridge that
-// runs allow-listed `rad` commands when the Radicle command line tool is installed.
-import { app, BrowserWindow, ipcMain, shell, protocol, net } from 'electron';
+// Material Radicle desktop: a frameless Material 3 window around the web app. Actions run either on
+// this computer (allow-listed Git and `rad` commands) or on a signed-in Material Radicle host.
+import { app, BrowserWindow, ipcMain, shell, protocol, net, session } from 'electron';
 import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
 import { localCapabilities } from './capabilities.mjs';
+import { POLICIES, resolveInside } from './app-protocol.mjs';
+import { createHosts } from './hosts.mjs';
+import { createDockerHost } from './docker-host.mjs';
+import { registerHandlers } from './ipc.mjs';
+import { openSignInWindow } from './sign-in-window.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const uiDir = join(here, '..', 'app-ui');
+const roots = { ui: join(here, '..', 'app-ui'), prompt: join(here, 'prompt') };
 const serverDir = app.isPackaged ? join(process.resourcesPath, 'server') : join(here, '..', '..', 'server', 'src');
 const actionsPath = join(serverDir, 'actions.mjs');
 
@@ -46,20 +51,34 @@ function createWindow() {
   });
   win.once('ready-to-show', () => win.show());
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  // The window keeps the preload bridge, so it never leaves the app's own pages.
+  win.webContents.on('will-navigate', (event, url) => { if (!url.startsWith('app://ui/')) event.preventDefault(); });
   win.loadURL('app://ui/index.html');
   return win;
 }
 
 app.whenReady().then(async () => {
-  protocol.handle('app', (req) => {
+  protocol.handle('app', async (req) => {
     const u = new URL(req.url);
-    const file = join(uiDir, decodeURIComponent(u.pathname));
-    if (!file.startsWith(uiDir) || !existsSync(file)) return net.fetch(pathToFileURL(join(uiDir, 'index.html')).toString());
-    return net.fetch(pathToFileURL(file).toString());
+    const root = roots[u.hostname];
+    if (!root) return new Response('Not found', { status: 404 });
+    let file = resolveInside(root, u.pathname);
+    if (!file || !existsSync(file)) file = join(root, 'index.html'); // the web app routes by itself
+    const res = await net.fetch(pathToFileURL(file).toString());
+    const headers = new Headers(res.headers);
+    headers.set('content-security-policy', POLICIES[u.hostname]);
+    headers.set('x-content-type-options', 'nosniff');
+    return new Response(res.body, { status: res.status, headers });
   });
+  session.defaultSession.setPermissionRequestHandler((_contents, permission, allow) => allow(permission === 'clipboard-sanitized-write'));
   const { runAction } = await import(pathToFileURL(actionsPath).toString());
-  ipcMain.handle('bridge:capabilities', () => localCapabilities());
-  ipcMain.handle('bridge:run', async (_e, op) => runAction(op, (args) => rad(args)));
+  registerHandlers({
+    hosts: await createHosts({ file: join(app.getPath('userData'), 'hosts.json') }),
+    dockerHost: createDockerHost(),
+    localRun: (op) => runAction(op, (args) => rad(args)),
+    localCapabilities,
+    signInWindow: (parent, config, submit) => openSignInWindow(parent, join(here, 'preload-prompt.cjs'), config, submit),
+  });
   ipcMain.on('window', (e, what) => {
     const w = BrowserWindow.fromWebContents(e.sender);
     if (!w) return;

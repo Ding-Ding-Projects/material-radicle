@@ -1,6 +1,6 @@
 // The desktop app's connections: this computer, saved remote hosts and a Docker host it can start.
 // The types match desktop/src/preload.cjs. Demo mode uses the sample backend at the end.
-import { DEMO_NO_CHANGE } from './demo-bridge';
+export const DEMO_REFUSAL = 'Demo data is on, so nothing was changed.';
 
 export interface SavedHost {
   id: string;
@@ -58,7 +58,7 @@ export function desktopDocker(): DockerHost | undefined {
   return (globalThis as any).materialRadicle?.docker as DockerHost | undefined;
 }
 
-const refused = async (): Promise<Outcome> => ({ ok: false, error: DEMO_NO_CHANGE });
+const refused = async (): Promise<Outcome> => ({ ok: false, error: DEMO_REFUSAL });
 
 export const demoHosts: Hosts = {
   list: async () => ({
