@@ -1,0 +1,147 @@
+# Material Radicle Deploy
+
+A separate desktop app that puts a Material Radicle host (a Radicle node, radicle-httpd and the web
+app) on a target you choose and gives back a link that was checked. It is not the client in
+`desktop/`; it has its own name, app id and installer.
+
+## What it promises
+
+- Success is shown only after a real check answered. Otherwise you see the failing step, its
+  command with secrets masked, the exit code, the last output lines and what to do next.
+- Tools run with argument arrays, never through a shell string.
+- It manages only the instances it created and recorded.
+- Data is deleted only when you ask for that separately.
+- Nothing is made reachable from the public internet without an explicit choice.
+- The first account created on a new host becomes its owner, so open the link and create it right away.
+
+## Targets
+
+| Folder in `src/targets/` | State |
+|---|---|
+| `docker-local` | Docker on this computer |
+| `docker-ssh` | Docker on another machine through your own `ssh` |
+| `vmware`, `virtualbox`, `usb`, `raspberry-pi`, `aws-container`, `aws-appliance` | replaced one by one; a placeholder says "Not built yet" |
+
+The Docker targets use `docker run` with a named volume and a label that marks the instance. Docker
+Compose is reported when present but not required. A checked address means this computer reached
+it; a firewall can still block other devices, and the app says so.
+
+## Layout
+
+```
+src/main.mjs, preload.cjs, ipc.mjs   window and the validated bridge
+src/core/                            shared contract (below)
+src/targets/<id>/index.mjs           one target each; src/targets/index.mjs lists them
+ui/                                  renderer (built by Vite into app-ui/)
+ui/targets/<id>.mjs                  optional extra wizard panel for a target
+scripts/                             source archive, screen captures
+test/                                node:test, with fake tools
+```
+
+## Target contract
+
+A target module exports these names:
+
+```js
+export const id, title, summary;           // title and summary: a string or { en, 'zh-HK' }
+export async function detect(ctx);         // { available, why, facts: [[label, value]], fix?: { call, label }, link? }
+export function fields(ctx, values);       // field descriptions, may be async
+export async function plan(ctx, values);   // { steps: [{ id, title, detail }], creates: [{ kind, name, cost? }], warnings: [], data? }
+export async function deploy(ctx, plan, values); // { url?, ssh?: { command, then }, notes?: [], record }
+export const actions;                      // { start, stop, restart, logs, update, duplicate, remove, health }: all optional
+export const calls;                        // optional: extra calls a wizard panel may make, { name: async (ctx, args) }
+export function removal(ctx, record);      // optional: { removes: [{ kind, name }], data: [{ kind, name }] }
+```
+
+`fields` entries: `{ name, type, label, help?, default?, required?, pattern?, patternHelp?, options?:
+[{ value, label }], min?, max?, showIf?: { name, equals } }` with type `text`, `port`, `number`,
+`select`, `checkbox`, `secret`, `file`, `folder` or `hidden` (set by a panel). Values are checked
+against these before `plan`; unknown names are refused. `secret` values are masked everywhere and
+must not be put in the record.
+
+`ctx`:
+
+| Member | Use |
+|---|---|
+| `run(tool, args, { timeout, onLine, signal, mask, input, inputFile, cwd, env, allowFail, recovery, quiet })` | returns `{ code, stdout, stderr, lines }`; throws `StepError` with command, code and last lines. Pass `signal: null` for cleanup that must run after Cancel |
+| `step(id, state, detail)` | state: `pending`, `running`, `done`, `failed`, `skipped` |
+| `log(line)`, `signal` | output shown under the steps; cancel signal |
+| `confirm({ title, body, facts, confirmLabel })` | asks the user; `false` when declined, cancelled or nobody is there |
+| `left(key, text)` | what a failed or cancelled run leaves behind; pass `null` to clear |
+| `registry` | `list, get, add, update, remove`; call `add` with `status: 'incomplete'` before creating things |
+| `ports.free(preferred, { taken, local })` | a port that is free and not taken |
+| `health.check(url)`, `health.wait(url, { timeout, interval, alive })` | `GET url/api/v1/node` |
+| `download(url, { dest, sha256, resume, onProgress })` | https only, resumable, checksum checked |
+| `secrets` | `set, get, delete, available` (Electron `safeStorage`) |
+| `source` | `info()`, `verify()` for the included source archive |
+| `lan()`, `resolve(host)`, `openApp(path)`, `newId()`, `settings`, `dataDir`, `env`, `platform` | |
+
+`src/core/appliance.mjs` finds the latest appliance release and downloads one image, joining split
+parts and checking `APPLIANCE-SHA256SUMS.txt`: `fetchAppliance(ctx, 'qcow2' | 'raw')`.
+
+`duplicate` returns `{ values }` to prefill the wizard. `remove` receives `{ deleteData }` and
+returns `{ forget: false, record }` when something is kept. Throw `StepError(text, { command, code,
+tail, recovery })`; a recovery entry is text, or `{ text, values }` to offer another try.
+
+### A complete small target
+
+```js
+import { L } from '../../core/text.mjs';
+
+export const id = 'example';
+export const title = L('Example', '例子');
+export const summary = L('Starts one program.', '啟動一個程式。');
+
+export async function detect(ctx) {
+  const out = await ctx.run('docker', ['--version'], { allowFail: true });
+  return { available: out.code === 0, why: L('Checked docker.', '已檢查 docker。'), facts: [] };
+}
+
+export const fields = () => [{ name: 'name', type: 'text', label: L('Name', '名稱'), required: true, pattern: '[a-z0-9-]+' }];
+
+export async function plan(ctx, values) {
+  return {
+    steps: [{ id: 'start', title: L('Start', '啟動'), detail: values.name }],
+    creates: [{ kind: L('Container', '容器'), name: values.name }],
+    warnings: [],
+  };
+}
+
+export async function deploy(ctx, plan, values) {
+  ctx.step('start', 'running');
+  await ctx.run('docker', ['run', '-d', '--name', values.name, '-p', '8080:8080', 'ghcr.io/ding-ding-projects/material-radicle']);
+  const found = await ctx.health.wait('http://127.0.0.1:8080');
+  if (!found.ok) throw new Error('No answer.');
+  ctx.step('start', 'done');
+  return { url: 'http://127.0.0.1:8080', record: { name: values.name, url: 'http://127.0.0.1:8080' } };
+}
+
+export const actions = {
+  async health(ctx, record) {
+    const found = await ctx.health.check(record.url);
+    return { ok: found.ok, detail: found.detail, url: record.url };
+  },
+};
+```
+
+### Wizard panel
+
+`ui/targets/<id>.mjs` exports `{ mount(element, api) }` or `null`. `api` has `values()`,
+`setValue(name, value)` (declare a `hidden` field for it), `call(name, args)`, `t(text)` and `lang`.
+
+## Commands
+
+```
+npm test -w deployer                  unit tests with fake tools
+npm run build -w deployer             build the renderer into app-ui/
+npm run start -w deployer             run from the checkout
+npm run dist:win -w deployer          Squirrel installer and portable exe in release/ (unsigned)
+```
+
+`build.bat` and `build-installer.bat` at the root build both apps.
+
+## The included source
+
+At build time `scripts/make-source.mjs` packs the exact commit with `git archive` into
+`resources/source.tar.gz` and records its SHA-256. The app checks the hash before it sends the
+archive to `docker build`. The Source page shows the commit.
