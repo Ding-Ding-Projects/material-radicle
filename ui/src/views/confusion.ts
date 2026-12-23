@@ -3,8 +3,9 @@ import { html, nothing } from 'lit';
 import { jobs, Job } from '../jobs';
 import { pageHeader, card, empty } from './parts';
 import { t } from '../i18n';
+import { formatTime } from '../ui';
 
-const time = (ms: number) => new Date(ms).toLocaleTimeString();
+const time = (ms: number) => formatTime(ms, { date: false, seconds: true });
 
 function jobRow(j: Job) {
   return html`<li class="job ${j.state}"><strong>${j.kind}: ${j.title}</strong>

@@ -56,6 +56,10 @@ async function main() {
   await step('rad-node-logs', 'rad node logs', b({ op: 'node-logs' }));
   await step('rad-node-events', 'rad node events (2 s)', b({ op: 'node-events', seconds: 2 }));
   await step('rad-inbox', 'rad inbox list', b({ op: 'inbox' }));
+  // People pages: configuration editing and policy lists. The full text is printed so the parsers can be checked.
+  const full = (r) => { console.log(r.output); return true; };
+  await step('rad-config', 'rad config set', b({ op: 'config-set', key: 'node.log', value: '"INFO"' }));
+  await step('rad-follow', 'rad follow (list)', b({ op: 'follow-list' }), full);
   await step('httpd-node', 'GET /node', () => api(APP, '/node'), (r) => (r.body?.id ? true : 'no node id'));
 
   // Peer node.
@@ -95,6 +99,14 @@ async function main() {
   await step('rad-inspect', 'rad inspect', b({ op: 'inspect', rid }), has(/rad:z/));
   for (const what of ['identity', 'refs', 'delegates', 'policy', 'payload', 'history']) await step('rad-inspect', `rad inspect --${what}`, b({ op: 'inspect', rid, what }));
   await step('rad-id', 'rad id list', b({ op: 'id-list', rid }));
+  // People pages: identity revisions, seeding policies and scope.
+  await step('rad-seed', 'rad seed (list)', b({ op: 'seed-list' }), full);
+  await step('rad-seed', 'seed scope followed', b({ op: 'seed-policy', rid, scope: 'followed' }));
+  await step('rad-seed', 'seed scope all', b({ op: 'seed-policy', rid, scope: 'all' }));
+  await step('rad-id', 'id update', b({ op: 'id-update', rid, title: 'Change the description', description: 'From the live test.', projectDescription: 'Live test, revised' }), full);
+  const revisions = await step('rad-id', 'id list after update', b({ op: 'id-list', rid }), full);
+  const rev = (revisions.output?.match(/\b[0-9a-f]{7,40}\b/) ?? [''])[0];
+  if (rev) await step('rad-id', 'id show', b({ op: 'id-show', rid, rev }), full);
   await step('rad-ls', 'rad ls', b({ op: 'ls' }), (r) => (r.output.includes(rid.slice(4, 14)) || r.output.includes(name) ? true : 'repository not in rad ls'));
   await step('rad-seed', 'unseed', b({ op: 'unseed', rid }));
   await step('rad-seed', 'seed again', b({ op: 'seed', rid }));
@@ -244,6 +256,17 @@ async function main() {
     await step('rad-remote', 'add peer as remote', b({ op: 'git-rad-remote-add', dir, nid: peerNid, name: 'peer' }));
     await step('rad-remote', 'remove peer remote', b({ op: 'git-rad-remote-rm', dir, name: 'peer' }));
     await step('rad-inbox', 'peer: inbox', p({ op: 'inbox' }));
+  // People pages: a notification that the peer can open and clear. Printed in full.
+  await step('rad-inbox', 'open an issue for the peer inbox', b({ op: 'issue-open', rid, title: 'Inbox check', description: 'For the peer inbox.' }));
+  await bridge(APP, { op: 'sync', rid, mode: 'announce' });
+  await step('rad-inbox', 'peer: fetch the new issue', p({ op: 'sync', rid, mode: 'fetch' }));
+  const inbox = await step('rad-inbox', 'peer: inbox after an issue', p({ op: 'inbox' }), (r) => { console.log(r.output); return true; });
+  const note = (inbox.output?.match(/^\s*│\s*(?:●\s*)?(\d+)\s/m) ?? [])[1];
+  if (note) {
+    await step('rad-inbox', 'peer: inbox show', p({ op: 'inbox-show', id: note }), (r) => { console.log(r.output); return true; });
+    await step('rad-inbox', 'peer: inbox clear one', p({ op: 'inbox-clear', id: note }));
+  }
+  await step('rad-inbox', 'peer: inbox clear all', p({ op: 'inbox-clear', all: true }));
     await step('rad-node-routing', 'routing shows the repository', b({ op: 'node-routing' }));
     await step('rad-clean', 'peer: clean', p({ op: 'clean', rid }));
     await step('rad-follow', 'unfollow peer', b({ op: 'unfollow', nid: peerNid }));

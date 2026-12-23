@@ -30,6 +30,11 @@ export interface Settings {
   demo: boolean;
   documentLabel: boolean;
   openTabs: string[];
+  pinnedTabs: string[];
+  recentCommands: string[];
+  timeZone: string; // an IANA zone, or 'device' for this device's own zone
+  clock: '24' | '12';
+  motionSpeed: number; // 0.5 (slow) to 2 (fast)
   everOffered: string[];
   closedTabs: string[];
   onboarded: boolean;
@@ -79,6 +84,11 @@ export const defaults: Settings = {
   demo: false,
   documentLabel: true,
   openTabs: [],
+  pinnedTabs: [],
+  recentCommands: [],
+  timeZone: 'America/Toronto',
+  clock: '24',
+  motionSpeed: 1,
   everOffered: [],
   closedTabs: [],
   onboarded: false,
@@ -136,6 +146,11 @@ export function sanitize(raw: unknown): Settings {
     demo: bool(r.demo, false),
     documentLabel: bool(r.documentLabel, true),
     openTabs: strList(r.openTabs),
+    pinnedTabs: strList(r.pinnedTabs),
+    recentCommands: strList(r.recentCommands).slice(0, 8),
+    timeZone: validZone(r.timeZone) ? r.timeZone : defaults.timeZone,
+    clock: pick(r.clock, ['24', '12'] as const, '24'),
+    motionSpeed: clamp(r.motionSpeed, 0.5, 2, 1),
     everOffered: strList(r.everOffered),
     closedTabs: strList(r.closedTabs),
     onboarded: bool(r.onboarded, false),
@@ -145,6 +160,17 @@ export function sanitize(raw: unknown): Settings {
     favourites: strList(r.favourites),
     locks: strList(r.locks),
   };
+}
+
+export function validZone(z: unknown): z is string {
+  if (typeof z !== 'string' || z.length > 60) return false;
+  if (z === 'device') return true;
+  try {
+    new Intl.DateTimeFormat('en-CA', { timeZone: z });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function validRule(x: any): x is ScheduleRule {
@@ -213,8 +239,10 @@ class Store {
     }
     if (changed.length) for (const l of this.listeners) l(next, changed);
   }
+  /** Every choice back to default. Tabs, favourites and the School mode lock are not choices and stay. */
   reset(): void {
-    this.set({ ...defaults });
+    const { openTabs, pinnedTabs, closedTabs, everOffered, favourites, locks, onboarded, tourDone, schoolMode, schoolModeName } = this.value;
+    this.set({ ...defaults, openTabs, pinnedTabs, closedTabs, everOffered, favourites, locks, onboarded, tourDone, schoolMode, schoolModeName });
   }
   subscribe(l: Listener): () => void {
     this.listeners.add(l);
