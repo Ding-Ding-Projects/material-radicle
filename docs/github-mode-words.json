@@ -758,7 +758,7 @@
       "zh": "通知"
     },
     {
-      "source": "nav.notifications",
+      "key": "nav.notifications",
       "en": "App activity",
       "zh": "程式動態"
     },
@@ -848,42 +848,42 @@
       "zh": "已關閉"
     },
     {
-      "source": "settings.section.connection",
+      "key": "settings.section.connection",
       "en": "Connect to a server",
       "zh": "連接伺服器"
     },
     {
-      "source": "set.api",
+      "key": "set.api",
       "en": "Server address",
       "zh": "伺服器地址"
     },
     {
-      "source": "set.api.help",
+      "key": "set.api.help",
       "en": "The app reads repositories, issues and pull requests from this address. The program that answers there is radicle-httpd. Leave empty to use the same address as this page.",
       "zh": "程式從這個地址讀取倉庫、議題和拉取請求，負責回應的程式是 radicle-httpd。留空則使用本頁的地址。"
     },
     {
-      "source": "set.api.ok",
+      "key": "set.api.ok",
       "en": "The server answered.",
       "zh": "伺服器有回應。"
     },
     {
-      "source": "set.api.status",
+      "key": "set.api.status",
       "en": "The server answered with",
       "zh": "伺服器回應代碼"
     },
     {
-      "source": "set.demo.help",
+      "key": "set.demo.help",
       "en": "Sample repositories so you can look around without a server. Demo data is labelled everywhere it appears.",
       "zh": "沒有伺服器也可以瀏覽的樣本倉庫。示範資料在每處都有標明。"
     },
     {
-      "source": "ob.welcome.body",
+      "key": "ob.welcome.body",
       "en": "Browse repositories, issues and pull requests from any Radicle server. This takes about a minute, and you can change everything later in Settings.",
       "zh": "瀏覽任何 Radicle 伺服器上的倉庫、議題和拉取請求。大約一分鐘完成，之後可在設定中更改一切。"
     },
     {
-      "source": "ob.data.hint",
+      "key": "ob.data.hint",
       "en": "Leave empty to use this page’s address. For your own server this is usually http://127.0.0.1:8080",
       "zh": "留空則使用本頁的地址。自己的伺服器通常是 http://127.0.0.1:8080"
     },

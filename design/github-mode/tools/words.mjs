@@ -52,8 +52,8 @@ const flat = (m) => [...m].map(([f, l]) => `${f}:${[...l].join(',')}`);
 const keys = new Set(found.map((x) => x.text));
 const i18n = ['i18n.ts', 'i18n-shell.ts', 'i18n-settings.ts'].map((f) => readFileSync(join(src, f), 'utf8')).join('\n');
 const phrases = PHRASES.map(([from, en, zh]) => {
-  const key = i18n.includes(`'${from}': {`);
-  if (!key && ![...keys].some((k) => k.includes(from))) { console.error(`Not found in the app: ${from}`); process.exitCode = 1; };
+  const key = i18n.includes(`'${from}': {`) || i18n.includes(`'${from}': [`) || i18n.includes(`'${from}':[`);
+  if (!key && ![...keys].some((k) => k.includes(from))) { console.error(`Not found in the app: ${from}`); process.exitCode = 1; }
   return { [key ? 'key' : 'source']: from, en, zh };
 });
 /** Text without the parts that stay exact: values, addresses, setting keys, IDs and commands. */
