@@ -117,7 +117,7 @@ export function draw(): void {
       ${narrow ? nothing : rail()}
       <div class="main">
         ${tabStrip(tabKey(current), openCatalog)}
-        ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span title=${t('demo.banner')}>${t('demo.banner')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
+        ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span class="demo-long" title=${t('demo.banner')}>${t('demo.banner')}</span><span class="demo-short" title=${t('demo.banner')}>${t('shell.demo')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
         <main id="content" tabindex="-1">${content(current)}</main>
       </div>
       ${narrow ? bottomBar() : nothing}

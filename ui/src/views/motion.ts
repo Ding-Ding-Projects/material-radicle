@@ -82,7 +82,7 @@ export function motionView(update: () => void) {
       }}></label>
       ${btn(t('motion.export'), () => download('material-radicle-motion.json', exportMotion(settings.get().motion), 'application/json'), { kind: 'outlined', icon: 'download' })}
       ${btn(t('motion.resetAll'), async () => { if (await confirm(t('motion.resetAll'), t('motion.resetAll.lost'), t('motion.resetAll'))) { saveMotion({ ...DEFAULT_MOTION }, 'motion reset'); update(); } }, { kind: 'text', icon: 'undo' })}
-      <a href="#/settings/appearance">${t('motion.back')}</a>`)}
+      <a class="pill" href="#/settings/appearance">${t('motion.back')}</a>`)}
     ${stop ? html`<p class="motion-stop" role="status">${t(stop)}</p>` : nothing}
     <section class="settings-panel motion-global">
       ${toggle(t('motion.all'), m.on, (on) => { saveMotion({ on }, 'motion all'); update(); }, t('motion.all.help'))}
