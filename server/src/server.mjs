@@ -2,14 +2,15 @@
 // small allow-listed set of `rad` commands for actions that need the node's identity.
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { join, normalize, extname } from 'node:path';
+import { join, normalize, extname, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 import { runAction } from './actions.mjs';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const HOST = process.env.HOST ?? '0.0.0.0';
 const HTTPD = process.env.RADICLE_HTTPD ?? 'http://127.0.0.1:8081';
-const STATIC = process.env.STATIC_DIR ?? new URL('../../ui/dist', import.meta.url).pathname;
+const STATIC = resolve(process.env.STATIC_DIR ?? fileURLToPath(new URL('../../ui/dist', import.meta.url)));
 const RAD = process.env.RAD_BIN ?? 'rad';
 const BRIDGE = process.env.BRIDGE !== 'off';
 
@@ -57,13 +58,13 @@ async function proxy(req, res) {
 async function serveStatic(req, res) {
   const url = new URL(req.url, 'http://x');
   let path = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
-  if (path.endsWith('/')) path += 'index.html';
+  if (path.endsWith(sep) || path.endsWith('/')) path += 'index.html';
   const file = join(STATIC, path);
-  if (!file.startsWith(STATIC)) return send(res, 403, { error: 'Forbidden' });
+  if (file !== STATIC && !file.startsWith(STATIC + sep)) return send(res, 403, { error: 'Forbidden' });
   try {
     const s = await stat(file);
     if (!s.isFile()) throw new Error('not a file');
-    const cache = /\/assets\//.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache';
+    const cache = /[/\\]assets[/\\]/.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache';
     res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': cache, ...SECURITY });
     res.end(await readFile(file));
   } catch {
@@ -96,6 +97,6 @@ export function createServer() {
   });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  createServer().listen(PORT, HOST, () => console.log(`Material Radicle on http://${HOST}:${PORT} (radicle-httpd at ${HTTPD})`));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const server = createServer().listen(PORT, HOST, () => console.log(`Material Radicle on http://${HOST}:${server.address().port} (radicle-httpd at ${HTTPD})`));
 }

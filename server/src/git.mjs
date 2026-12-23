@@ -2,9 +2,10 @@
 // every value checked, and git always runs with an argument list, never a shell.
 import { spawn } from 'node:child_process';
 import { readdir, stat, readFile, writeFile, rename, mkdir } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { join, resolve, relative, sep } from 'node:path';
 
-export const WORKSPACE = resolve(process.env.WORKSPACE_DIR ?? join(process.env.RAD_HOME ?? process.env.HOME ?? '.', 'checkouts'));
+export const WORKSPACE = resolve(process.env.WORKSPACE_DIR ?? join(process.env.RAD_HOME ?? homedir(), 'checkouts'));
 const REF = /^(?!.*\.\.)(?!.*\/\/)(?!\/)(?!.*\/$)[A-Za-z0-9._\-/]{1,200}$/;
 const OID = /^[0-9a-f]{4,64}$/;
 const NAME = /^[A-Za-z0-9._-]{1,100}$/;

@@ -1,11 +1,12 @@
 // One place that turns an app action into work, shared by the web host and the desktop app.
 import { readFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { buildArgs } from './bridge.mjs';
 import { runGit, workingCopies, run, WORKSPACE } from './git.mjs';
 
 const RAD = process.env.RAD_BIN ?? 'rad';
-const RAD_HOME = process.env.RAD_HOME ?? join(process.env.HOME ?? process.env.USERPROFILE ?? '.', '.radicle');
+const RAD_HOME = process.env.RAD_HOME ?? join(homedir(), '.radicle');
 const RID = /^rad:z[1-9A-HJ-NP-Za-km-z]{20,60}$/;
 const OID = /^[0-9a-f]{7,64}$/;
 

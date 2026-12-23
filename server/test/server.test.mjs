@@ -1,5 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildArgs } from '../src/bridge.mjs';
 import { createServer } from '../src/server.mjs';
 
@@ -37,4 +42,19 @@ test('new node and collaboration actions build checked arguments', () => {
   assert.equal(buildArgs({ op: 'issue-assign', rid: RID, id: 'abcdef1', add: ['not-a-did'] }), null);
   assert.deepEqual(buildArgs({ op: 'patch-archive', rid: RID, id: 'abcdef1' }), ['patch', 'archive', 'abcdef1', '--repo', RID]);
   assert.equal(buildArgs({ op: 'block', target: 'x; rm' }), null);
+});
+
+test('starts from the command line on every platform and serves only its own folder', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mr-static-'));
+  writeFileSync(join(dir, 'index.html'), '<title>served</title>');
+  const child = spawn(process.execPath, [fileURLToPath(new URL('../src/server.mjs', import.meta.url))], { env: { ...process.env, PORT: '0', HOST: '127.0.0.1', STATIC_DIR: dir } });
+  try {
+    const port = await new Promise((done, fail) => {
+      child.stdout.on('data', (d) => { const m = /127\.0\.0\.1:(\d+)/.exec(String(d)); if (m) done(Number(m[1])); });
+      child.on('exit', (code) => fail(new Error(`the server exited with code ${code}`)));
+    });
+    assert.match(await (await fetch(`http://127.0.0.1:${port}/`)).text(), /served/);
+    const up = await fetch(`http://127.0.0.1:${port}/..%2f..%2fpackage.json`);
+    assert.ok(!(await up.text()).includes('workspaces'));
+  } finally { child.kill(); }
 });

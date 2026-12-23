@@ -5,12 +5,13 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, rename, mkdir, stat, copyFile, rm } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
+import { homedir } from 'node:os';
 import { join, resolve, relative, sep, dirname } from 'node:path';
 import { run } from './git.mjs';
 
 export const VERSION = 'desktop-material/cheap-lfs/v1';
 export const MAX_BYTES = 2 * 1024 ** 3;
-export const STORE = resolve(process.env.CHEAP_LFS_STORE ?? join(process.env.RAD_HOME ?? process.env.HOME ?? '.', 'cheap-lfs'));
+export const STORE = resolve(process.env.CHEAP_LFS_STORE ?? join(process.env.RAD_HOME ?? homedir(), 'cheap-lfs'));
 
 export function formatPointer(p) {
   return [`version ${VERSION}`, `oid sha256:${p.sha256}`, `size ${p.size}`, `store ${p.store}`, `object ${p.object}`].join('\n') + '\n';
