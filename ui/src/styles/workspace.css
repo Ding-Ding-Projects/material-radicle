@@ -40,3 +40,5 @@ main.dock-main { flex: 1; min-height: 0; padding: 0; position: relative; animati
 .layout-list li > span { flex: 1 1 160px; display: grid; }
 :root[data-motion="reduced"] .mr-dock * { transition: none !important; animation: none !important; }
 @media (max-width: 700px) { .dock-page > div { padding: 16px 16px 48px; } .rail { position: static; } }
+.palette-control { display: block; min-width: 0; cursor: auto; }
+.palette-control md-outlined-select, .palette-control md-slider, .palette-control md-outlined-text-field { max-width: 100%; }
