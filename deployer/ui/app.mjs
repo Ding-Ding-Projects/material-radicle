@@ -517,7 +517,12 @@ function mountPanel() {
   holder.append(content);
   holder.update = panel.mount(content, {
     values: () => state.wizard.values, setValue, call: (name, args) => api.call(id, name, args), t: tx, lang: state.settings.language,
-    open: (target) => startWizard(target).then(() => go(`wizard/${target}`)),
+    // What both programs ask for stays filled in when the program is switched.
+    open: (target) => {
+      const keep = ['name', 'cpus', 'memory', 'network', 'dataGb', 'folder', 'publicOk'];
+      const preset = Object.fromEntries(Object.entries(state.wizard.values).filter(([name]) => keep.includes(name)));
+      return startWizard(target, preset).then(() => go(`wizard/${target}`));
+    },
   });
 }
 

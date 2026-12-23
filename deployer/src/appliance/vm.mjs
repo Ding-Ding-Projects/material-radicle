@@ -30,6 +30,8 @@ const OWNER_NOTE = L(
 
 export const hexMac = (prefix, bytes, limit = 255) => [...prefix, ...[...randomBytes(bytes)].map((b, i) => (i === 0 ? b % (limit + 1) : b))].map((b) => b.toString(16).padStart(2, '0')).join(':');
 
+export const forwardedPorts = (ctx) => ctx.registry.list().filter((r) => r.forwarded || r.published).flatMap((r) => [r.webPort, r.peerPort]).filter(Boolean);
+
 export const systemDisk = (tag) => `system-${tag}.vmdk`;
 const exists = (path) => stat(path).then(() => true, () => false);
 const vmKind = L('Virtual machine', '虛擬機');
@@ -91,12 +93,13 @@ export async function waitForMachine(ctx, driver, tool, record) {
   let said = '';
   for (;;) {
     throwIfCancelled(ctx.signal);
+    // The service is held back when the data disk fails, so waiting for an answer is no use.
+    const serial = await consoleTail(record.folder, 4 * 1024 * 1024);
+    if (consoleData(serial) === 'failed') throw new StepError(L('The data disk could not be prepared inside the machine.', '部機入面準備唔到資料磁碟。'), { tail: tailLines(serial, 20) });
     for (const url of await candidates(ctx, driver, tool, record)) {
       const found = await ctx.health.check(url, { timeout: 4000 });
       if (found.ok) {
-        const data = consoleData(await consoleTail(record.folder, 4 * 1024 * 1024));
-        if (data === 'failed') throw new StepError(L('The data disk could not be prepared inside the machine.', '部機入面準備唔到資料磁碟。'), { tail: tailLines(await consoleTail(record.folder), 20) });
-        return { url, data };
+        return { url, data: consoleData(await consoleTail(record.folder, 4 * 1024 * 1024)) };
       }
       last = `${url}: ${found.detail}`;
       if (said !== url) { said = url; ctx.log(`Trying ${url}`); }
@@ -113,6 +116,9 @@ export async function waitForMachine(ctx, driver, tool, record) {
     await sleep(pollMs(ctx), ctx.signal);
   }
 }
+
+// The same context with Cancel switched off, for putting things back.
+const calmly = (ctx) => ({ ...ctx, signal: undefined, run: (tool, args, options) => ctx.run(tool, args, { ...options, signal: null }), confirm: ctx.confirm });
 
 const tailLines = (text, count) => stripAnsi(text).split('\n').map((l) => l.trimEnd()).filter(Boolean).slice(-count);
 
@@ -195,11 +201,11 @@ export function vmTarget(driver, { title, summary }) {
       { name: 'network', type: 'select', label: L('Who can open it', '邊個開到'), default: 'bridged', options: [
         { value: 'bridged', label: L('Devices on my network (bridged)', '我網絡上嘅裝置（橋接）') },
         { value: 'nat', label: L('This computer only (NAT)', '只限呢部電腦（NAT）') },
-      ], help: L('Bridged gives the machine its own address from your router. Anyone on that network can reach it, so create the owner account right away.', '橋接會令部機喺路由器攞到自己嘅地址，同一網絡嘅人都開到，所以要即刻建立擁有人帳戶。') },
+      ], help: L('Bridged gives the machine its own address from your router. Anyone on that network can reach it, so create the owner account right away. NAT keeps it behind this computer.', '橋接會令部機喺路由器攞到自己嘅地址，同一網絡嘅人都開到，所以要即刻建立擁有人帳戶。NAT 就收埋喺呢部電腦後面。') },
       ...(await driver.fields(ctx, tool, values)),
       ...(publicLan(ctx) ? [{ name: 'publicOk', type: 'checkbox', label: L('This computer has a public internet address. Allow the machine to be reachable from the internet.', '呢部電腦有公開網絡地址。容許部機俾互聯網連到。'), required: true, showIf: { name: 'network', equals: 'bridged' } }] : []),
       { name: 'dataGb', type: 'number', label: L('Data disk size (GB)', '資料磁碟大小（GB）'), default: 20, min: 2, max: 500, required: true, help: L('Grows only as it is used.', '用幾多先佔幾多。') },
-      { name: 'folder', type: 'folder', label: L('Where to keep machines (optional)', '虛擬機放邊度（可留空）'), help: L('A new folder with the machine name is made here.', '會喺呢度開一個以機名命名嘅新資料夾。') },
+      { name: 'folder', type: 'folder', label: L('Folder (optional)', '資料夾（可留空）'), help: L('Where machines are kept. A new folder with the machine name is made inside it.', '虛擬機放嘅位置，入面會開一個以機名命名嘅新資料夾。') },
     ];
   }
 
@@ -211,6 +217,7 @@ export function vmTarget(driver, { title, summary }) {
     const folder = folderFor(ctx, values);
     if (ctx.registry.list().some((r) => r.name === values.name && r.target === driver.id)) throw new StepError(L(`An instance called ${values.name} is already in your list.`, `清單入面已經有叫 ${values.name} 嘅實例。`));
     if ((await readdir(folder).catch(() => [])).length) throw new StepError(L(`The folder ${folder} is not empty. Choose another name or folder.`, `資料夾 ${folder} 唔係空嘅，請揀另一個名或者資料夾。`));
+    if (values.webPort && values.webPort === values.peerPort) throw new StepError(L('The web port and the peer port must be different.', '網頁連接埠同節點連接埠唔可以一樣。'));
     await driver.check(ctx, tool, values);
     const release = await matchingAppliance(ctx);
     const { download, needed } = neededFor(release);
@@ -301,8 +308,9 @@ export function vmTarget(driver, { title, summary }) {
 
   const check = async (ctx, tool, record) => {
     const up = await waitForMachine(ctx, driver, tool, record);
-    ctx.registry.update(record.id, { url: up.url, status: 'ready' });
-    return { url: up.url, detail: L(`Answering at ${up.url}`, `${up.url} 有回應`), record: { ...record, url: up.url, status: 'ready' } };
+    const patch = { url: up.url, status: 'ready', ...(up.data === 'mounted' ? { dataMounted: true } : {}) };
+    ctx.registry.update(record.id, patch);
+    return { url: up.url, detail: L(`Answering at ${up.url}`, `${up.url} 有回應`), record: { ...record, ...patch } };
   };
 
   // Makes the machine again around a data disk that was kept when it was removed.
@@ -314,15 +322,23 @@ export function vmTarget(driver, { title, summary }) {
     ctx.registry.update(record.id, { ...next, status: 'data-kept' });
     await qcow2ToVmdk(image.path, join(record.folder, next.system), { signal: ctx.signal, onProgress: percentLogger(ctx, 'Convert') });
     await writeFile(join(record.folder, SEED), seedImage(record.id, record.name));
+    // A machine left behind by an earlier try would block this one.
+    await driver.unregister(ctx, tool, next);
     try {
       await driver.create(ctx, tool, next);
     } catch (error) {
-      await driver.unregister(ctx, tool, next).catch(() => {});
+      // This must run even after Cancel.
+      await driver.unregister(calmly(ctx), tool, next).catch(() => {});
       throw error;
     }
     ctx.registry.update(record.id, { status: 'incomplete' });
     await startMachine(ctx, driver, tool, next);
-    return check(ctx, tool, next);
+    const done = await check(ctx, tool, next);
+    // The port forwards were taken away with the old machine.
+    const published = await driver.publish?.(ctx, tool, next, done.url);
+    if (!published) return done;
+    ctx.registry.update(record.id, published.record);
+    return { ...done, detail: published.note, record: { ...done.record, ...published.record } };
   }
 
   const actions = {
@@ -395,7 +411,7 @@ export function vmTarget(driver, { title, summary }) {
         up = await waitForMachine(ctx, driver, tool, updated);
       } catch (error) {
         // Put the old system disk back. This must run even after Cancel.
-        const calm = { ...ctx, signal: undefined, run: (t, a, o) => ctx.run(t, a, { ...o, signal: null }), confirm: ctx.confirm };
+        const calm = calmly(ctx);
         if (await driver.running(calm, tool, updated)) await driver.powerOff(calm, tool, updated, { hard: true });
         await driver.setSystemDisk(calm, tool, updated, record.system);
         if (wasRunning) await startMachine(calm, driver, tool, record);
@@ -403,10 +419,19 @@ export function vmTarget(driver, { title, summary }) {
         ctx.left('rollback', L(`The previous version was put back${wasRunning ? ' and started' : ''}. The data disk was not replaced.`, `已換返舊版本${wasRunning ? '並啟動' : ''}，資料磁碟冇換過。`));
         throw error;
       }
-      await rm(join(record.folder, record.system), { force: true });
       const done = { ...updated, url: up.url, status: 'ready' };
-      if (!wasRunning) await stopMachine(ctx, driver, tool, done);
-      return { detail: L(`Updated to ${release.tag}.`, `已更新至 ${release.tag}。`), record: done };
+      ctx.registry.update(record.id, done);
+      await rm(join(record.folder, record.system), { force: true });
+      const detail = L(`Updated to ${release.tag}.`, `已更新至 ${release.tag}。`);
+      if (!wasRunning) {
+        try {
+          await stopMachine(ctx, driver, tool, done);
+        } catch (error) {
+          if (!(error instanceof StepError)) throw error;
+          return { detail: L(`${detail.en} The machine is still running.`, `${detail['zh-HK']}部機仲喺度行緊。`), record: done };
+        }
+      }
+      return { detail, record: done };
     },
     async duplicate(ctx, record) {
       return { values: { name: `${record.name}-copy`.slice(0, 40), cpus: String(record.cpus), memory: String(record.memory), network: record.network, dataGb: record.dataGb } };
@@ -418,14 +443,22 @@ export function vmTarget(driver, { title, summary }) {
         if (tool) await driver.unregister(ctx, tool, record).catch(() => {});
         return {};
       }
+      // Nothing was made in it, not even the note, so only the list entry goes.
+      if (!(await readdir(record.folder)).length) {
+        await rmdir(record.folder);
+        return {};
+      }
       await assertOwned(record);
       if (record.status !== 'data-kept') {
         const tool = await mustFind(ctx, driver);
         await stopMachine(ctx, driver, tool, record);
         await driver.unpublish?.(ctx, tool, record);
         await driver.unregister(ctx, tool, record);
+      } else {
+        const tool = await driver.find(ctx);
+        if (tool) await driver.unregister(ctx, tool, record);
       }
-      const mine = (name) => [record.system, SEED, CONSOLE].includes(name) || /^(system-appliance-\d+-[0-9a-f]{12}\.vmdk(\.part)?|vmware(-\d+)?\.log|mks(-\d+)?\.log|.*\.(lck|vmem|vmss|vmsn))$/.test(name)
+      const mine = (name) => [record.system, SEED, CONSOLE, `${DATA_DISK}.part`].includes(name) || /^(system-appliance-\d+-[0-9a-f]{12}\.vmdk(\.part)?|vmware(-\d+)?\.log|mks(-\d+)?\.log|.*\.(lck|vmem|vmss|vmsn))$/.test(name)
         || [`${record.name}.vmx`, `${record.name}.vmxf`, `${record.name}.vmsd`, `${record.name}.nvram`, `${record.name}.vmx~`, `${record.name}.vbox`, `${record.name}.vbox-prev`, `${record.name}.scoreboard`, `${record.name}.plist`, 'nvram', 'Logs'].includes(name)
         || (deleteData && (name === DATA_DISK || name === OWNER_FILE));
       for (const name of await readdir(record.folder)) {

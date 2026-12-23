@@ -56,7 +56,7 @@ export function removal(ctx, record);      // optional: { removes: [{ kind, name
 ```
 
 `fields` entries: `{ name, type, label, help?, default?, required?, pattern?, patternHelp?, options?:
-[{ value, label }], min?, max?, showIf?: { name, equals } }` with type `text`, `port`, `number`,
+[{ value, label }], min?, max?, showIf?: { name, equals } or a list of them that must all match }` with type `text`, `port`, `number`,
 `select`, `checkbox`, `secret`, `file`, `folder` or `hidden` (set by a panel). Values are checked
 against these before `plan`; unknown names are refused. `secret` values are masked everywhere and
 must not be put in the record.

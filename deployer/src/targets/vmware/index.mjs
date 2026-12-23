@@ -4,7 +4,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { L } from '../../core/text.mjs';
 import { StepError, sleep } from '../../core/errors.mjs';
-import { vmTarget, hexMac, CONSOLE, SEED, DATA_DISK } from '../../appliance/vm.mjs';
+import { vmTarget, forwardedPorts, hexMac, CONSOLE, SEED, DATA_DISK } from '../../appliance/vm.mjs';
 import { leaseAddress, arpAddress } from '../../appliance/address.mjs';
 
 const NAT_NETWORK = 'vmnet8';
@@ -61,12 +61,16 @@ async function guestIps(ctx, tool, record) {
   const leases = join(ctx.env.ProgramData ?? 'C:\\ProgramData', 'VMware', 'vmnetdhcp.leases');
   const leased = leaseAddress(await readFile(leases, 'utf8').catch(() => ''), record.mac);
   if (leased) found.push(leased);
-  const arp = await ctx.run('arp', ['-a'], { allowFail: true, quiet: true, timeout: 15_000 });
-  const seen = arpAddress(arp.stdout, record.mac);
+  // Only one more place to look, so a missing or slow arp is not a failure.
+  const arp = await ctx.run('arp', ['-a'], { allowFail: true, quiet: true, timeout: 15_000 }).catch((error) => {
+    if (ctx.signal?.aborted) throw error;
+  });
+  const seen = arpAddress(arp?.stdout ?? '', record.mac);
   if (seen) found.push(seen);
   return [...new Set(found)];
 }
 
+const forwarding = [{ name: 'network', equals: 'nat' }, { name: 'shareForward', equals: true }];
 const forwardArgs = (record) => [['tcp', record.webPort], ['tcp', record.peerPort]].filter(([, port]) => port);
 
 export const driver = {
@@ -82,13 +86,13 @@ export const driver = {
   // Which adapter a bridged machine uses is set in VMware's Virtual Network Editor, not per machine.
   fields: () => [
     { name: 'shareForward', type: 'checkbox', label: L('Also forward a port so other devices can reach it (changes VMware\'s shared NAT settings and may be refused without administrator rights)', '同時轉發連接埠俾其他裝置（會改 VMware 共用嘅 NAT 設定，冇管理員權限可能會被拒絕）'), showIf: { name: 'network', equals: 'nat' } },
-    { name: 'webPort', type: 'port', label: L('Forwarded web port', '轉發嘅網頁連接埠'), default: 8080, showIf: { name: 'shareForward', equals: true } },
-    { name: 'peerPort', type: 'port', label: L('Forwarded peer port', '轉發嘅節點連接埠'), default: 8776, showIf: { name: 'shareForward', equals: true } },
+    { name: 'webPort', type: 'port', label: L('Forwarded web port', '轉發嘅網頁連接埠'), default: 8080, showIf: forwarding },
+    { name: 'peerPort', type: 'port', label: L('Forwarded peer port', '轉發嘅節點連接埠'), default: 8776, showIf: forwarding },
   ],
   async check(ctx, tool, values) {
     if (values.network !== 'nat' || !values.shareForward) return;
     for (const port of [values.webPort, values.peerPort]) {
-      if ((await ctx.ports.free(port)) !== port) throw new StepError(L(`Port ${port} is already in use.`, `連接埠 ${port} 已被佔用。`));
+      if ((await ctx.ports.free(port, { taken: forwardedPorts(ctx) })) !== port) throw new StepError(L(`Port ${port} is already in use.`, `連接埠 ${port} 已被佔用。`));
     }
   },
   // VMware only allows static addresses from 00:50:56:00:00:00 to 00:50:56:3F:FF:FF.
@@ -132,7 +136,7 @@ export const driver = {
       if (out.code !== 0) failed.push(port);
     }
     if (failed.length) {
-      return { note: L(`VMware refused to forward port ${failed.join(' and ')}, so only this computer can open it. Add the forward in VMware's Virtual Network Editor if you need it.`, `VMware 拒絕轉發連接埠 ${failed.join('、')}，所以只有呢部電腦開到。如有需要，可喺 VMware 虛擬網絡編輯器加轉發。`), record: { published: false } };
+      return { note: L(`VMware refused to forward port ${failed.join(' and ')}, so only this computer can open it. Add the forward in VMware's Virtual Network Editor if you need it.`, `VMware 拒絕轉發連接埠 ${failed.join('、')}，所以只有呢部電腦開到。如有需要，可喺 VMware 虛擬網絡編輯器加轉發。`), record: { published: failed.length < forwardArgs(record).length } };
     }
     return { note: L(`Other devices can use port ${record.webPort} of this computer. That was not checked from another device.`, `其他裝置可以用呢部電腦嘅 ${record.webPort} 連接埠；未有喺另一部裝置驗證。`), record: { published: true } };
   },

@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { L } from '../../core/text.mjs';
 import { StepError, sleep } from '../../core/errors.mjs';
-import { vmTarget, hexMac, CONSOLE, SEED, DATA_DISK } from '../../appliance/vm.mjs';
+import { vmTarget, forwardedPorts, hexMac, CONSOLE, SEED, DATA_DISK } from '../../appliance/vm.mjs';
 
 function find(ctx) {
   const roots = [ctx.env.VBOX_MSI_INSTALL_PATH, ctx.env.VBOX_INSTALL_PATH, ctx.env.ProgramFiles && join(ctx.env.ProgramFiles, 'Oracle', 'VirtualBox')].filter(Boolean);
@@ -73,7 +73,7 @@ export const driver = {
     if (values.network === 'bridged' && !values.adapter) throw new StepError(L('VirtualBox found no network adapter to bridge. Choose "This computer only".', 'VirtualBox 搵唔到可橋接嘅網絡卡，請揀「只限呢部電腦」。'));
     if (values.network === 'nat') {
       for (const port of [values.webPort, values.peerPort]) {
-        if ((await ctx.ports.free(port)) !== port) throw new StepError(L(`Port ${port} is already in use.`, `連接埠 ${port} 已被佔用。`));
+        if ((await ctx.ports.free(port, { taken: forwardedPorts(ctx) })) !== port) throw new StepError(L(`Port ${port} is already in use.`, `連接埠 ${port} 已被佔用。`));
       }
     }
   },
