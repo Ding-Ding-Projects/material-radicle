@@ -144,7 +144,7 @@ Boards: `tools/boards/settings.mjs`. Build in: ui/src/settings.ts, ui/src/views/
 
 | Board | Still unbuilt |
 | --- | --- |
-| Settings | Built: one section at a time, the current one marked, one line of help and an info button on every row, undo on changed rows only, search, import and export, the phone section picker, and the Motion page. Not built: the Notifications section. |
+| Settings | Built: one section at a time, the current one marked, one line of help and an info button on every row, undo on changed rows only, search in the page header with a count and a clear button, import and export, the phone section picker, and the Motion page. Differences from the board: the theme colour row also has the system colour well, and the section search counts show zero for sections with no match. |
 | Settings-Quick-Add | Built: the address entry on the error page, Help and Confusion writes the same value as Settings. |
 
 ### Phone
