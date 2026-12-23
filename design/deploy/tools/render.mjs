@@ -46,7 +46,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const browser = process.env.BROWSER ?? ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(existsSync);
 if (!browser) throw new Error('No Chromium based browser found. Set BROWSER.');
 const profile = mkdtempSync(join(tmpdir(), 'deploy-boards-'));
-const child = spawn(browser, ['--headless=new', '--disable-extensions', '--disable-component-extensions-with-background-pages', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
+const child = spawn(browser, ['--headless=new', '--disable-sync', '--disable-features=msImplicitSignin', '--disable-extensions', '--disable-component-extensions-with-background-pages', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true });
 const wsUrl = await new Promise((ok, no) => { let t = ''; child.stderr.on('data', (d) => { t += d; const m = /ws:\/\/\S+/.exec(t); if (m) ok(m[0]); }); child.on('exit', () => no(new Error('The browser closed early.'))); });
 const ws = new WebSocket(wsUrl);
 await new Promise((r) => ws.addEventListener('open', r, { once: true }));

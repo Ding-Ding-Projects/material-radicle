@@ -186,3 +186,12 @@ test('every word the page shows exists in both languages', () => {
   const page = ['app.mjs', 'form.mjs'].map((f) => readFileSync(new URL(`../ui/${f}`, import.meta.url), 'utf8')).join('\n');
   for (const [, key] of page.matchAll(/\btr\('([a-zA-Z]+)'\)/g)) assert.ok(STRINGS[key], `missing string ${key}`);
 });
+
+test('a host whose node is stopped is not healthy, even though its web part answers', async () => {
+  const { checkHealth } = await import('../src/core/net.mjs');
+  const answer = (state) => async () => new Response(JSON.stringify({ id: 'z6Mk', state }), { status: 200 });
+  const stopped = await checkHealth('http://127.0.0.1:1', { fetchImpl: answer('stopped') });
+  assert.equal(stopped.ok, false);
+  assert.match(stopped.detail, /stopped/);
+  assert.equal((await checkHealth('http://127.0.0.1:1', { fetchImpl: answer('running') })).ok, true);
+});

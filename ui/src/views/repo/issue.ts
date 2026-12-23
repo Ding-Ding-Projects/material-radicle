@@ -1,5 +1,6 @@
 // One issue, and the form for a new one.
 import { html, nothing, TemplateResult } from 'lit';
+import { discardText } from '../../discard';
 import { api, Issue, RepoSummary, shortId } from '../../api';
 import { load } from '../../load';
 import { btn, textField } from '../../c';
@@ -75,6 +76,6 @@ export function newIssue(repo: RepoSummary, update: () => void): TemplateResult 
         Object.assign(fresh, { title: '', description: '', labels: '' });
         update();
         location.hash = ridPath(repo.rid, 'issues');
-      }, { icon: 'send', important: true })}${btn(t('action.cancel'), () => history.back(), { kind: 'text' })}</div>
+      }, { icon: 'send', important: true })}${btn(t('draft.discard'), () => discardText(fresh, 'new issue', update), { kind: 'text', icon: 'delete' })}${btn(t('action.cancel'), () => history.back(), { kind: 'text' })}</div>
     </form>`);
 }

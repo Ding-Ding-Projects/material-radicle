@@ -8,7 +8,8 @@ import { isPrivateAddress, HEALTH_PATH } from './net.mjs';
 export const REPO = 'ghcr.io/ding-ding-projects/material-radicle';
 export const LABEL = 'dev.dingding.materialradicle.deploy.instance';
 const NAME_PATTERN = '[a-z0-9][a-z0-9-]{0,39}';
-const PROBE = `fetch('http://127.0.0.1:8080${HEALTH_PATH}').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))`;
+// Exit 0 only when the node itself runs; the web part alone answers with state "stopped".
+const PROBE = `fetch('http://127.0.0.1:8080${HEALTH_PATH}').then(r=>r.ok?r.json():{state:'stopped'}).then(n=>process.exit(n.state==='stopped'?1:0)).catch(()=>process.exit(1))`;
 
 export const OWNER_NOTE = L(
   'Open the link and create your account right away. The first account created on a new host becomes its owner.',

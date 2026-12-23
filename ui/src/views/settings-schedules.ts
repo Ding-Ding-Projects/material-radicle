@@ -14,7 +14,7 @@ export function schedules(s: Settings, update: () => void) {
   const save = (list: ScheduleRule[]) => { settings.set({ schedules: list }); record('setting', 'schedule'); sound('toggle'); update(); };
   const edit = (i: number, patch: Partial<ScheduleRule>) => save(rules.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const days = [0, 1, 2, 3, 4, 5, 6].map((n) => t(`day.${n}`));
-  return html`<p>${tf('set.schedules.intro', { zone: Intl.DateTimeFormat().resolvedOptions().timeZone })}</p>
+  return html`<p class="help">${tf('set.schedules.intro', { zone: Intl.DateTimeFormat().resolvedOptions().timeZone })}</p>
     ${rules.map((r, i) => html`<div class="schedule-rule">
       ${select(t('set.schedules.setting'), r.key, [['look', t('set.look')], ['theme', t('set.theme')], ['language', t('set.language')], ['density', t('set.density')]], (v) => edit(i, { key: v as ScheduleRule['key'], value: VALUES[v as ScheduleRule['key']][0] }))}
       ${select(t('set.schedules.value'), r.value, VALUES[r.key].map((v) => [v, v] as [string, string]), (v) => edit(i, { value: v }))}

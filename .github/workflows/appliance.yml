@@ -56,7 +56,7 @@ jobs:
             -drive file="$boot/run.qcow2",if=virtio -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:18080-:8080
           ok=0
           for i in $(seq 1 50); do
-            if curl -fsS --max-time 10 http://127.0.0.1:18080/api/v1/node -o "$boot/node.json"; then ok=1; break; fi
+            if curl -fsS --max-time 10 http://127.0.0.1:18080/api/v1/node -o "$boot/node.json" && grep -q '"state":"running"' "$boot/node.json"; then ok=1; break; fi
             sleep 20
           done
           kill "$(cat "$boot/q.pid")" 2>/dev/null || true
@@ -70,7 +70,7 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<NOTES
           ## Material Radicle appliance
 
-          A bootable Ubuntu 24.04 disk that starts a real Radicle node, radicle-httpd and Material Radicle on boot.
+          A bootable Ubuntu 26.04 disk that starts a real Radicle node, radicle-httpd and Material Radicle on boot.
 
           - **Virtual machine:** use \`material-radicle-appliance.qcow2\` (QEMU, Proxmox, virt-manager; convert for Hyper-V). 2 CPUs and 2 GB of memory are enough.
           - **USB stick or disk:** decompress \`material-radicle-appliance.img.zst\` and write it to the whole device.

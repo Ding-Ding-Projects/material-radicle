@@ -38,7 +38,7 @@ export function gitHome(update: () => void): TemplateResult {
   const nameOk = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/.test(newRepo);
   return html`${pageHeader('Git', 'Working copies on the host. Change files, commit, branch and push to the Radicle network, all from here.')}
   ${canGit() ? nothing : card(html`${disabledWhy(WHY_NO_GIT)}`)}
-  ${card(html`<h2 class="md-typescale-title-large">Check out a repository</h2><form class="row" @submit=${(e: Event) => e.preventDefault()}>
+  <div class="git-start">${card(html`<h2 class="md-typescale-title-large">Check out a repository</h2><form class="row" @submit=${(e: Event) => e.preventDefault()}>
     ${textField('Repository id', checkoutRid, (v) => { checkoutRid = v.trim(); update(); }, { placeholder: 'rad:z…' })}
     ${btn('Check out', () => act({ op: 'git-checkout-rid', rid: checkoutRid }, 'Checked out'), { icon: 'download', important: true, disabled: !canGit() || !checkoutRid.startsWith('rad:z'), why: canGit() ? 'Paste a repository id that starts with rad:z.' : WHY_NO_GIT })}</form>`)}
   ${card(html`<h2 class="md-typescale-title-large">Clone a repository</h2><p class="help">Find seeds through your node and clone into the workspace (rad clone).</p><form class="row" @submit=${(e: Event) => e.preventDefault()}>
@@ -46,7 +46,7 @@ export function gitHome(update: () => void): TemplateResult {
     ${btn('Clone', () => act({ op: 'clone', rid: cloneRid, seeds: cloneSeed ? [cloneSeed] : [] }, 'Cloned'), { icon: 'download', disabled: !canAct() || !cloneRid.startsWith('rad:z'), why: canAct() ? 'Paste a repository id that starts with rad:z.' : WHY_NO_BRIDGE })}</form>`)}
   ${card(html`<h2 class="md-typescale-title-large">Start a new repository</h2><form class="row" @submit=${(e: Event) => e.preventDefault()}>
     ${textField('Folder name', newRepo, (v) => { newRepo = v.trim(); update(); }, { placeholder: 'my-project' })}
-    ${btn('Create', () => act({ op: 'git-init', name: newRepo }, 'Repository created'), { icon: 'create_new_folder', disabled: !canGit() || !nameOk, why: canGit() ? 'Use letters, digits, dots, dashes or underscores.' : WHY_NO_GIT })}</form>`)}
+    ${btn('Create', () => act({ op: 'git-init', name: newRepo }, 'Repository created'), { icon: 'create_new_folder', disabled: !canGit() || !nameOk, why: canGit() ? 'Use letters, digits, dots, dashes or underscores.' : WHY_NO_GIT })}</form>`)}</div>
   ${canGit() ? read('workspaces', { op: 'git-workspaces' }, (o) => JSON.parse(o || '[]') as { name: string; rid: string; branch: string }[], (list) => list.length
     ? html`<div class="repo-grid">${list.map((w) => card(html`<a class="repo-card-link" href="#/git/${encodeURIComponent(w.name)}/changes"><h2 class="md-typescale-title-large">${icon('folder')} ${w.name}</h2></a><p class="muted">Branch ${w.branch || 'unknown'} · ${w.rid || 'not a Radicle repository yet'}</p>`, 'repo-card'))}</div>`
     : empty('No working copies yet. Check one out above.', 'folder_off')) : nothing}`;

@@ -38,6 +38,8 @@ export function notificationsView(update: () => void) {
           <span class="help">${t(`notices.source.${n.source}`)} · ${formatTime(n.at)}</span></div>
           <span class="row"><a class="notice-link" href=${n.href} @click=${() => notifications.markRead(n.id)}>${t('notices.open')}</a>
           ${sample ? nothing : btn(t('notices.dismiss'), () => { notifications.remove(n.id); update(); }, { kind: 'text' })}</span></li>`)}</ul>`
-        : empty(all.length ? t('notices.noMatch') : t('notices.empty'), 'notifications')}
+        : empty(all.length ? t('notices.noMatch') : t('notices.empty'), 'notifications', all.length
+          ? btn(t('empty.clearFilters'), () => { filter = 'all'; search.text = ''; update(); }, { kind: 'tonal', icon: 'filter_alt_off' })
+          : btn(t('empty.browse'), () => { location.hash = '#/repos'; }, { kind: 'tonal', icon: 'folder_open' }))}
     `)}`;
 }

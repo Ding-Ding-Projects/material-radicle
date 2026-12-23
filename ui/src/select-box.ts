@@ -52,6 +52,9 @@ mark { background: color-mix(in srgb, var(--md-sys-color-tertiary, #7b5367) 28%,
 `;
 
 let uid = 0;
+/** The page's own language decides the dropdown's words, so every page that uses it gets both. */
+const yue = () => /^(zh|yue)/i.test(document.documentElement.lang);
+const words = (en: string, zh: string) => (yue() ? zh : en);
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
 /** Matches options against the search text. Returns the list and, for a broken pattern, the reason. */
@@ -79,7 +82,7 @@ function marked(text: string, re?: RegExp): string {
 }
 
 export class MrSelect extends HTMLElement {
-  static get observedAttributes() { return ['label', 'value', 'placeholder', 'disabled']; }
+  static get observedAttributes() { return ['label', 'name', 'value', 'placeholder', 'disabled']; }
   private _options: SelectOption[] = [];
   private _value = '';
   private root: ShadowRoot;
@@ -104,6 +107,8 @@ export class MrSelect extends HTMLElement {
   get value() { return this._value; }
   set value(v: string) { this._value = String(v ?? ''); this.draw(); }
   get label() { return this.getAttribute('label') ?? ''; }
+  /** The accessible name: the visible label, or `name` where the row already shows one. */
+  private get naming() { return this.label || this.getAttribute('name') || ''; }
   attributeChangedCallback(name: string, _o: string | null, n: string | null) { if (name === 'value') this._value = n ?? ''; this.draw(); }
   connectedCallback() { this.draw(); }
   disconnectedCallback() { this.close(false); }
@@ -112,12 +117,15 @@ export class MrSelect extends HTMLElement {
 
   private draw() {
     const sel = this.selected();
-    const ph = this.getAttribute('placeholder') ?? 'Choose…';
+    const ph = this.getAttribute('placeholder') ?? words('Choose…', '請揀…');
+    // Drawing replaces the button, so put the focus back if it was there.
+    const held = !!this.root.activeElement;
     this.root.innerHTML = `<style>${CSS}</style><div class="field">${this.label ? `<span class="lab" id="${this.uidKey}-l">${esc(this.label)}</span>` : ''}
-      <button class="trigger" type="button" part="trigger" aria-haspopup="listbox" aria-expanded="${this.hasAttribute('open')}" ${this.label ? `aria-labelledby="${this.uidKey}-l ${this.uidKey}-v"` : `aria-label="${esc([this.getAttribute('aria-label'), sel?.label ?? ph].filter(Boolean).join(': '))}"`} ${this.hasAttribute('disabled') ? 'disabled' : ''}>
+      <button class="trigger" type="button" part="trigger" aria-haspopup="listbox" aria-expanded="${this.hasAttribute('open')}" ${this.label ? `aria-labelledby="${this.uidKey}-l ${this.uidKey}-v"` : `aria-label="${esc(this.naming ? `${this.naming}: ${sel?.label ?? ph}` : sel?.label ?? ph)}"`} ${this.hasAttribute('disabled') ? 'disabled' : ''}>
         <span class="val ${sel ? '' : 'placeholder'}" id="${this.uidKey}-v">${esc(sel?.label ?? ph)}</span>
         <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg></button></div>`;
     const b = this.root.querySelector('button')!;
+    if (held) b.focus();
     b.addEventListener('click', () => (this.hasAttribute('open') ? this.close(true) : this.open()));
     b.addEventListener('keydown', (e) => { if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) { e.preventDefault(); this.open(); } });
   }
@@ -131,10 +139,10 @@ export class MrSelect extends HTMLElement {
     pop.attachShadow({ mode: 'open' });
     const plain = document.documentElement.dataset.look === 'plain' || this.hasAttribute('plain');
     pop.shadowRoot!.innerHTML = `<style>${CSS}</style><div class="pop" part="popup">
-      <div class="bar"><input type="search" aria-label="Search ${esc(this.label)}" placeholder="Search" aria-controls="${this.uidKey}-list" autocomplete="off" spellcheck="false">
-        <button class="rx" type="button" aria-pressed="${this.regex}" title="Regex (Alt+R)" aria-label="Use a regular expression">.*</button></div>
+      <div class="bar"><input type="search" aria-label="${esc(`${words('Search', '搜尋')} ${this.naming}`.trim())}" placeholder="${words('Search', '搜尋')}" aria-controls="${this.uidKey}-list" autocomplete="off" spellcheck="false">
+        <button class="rx" type="button" aria-pressed="${this.regex}" title="${words('Regex', '規則表達式')} (Alt+R)" aria-label="${words('Use a regular expression', '用規則表達式')}">.*</button></div>
       <div class="msg" aria-live="polite"></div>
-      <ul role="listbox" id="${this.uidKey}-list" aria-label="${esc(this.label || 'Options')}" tabindex="-1"></ul></div>`;
+      <ul role="listbox" id="${this.uidKey}-list" aria-label="${esc(this.naming || words('Options', '選項'))}" tabindex="-1"></ul></div>`;
     if (plain) pop.shadowRoot!.querySelector('.pop')!.setAttribute('style', 'border-radius:2px;box-shadow:none;animation:none');
     document.body.append(pop);
     // In the top layer the list is placed against the window, also when the page or an ancestor is a
@@ -194,11 +202,12 @@ export class MrSelect extends HTMLElement {
     if (this.active >= list.length) this.active = Math.max(0, list.length - 1);
     const msg = sr.querySelector('.msg')!;
     msg.className = `msg${error ? ' bad' : ''}`;
-    msg.textContent = error ? `That pattern does not work: ${error}` : this.query ? `${list.length} of ${this._options.length} match` : `${this._options.length} choices`;
+    const all = this._options.length;
+    msg.textContent = error ? `${words('That pattern does not work:', '呢個規則寫法唔得：')} ${error}` : this.query ? words(`${list.length} of ${all} match`, `${all} 項入面有 ${list.length} 項啱`) : words(all === 1 ? '1 choice' : `${all} choices`, `有 ${all} 個選擇`);
     const ul = sr.querySelector('ul')!;
     ul.innerHTML = list.length ? list.map((o, i) => `<li role="option" id="${this.uidKey}-o${i}" data-i="${i}" aria-selected="${o.value === this._value}" ${o.disabled ? 'aria-disabled="true"' : ''} class="${i === this.active ? 'active' : ''}">
       <span>${marked(o.label, error ? undefined : re)}</span>${o.hint ? `<span class="hint">${marked(o.hint, error ? undefined : re)}</span>` : ''}</li>`).join('')
-      : `<li class="empty" role="presentation">Nothing matches. Try fewer letters${this.regex ? ' or turn regex off' : ''}.</li>`;
+      : `<li class="empty" role="presentation">${words('Nothing matches. Try fewer letters', '搵唔到。試下打少啲字')}${this.regex ? words(' or turn regex off', '，或者熄咗規則表達式') : ''}${words('.', '。')}</li>`;
     sr.querySelector('input')!.setAttribute('aria-activedescendant', list.length ? `${this.uidKey}-o${this.active}` : '');
     ul.querySelectorAll<HTMLElement>('[role="option"]').forEach((li) => {
       li.addEventListener('pointerenter', () => { this.active = Number(li.dataset.i); this.mark(); });
