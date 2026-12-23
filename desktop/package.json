@@ -1,0 +1,36 @@
+{
+  "name": "material-radicle-desktop",
+  "productName": "Material Radicle",
+  "version": "0.1.0",
+  "description": "Material Design 3 desktop client for the Radicle peer-to-peer code collaboration network.",
+  "author": "Ding-Ding-Projects",
+  "license": "MIT",
+  "main": "src/main.mjs",
+  "type": "module",
+  "scripts": {
+    "prepare-ui": "node scripts/copy-ui.mjs",
+    "start": "npm run prepare-ui && electron .",
+    "test": "node --test test/*.mjs",
+    "dist:win": "npm run prepare-ui && electron-builder --win squirrel portable --publish never",
+    "dist:linux": "npm run prepare-ui && electron-builder --linux AppImage deb --publish never",
+    "dist:mac": "npm run prepare-ui && electron-builder --mac zip --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "electron-builder-squirrel-windows": "25.1.8"
+  },
+  "build": {
+    "appId": "dev.dingding.materialradicle",
+    "productName": "Material Radicle",
+    "artifactName": "Material-Radicle-${version}-${os}-${arch}.${ext}",
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["src/**", "app-ui/**", "package.json"],
+    "extraResources": [{ "from": "../server/src/bridge.mjs", "to": "bridge.mjs" }],
+    "win": { "target": ["squirrel", "portable"], "icon": "build/icon.png", "signAndEditExecutable": false },
+    "squirrelWindows": { "name": "MaterialRadicle", "iconUrl": "https://raw.githubusercontent.com/Ding-Ding-Projects/material-radicle/main/desktop/build/icon.ico" },
+    "portable": { "artifactName": "Material-Radicle-${version}-portable.exe" },
+    "linux": { "target": ["AppImage", "deb"], "category": "Development", "icon": "build/icon.png", "maintainer": "Ding-Ding-Projects" },
+    "mac": { "target": ["zip"], "category": "public.app-category.developer-tools", "identity": null }
+  }
+}

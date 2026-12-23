@@ -1,0 +1,59 @@
+name: Desktop release
+
+# Builds the Windows desktop app with the same build-installer.bat a person runs, then publishes
+# the Squirrel.Windows installer and the portable exe as a release. Runs on every push to main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record the start time
+        shell: pwsh
+        run: '"STARTED=$([DateTimeOffset]::UtcNow.ToString(''o''))" >> $env:GITHUB_ENV'
+      - name: Run build-installer.bat (silent, no local publish)
+        shell: cmd
+        run: build-installer.bat /s --no-publish
+      - name: Publish the release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sha = '${{ github.sha }}'
+          $version = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
+          $tag = "desktop-v$version-${{ github.run_number }}-$($sha.Substring(0, 12))"
+          $files = @(Get-ChildItem desktop/release/squirrel-windows -File) + @(Get-ChildItem desktop/release -Filter '*portable.exe' -File) + @(Get-Item desktop/release/SHA256SUMS.txt)
+          $lines = (git ls-files | Where-Object { $_ -notmatch 'package-lock.json$' -and $_ -notmatch '\.(png|ico|woff2?)$' } | ForEach-Object { (Get-Content $_ -ErrorAction SilentlyContinue | Measure-Object -Line).Lines } | Measure-Object -Sum).Sum
+          $done = [DateTimeOffset]::UtcNow
+          $took = $done - [DateTimeOffset]::Parse($env:STARTED)
+          $sums = Get-Content desktop/release/SHA256SUMS.txt -Raw
+          $notes = @"
+          ## Material Radicle desktop $version
+
+          - **Installer:** run ``Material-Radicle-*Setup*.exe`` (Squirrel.Windows; updates come from ``RELEASES`` and the ``.nupkg``).
+          - **Portable:** run ``Material-Radicle-$version-portable.exe`` from anywhere. It installs nothing.
+          - Both are **unsigned**, so Windows may show an unknown publisher or SmartScreen warning.
+          - Radicle's node and ``rad`` tool do not run natively on Windows. Point the app at a node (for example the Docker host) in Settings, Connection.
+
+          Source: $sha · $lines lines of code · build started $($env:STARTED), finished $($done.ToString('o')), took $([int]$took.TotalMinutes) min $($took.Seconds) s
+
+          ``````
+          $sums
+          ``````
+          "@
+          gh release create $tag --target $sha --title "Desktop $version (build ${{ github.run_number }})" --notes $notes @($files.FullName)
+          gh release view $tag --json assets --jq '.assets[].name'
