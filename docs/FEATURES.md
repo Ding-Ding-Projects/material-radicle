@@ -90,4 +90,4 @@ Run `node scripts/features.mjs` for the counts.
 | `docker-host` | Hosts | done | done | Docker host with a real radicle-node, radicle-httpd and the app |
 | `appliance` | Hosts | done | done | Bootable appliance image |
 | `desktop` | Hosts | partial | done | Desktop app with Squirrel installer and portable exe |
-| `landing` | Hosts | partial | done | Landing page with plain look |
+| `landing` | Hosts | done | done | Landing page with plain look |
