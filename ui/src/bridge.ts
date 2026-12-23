@@ -10,10 +10,15 @@ export type BridgeOp =
   | { op: 'inbox' }
   | { op: 'issue-open'; rid: string; title: string; description: string; labels?: string[] }
   | { op: 'issue-comment'; rid: string; id: string; body: string; replyTo?: string }
-  | { op: 'issue-state'; rid: string; id: string; state: 'open' | 'closed' }
+  | { op: 'issue-state'; rid: string; id: string; state: 'open' | 'closed'; reason?: 'solved' }
   | { op: 'issue-react'; rid: string; id: string; comment: string; emoji: string }
-  | { op: 'patch-comment'; rid: string; id: string; body: string }
-  | { op: 'patch-review'; rid: string; id: string; verdict: 'accept' | 'reject'; summary: string }
+  // --- Repository pages: patches ---
+  | { op: 'patch-comment'; rid: string; id: string; body: string; revision?: string; replyTo?: string; edit?: string }
+  | { op: 'patch-comment-react'; rid: string; id: string; revision: string; comment: string; emoji: string; undo?: boolean }
+  | { op: 'patch-comment-redact'; rid: string; id: string; revision: string; comment: string }
+  | { op: 'patch-review'; rid: string; id: string; revision?: string; verdict: 'accept' | 'reject'; summary: string }
+  | { op: 'patch-merge'; rid: string; id: string; revision: string; oid: string; branch: string }
+  // --- end of repository pages ---
   | { op: 'seed'; rid: string }
   | { op: 'unseed'; rid: string }
   | { op: 'follow'; nid: string; alias?: string }

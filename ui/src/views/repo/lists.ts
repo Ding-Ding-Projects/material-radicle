@@ -1,0 +1,100 @@
+// The issue and patch lists: state, label, assignee and text filters, loaded a page at a time.
+import { html, nothing, TemplateResult } from 'lit';
+import { api, authorName, Issue, Patch, RepoSummary, shortId } from '../../api';
+import { btn, icon } from '../../c';
+import { canAct, runBridge, WHY_NO_BRIDGE } from '../../bridge';
+import { empty, labels, person, when } from '../parts';
+import { t } from '../../i18n';
+import { exportData } from '../../exports';
+import { matcher, newSearch, searchBox } from '../search';
+import { filterSelect, paged, ridPath } from './common';
+import { applyFilters, Filterable, Filters, noFilters } from './filters';
+
+const PER_PAGE = 30;
+const ISSUE_STATES = ['open', 'closed', 'all'];
+export const PATCH_STATES = ['open', 'draft', 'archived', 'merged', 'all'];
+
+/**
+ * Patches in one state. Some radicle-httpd versions list no patches that were opened by a push
+ * until their list is rebuilt, though each patch opens by id; on a host with actions, fall back to
+ * the node's own list of patch ids.
+ */
+export async function listPatches(rid: string, state: string, page = 0, perPage = PER_PAGE): Promise<Patch[]> {
+  const list = await api.patches(rid, state, page, perPage);
+  if (list.length || page > 0 || !canAct()) return list;
+  const r = await runBridge({ op: 'cob-list', rid, type: 'xyz.radicle.patch' });
+  const ids = [...new Set(r.ok ? r.output.match(/\b[0-9a-f]{40}\b/g) ?? [] : [])].slice(0, 200);
+  const all = await Promise.all(ids.map((id) => api.patch(rid, id).catch(() => null)));
+  return all.filter((p): p is Patch => !!p && p.state === state);
+}
+
+/** "All" asks for each state and puts the newest first. */
+async function everyState<T extends { timestamp: number }>(states: string[], one: (s: string) => Promise<T[]>): Promise<T[]> {
+  return (await Promise.all(states.map(one))).flat().sort((a, b) => b.timestamp - a.timestamp);
+}
+
+const issueSearch = newSearch();
+const patchSearch = newSearch();
+const issueFilters = noFilters();
+const patchFilters = noFilters();
+
+function filterBar(list: Filterable[], f: Filters, closed: boolean, update: () => void): TemplateResult {
+  const labelSet = [...new Set(list.flatMap((x) => x.labels))].sort();
+  const people = new Map(list.flatMap((x) => x.assignees).map((a) => [a.id, authorName(a)]));
+  const set = (k: keyof Filters) => (v: string) => { f[k] = v; update(); };
+  const withChosen = (values: [string, string][], chosen: string): [string, string][] => (!chosen || values.some(([v]) => v === chosen) ? values : [...values, [chosen, chosen]]);
+  return html`<div class="filter-row">
+    ${filterSelect('Label', f.label, withChosen([['', 'Any label'], ...labelSet.map((l): [string, string] => [l, l])], f.label), set('label'))}
+    ${filterSelect('Assignee', f.assignee, withChosen([['', 'Anyone'], ['-', 'Nobody'], ...people], f.assignee), set('assignee'))}
+    ${closed ? filterSelect('Closed as', f.reason, [['', 'Either'], ['solved', 'Solved'], ['other', 'Not solved']], set('reason')) : nothing}
+    ${f.label || f.assignee || f.reason ? btn('Clear filters', () => { Object.assign(f, noFilters()); update(); }, { kind: 'text' }) : nothing}
+  </div>`;
+}
+
+function stateLinks(rid: string, section: string, states: string[], state: string, count: (s: string) => number | undefined): TemplateResult {
+  return html`<div class="chip-row" role="group" aria-label="State">${states.map((s) => html`<a class="state-link ${s === state ? 'active' : ''}" aria-current=${s === state ? 'page' : nothing} href=${ridPath(rid, section, s)}>${s === 'all' ? 'All' : t(`state.${s}`)} ${count(s) ?? ''}</a>`)}</div>`;
+}
+
+function results<T extends Filterable & { id: string }>(kind: 'issues' | 'patches', items: T[], shown: T[], done: boolean, row: (x: T) => TemplateResult, emptyText: string, iconName: string): TemplateResult {
+  if (!items.length) return empty(emptyText, iconName);
+  return html`<p class="count">${shown.length} of ${items.length}${done ? '' : ' loaded'} ${kind}${done ? '' : '. Filters look at what is loaded; load more to search further.'}
+      ${btn(t('action.export'), () => exportData(kind, shown), { kind: 'text', icon: 'download' })}</p>
+    ${shown.length ? html`<ul class="cob-list">${shown.map(row)}</ul>` : empty('Nothing loaded matches these filters.', 'filter_alt')}`;
+}
+
+export function issuesView(repo: RepoSummary, state: string, update: () => void): TemplateResult {
+  const rid = repo.rid;
+  if (!ISSUE_STATES.includes(state)) state = 'open';
+  const fetchPage = (page: number) => (state === 'all'
+    ? everyState(['open', 'closed'], (s) => api.issues(rid, s, page, PER_PAGE))
+    : api.issues(rid, state, page, PER_PAGE));
+  const counts: Record<string, number> = { open: repo.issues.open, closed: repo.issues.closed };
+  return html`<div class="list-toolbar">${stateLinks(rid, 'issues', ISSUE_STATES, state, (s) => counts[s])}
+      ${searchBox('Search issues', issueSearch, update)}
+      ${btn(t('action.newIssue'), () => (location.hash = ridPath(rid, 'new-issue')), { icon: 'add', important: true, disabled: !canAct(), why: WHY_NO_BRIDGE })}</div>
+    ${paged<Issue>(`issues:${rid}:${state}`, fetchPage, state === 'all' ? 1 : PER_PAGE, (i) => i.id, update, (list, done) => {
+      const shown = applyFilters(list, issueFilters, matcher(issueSearch).test);
+      return html`${filterBar(list, issueFilters, state === 'closed', update)}${results('issues', list, shown, done, (i) => html`<li>
+        <a href=${ridPath(rid, 'issue', i.id)}>${icon(i.state === 'open' ? 'adjust' : 'check_circle')}<strong>${i.title}</strong></a>${labels(i.labels)}
+        <span class="muted">${shortId(i.id)} opened by ${person(i.author)} ${when(i.timestamp)} · ${Math.max(0, i.discussion.length - 1)} comments${i.state === 'closed' ? ` · closed${i.reason === 'solved' ? ' as solved' : ''}` : ''}</span></li>`, t('empty.issues'), 'task_alt')}`;
+    })}`;
+}
+
+export function patchesView(repo: RepoSummary, state: string, update: () => void): TemplateResult {
+  const rid = repo.rid;
+  if (!PATCH_STATES.includes(state)) state = 'open';
+  const fetchPage = (page: number) => (state === 'all'
+    ? everyState(PATCH_STATES.slice(0, -1), (s) => listPatches(rid, s, page))
+    : listPatches(rid, state, page));
+  const counts = repo.patches as unknown as Record<string, number>;
+  return html`<div class="list-toolbar">${stateLinks(rid, 'patches', PATCH_STATES, state, (s) => counts[s])}${searchBox('Search patches', patchSearch, update)}</div>
+    <p class="help">To open a patch, commit on a branch and use "Push as patch" on the Git page.</p>
+    ${paged<Patch>(`patches:${rid}:${state}`, fetchPage, state === 'all' ? 1 : PER_PAGE, (p) => p.id, update, (list, done) => {
+      const shown = applyFilters(list, patchFilters, matcher(patchSearch).test);
+      return html`${filterBar(list, patchFilters, false, update)}${results('patches', list, shown, done, (p) => {
+        const reviews = p.revisions.flatMap((r) => r.reviews);
+        return html`<li><a href=${ridPath(rid, 'patch', p.id)}>${icon('merge')}<strong>${p.title}</strong></a> <span class="badge state-${p.state}">${p.state}</span>${labels(p.labels)}
+          <span class="muted">${shortId(p.id)} by ${person(p.author)} ${when(p.timestamp)} · ${p.revisions.length} revisions · ${reviews.filter((r) => r.verdict === 'accept').length} accepted, ${reviews.filter((r) => r.verdict === 'reject').length} rejected</span></li>`;
+      }, t('empty.patches'), 'merge')}`;
+    })}`;
+}
