@@ -49,7 +49,8 @@
     },
     "squirrelWindows": {
       "name": "MaterialRadicle",
-      "iconUrl": "https://raw.githubusercontent.com/Ding-Ding-Projects/material-radicle/main/desktop/build/icon.ico"
+      "iconUrl": "https://raw.githubusercontent.com/Ding-Ding-Projects/material-radicle/main/desktop/build/icon.ico",
+      "artifactName": "Material-Radicle-${version}-Setup.${ext}"
     },
     "portable": {
       "artifactName": "Material-Radicle-${version}-portable.exe"
