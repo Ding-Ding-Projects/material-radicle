@@ -24,8 +24,9 @@ async function start(name, port, premake) {
   for (let i = 0; i < 60; i++) {
     try {
       const res = await fetch(`http://127.0.0.1:${port}/api/v1/node`, { signal: AbortSignal.timeout(5000) });
-      if (res.ok) return;
-      last = `HTTP ${res.status}`;
+      const node = res.ok ? await res.json() : {};
+      if (node.state === 'running') return;
+      last = `HTTP ${res.status}, node ${node.state ?? 'unknown'}`;
     } catch (e) { last = e.cause?.code ?? e.message; }
     await new Promise((r) => setTimeout(r, 3000));
   }
