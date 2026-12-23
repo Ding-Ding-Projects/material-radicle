@@ -2,7 +2,7 @@
 import { app, badge, boardOnly, btn, chip, code, cols, dot, field, head, help, ic, iconBtn, iff, li, list, mut, note, panel, row, select, split, toggle, v } from '../lib.mjs';
 import { floating, foot, line, logic, range, RANGE_CSS, segments, small } from '../parts.mjs';
 
-export const pages = [['appearance', 'Appearance'], ['motion', 'Animation'], ['panels', 'Panels and filters'], ['schedules', 'Schedules'], ['locks', 'Locks and recovery'], ['codes', 'Sign-in codes'], ['aids', 'Focus and speech'], ['blocked', 'When something is off']];
+export const pages = [['appearance', 'Appearance'], ['motion', 'Animation'], ['panels', 'Panels and filters'], ['schedules', 'Schedules'], ['locks', 'Locks and recovery'], ['codes', 'Sign-in codes'], ['aids', 'Focus and speech'], ['blocked', 'Why a control is off'], ['actions', 'GitHub Actions turned off']];
 
 const repoLine = (n, d, s) => li(`<span style="flex:1 1 220px;min-width:0"><strong style="font-weight:600">${n}</strong><br>${mut(d)}</span>${mut(s)}`, { h: 54 });
 const HUB = 'M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6ZM12 2.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM12 17.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM4.6 6.3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM19.4 6.3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM4.6 13.7a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM19.4 13.7a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z';

@@ -61,6 +61,18 @@
   {
    "id": "codes",
    "name": "Sign-in codes"
+  },
+  {
+   "id": "aids",
+   "name": "Focus and speech"
+  },
+  {
+   "id": "blocked",
+   "name": "Why a control is off"
+  },
+  {
+   "id": "actions",
+   "name": "GitHub Actions turned off"
   }
  ],
  "boards": {
@@ -473,6 +485,56 @@
    "page": "codes",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Focus-Aids.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Focus aids",
+   "page": "aids",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Narrator.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Narrator voices",
+   "page": "aids",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Why-Off.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Why a button is off",
+   "page": "blocked",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Actions-Off-Drumroll.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 937,
+   "title": "Drumroll before the bad news",
+   "page": "actions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Actions-Off.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Actions is turned off",
+   "page": "actions",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -516,7 +578,12 @@
   "Unlock-Ladder.dc.html",
   "Support-Tickets.dc.html",
   "Authenticator.dc.html",
-  "Pair-Authenticator.dc.html"
+  "Pair-Authenticator.dc.html",
+  "Focus-Aids.dc.html",
+  "Narrator.dc.html",
+  "Why-Off.dc.html",
+  "Actions-Off-Drumroll.dc.html",
+  "Actions-Off.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -846,6 +913,46 @@
    "page": "codes",
    "fill": "blue",
    "text": "Pair an authenticator\n\nShows: Setting up a code for a lock. The square is a real code that an authenticator app can read, drawn without any network.\n\nTry: Show it, scan it with a phone or use Fill in the right code, then confirm. Try a wrong code first.\n\nStill unbuilt: All of it. The secret is made fresh each time, shown once, and never written to a file, log or picture."
+  },
+  "note-focus-aids": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "aids",
+   "fill": "blue",
+   "text": "Focus aids\n\nShows: Five separate aids, each with its own switch, and a page beside them that shows what each one does.\n\nTry: Turn them on and off alone and together. Set the next thing, then press Not now on the reminder.\n\nStill unbuilt: The five switches exist, but focus only hides side panels, time shows only a clock, one thing hides tabs, and the reminder does nothing. In the app they all start off."
+  },
+  "note-narrator": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "aids",
+   "fill": "blue",
+   "text": "Narrator voices\n\nShows: The narrator with its own voice for each language, what is really used right now, and what it says when a voice is missing.\n\nTry: Change the voice, speed and pitch, then press Try it. This board shows the words but makes no sound. Go through the states.\n\nStill unbuilt: A narrator, two voice lists, speed and pitch exist. Voices that arrive late, the line that says what is used, speaking one language after the other, and staying quiet for a screen reader do not."
+  },
+  "note-why-off": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "blocked",
+   "fill": "blue",
+   "text": "Why a button is off\n\nShows: Pointing at, tabbing to or holding a grey button opens a card with every reason it is off and what to do. The steps tick themselves.\n\nTry: Type a title, then unlock the identity. The card closes and the button turns on. Point at the other grey buttons too.\n\nStill unbuilt: Grey buttons show one short line under them today. There is no card, no list of steps and nothing to press."
+  },
+  "note-actions-off-drumroll": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "actions",
+   "fill": "blue",
+   "text": "Drumroll before the bad news\n\nShows: When GitHub says Actions is turned off for an account, the app plays a drumroll and then says which account. The top is the live version, the row below its four beats.\n\nTry: Press Play. Turn Motion off in Tweaks and press it again: the answer comes at once, with a still drum.\n\nStill unbuilt: All of it. The app does not run Actions yet, so this waits for the first page that does. The words grow with the beat and never flash."
+  },
+  "note-actions-off": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "actions",
+   "fill": "blue",
+   "text": "Actions is turned off\n\nShows: What stays after the drumroll: which account, what GitHub said word for word, what was being done, and what to do now.\n\nTry: Switch between a user, an organisation and a repository, and the case where GitHub does not say who. Try again and see it fail the same way.\n\nStill unbuilt: All of it. The card must never show an access key, an email address or request headers."
   }
  },
  "designSystems": []

@@ -1,4 +1,6 @@
 {
+ "Actions-Off": 860,
+ "Actions-Off-Drumroll": 937,
  "App-Logo": 875,
  "Appearance-Editor": 860,
  "Appliance": 935,
@@ -13,6 +15,7 @@
  "Docker-Host": 925,
  "Element-Lock": 860,
  "Floating-Panels": 860,
+ "Focus-Aids": 860,
  "Folded-Filters": 860,
  "Git": 1022,
  "Git-Graph": 860,
@@ -22,6 +25,7 @@
  "Main": 872,
  "Merge-Patch": 890,
  "Motion-Editor": 972,
+ "Narrator": 860,
  "New-Tab-Catalog": 976,
  "Onboarding": 720,
  "Pair-Authenticator": 860,
@@ -39,5 +43,6 @@
  "Source": 920,
  "Start-Docker": 860,
  "Support-Tickets": 974,
- "Unlock-Ladder": 860
+ "Unlock-Ladder": 860,
+ "Why-Off": 860
 }
