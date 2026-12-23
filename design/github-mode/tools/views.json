@@ -1,0 +1,6 @@
+{
+  "Main": { "on": "?words=github", "chinese": "?words=github&lang=zh" },
+  "Code": { "clone-menu": "?cloneMenu=true" },
+  "Pull-Request": { "commits": "?tab=commits", "files": "?tab=files", "ready": "?merge=ready", "second-maintainer": "?merge=second", "merged": "?merge=merged" },
+  "Phone-Pull-Request": { "files": "?tab=files" }
+}

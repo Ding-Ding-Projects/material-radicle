@@ -17,5 +17,6 @@ export function applyTheme(settings) {
   for (const [role, tone] of Object.entries(tones)) root.style.setProperty(`--md-sys-color-${kebab(role)}`, hexFromArgb(theme.palettes.neutral.tone(tone)));
   root.style.colorScheme = dark ? 'dark' : 'light';
   root.dataset.motion = reduced ? 'reduced' : 'full';
-  root.lang = settings.language;
+  root.lang = settings.language === 'both' ? 'en' : settings.language;
+  root.dataset.look = settings.look === 'plain' ? 'plain' : 'modern';
 }

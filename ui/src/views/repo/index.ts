@@ -1,0 +1,68 @@
+// The repository pages: header, section tabs and routing to each section.
+import { html, nothing, TemplateResult } from 'lit';
+import { api, cloneCommand, RepoSummary } from '../../api';
+import { load } from '../../load';
+import { t } from '../../i18n';
+import { btn, icon } from '../../c';
+import { pageHeader, idChip, person, empty } from '../parts';
+import { copy, toast, superConfirm } from '../../ui';
+import { isWatching, toggleWatch } from '../../watch';
+import { act, actionBtn, ridPath } from './common';
+import { fileView, folderView } from './source';
+import { pathOf } from './code';
+import { commitDetail, commitsView } from './commits';
+import { issuesView, patchesView } from './lists';
+import { issueDetail, newIssue } from './issue';
+import { patchDetail } from './patch';
+import { activity, gitLink, peers, repoNetwork } from './other';
+import './demo-samples';
+
+const SECTIONS: [string, string, string, string[]][] = [
+  ['source', 'repo.source', 'code', ['source', 'tree', 'blob']], ['commits', 'repo.commits', 'commit', ['commits', 'commit']],
+  ['issues', 'repo.issues', 'adjust', ['issues', 'issue', 'new-issue']], ['patches', 'repo.patches', 'merge', ['patches', 'patch']],
+  ['peers', 'repo.remotes', 'group', ['peers']], ['activity', 'nav.activity', 'bolt', ['activity']], ['network', 'nav.network', 'sync', ['network']], ['git', 'nav.git', 'account_tree', ['git']],
+];
+
+export function repoView(params: string[], update: () => void): TemplateResult {
+  const [rid, section = 'source', ...rest] = params;
+  if (!rid) return empty('No repository chosen.');
+  // "#/repo/<rid>/tree?at=<commit>" puts the query on the section name.
+  const name = section.replace(/\?.*$/, '');
+  return load(`repo:${rid}`, () => api.repo(rid), (repo) => html`
+    ${header(repo, update)}
+    <nav class="sub-tabs" aria-label="Repository sections">${SECTIONS.map(([id, key, ic, owns]) => html`<a href=${ridPath(rid, id)} class=${owns.includes(name) ? 'active' : ''} aria-current=${owns.includes(name) ? 'page' : nothing}>${icon(ic)}${t(key)}${id === 'issues' ? html`<span class="count-pill">${repo.issues.open}</span>` : id === 'patches' ? html`<span class="count-pill">${repo.patches.open}</span>` : nothing}</a>`)}</nav>
+    <div class="repo-body">${body(repo, name, rest, update)}</div>`);
+}
+
+function header(repo: RepoSummary, update: () => void): TemplateResult {
+  const rid = repo.rid;
+  const watching = isWatching(rid);
+  return html`${pageHeader(repo.name, repo.description || 'No description', html`
+      ${btn(t('repo.clone'), () => copy(cloneCommand(rid), 'Clone command'), { icon: 'content_copy', important: true, title: cloneCommand(rid) })}
+      ${actionBtn(t('repo.seed'), () => act({ op: 'seed', rid }, 'Seeding started'), { kind: 'tonal', icon: 'eco' })}
+      ${btn(watching ? 'Stop watching' : 'Watch', () => { toggleWatch(rid, repo.name); toast(isWatching(rid) ? 'Watching: you will hear when a peer pushes' : 'Stopped watching'); update(); }, { kind: 'text', icon: watching ? 'notifications_off' : 'notifications_active' })}
+      ${actionBtn('Fork', () => act({ op: 'fork', rid }, 'Forked into your namespace'), { kind: 'text', icon: 'fork_right' })}
+      ${repo.visibility === 'private' ? actionBtn('Make public', async () => { if (await superConfirm('this repository public on the Radicle network', repo.name, 'Make')) await act({ op: 'publish', rid }, 'Now public'); }, { kind: 'text', icon: 'public' }) : nothing}
+      ${actionBtn(t('repo.unseed'), async () => { if (await superConfirm('this repository on this node', repo.name, 'Stop seeding')) await act({ op: 'unseed', rid }, 'Seeding stopped'); }, { kind: 'text', icon: 'block' })}`)}
+    <div class="repo-meta">${idChip(rid, 'Repository id')}<span>${repo.visibility}</span><span>${repo.seeding} seeding</span>
+      <span>Delegates: ${repo.delegates.map((d) => person(d))}</span><span>Threshold ${repo.threshold}</span><code class="clone-cmd">${cloneCommand(rid)}</code></div>`;
+}
+
+function body(repo: RepoSummary, section: string, rest: string[], update: () => void): TemplateResult {
+  switch (section) {
+    case 'tree': return folderView(repo, pathOf(rest.join('/')), update);
+    case 'blob': return fileView(repo, rest.join('/'), update);
+    case 'commits': return commitsView(repo, update);
+    case 'commit': return commitDetail(repo, rest[0], update);
+    case 'issues': return issuesView(repo, rest[0] ?? 'open', update);
+    case 'issue': return issueDetail(repo, rest[0], update);
+    case 'new-issue': return newIssue(repo, update);
+    case 'patches': return patchesView(repo, rest[0] ?? 'open', update);
+    case 'patch': return patchDetail(repo, rest[0], rest[1] ?? 'talk', update);
+    case 'peers': return peers(repo);
+    case 'git': return gitLink(repo);
+    case 'network': return repoNetwork(repo);
+    case 'activity': return activity(repo);
+    default: return folderView(repo, '', update);
+  }
+}

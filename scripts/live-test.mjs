@@ -4,6 +4,7 @@
 //
 //   APP=http://127.0.0.1:8080 PEER=http://peer:8080 PEER_HOST=peer node scripts/live-test.mjs
 import { writeFile, mkdir } from 'node:fs/promises';
+import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
 
 const APP = process.env.APP ?? 'http://127.0.0.1:8080';
@@ -13,12 +14,29 @@ const WORKSPACE = process.env.WORKSPACE_DIR ?? join(process.env.RAD_HOME ?? '/ra
 const OUT = process.env.OUT ?? '/tmp/live-results.json';
 const results = [];
 
+// Host sign-in. The test registers the owner of each fresh node and sends the session, the CSRF
+// token and the Origin with every action. For a node that already has an owner, set OWNER_PASSWORD.
+const OWNER_NAME = process.env.OWNER_NAME ?? 'live-test';
+const OWNER_PASSWORD = process.env.OWNER_PASSWORD ?? randomBytes(24).toString('base64url');
+const sessions = new Map();
+
+async function signIn(base) {
+  const origin = new URL(base).origin;
+  const body = JSON.stringify({ username: OWNER_NAME, password: OWNER_PASSWORD });
+  const send = (path) => fetch(`${base}${path}`, { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body });
+  let r = await send('/auth/register');
+  if (r.status === 409) r = await send('/auth/login');
+  if (!r.ok) throw new Error(`Could not sign in to ${base}: HTTP ${r.status} ${await r.text()}`);
+  const { csrf } = await r.json();
+  sessions.set(base, { origin, cookie: r.headers.get('set-cookie').split(';')[0], 'x-csrf-token': csrf });
+}
+
 async function bridge(base, op) {
-  const r = await fetch(`${base}/bridge/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(op) });
+  const r = await fetch(`${base}/bridge/run`, { method: 'POST', headers: { ...sessions.get(base), 'content-type': 'application/json' }, body: JSON.stringify(op) });
   try { return await r.json(); } catch { return { ok: false, output: '', error: `HTTP ${r.status}` }; }
 }
 async function api(base, path) {
-  const r = await fetch(`${base}/api/v1${path}`);
+  const r = await fetch(`${base}/api/v1${path}`, { headers: { cookie: sessions.get(base)?.cookie ?? '' } });
   let body; try { body = await r.json(); } catch { body = null; }
   return { ok: r.ok, status: r.status, body };
 }
@@ -43,6 +61,10 @@ const p = (op) => () => bridge(PEER, op);
 const has = (re) => (r) => (re.test(r.output ?? '') ? true : `output did not match ${re}`);
 
 async function main() {
+  await signIn(APP);
+  if (PEER) await signIn(PEER);
+  const anonymous = await fetch(`${APP}/bridge/run`, { method: 'POST', headers: { origin: new URL(APP).origin, 'content-type': 'application/json' }, body: '{"op":"status"}' });
+  await step('host-sign-in', 'actions are refused without a session', async () => ({ ok: anonymous.status === 401, output: `HTTP ${anonymous.status}` }));
   // Identity and node basics.
   const self = await step('rad-self', 'rad self', b({ op: 'self' }), has(/did:key:z6Mk/));
   const did = (self.output.match(/did:key:z6Mk\w+/) ?? [''])[0];
@@ -56,6 +78,10 @@ async function main() {
   await step('rad-node-logs', 'rad node logs', b({ op: 'node-logs' }));
   await step('rad-node-events', 'rad node events (2 s)', b({ op: 'node-events', seconds: 2 }));
   await step('rad-inbox', 'rad inbox list', b({ op: 'inbox' }));
+  // People pages: configuration editing and policy lists. The full text is printed so the parsers can be checked.
+  const full = (r) => { console.log(r.output); return true; };
+  await step('rad-config', 'rad config set', b({ op: 'config-set', key: 'node.log', value: '"INFO"' }));
+  await step('rad-follow', 'rad follow (list)', b({ op: 'follow-list' }), full);
   await step('httpd-node', 'GET /node', () => api(APP, '/node'), (r) => (r.body?.id ? true : 'no node id'));
 
   // Peer node.
@@ -95,9 +121,22 @@ async function main() {
   await step('rad-inspect', 'rad inspect', b({ op: 'inspect', rid }), has(/rad:z/));
   for (const what of ['identity', 'refs', 'delegates', 'policy', 'payload', 'history']) await step('rad-inspect', `rad inspect --${what}`, b({ op: 'inspect', rid, what }));
   await step('rad-id', 'rad id list', b({ op: 'id-list', rid }));
+  // People pages: identity revisions, seeding policies and scope.
+  await step('rad-seed', 'rad seed (list)', b({ op: 'seed-list' }), full);
+  await step('rad-seed', 'seed scope followed', b({ op: 'seed-policy', rid, scope: 'followed' }));
+  await step('rad-seed', 'seed scope all', b({ op: 'seed-policy', rid, scope: 'all' }));
+  await step('rad-id', 'id update', b({ op: 'id-update', rid, title: 'Change the description', description: 'From the live test.', projectDescription: 'Live test, revised' }), full);
+  const revisions = await step('rad-id', 'id list after update', b({ op: 'id-list', rid }), full);
+  const rev = (revisions.output?.match(/\b[0-9a-f]{7,40}\b/) ?? [''])[0];
+  if (rev) await step('rad-id', 'id show', b({ op: 'id-show', rid, rev }), full);
   await step('rad-ls', 'rad ls', b({ op: 'ls' }), (r) => (r.output.includes(rid.slice(4, 14)) || r.output.includes(name) ? true : 'repository not in rad ls'));
   await step('rad-seed', 'unseed', b({ op: 'unseed', rid }));
   await step('rad-seed', 'seed again', b({ op: 'seed', rid }));
+  await step('seeding-policy', 'seed with scope followed', b({ op: 'seed', rid, scope: 'followed', noFetch: true }));
+  await step('seeding-policy', 'set the default policy', b({ op: 'seeding-default', policy: 'block' }));
+  await step('seeding-policy', 'set the default scope', b({ op: 'seeding-scope', scope: 'followed' }));
+  await step('seeding-policy', 'policy shows in config', b({ op: 'config' }), has(/seedingPolicy|"block"/));
+  await step('rad-auth', 'refuses to replace an existing identity', async () => { const r = await bridge(APP, { op: 'auth', alias: 'again' }); return { ok: !r.ok && /already/.test(r.error ?? ''), output: r.error }; });
   await step('rad-sync', 'sync status', b({ op: 'sync-status', rid }));
   await step('rad-sync', 'sync announce', b({ op: 'sync', rid, mode: 'announce' }));
   await step('rad-remote', 'rad remote list', b({ op: 'git-rad-remote-list', dir }));
@@ -139,6 +178,19 @@ async function main() {
   await step('git-push-pull', 'fetch', b({ op: 'git-fetch', dir }));
   await step('git-push-pull', 'pull', b({ op: 'git-pull', dir }));
 
+  // Git page: single-file diffs, line staging, state, history tools and remotes.
+  await writeFile(join(WORKSPACE, dir, 'docs', 'notes.txt'), 'one\ntwo changed\nthree\n');
+  const changed = await step('git-status-stage', 'diff of one file', b({ op: 'git-diff-file', dir, file: 'docs/notes.txt', area: 'unstaged' }), has(/two changed/));
+  const hunk = changed.output.slice(changed.output.indexOf('@@')).replace(/\n$/, '');
+  await step('git-status-stage', 'stage one hunk', b({ op: 'git-apply-lines', dir, file: 'docs/notes.txt', action: 'stage', hunk: 0, lines: null, expect: hunk }));
+  await step('git-status-stage', 'state of the working copy', b({ op: 'git-state', dir }), has(/"operation":null/));
+  await step('git-stash', 'stash what was staged', b({ op: 'git-stash-push', dir, message: 'staged notes' }));
+  await step('git-stash', 'preview a stash', b({ op: 'git-stash-show', dir, ref: 'stash@{0}' }), has(/two changed/));
+  await step('git-stash', 'drop a stash', b({ op: 'git-stash-drop', dir, ref: 'stash@{0}' }));
+  await step('git-graph', 'reflog', b({ op: 'git-reflog', dir }), has(/HEAD@/));
+  await step('git-worktrees', 'remove worktree', b({ op: 'git-worktree-remove', dir, name: `${name}-wt` }));
+  await step('git-push-pull', 'add and remove a remote', async () => { const added = await bridge(APP, { op: 'git-remote-add', dir, name: 'extra', url: 'https://example.invalid/x.git' }); return added.ok ? bridge(APP, { op: 'git-remote-remove', dir, name: 'extra' }) : added; });
+
   // Cheap LFS.
   await writeFile(join(WORKSPACE, dir, 'big.bin'), Buffer.alloc(256 * 1024, 7));
   await step('cheap-lfs', 'pin a large file', b({ op: 'lfs-pin', dir, file: 'big.bin' }));
@@ -160,6 +212,12 @@ async function main() {
     await step('issue-edit', 'edit', b({ op: 'issue-edit', rid, id: issue, title: 'Live test issue (edited)', description: 'Edited.' }));
     await step('issue-state', 'close', b({ op: 'issue-state', rid, id: issue, state: 'closed' }));
     await step('issue-state', 'reopen', b({ op: 'issue-state', rid, id: issue, state: 'open' }));
+    // Repository pages: close as solved, reply with text that starts with a dash, remove an assignee.
+    await step('issue-state', 'close as solved', b({ op: 'issue-state', rid, id: issue, state: 'closed', reason: 'solved' }));
+    await step('issue-state', 'shows as solved', () => api(APP, `/repos/${rid}/issues/${issue}`), (r) => (r.body?.state?.reason === 'solved' ? true : `state: ${JSON.stringify(r.body?.state)}`));
+    await bridge(APP, { op: 'issue-state', rid, id: issue, state: 'open' });
+    if (cm) await step('issue-comment', 'reply starting with a dash', b({ op: 'issue-comment', rid, id: issue, body: '- a list reply', replyTo: cm }));
+    await step('issue-assign', 'unassign self', b({ op: 'issue-assign', rid, id: issue, remove: [did] }));
     await step('issue-view', 'GET issue', () => api(APP, `/repos/${rid}/issues/${issue}`), (r) => (r.body?.title?.includes('edited') ? true : 'edit not visible'));
   }
   const second = await bridge(APP, { op: 'issue-open', rid, title: 'Delete me', description: '' });
@@ -194,6 +252,18 @@ async function main() {
     await step('patch-archive', 'archive', b({ op: 'patch-archive', rid, id }));
     await step('patch-archive', 'unarchive', b({ op: 'patch-archive', rid, id, undo: true }));
     await step('patch-edit-redact', 'edit message', b({ op: 'patch-edit', rid, id, message: 'Add feature\n\nEdited by the live test.' }));
+    // Repository pages: comments on a revision, their edit, reaction and redaction, and a removed label.
+    await step('patch-review', 'reject a chosen revision without a message', b({ op: 'patch-review', rid, id, revision: rev, verdict: 'reject', summary: '' }));
+    const note = ((await api(APP, `/repos/${rid}/patches/${id}`)).body?.revisions?.[0]?.discussions ?? [])[0]?.id;
+    if (note) {
+      await step('patch-comment', 'reply', b({ op: 'patch-comment', rid, id, revision: rev, body: 'A reply.', replyTo: note }));
+      await step('patch-comment', 'edit', b({ op: 'patch-comment', rid, id, revision: rev, body: 'Looks fine, edited.', edit: note }));
+      await step('patch-comment', 'react', b({ op: 'patch-comment-react', rid, id, revision: rev, comment: note, emoji: '🎉' }));
+      await step('patch-comment', 'take the reaction back', b({ op: 'patch-comment-react', rid, id, revision: rev, comment: note, emoji: '🎉', undo: true }));
+      await step('patch-comment', 'redact', b({ op: 'patch-comment-redact', rid, id, revision: rev, comment: note }));
+    }
+    await step('patch-label-assign', 'remove label', b({ op: 'patch-label', rid, id, remove: ['test'] }));
+    await step('patch-label-assign', 'label again', b({ op: 'patch-label', rid, id, add: ['test'] }));
     await step('patch-checkout', 'checkout', () => bridge(APP, { op: 'patch-checkout', rid, id }));
     const br = (await bridge(APP, { op: 'git-branches', dir })).output.split('\n').map((l) => l.split('\x1f')).find((f) => f[0]?.startsWith('patch/'))?.[0];
     await step('patch-checkout', 'checkout made a patch branch', async () => ({ ok: !!br, output: br ?? '' }));
@@ -220,15 +290,63 @@ async function main() {
     await step('patch-merge', 'patch shows as merged', () => api(APP, `/repos/${rid}/patches/${patch.id}`), (r) => (r.body?.state?.status === 'merged' ? true : `state: ${JSON.stringify(r.body?.state)}`));
   }
 
+  // Repository pages: the guided merge, on a second patch. It refuses a working copy with
+  // uncommitted changes, so put away what the earlier steps left behind.
+  await bridge(APP, { op: 'git-stash-push', dir, message: 'left over from earlier steps' });
+  await bridge(APP, { op: 'git-switch', dir, name: 'main' });
+  await bridge(APP, { op: 'git-branch-create', dir, name: 'guided' });
+  await writeFile(join(WORKSPACE, dir, 'guided.txt'), 'guided\n');
+  await bridge(APP, { op: 'git-stage', dir, files: ['guided.txt'] });
+  await bridge(APP, { op: 'git-commit', dir, message: 'Guided merge patch' });
+  await bridge(APP, { op: 'git-push-patch', dir });
+  await bridge(APP, { op: 'git-switch', dir, name: 'main' });
+  const ids = (await bridge(APP, { op: 'cob-list', rid, type: 'xyz.radicle.patch' })).output.match(/\b[0-9a-f]{40}\b/g) ?? [];
+  let guided;
+  for (const id of ids) { const x = (await api(APP, `/repos/${rid}/patches/${id}`)).body; if (x?.title === 'Guided merge patch') guided = x; }
+  if (guided) {
+    const r = guided.revisions[guided.revisions.length - 1];
+    await step('patch-merge', 'guided merge', b({ op: 'patch-merge', rid, id: guided.id, revision: r.id, oid: r.oid, branch: 'main' }));
+    await step('patch-merge', 'guided merge shows as merged', () => api(APP, `/repos/${rid}/patches/${guided.id}`), (x) => (x.body?.state?.status === 'merged' ? true : `state: ${JSON.stringify(x.body?.state)}`));
+  } else results.push({ feature: 'patch-merge', label: 'guided merge', ok: false, output: '', error: 'the second patch was not created' });
+
+  // Repository pages: a picture comes back as base64 text, which the image preview relies on.
+  await writeFile(join(WORKSPACE, dir, 'dot.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
+  await bridge(APP, { op: 'git-stage', dir, files: ['dot.png'] });
+  await bridge(APP, { op: 'git-commit', dir, message: 'Add a picture' });
+  await bridge(APP, { op: 'git-push', dir, remote: 'rad', branch: 'main' });
+  const tip = (await bridge(APP, { op: 'git-log', dir })).output.split('\x1f')[0];
+  await step('source-browse', 'GET a picture', () => api(APP, `/repos/${rid}/blob/${tip}/dot.png`), (x) => (x.body?.binary && x.body.content?.startsWith('iVBOR') ? true : `binary: ${x.body?.binary}, content starts: ${String(x.body?.content).slice(0, 20)}`));
+
   // Peer: seed, fetch, fork and clean the repository.
   if (PEER) {
     await step('rad-seed', 'peer: seed', p({ op: 'seed', rid }));
     await step('rad-sync', 'peer: sync fetch', p({ op: 'sync', rid, mode: 'fetch' }));
     await step('rad-checkout', 'peer: rad checkout', p({ op: 'git-checkout-rid', rid }));
+    await step('rad-clone', 'peer: rad clone into the workspace', p({ op: 'clone', rid, name: `${name}-clone`, seeds: [nid] }));
+    const head = (await bridge(APP, { op: 'git-log', dir, limit: 1 })).output.split('\x1f')[0];
+    const watch = bridge(APP, { op: 'watch', rid, ref: 'refs/heads/main', seconds: 40 });
+    await new Promise((r) => setTimeout(r, 3000));
+    await writeFile(join(WORKSPACE, dir, 'watched.txt'), 'changed\n');
+    await bridge(APP, { op: 'git-stage', dir, files: ['watched.txt'] });
+    await bridge(APP, { op: 'git-commit', dir, message: 'Change main for the watch' });
+    await bridge(APP, { op: 'git-push', dir, remote: 'rad', branch: 'main' });
+    await step('rad-watch', 'watch sees main change', () => watch);
+    void head;
     await step('rad-fork', 'peer: fork', p({ op: 'fork', rid }));
     await step('rad-remote', 'add peer as remote', b({ op: 'git-rad-remote-add', dir, nid: peerNid, name: 'peer' }));
     await step('rad-remote', 'remove peer remote', b({ op: 'git-rad-remote-rm', dir, name: 'peer' }));
     await step('rad-inbox', 'peer: inbox', p({ op: 'inbox' }));
+  // People pages: a notification that the peer can open and clear. Printed in full.
+  await step('rad-inbox', 'open an issue for the peer inbox', b({ op: 'issue-open', rid, title: 'Inbox check', description: 'For the peer inbox.' }));
+  await bridge(APP, { op: 'sync', rid, mode: 'announce' });
+  await step('rad-inbox', 'peer: fetch the new issue', p({ op: 'sync', rid, mode: 'fetch' }));
+  const inbox = await step('rad-inbox', 'peer: inbox after an issue', p({ op: 'inbox' }), (r) => { console.log(r.output); return true; });
+  const note = (inbox.output?.match(/^\s*│\s*(?:●\s*)?(\d+)\s/m) ?? [])[1];
+  if (note) {
+    await step('rad-inbox', 'peer: inbox show', p({ op: 'inbox-show', id: note }), (r) => { console.log(r.output); return true; });
+    await step('rad-inbox', 'peer: inbox clear one', p({ op: 'inbox-clear', id: note }));
+  }
+  await step('rad-inbox', 'peer: inbox clear all', p({ op: 'inbox-clear', all: true }));
     await step('rad-node-routing', 'routing shows the repository', b({ op: 'node-routing' }));
     await step('rad-clean', 'peer: clean', p({ op: 'clean', rid }));
     await step('rad-follow', 'unfollow peer', b({ op: 'unfollow', nid: peerNid }));

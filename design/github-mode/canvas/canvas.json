@@ -1,0 +1,371 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T14:00:00Z"
+ },
+ "title": "Material Radicle, GitHub mode",
+ "launch": {
+  "view": "canvas",
+  "page": "setting"
+ },
+ "pages": [
+  {
+   "id": "setting",
+   "name": "Setting and first run"
+  },
+  {
+   "id": "dashboard",
+   "name": "Dashboard"
+  },
+  {
+   "id": "code",
+   "name": "Code"
+  },
+  {
+   "id": "issues",
+   "name": "Issues"
+  },
+  {
+   "id": "pulls",
+   "name": "Pull requests"
+  },
+  {
+   "id": "notifications",
+   "name": "Notifications"
+  },
+  {
+   "id": "profile",
+   "name": "Profile"
+  },
+  {
+   "id": "repository-settings",
+   "name": "Repository settings"
+  },
+  {
+   "id": "new-repository",
+   "name": "New repository"
+  },
+  {
+   "id": "server",
+   "name": "Your server"
+  },
+  {
+   "id": "navigation",
+   "name": "Command palette"
+  },
+  {
+   "id": "phone",
+   "name": "Phone, 390px"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 987,
+   "title": "Words the app uses",
+   "page": "setting",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "First-Run.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 866,
+   "title": "First run, choose your words",
+   "page": "setting",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Dashboard.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Home",
+   "page": "dashboard",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Code.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 971,
+   "title": "Repository, Code",
+   "page": "code",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Issues.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Issues",
+   "page": "issues",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Issue.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1083,
+   "title": "Issue",
+   "page": "issues",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pull-Requests.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Pull requests",
+   "page": "pulls",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pull-Request.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1404,
+   "title": "Pull request",
+   "page": "pulls",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Notifications.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Notifications",
+   "page": "notifications",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Profile.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Profile",
+   "page": "profile",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Repository-Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1851,
+   "title": "Repository settings",
+   "page": "repository-settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "New-Repository.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "New repository",
+   "page": "new-repository",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Your-Server.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 888,
+   "title": "Your server",
+   "page": "server",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Command-Palette.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 760,
+   "title": "Command palette",
+   "page": "navigation",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Code.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 1090,
+   "title": "Code on a phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Pull-Request.dc.html": {
+   "x": 890,
+   "y": 0,
+   "w": 390,
+   "h": 1180,
+   "title": "Pull request on a phone",
+   "page": "phone",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "First-Run.dc.html",
+  "Dashboard.dc.html",
+  "Code.dc.html",
+  "Issues.dc.html",
+  "Issue.dc.html",
+  "Pull-Requests.dc.html",
+  "Pull-Request.dc.html",
+  "Notifications.dc.html",
+  "Profile.dc.html",
+  "Repository-Settings.dc.html",
+  "New-Repository.dc.html",
+  "Your-Server.dc.html",
+  "Command-Palette.dc.html",
+  "Phone-Code.dc.html",
+  "Phone-Pull-Request.dc.html"
+ ],
+ "notes": {
+  "note-main": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "setting",
+   "fill": "blue",
+   "text": "Words the app uses\n\nShows: The setting, in Settings, Language and wording. Both wordings side by side on the same repository. Off (Radicle words) is the default.\n\nTry: Choose GitHub words: the rail, the tabs and the message at the top change at once. Switch the preview to Chinese.\n\nStill unbuilt: Everything here. The setting would be stored as \"words\" beside the language."
+  },
+  "note-first-run": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "setting",
+   "fill": "blue",
+   "text": "First run, choose your words\n\nShows: A new step in first-run setup, after the look and language. The same choice with the same preview.\n\nTry: Choose a wording and watch the button under it. Go back or skip: Radicle words stay.\n\nStill unbuilt: This step. Setup has four steps today, this makes five."
+  },
+  "note-dashboard": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "dashboard",
+   "fill": "blue",
+   "text": "Home\n\nShows: The home page. Your repositories on the left, what needs you first, then recent activity. The server line replaces the node card.\n\nTry: Open a repository, or New to create one.\n\nStill unbuilt: The \"Needs your review\" list. The app has no list across repositories today, so it must ask each one for its open pull requests."
+  },
+  "note-code": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "code",
+   "fill": "blue",
+   "text": "Repository, Code\n\nShows: The Code tab as GitHub users know it: branch picker, file table with the last commit on each file, README, and About on the right.\n\nTry: Press Code for the clone commands. Mirrored 42 is the number of servers that hold a copy.\n\nStill unbuilt: The last commit beside each file, the branch and tag counts, and About. The page has a file tree, a README and a long meta line today."
+  },
+  "note-issues": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "issues",
+   "fill": "blue",
+   "text": "Issues\n\nShows: The issue list with the search box, open and closed counts on the list head, labels beside the title and who it is assigned to.\n\nTry: Switch between Open and Closed.\n\nStill unbuilt: The filter text in the search box. The filters exist as separate menus today and stay reachable here."
+  },
+  "note-issue": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "issues",
+   "fill": "blue",
+   "text": "Issue\n\nShows: One issue. The conversation is the page; assignees, labels and the rest are a side column.\n\nTry: Close it as completed and reopen it.\n\nStill unbuilt: Label and assignee changes shown as lines in the conversation. Radicle stores them, but the page does not read them out in order yet."
+  },
+  "note-pull-requests": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "pulls",
+   "fill": "blue",
+   "text": "Pull requests\n\nShows: The pull request list. Review state sits beside the title and drafts look different from open ones.\n\nTry: Switch between Open, Merged and Closed.\n\nStill unbuilt: New pull request as a button here. Today a pull request is opened from the local clone page only."
+  },
+  "note-pull-request": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "pulls",
+   "fill": "blue",
+   "text": "Pull request\n\nShows: Conversation, Commits and Files changed, with the merge box at the end of the conversation. The box lists every condition and says exactly what is missing.\n\nTry: Use the row marked \"On this board only\" to see the merge box in all four states. On Files changed, open Review changes.\n\nStill unbuilt: The merge box as a checklist, the count of maintainers who pushed, and Viewed. The page has separate Talk and Merge tabs today."
+  },
+  "note-notifications": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "notifications",
+   "fill": "blue",
+   "text": "Notifications\n\nShows: The two lists the app has today, on one page. \"From repositories\" is the old Inbox, grouped by repository. \"App activity\" is what this device did.\n\nTry: Mark everything as read, then look at App activity.\n\nStill unbuilt: The joined page. Each list keeps its own page and link when Radicle words are on."
+  },
+  "note-profile": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "profile",
+   "fill": "blue",
+   "text": "Profile\n\nShows: Your profile. The username, the account ID to share and the repositories you maintain come first; keys and folders are further down.\n\nTry: Compare with the Identity page, which opens with raw key values.\n\nStill unbuilt: The list of repositories on your own profile. The page for other people has it."
+  },
+  "note-repository-settings": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "repository-settings",
+   "fill": "blue",
+   "text": "Repository settings\n\nShows: Repository settings and maintainers in place of the identity document. Every change becomes a proposal, and it counts once more than half of the maintainers approve.\n\nTry: Change the number of maintainers needed. Read the bar under Access: it says who still has to approve.\n\nStill unbuilt: One form for all of this. Today these fields sit in the identity document editor, and mirroring is on another page."
+  },
+  "note-new-repository": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "new-repository",
+   "fill": "blue",
+   "text": "New repository\n\nShows: Create a repository in one form. It replaces \"Share with rad init\" and the separate \"Start a repository\" card.\n\nTry: Switch between an empty repository and a folder you have. Choose Private and read what changes.\n\nStill unbuilt: One form for both. Both actions exist on the Git page today."
+  },
+  "note-your-server": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "server",
+   "fill": "blue",
+   "text": "Your server\n\nShows: Your server in place of Nodes: is it online, what does it mirror, who can reach it. Routing, logs and raw settings are under Advanced.\n\nTry: Stop the server and read what that means. Turn on automatic mirroring to see the warning.\n\nStill unbuilt: The grouping, and mirrored repositories with their size. Each part is a separate section today, and the size is not read yet."
+  },
+  "note-command-palette": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "navigation",
+   "fill": "blue",
+   "text": "Command palette\n\nShows: The palette with GitHub words on. Someone typed the Radicle word \"seed\" and still finds Mirror, with the match explained.\n\nTry: Move with Up and Down in the box. Filter to Actions.\n\nStill unbuilt: Matching on both words and the \"also called\" line. The palette itself exists."
+  },
+  "note-phone-code": {
+   "x": 430,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Code on a phone\n\nShows: The Code tab at 390px. About comes first and short, the file table keeps the file and its age, and the README follows.\n\nTry: Scroll the section tabs sideways. Watch, Fork, Mirror and Favourite are in the menu at the top right.\n\nStill unbuilt: This layout. The bottom bar exists."
+  },
+  "note-phone-pull-request": {
+   "x": 1320,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Pull request on a phone\n\nShows: A pull request at 390px. The side column folds into one line that opens, and the merge box keeps every condition.\n\nTry: Open Files changed. Long lines scroll sideways inside their own box.\n\nStill unbuilt: This layout, and the folded details line."
+  }
+ },
+ "designSystems": []
+}

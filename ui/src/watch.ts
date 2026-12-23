@@ -1,8 +1,9 @@
 // Watch a repository: the app checks its peers' refs every 30 seconds while it is open and
 // tells you when one changes. Watches are saved on this device.
 import { api } from './api';
+import { t } from './i18n';
 import { toast, narrate } from './ui';
-import { jobs } from './jobs';
+import { notifications } from './notifications';
 
 const KEY = 'material-radicle.watches.v1';
 type Watch = { rid: string; name: string; seen: Record<string, string> };
@@ -30,9 +31,9 @@ async function tick() {
       w.seen = now;
       if (changed.length) {
         const msg = `${w.name}: ${changed.slice(0, 3).join(', ')}${changed.length > 3 ? ` and ${changed.length - 3} more` : ''} changed`;
-        toast(msg, { action: 'Open', onAction: () => (location.hash = `#/repo/${encodeURIComponent(w.rid)}/peers`), timeout: 12000 });
+        toast(msg, { action: t('action.open'), onAction: () => (location.hash = `#/repo/${encodeURIComponent(w.rid)}/peers`), timeout: 12000 });
         narrate(msg);
-        jobs.finish(jobs.start('Watch', msg));
+        notifications.add({ source: 'watch', tone: 'info', title: msg, href: `#/repo/${encodeURIComponent(w.rid)}/peers` });
       }
     } catch { /* node unreachable this time; try again next tick */ }
   }

@@ -30,7 +30,7 @@ export function createHandlers({ engine, settings, source, info, shell }) {
     health: (instance) => engine.health(id(instance)),
     removal: (instance) => engine.removal(id(instance)),
     action: (instance, name, options) => ({ jobId: engine.action(id(instance), word(name), plain(options)).jobId }),
-    settingsGet: () => settings.get(),
+    settingsGet: () => ({ ...settings.get(), fromFile: settings.fromFile?.() ?? [], defaults: settings.defaults?.() ?? {} }),
     settingsSet: (patch) => settings.set(plain(patch)),
     pick: (kind) => shell.pick(kind === 'folder' ? 'folder' : 'file'),
     open: (url) => shell.openExternal(webUrl(url)),

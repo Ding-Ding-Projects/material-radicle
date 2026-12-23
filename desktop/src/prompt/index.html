@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in</title>
+  <link rel="stylesheet" href="./prompt.css">
+</head>
+<body>
+  <main>
+    <h1 id="title">Sign in</h1>
+    <p id="where"></p>
+    <p id="note"></p>
+    <p id="warning" role="note" hidden>This address uses plain http, so your password crosses the network unprotected.</p>
+    <form id="form">
+      <label id="username-field">Name<input name="username" autocomplete="username" maxlength="64" required autocapitalize="off" spellcheck="false"></label>
+      <label id="current-field">Current password<input type="password" name="current" autocomplete="current-password" maxlength="1024" required></label>
+      <label id="password-field"><span id="password-label">Password</span><input type="password" name="password" maxlength="1024" required></label>
+      <label id="repeat-field">Password again<input type="password" name="repeat" autocomplete="new-password" maxlength="1024" required></label>
+      <p id="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="cancel">Cancel</button>
+        <button type="submit" id="submit" class="primary">Sign in</button>
+      </div>
+    </form>
+  </main>
+  <script src="./prompt.js"></script>
+</body>
+</html>
