@@ -1,1 +1,41 @@
 /* Modern look styles for the people pages. Colours come from the --md-sys-color-* tokens. */
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.panel-head h2 { margin: 0; }
+.people-panel form.row { margin: 8px 0; align-items: flex-start; }
+.people-panel form.row md-outlined-text-field, .people-panel form.row md-outlined-select { flex: 1 1 220px; min-width: 0; }
+.stack-form { display: grid; gap: 12px; }
+.stack-form md-outlined-text-field, .stack-form md-outlined-select, .stack-form details > label { width: 100%; }
+.stack-form details > * + * { margin-top: 12px; }
+.section-picker { margin-bottom: 16px; }
+.section-picker md-filter-chip { --md-filter-chip-container-height: 40px; margin: 4px 0; }
+
+ul.rows, ol.rows { list-style: none; margin: 8px 0; padding: 0; }
+.rows > li { padding: 12px 0; border-bottom: 1px solid var(--md-sys-color-outline-variant); overflow-wrap: anywhere; }
+.rows > li.unread .row-text { font-weight: 600; }
+.copy-value { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; vertical-align: middle; }
+.copy-value code { overflow-wrap: anywhere; min-width: 0; }
+.people-facts dd .copy-value { display: flex; }
+
+details > summary { min-height: 48px; display: list-item; align-content: center; cursor: pointer; color: var(--md-sys-color-primary); }
+details.original .cli-output { max-height: 320px; overflow: auto; }
+.failed p { color: var(--md-sys-color-error); }
+
+.rows.log { max-height: 440px; overflow: auto; font-size: .85rem; }
+.rows.log > li { padding: 6px 0; }
+.log-message { display: block; white-space: pre-wrap; font-family: var(--mono); }
+.log-level { font-weight: 700; }
+.log-error .log-level { color: var(--md-sys-color-error); }
+.log-warn .log-level { color: var(--md-sys-color-tertiary); }
+
+.people-panel .table-wrap:has(> table.stack) { overflow: visible; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .people-facts { grid-template-columns: 1fr; gap: 2px; }
+  .people-facts dd { margin-bottom: 10px; }
+  table.stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+  table.stack tr { padding: 8px 0; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
+  .data-table.stack td { border: 0; padding: 4px 0; overflow-wrap: anywhere; }
+  table.stack td::before { content: attr(data-label) ': '; font-weight: 600; }
+}

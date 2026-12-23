@@ -12,10 +12,12 @@ export function makeSource(root, out, exec = execFileSync) {
   rmSync(archive, { force: true });
   let commit = 'unknown';
   let modified = false;
+  let committed = null;
   try {
     const git = (...args) => String(exec('git', ['-C', root, ...args], { stdio: ['ignore', 'pipe', 'ignore'] })).trim();
     commit = git('rev-parse', 'HEAD');
     modified = git('status', '--porcelain', '--untracked-files=no') !== '';
+    committed = git('log', '-1', '--format=%cI', 'HEAD');
     exec('git', ['-C', root, '-c', 'core.autocrlf=false', '-c', 'core.eol=lf', 'archive', '--format=tar.gz', '-o', archive, 'HEAD']);
   } catch (error) {
     if (commit !== 'unknown') throw error;
@@ -24,7 +26,7 @@ export function makeSource(root, out, exec = execFileSync) {
       'package.json', 'package-lock.json', 'ui', 'server', 'docker', 'desktop/package.json', 'deployer/package.json', 'LICENSE']);
   }
   const bytes = readFileSync(archive);
-  const meta = { commit, modified, sha256: createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length };
+  const meta = { commit, committed, modified, sha256: createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length };
   writeFileSync(join(out, 'source.json'), `${JSON.stringify(meta, null, 2)}\n`);
   return meta;
 }

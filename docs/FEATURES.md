@@ -8,14 +8,14 @@ Run `node scripts/features.mjs` for the counts.
 
 | Id | Area | App | Design | Feature |
 | --- | --- | --- | --- | --- |
-| `rad-auth` | Identity | partial | done | Create or unlock an identity (rad auth) |
+| `rad-auth` | Identity | done | done | Create or unlock an identity (rad auth) |
 | `rad-self` | Identity | done | done | Show your DID, node id, alias and key (rad self) |
 | `rad-config` | Identity | done | done | View and edit Radicle config, alias included (rad config) |
 | `rad-id` | Identity | done | done | Identity documents: delegates, threshold, visibility, propose and accept changes (rad id) |
 | `rad-follow` | Identity | done | done | Follow and unfollow people (rad follow, rad unfollow) |
 | `rad-block` | Identity | done | done | Block a person or repository (rad block) |
 | `rad-init` | Repositories | done | done | Share a local Git repository on the network (rad init) |
-| `rad-clone` | Repositories | partial | done | Clone an repository by id, copy the clone command (rad clone) |
+| `rad-clone` | Repositories | done | done | Clone an repository by id, copy the clone command (rad clone) |
 | `rad-checkout` | Repositories | done | done | Check out a working copy of a seeded repository (rad checkout) |
 | `rad-fork` | Repositories | done | done | Fork an repository into your namespace (rad fork) |
 | `rad-ls` | Repositories | done | done | List local repositories (rad ls) |
@@ -34,8 +34,8 @@ Run `node scripts/features.mjs` for the counts.
 | `rad-node-events` | Network | done | done | Live node events (rad node events) |
 | `rad-node-sessions` | Network | done | done | Connected peers and sessions (rad node sessions) |
 | `rad-node-logs` | Network | done | done | Node logs (rad node logs) |
-| `seeding-policy` | Network | partial | done | Seeding policy: block or allow by default, scopes |
-| `rad-watch` | Network | partial | done | Wait for a ref to change (rad watch) |
+| `seeding-policy` | Network | done | done | Seeding policy: block or allow by default, scopes |
+| `rad-watch` | Network | done | done | Wait for a ref to change (rad watch) |
 | `issue-list` | Issues | done | done | List issues by state with search |
 | `issue-show` | Issues | done | done | Show an issue with threaded discussion |
 | `issue-open` | Issues | done | done | Open an issue with title, description and labels |
@@ -53,7 +53,7 @@ Run `node scripts/features.mjs` for the counts.
 | `patch-update` | Patches | done | done | Push a new revision |
 | `patch-comment` | Patches | done | done | Comment on a patch |
 | `patch-review` | Patches | done | done | Accept or reject with a summary |
-| `patch-review-inline` | Patches | partial | done | Inline review comments on diff lines |
+| `patch-review-inline` | Patches | partial | done | Inline review comments on diff lines (shown on the diff; rad 1.10.3 has no command to add one, so adding waits on upstream) |
 | `patch-checkout` | Patches | done | done | Check out a patch locally (rad patch checkout) |
 | `patch-merge` | Patches | done | done | Merge a patch |
 | `patch-archive` | Patches | done | done | Archive, mark ready or draft |
@@ -89,5 +89,7 @@ Run `node scripts/features.mjs` for the counts.
 | `cheap-lfs` | Git | done | done | Cheap LFS: pin large files as release assets, pointers in Git, verified restore |
 | `docker-host` | Hosts | done | done | Docker host with a real radicle-node, radicle-httpd and the app |
 | `appliance` | Hosts | done | done | Bootable appliance image |
-| `desktop` | Hosts | partial | done | Desktop app with Squirrel installer and portable exe |
-| `landing` | Hosts | partial | done | Landing page with plain look |
+| `desktop` | Hosts | partial | done | Desktop app with Squirrel installer and portable exe (built and released by CI; not yet installed and opened on a real Windows PC) |
+| `landing` | Hosts | done | done | Landing page with plain look |
+| `deploy-app` | Hosts | partial | missing | Separate deploy app with installer and portable exe: Docker on this computer and over SSH work; VMware, VirtualBox, USB, Raspberry Pi and AWS targets are not built yet; not yet opened on a real Windows PC |
+| `deploy-premade-account` | Hosts | done | missing | Deploy app option to pre make the host sign-in account; tested on a real host start with the option on and off |

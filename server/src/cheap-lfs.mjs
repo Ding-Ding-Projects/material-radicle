@@ -3,10 +3,11 @@
 // pointer can be read by other Cheap LFS clients. Restores are verified by SHA-256 before the
 // pointer is swapped for the real file, so a bad download never replaces anything.
 import { createHash } from 'node:crypto';
-import { readFile, writeFile, rename, mkdir, stat, copyFile, rm } from 'node:fs/promises';
-import { createReadStream } from 'node:fs';
+import { readFile, writeFile, rename, mkdir, stat, lstat, copyFile, rm } from 'node:fs/promises';
+import { createReadStream, constants } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve, relative, sep, dirname } from 'node:path';
+import { repoFile } from './git-safe.mjs';
 import { run } from './git.mjs';
 
 export const VERSION = 'desktop-material/cheap-lfs/v1';
@@ -33,16 +34,18 @@ async function hashFile(path) {
   return { sha256: h.digest('hex'), size };
 }
 
-function inside(dir, file) {
-  if (typeof file !== 'string' || !file || file.includes('\0')) return null;
-  const p = resolve(dir, file);
-  return p.startsWith(dir + sep) ? p : null;
+async function inside(dir, file) {
+  const rel = repoFile(dir, file);
+  if (!rel) return null;
+  const p = join(dir, rel);
+  const s = await lstat(p).catch(() => null);
+  return s?.isFile() ? p : null;
 }
 
 /** Moves a large file into the store and leaves the pointer in its place. */
 export async function pin(dir, file) {
-  const path = inside(dir, file);
-  if (!path) return { ok: false, output: '', error: 'That file is outside the working copy.' };
+  const path = await inside(dir, file);
+  if (!path) return { ok: false, output: '', error: 'That is not an ordinary file inside the working copy.' };
   const s = await stat(path);
   if (s.size > MAX_BYTES) return { ok: false, output: '', error: 'Files over 2 GiB are not supported.' };
   const { sha256, size } = await hashFile(path);
@@ -53,23 +56,25 @@ export async function pin(dir, file) {
   const check = await hashFile(target);
   if (check.sha256 !== sha256) return { ok: false, output: '', error: 'The stored copy did not match; the file was left as it was.' };
   const pointer = formatPointer({ sha256, size, store: 'local', object });
-  await writeFile(`${path}.cheap-lfs-tmp`, pointer);
+  // 'wx' refuses to follow a link someone else put at the temporary name.
+  await rm(`${path}.cheap-lfs-tmp`, { force: true });
+  await writeFile(`${path}.cheap-lfs-tmp`, pointer, { flag: 'wx' });
   await rename(`${path}.cheap-lfs-tmp`, path);
   return { ok: true, output: JSON.stringify({ file, sha256, size, object }) };
 }
 
 /** Restores the real bytes for a pointer, only if they match its checksum. */
 export async function materialize(dir, file) {
-  const path = inside(dir, file);
-  if (!path) return { ok: false, output: '', error: 'That file is outside the working copy.' };
+  const path = await inside(dir, file);
+  if (!path) return { ok: false, output: '', error: 'That is not an ordinary file inside the working copy.' };
   const p = parsePointer(await readFile(path, 'utf8').catch(() => ''));
   if (!p) return { ok: false, output: '', error: `${file} is not a Cheap LFS pointer.` };
   if (p.store !== 'local') return { ok: false, output: '', error: `This pointer's store "${p.store}" is not reachable from this host.` };
   const src = join(STORE, p.object);
-  if (!resolve(src).startsWith(STORE + sep)) return { ok: false, output: '', error: 'Bad object name in the pointer.' };
+  if (!/^[A-Za-z0-9_][A-Za-z0-9._-]*$/.test(p.object) || !resolve(src).startsWith(STORE + sep)) return { ok: false, output: '', error: 'Bad object name in the pointer.' };
   const tmp = join(dirname(path), `.${Date.now()}.cheap-lfs-restore`);
   try {
-    await copyFile(src, tmp);
+    await copyFile(src, tmp, constants.COPYFILE_EXCL);
     const got = await hashFile(tmp);
     if (got.sha256 !== p.sha256 || got.size !== p.size) { await rm(tmp, { force: true }); return { ok: false, output: '', error: 'The downloaded bytes did not match the checksum in the pointer, so the file was left as it was.' }; }
     await rename(tmp, path);
@@ -89,7 +94,8 @@ export async function list(dir) {
   for (const f of r.output.split('\0').filter(Boolean)) {
     const path = join(dir, f);
     try {
-      const s = await stat(path);
+      const s = await lstat(path);
+      if (!s.isFile()) continue;
       if (s.size <= 4096) {
         const p = parsePointer(await readFile(path, 'utf8'));
         if (p) { out.push({ file: f, state: 'pointer', ...p }); continue; }

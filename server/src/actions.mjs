@@ -1,9 +1,11 @@
 // One place that turns an app action into work, shared by the web host and the desktop app.
-import { readFile } from 'node:fs/promises';
+import { configSet } from './rad-config.mjs';
+import { readFile, stat, mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { buildArgs } from './bridge.mjs';
 import { runGit, workingCopies, run, WORKSPACE } from './git.mjs';
+import { mergePatch } from './merge.mjs';
 
 const RAD = process.env.RAD_BIN ?? 'rad';
 const RAD_HOME = process.env.RAD_HOME ?? join(homedir(), '.radicle');
@@ -26,7 +28,27 @@ export async function patchCheckout(op) {
   if (!RID.test(op.rid ?? '') || !OID.test(op.id ?? '')) return { ok: false, output: '', error: 'That action is not allowed.' };
   const copy = (await workingCopies()).find((w) => w.rid === op.rid);
   if (!copy) return { ok: false, output: '', error: 'Check this repository out on the Git page first, then check out the patch.' };
-  return run(RAD, ['patch', 'checkout', op.id, '--force'], join(WORKSPACE, copy.name));
+  if (op.revision !== undefined && !OID.test(op.revision)) return { ok: false, output: '', error: 'That action is not allowed.' };
+  return run(RAD, ['patch', 'checkout', op.id, ...(op.revision ? ['--revision', op.revision] : []), '--force'], join(WORKSPACE, copy.name));
+}
+
+/** Clones a repository into the Git page's workspace (rad clone). */
+export async function clone(op) {
+  if (!RID.test(op.rid ?? '')) return { ok: false, output: '', error: 'Not a repository id.' };
+  const name = typeof op.name === 'string' && /^[A-Za-z0-9._-]{1,100}$/.test(op.name) ? op.name : undefined;
+  const seeds = (Array.isArray(op.seeds) ? op.seeds : []).filter((n) => /^z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}$/.test(n)).slice(0, 10);
+  const args = ['clone', op.rid, ...(name ? [name] : []), ...(['all', 'followed'].includes(op.scope) ? ['--scope', op.scope] : []), ...seeds.flatMap((n) => ['--seed', n]), '--timeout', '60s'];
+  await mkdir(WORKSPACE, { recursive: true });
+  return run(RAD, args, WORKSPACE, undefined, 300_000);
+}
+
+/** Creates the Radicle identity on a computer that has none. The passphrase goes to rad on stdin only. */
+export async function auth(op) {
+  if (typeof op.alias !== 'string' || !/^[A-Za-z0-9._-]{1,32}$/.test(op.alias)) return { ok: false, output: '', error: 'Pick an alias of up to 32 letters, digits, dots, dashes or underscores.' };
+  const passphrase = typeof op.passphrase === 'string' && op.passphrase.length <= 1024 && !op.passphrase.includes('\n') ? op.passphrase : '';
+  const already = await stat(join(RAD_HOME, 'keys', 'radicle')).then(() => true, () => false);
+  if (already) return { ok: false, output: '', error: 'This computer already has a Radicle identity. Open Identity to see it.' };
+  return run(RAD, ['auth', '--alias', op.alias, '--stdin'], undefined, `${passphrase}\n`, 60_000);
 }
 
 /** Runs one action. `rad` runs a rad command with an argument list and returns { ok, output, error }. */
@@ -35,6 +57,10 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
   if (op.op.startsWith('git-') || op.op.startsWith('lfs-')) return runGit(op);
   if (op.op === 'node-logs') return nodeLogs(op.lines);
   if (op.op === 'patch-checkout') return patchCheckout(op);
+  if (op.op === 'clone') return clone(op);
+  if (op.op === 'auth') return auth(op);
+  if (op.op === 'config-set') return configSet(op, rad);
+  if (op.op === 'patch-merge') return mergePatch(op);
   const args = buildArgs(op);
   if (!args) return { ok: false, output: '', error: 'That action is not allowed.' };
   const r = await rad(args);

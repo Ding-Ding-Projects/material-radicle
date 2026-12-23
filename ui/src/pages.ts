@@ -1,0 +1,23 @@
+// Every destination the app has. The rail, the bottom bar, the tabs, the catalog and the command
+// palette all read this list, so a new page appears in all of them at once.
+export interface Page { id: string; key: string; icon: string; emojiOnly?: string }
+
+export const PAGES: Page[] = [
+  { id: 'home', key: 'nav.home', icon: 'home' },
+  { id: 'repos', key: 'nav.repos', icon: 'folder_open' },
+  { id: 'inbox', key: 'nav.inbox', icon: 'inbox' },
+  { id: 'notifications', key: 'nav.notifications', icon: 'notifications' },
+  { id: 'git', key: 'nav.git', icon: 'account_tree' },
+  { id: 'nodes', key: 'nav.nodes', icon: 'hub' },
+  { id: 'identity', key: 'nav.identity', icon: 'fingerprint' },
+  { id: 'signin', key: 'nav.account', icon: 'account_circle' },
+  { id: 'connect', key: 'nav.hosts', icon: 'lan' },
+  { id: 'confusion', key: 'confusion.title', icon: 'help', emojiOnly: '🐤' },
+  { id: 'history', key: 'nav.history', icon: 'history' },
+  { id: 'changelog', key: 'nav.changelog', icon: 'update' },
+  { id: 'help', key: 'nav.help', icon: 'menu_book' },
+  { id: 'settings', key: 'nav.settings', icon: 'settings' },
+];
+
+/** The destinations kept in the bottom bar on a narrow window; the rest are behind More. */
+export const BOTTOM_BAR = ['home', 'repos', 'inbox', 'notifications'];

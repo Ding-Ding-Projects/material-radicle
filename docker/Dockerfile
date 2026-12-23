@@ -25,7 +25,8 @@ COPY docker/entrypoint.sh /entrypoint.sh
 ENV RAD_HOME=/radicle PORT=8080 HOST=0.0.0.0
 VOLUME /radicle
 EXPOSE 8080 8776
-HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD node -e "fetch('http://127.0.0.1:8080/api/v1/node').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+# The node is asked directly, so the check still works when the owner requires sign-in to read.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD node -e "Promise.all(['http://127.0.0.1:8081/api/v1/node','http://127.0.0.1:8080/healthz'].map(u=>fetch(u).then(r=>{if(!r.ok)throw r.status}))).then(()=>process.exit(0),()=>process.exit(1))"
 ENTRYPOINT ["tini", "--", "sh", "/entrypoint.sh"]
 LABEL org.opencontainers.image.source=https://github.com/Ding-Ding-Projects/material-radicle \
       org.opencontainers.image.description="Material Radicle: a real Radicle node with radicle-httpd and a Material Design 3 web app" \

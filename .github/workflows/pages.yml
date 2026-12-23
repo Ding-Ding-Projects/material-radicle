@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p _site/app
           cp -r site/* _site/
+          npx esbuild ui/src/select-box.ts --format=esm --target=es2020 --outfile=_site/select-box.js
           cp -r ui/dist/* _site/app/
           # The hosted copy has no node behind it, so it starts in demo mode.
           sed -i 's#<head>#<head><script>try{var k="material-radicle.settings.v1",s=JSON.parse(localStorage.getItem(k)||"{}");if(!s.apiBase\&\&s.demo===undefined){s.demo=true;localStorage.setItem(k,JSON.stringify(s));}}catch(e){}</script>#' _site/app/index.html
