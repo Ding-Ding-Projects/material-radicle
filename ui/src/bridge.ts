@@ -2,7 +2,8 @@
 // Radicle identity on the machine. The desktop app and the Docker host run the `rad` command line
 // tool for these. In a plain browser with no host, the controls say why they are unavailable.
 import { jobs } from './jobs';
-import { apiBase, isDemo } from './api';
+import { apiBase, isDemo, setRemoteBase } from './api';
+import { csrfToken, hostStatus } from './auth';
 
 export type BridgeOp =
   | { op: 'status' }
@@ -33,6 +34,8 @@ export interface Capabilities {
   rad: boolean;
   docker: boolean;
   version?: string;
+  /** Desktop only: the address of the remote host in use, if one is selected. */
+  hostUrl?: string;
   /** Why nothing can run, when the reason is more specific than "no tool". */
   state?: 'ready' | 'signed-out' | 'no-host';
 }
@@ -77,8 +80,15 @@ function apply(next: Capabilities): void {
 async function detect(): Promise<Capabilities> {
   if (isDemo()) return { git: true, rad: true, docker: false, state: 'ready' }; // demo answers come from demo-bridge.ts and change nothing
   const d = desktop();
-  if (d) return { ...NONE, state: 'ready', ...(await d.capabilities()) };
+  if (d) {
+    const c = { ...NONE, state: 'ready' as const, ...(await d.capabilities()) };
+    setRemoteBase(c.hostUrl ?? null);
+    return c;
+  }
   try {
+    // Signed out means nothing can run. A host without sign-in answers null and is probed directly.
+    const host = await hostStatus().catch(() => null);
+    if (host && !host.signedIn) return { ...NONE, state: 'signed-out' };
     const r = await fetch(`${apiBase()}/bridge/status`, { headers: { 'content-type': 'application/json' } });
     if (r.status === 401) return { ...NONE, state: 'signed-out' };
     if (!r.ok) return NONE;
@@ -104,6 +114,17 @@ export function bridgeAvailable(): Promise<boolean> {
 
 export function resetBridgeCache(): void { pending = null; void bridgeCapabilities(); }
 
+/** Runs one action on the web host, with the session cookie and the CSRF token. */
+async function runOnHost(op: BridgeOp): Promise<BridgeResult> {
+  if (!csrfToken()) await hostStatus().catch(() => null);
+  const post = () => fetch(`${apiBase()}/bridge/run`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': csrfToken() }, body: JSON.stringify(op) });
+  let res = await post();
+  // Refused before anything ran: the token may be from before a new sign-in in another tab.
+  if (res.status === 403) { await hostStatus().catch(() => null); res = await post(); }
+  if (res.status === 401) resetBridgeCache();
+  return (await res.json()) as BridgeResult;
+}
+
 export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
   const job = jobs.start('Action', op.op, ['Asked the host']);
   try {
@@ -111,10 +132,7 @@ export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
     const d = desktop();
     if (isDemo()) r = (await import('./demo-bridge')).answerDemo(op);
     else if (d) r = await d.run(op);
-    else {
-      const res = await fetch(`${apiBase()}/bridge/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(op) });
-      r = (await res.json()) as BridgeResult;
-    }
+    else r = await runOnHost(op);
     if (r.ok) jobs.finish(job);
     else jobs.fail(job, r.error ?? r.output);
     return r;

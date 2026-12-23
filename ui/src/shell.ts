@@ -19,6 +19,9 @@ import { helpView, changelogView, historyView } from './views/help';
 import { openPalette } from './palette';
 import { gitView } from './views/git';
 import { userView } from './views/user';
+// Host pages: account and connections.
+import { accountView } from './views/signin';
+import { connectView } from './views/connect';
 
 export interface Page { id: string; key: string; icon: string; emojiOnly?: string }
 export const PAGES: Page[] = [
@@ -28,6 +31,9 @@ export const PAGES: Page[] = [
   { id: 'git', key: 'nav.git', icon: 'account_tree' },
   { id: 'nodes', key: 'nav.nodes', icon: 'hub' },
   { id: 'identity', key: 'nav.identity', icon: 'fingerprint' },
+  // Host pages: account and connections.
+  { id: 'signin', key: 'nav.account', icon: 'account_circle' },
+  { id: 'connect', key: 'nav.hosts', icon: 'lan' },
   { id: 'confusion', key: 'confusion.title', icon: 'help', emojiOnly: '🐤' },
   { id: 'history', key: 'nav.history', icon: 'history' },
   { id: 'changelog', key: 'nav.changelog', icon: 'update' },
@@ -90,6 +96,9 @@ function content(l: Location): TemplateResult {
     case 'user': return userView(l.params);
     case 'nodes': return nodesView(draw);
     case 'identity': return identityView();
+    // Host pages: account and connections.
+    case 'signin': return accountView(draw);
+    case 'connect': return connectView(draw);
     case 'confusion': return confusionView();
     case 'history': return historyView(draw);
     case 'changelog': return changelogView();

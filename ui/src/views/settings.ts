@@ -5,7 +5,7 @@ import { btn, toggle, select, slider, textField, info, divider } from '../c';
 import { pageHeader, card } from './parts';
 import { saveVocabulary, clearVocabulary, loadVocabulary, LIMITS } from '../vocab';
 import { toast, sound, voices, record, superConfirm, dialog } from '../ui';
-import { apiBase } from '../api';
+import { api, apiBase } from '../api';
 import { refresh } from '../load';
 import { resetBridgeCache } from '../bridge';
 import { download } from '../exports';
@@ -43,8 +43,8 @@ function section(id: string, s: Settings, update: () => void): TemplateResult {
     case 'connection': return html`
       ${textField('Radicle HTTP API address', s.apiBase, (v) => set({ apiBase: v.trim() }, 'api address'), { placeholder: 'empty = same address as this page', supporting: `In use now: ${apiBase() || location.origin}. Examples: http://127.0.0.1:8080 or https://seed.example.org` })}
       <div class="row">${btn('Test connection', async () => {
-        try { const r = await fetch(`${apiBase()}/api/v1`); toast(r.ok ? 'The node answered.' : `The node answered with ${r.status}.`, { tone: r.ok ? 'info' : 'error' }); }
-        catch { toast('No answer from that address.', { tone: 'error' }); }
+        try { await api.root(); toast('The node answered.'); }
+        catch (e) { toast(e instanceof Error ? e.message : 'No answer from that address.', { tone: 'error' }); }
       }, { kind: 'tonal', icon: 'network_check' })}${btn('Reload data', () => { resetBridgeCache(); refresh(); }, { kind: 'text', icon: 'refresh' })}${info('The app reads repositories, issues and patches from a radicle-httpd service. The Docker host and the desktop app run one for you.')}</div>
       ${toggle('Use demo data', s.demo, (v) => { set({ demo: v }, 'demo data'); refresh(); update(); }, 'Shows sample repositories so you can look around without a node. Demo data is labelled everywhere it appears.')}`;
     case 'appearance': return html`

@@ -34,7 +34,14 @@ export class ApiError extends Error {
   constructor(message: string, public status: number, public url: string) { super(message); }
 }
 
+// Desktop only: while a remote host is selected, the desktop main process holds its session and
+// makes the requests. The page never sees the password or the session.
+interface DesktopHostApi { api(path: string): Promise<{ status: number; body: any; url: string } | null> }
+let remoteBase: string | null = null;
+export function setRemoteBase(url: string | null): void { remoteBase = url; }
+
 export function apiBase(): string {
+  if (remoteBase) return remoteBase;
   const s = settings.get();
   if (s.apiBase) return s.apiBase.replace(/\/+$/, '');
   const injected = (globalThis as any).MATERIAL_RADICLE_API as string | undefined;
@@ -45,8 +52,19 @@ export function isDemo(): boolean {
   return settings.get().demo;
 }
 
+/** Asks through the desktop app when a remote host is selected; undefined means fetch directly. */
+async function getThroughDesktop<T>(path: string): Promise<T | undefined> {
+  const hosts = (globalThis as any).materialRadicle?.hosts as DesktopHostApi | undefined;
+  const r = await hosts?.api(`/api/v1${path}`);
+  if (!r) return undefined;
+  if (r.status >= 200 && r.status < 300) return r.body as T;
+  throw new ApiError(String(r.body?.error ?? `The host answered ${r.status}.`), r.status, r.url);
+}
+
 async function get<T>(path: string): Promise<T> {
   if (isDemo()) return demo.answer(path) as T;
+  const forwarded = await getThroughDesktop<T>(path);
+  if (forwarded !== undefined) return forwarded;
   const url = `${apiBase()}/api/v1${path}`;
   const job = jobs.start('Fetch', path, ['Request sent']);
   try {
