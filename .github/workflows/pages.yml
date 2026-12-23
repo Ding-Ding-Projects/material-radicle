@@ -1,9 +1,14 @@
 name: Pages
 
-# Publishes the landing page, with the web app in demo mode under /app/.
+# Builds the website (scripts/site/build.mjs) with the web app in demo mode under /app/, and
+# publishes it to GitHub Pages. The site is information and downloads; nothing here runs a node.
 on:
   push:
     branches: [main]
+  # The download page lists releases, so it is rebuilt after a release workflow finishes.
+  workflow_run:
+    workflows: ['Desktop release', 'Appliance image']
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -24,14 +29,15 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
       - run: npm run build -w ui
-      - name: Put the site together
-        run: |
-          mkdir -p _site/app
-          cp -r site/* _site/
-          cp -r ui/dist/* _site/app/
-          # The hosted copy has no node behind it, so it starts in demo mode.
-          sed -i 's#<head>#<head><script>try{var k="material-radicle.settings.v1",s=JSON.parse(localStorage.getItem(k)||"{}");if(!s.apiBase\&\&s.demo===undefined){s.demo=true;localStorage.setItem(k,JSON.stringify(s));}}catch(e){}</script>#' _site/app/index.html
+      - name: Build the website
+        env:
+          # Only used to read the public release list without the anonymous rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/site/build.mjs
+      - name: Check links and anchors
+        run: node scripts/site/check-links.mjs
       - uses: actions/upload-pages-artifact@v3
+        with: { path: out/site }
   deploy:
     needs: build
     runs-on: ubuntu-24.04
@@ -45,7 +51,8 @@ jobs:
         run: |
           for i in $(seq 1 20); do curl -fsS "$URL" -o index.html && break; sleep 6; done
           grep -q "Material Radicle" index.html
-          curl -fsS "${URL}plain.css" -o /dev/null
+          for path in assets/site.css assets/site.js assets/shots/patch-alice.webp app/plain.css; do
+            curl -fsS "${URL}${path}" -o /dev/null
+          done
           curl -fsS "${URL}app/" | grep -q "Material Radicle"
-          curl -fsS "${URL}app/plain.css" -o /dev/null
-          echo "Live at $URL: landing page, plain look and the app under /app/ all load."
+          echo "Live at $URL: the home page, its assets and the app under /app/ all load."

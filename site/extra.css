@@ -1,0 +1,61 @@
+/* What the website adds to design/site/canvas/site.css: fonts, the language choice, and the few
+   pieces that only a real page needs. */
+.mr { --accent: var(--accent-choice, #4b45c6); --sans: 'Roboto Flex', 'TC Fallback', system-ui, 'Segoe UI', sans-serif; --mono: 'Roboto Mono', 'TC Fallback', 'Cascadia Mono', Consolas, monospace; margin: 0; min-height: 100vh; }
+:root { background: #fff; } :root[data-theme="dark"] { background: #121218; }
+:root[data-plain] .mr { --sans: system-ui, 'TC Fallback', sans-serif; --mono: ui-monospace, Consolas, monospace; }
+.mr main { zoom: var(--scale, 1); display: block; }
+.mr [hidden] { display: none !important; }
+.mr .skip { position: absolute; left: -999px; top: 8px; z-index: 20; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--ground); }
+.mr .skip:focus { left: 8px; }
+.mr .noscript { padding: 16px var(--gutter); background: var(--panel); }
+
+/* Language: one, the other, or both */
+:root[data-lang="en"] .l-yue, :root[data-lang="yue"] .l-en { display: none !important; }
+:root[data-lang="both"] .l-yue { margin-left: .4em; }
+:root[data-lang="both"] .mr :is(h1, h2, h3, .lead, .say2 > p) > .l-yue { display: block; margin-left: 0; margin-top: .25em; }
+:root[data-lang="both"] .mr h1 > .l-yue { font-size: .62em; line-height: 1.25; letter-spacing: 0; }
+:root[data-lang="both"] .mr h2 > .l-yue { font-size: .68em; line-height: 1.3; letter-spacing: 0; }
+:root[data-lang="both"] .mr :is(.ledger, .prose, .tasks, .set, .qa, .answer, .field, .warn) :is(p, li, strong, span) > .l-yue { display: block; margin-left: 0; }
+:root[data-lang="yue"] .mr :is(h1, h2) { letter-spacing: 0; line-height: 1.2; }
+
+.mr .logo { font-size: 19px; }
+.mr .top .langpick { display: none; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 22px; background: var(--ground); font-size: 15px; }
+@container (min-width: 600px) { .mr .top .wrap .langpick { display: block; } .mr .top .sheet .langpick { display: none; } }
+.mr .top .sheet .langpick { display: block; width: 100%; margin-top: 16px; min-height: 52px; font-size: 18px; padding: 0 14px; }
+@container (min-width: 600px) { .mr .top .sheet .langpick { display: none; } }
+@container (max-width: 379px) { .mr .logo { font-size: 16px; gap: 8px; } .mr .logo img { width: 30px; height: 30px; } .mr .top .wrap { gap: 4px; padding-inline: 14px; } }
+.mr .top .menu .open { display: none; } .mr .top .menu[aria-expanded="true"] .open { display: grid; } .mr .top .menu[aria-expanded="true"] .shut { display: none; }
+.mr .top .menu span { display: grid; place-items: center; }
+.mr .top .menu .open { display: none; }
+.mr .top .sheet[hidden] { display: none; }
+@container (min-width: 1020px) and (max-width: 1179px) { .mr .top nav:not(.sheet) { display: none; } .mr .top .menu { display: inline-grid; } .mr .top .sheet:not([hidden]) { display: block; } }
+:root[data-lang="both"] .mr .top nav:not(.sheet) a { flex-direction: column; justify-content: center; line-height: 1.25; font-size: 14px; padding: 0 9px; }
+:root[data-lang="both"] .mr .top nav:not(.sheet) a .l-yue, :root[data-lang="both"] .mr .top .btn .l-yue { margin-left: 0; }
+:root[data-lang="both"] .mr .top .btn { flex-direction: column; gap: 0; font-size: 14px; }
+
+/* Home */
+.mr .gitsay { display: grid; gap: 20px; }
+.mr .say2 { display: grid; gap: 20px; justify-items: start; }
+.mr .tallies { display: grid; gap: 28px; }
+.mr .after-steps { margin-top: 24px; }
+.mr .cmd { margin-top: 32px; }
+.mr .cmdnote { margin-top: 12px; }
+.mr .steps strong span { display: inline; grid-column: auto; margin: 0; color: inherit; }
+.mr .steps > button > span span { grid-column: auto; margin: 0; }
+.mr .steps > button > span span { display: inline; }
+:root[data-lang="both"] .mr .steps .l-yue { display: block !important; margin-left: 0; }
+.mr .key span span { display: inline; }
+.mr .note button .m-play, .mr .note button[aria-pressed="true"] .m-pause { display: none; }
+.mr .note button .m-pause, .mr .note button[aria-pressed="true"] .m-play { display: inline-flex; align-items: center; gap: 8px; }
+.mr .show figure img { width: 100%; }
+
+/* The dim sum surprise, outside .mr so it stays in the corner of the window */
+.dim-sum { position: fixed; z-index: 30; right: 16px; bottom: 16px; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 20px; background: #15141f; color: #f1f0f8; font: 600 17px/1.4 'Roboto Flex', 'TC Fallback', system-ui, sans-serif; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
+
+/* Both languages: actions stack their two lines and footer links may wrap */
+:root[data-lang="both"] .mr .hero .acts .btn, :root[data-lang="both"] .mr .sheet .btn { flex-direction: column; gap: 2px; padding-block: 8px; }
+:root[data-lang="both"] .mr .hero .acts .btn .l-yue, :root[data-lang="both"] .mr .sheet .btn .l-yue { margin-left: 0; }
+.mr .foot li a { flex-wrap: wrap; column-gap: .1em; }
+
+.mr .plainpick { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.mr .plainpick input { width: 20px; height: 20px; accent-color: var(--accent); }
