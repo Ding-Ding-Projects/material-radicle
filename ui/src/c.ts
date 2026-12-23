@@ -3,8 +3,12 @@
 import { nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { t } from './i18n';
+<<<<<<< HEAD
 import { say } from './words';
 import { html } from './words';
+=======
+import './select-box';
+>>>>>>> origin/main
 
 export const plain = () => settings.effective().look === 'plain';
 
@@ -62,9 +66,8 @@ export function textField(label: string, value: string, onInput: (v: string) => 
 }
 
 export function select(label: string, value: string, options: [string, string][], onChange: (v: string) => void, id?: string): TemplateResult {
-  const handler = (e: Event) => onChange((e.target as HTMLSelectElement).value);
-  if (plain()) return html`<label class="plain-field"><span>${label}</span><select id=${id ?? nothing} @change=${handler}>${options.map(([v, l]) => html`<option value=${v} ?selected=${v === value}>${l}</option>`)}</select></label>`;
-  return html`<md-outlined-select id=${id ?? nothing} label=${label} @change=${handler}>${options.map(([v, l]) => html`<md-select-option value=${v} ?selected=${v === value}><div slot="headline">${l}</div></md-select-option>`)}</md-outlined-select>`;
+  // One custom listbox everywhere, with a search bar and a regex switch; flat in the plain look.
+  return html`<mr-select id=${id ?? nothing} label=${label} ?plain=${plain()} .options=${options} .value=${value} @change=${(e: Event) => onChange((e.target as HTMLElement & { value: string }).value)}></mr-select>`;
 }
 
 export function slider(label: string, value: number, min: number, max: number, step: number, onChange: (v: number) => void, id?: string): TemplateResult {

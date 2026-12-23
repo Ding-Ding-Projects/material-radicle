@@ -1,3 +1,4 @@
+import '../../select-box';
 // Shared pieces of the repository pages: running host actions, links, and paged lists.
 import { nothing, TemplateResult } from 'lit';
 import { runBridge, WHY_NO_BRIDGE, canAct, BridgeOp } from '../../bridge';
@@ -67,7 +68,7 @@ export function selfDid(): Promise<string> {
 }
 
 export function filterSelect(label: string, value: string, options: [string, string][], onChange: (v: string) => void): TemplateResult {
-  return html`<label class="filter-select"><span>${label}</span><select @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}>${options.map(([v, l]) => html`<option value=${v} ?selected=${v === value}>${l}</option>`)}</select></label>`;
+  return html`<span class="filter-select"><mr-select label=${label} .options=${options} .value=${value} @change=${(e: Event) => onChange((e.target as HTMLElement & { value: string }).value)}></mr-select></span>`;
 }
 
 export const plural = (n: number, word: string) => `${n} ${say(word)}${n === 1 ? '' : 's'}`;

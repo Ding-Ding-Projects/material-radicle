@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gitArgs } from './git-args.mjs';
 import { gitEnv, isInside, isName, isRef, localConfig, safePath, WORKSPACE } from './git-safe.mjs';
 
@@ -13,7 +14,7 @@ export { gitArgs, safePath, WORKSPACE };
 const MAX_OUTPUT = 5e6;
 
 /** Runs a command with an argument list. With a folder, the hardened git environment is used. */
-export async function run(cmd, args, cwd, input, timeoutMs = 120_000) {
+export async function run(cmd, args, cwd, input, timeoutMs = 120_000, encoding = 'utf8') {
   const env = cwd ? await gitEnv(cwd) : { ...process.env, GIT_TERMINAL_PROMPT: '0', NO_COLOR: '1', LC_ALL: 'C' };
   // git stash with untracked files misbehaves under literal pathspecs; it takes no paths from the app.
   if (cmd === 'git' && args[0] === 'stash') delete env.GIT_LITERAL_PATHSPECS;
@@ -23,12 +24,12 @@ export async function run(cmd, args, cwd, input, timeoutMs = 120_000) {
     try { child = spawn(cmd, args, { cwd, env }); }
     catch (e) { done({ ok: false, output: '', error: String(e) }); return; }
     const t = setTimeout(() => child.kill('SIGKILL'), timeoutMs);
-    child.stdout.setEncoding('utf8');
+    child.stdout.setEncoding(encoding);
     child.stderr.setEncoding('utf8');
     child.stdout.on('data', (d) => { out += d; if (out.length > MAX_OUTPUT) { tooBig = true; child.kill(); } });
     child.stderr.on('data', (d) => { err += d; });
     child.stdin.on('error', () => {});
-    child.stdin.end(input);
+    child.stdin.end(input, encoding);
     child.on('error', (e) => { clearTimeout(t); done({ ok: false, output: out, error: e.code === 'ENOENT' ? `${cmd} is not installed on this host.` : e.message }); });
     child.on('close', (code) => {
       clearTimeout(t);
@@ -47,6 +48,41 @@ export async function refuseRepo(dir) {
   if (r.output.trim().split('\n').some((p) => !isInside(WORKSPACE, resolve(dir, p.trim())))) return outside;
   const gitDir = resolve(dir, r.output.trim().split('\n')[0]);
   for (const [key, value] of await localConfig(dir)) if (key.toLowerCase() === 'core.worktree' && !isInside(WORKSPACE, resolve(gitDir, value))) return outside;
+  return null;
+}
+
+/** The folder a remote address points at, or null when it goes over the network. */
+function localPathOf(url) {
+  if (/^file:\/\//i.test(url)) { try { return fileURLToPath(url); } catch { return url.slice(7); } }
+  if (/^[A-Za-z]:[\\/]/.test(url)) return url;
+  return /^[^/\\]*:/.test(url) ? null : url;
+}
+
+/**
+ * Why a push must not run, or null. A push to a folder on this host runs that folder's hooks, which
+ * the settings given to git do not reach, so a folder that came with the workspace is refused.
+ */
+async function refusePush(op, dir) {
+  const lines = async (args) => (await run('git', args, dir, undefined, 10_000)).output.split(/\r?\n/).filter(Boolean);
+  const names = await lines(['remote']);
+  let targets = op.op === 'git-push' ? [op.remote ?? 'rad'] : ['rad'];
+  if (op.op === 'git-push-current') {
+    // git may pick the remote from any of these settings, and each may be a bare path.
+    const set = await lines(['config', '--get-regexp', '^(remote\\.pushdefault|branch\\..*remote)$']);
+    targets = [...names, ...set.map((l) => l.slice(l.indexOf(' ') + 1))];
+  }
+  for (const target of targets) {
+    if (target === '.') continue;
+    const named = names.includes(target);
+    for (const url of named ? await lines(['remote', 'get-url', '--push', '--all', target]) : [target]) {
+      const path = localPathOf(url);
+      if (path === null) continue;
+      const full = resolve(dir, path);
+      if ((named || existsSync(full) || existsSync(`${full}.git`)) && isInside(WORKSPACE, full, true)) {
+        return 'That remote is a folder inside the workspace. Pushing to it would run its hooks, so the app will not.';
+      }
+    }
+  }
   return null;
 }
 
@@ -102,6 +138,10 @@ export async function runGit(op) {
   if (Object.hasOwn(CHANGE_OPS, op.op)) return CHANGE_OPS[op.op](op, dir);
   const args = gitArgs(op, dir);
   if (!args) return no('That Git action is not allowed.');
+  if (op.op === 'git-push' || op.op === 'git-push-current' || op.op === 'git-push-patch') {
+    const reason = await refusePush(op, dir);
+    if (reason) return no(reason);
+  }
   const r = await run('git', args, dir, op.op === 'git-commit' ? op.message : undefined);
   // Pushing to rad can open or update patches; refresh the patch list the browser reads.
   if (r.ok && (op.op === 'git-push-patch' || op.op === 'git-push' || op.op === 'git-push-current')) await run('rad', ['patch', 'cache'], dir, undefined, 60_000);

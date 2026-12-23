@@ -1,0 +1,49 @@
+{
+  "name": "material-radicle-deploy",
+  "productName": "Material Radicle Deploy",
+  "version": "0.1.0",
+  "description": "Puts a Material Radicle host on a target you choose and gives back a checked link.",
+  "author": "Ding-Ding-Projects",
+  "license": "MIT",
+  "main": "src/main.mjs",
+  "type": "module",
+  "scripts": {
+    "prepare-app": "node scripts/make-source.mjs && vite build",
+    "build": "vite build",
+    "start": "npm run prepare-app && electron .",
+    "test": "node --test test/*.test.mjs",
+    "captures": "npm run prepare-app && electron scripts/capture.mjs",
+    "dist:win": "npm run prepare-app && electron-builder --win squirrel portable --publish never"
+  },
+  "devDependencies": {
+    "@fontsource-variable/roboto-flex": "^5.1.0",
+    "@fontsource-variable/roboto-mono": "^5.1.0",
+    "@material/material-color-utilities": "^0.3.0",
+    "@material/web": "^2.2.0",
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8",
+    "electron-builder-squirrel-windows": "25.1.8",
+    "lit": "^3.2.1",
+    "material-symbols": "^0.27.0",
+    "vite": "^5.4.11"
+  },
+  "build": {
+    "appId": "dev.dingding.materialradicle.deploy",
+    "productName": "Material Radicle Deploy",
+    "artifactName": "Material-Radicle-Deploy-${version}-${os}-${arch}.${ext}",
+    "directories": { "output": "release", "buildResources": "../desktop/build" },
+    "files": ["src/**", "app-ui/**", "package.json"],
+    "extraResources": [{ "from": "resources", "to": "source", "filter": ["source.tar.gz", "source.json"] }],
+    "win": { "target": ["squirrel", "portable"], "icon": "../desktop/build/icon.png", "signAndEditExecutable": false },
+    "squirrelWindows": {
+      "name": "MaterialRadicleDeploy",
+      "iconUrl": "https://raw.githubusercontent.com/Ding-Ding-Projects/material-radicle/main/desktop/build/icon.ico",
+      "artifactName": "Material-Radicle-Deploy-${version}-Setup.${ext}"
+    },
+    "portable": { "artifactName": "Material-Radicle-Deploy-${version}-portable.exe" },
+    "npmRebuild": false,
+    "nodeGypRebuild": false,
+    "buildDependenciesFromSource": false
+  },
+  "repository": { "type": "git", "url": "https://github.com/Ding-Ding-Projects/material-radicle" }
+}

@@ -6,3 +6,5 @@ release/
 .DS_Store
 appliance/build/
 desktop/app-ui/
+deployer/app-ui/
+deployer/resources/
