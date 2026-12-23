@@ -39,3 +39,13 @@ jobs:
     steps:
       - id: d
         uses: actions/deploy-pages@v4
+      - name: Check the live site
+        env:
+          URL: ${{ steps.d.outputs.page_url }}
+        run: |
+          for i in $(seq 1 20); do curl -fsS "$URL" -o index.html && break; sleep 6; done
+          grep -q "Material Radicle" index.html
+          curl -fsS "${URL}plain.css" -o /dev/null
+          curl -fsS "${URL}app/" | grep -q "Material Radicle"
+          curl -fsS "${URL}app/plain.css" -o /dev/null
+          echo "Live at $URL: landing page, plain look and the app under /app/ all load."

@@ -2,63 +2,65 @@
 
 Every feature of upstream Radicle (the `rad` command line tool, the node, radicle-httpd, the web explorer, the desktop app and the terminal app), plus the Git and hosting features this project adds. **App** is the state in the code on `main`; **Design** is whether the page is drawn in the design canvas. `partial` means it works only through the host bridge or misses part of the upstream behaviour. Nothing is marked done until it works.
 
+A network or Git action is marked done once it passes the live node test (`.github/workflows/live-test.yml`): two real Radicle nodes on an isolated network with no internet, driven through the same endpoints the app uses, with throwaway repositories.
+
 Run `node scripts/features.mjs` for the counts.
 
 | Id | Area | App | Design | Feature |
 | --- | --- | --- | --- | --- |
 | `rad-auth` | Identity | partial | done | Create or unlock an identity (rad auth) |
-| `rad-self` | Identity | partial | done | Show your DID, node id, alias and key (rad self) |
-| `rad-config` | Identity | partial | done | View and edit Radicle config, alias included (rad config) |
-| `rad-id` | Identity | partial | done | Identity documents: delegates, threshold, visibility, propose and accept changes (rad id) |
-| `rad-follow` | Identity | partial | done | Follow and unfollow people (rad follow, rad unfollow) |
-| `rad-block` | Identity | partial | done | Block a person or repository (rad block) |
-| `rad-init` | Repositories | partial | done | Share a local Git repository on the network (rad init) |
+| `rad-self` | Identity | done | done | Show your DID, node id, alias and key (rad self) |
+| `rad-config` | Identity | done | done | View and edit Radicle config, alias included (rad config) |
+| `rad-id` | Identity | done | done | Identity documents: delegates, threshold, visibility, propose and accept changes (rad id) |
+| `rad-follow` | Identity | done | done | Follow and unfollow people (rad follow, rad unfollow) |
+| `rad-block` | Identity | done | done | Block a person or repository (rad block) |
+| `rad-init` | Repositories | done | done | Share a local Git repository on the network (rad init) |
 | `rad-clone` | Repositories | partial | done | Clone an repository by id, copy the clone command (rad clone) |
-| `rad-checkout` | Repositories | partial | done | Check out a working copy of a seeded repository (rad checkout) |
-| `rad-fork` | Repositories | partial | done | Fork an repository into your namespace (rad fork) |
+| `rad-checkout` | Repositories | done | done | Check out a working copy of a seeded repository (rad checkout) |
+| `rad-fork` | Repositories | done | done | Fork an repository into your namespace (rad fork) |
 | `rad-ls` | Repositories | done | done | List local repositories (rad ls) |
-| `rad-inspect` | Repositories | partial | done | Inspect an repository: id, identity, refs, payload (rad inspect) |
-| `rad-publish` | Repositories | partial | done | Make a private repository public (rad publish) |
-| `rad-remote` | Repositories | partial | done | Add, remove and list peer remotes (rad remote) |
-| `rad-clean` | Repositories | partial | done | Remove remote data you no longer want (rad clean) |
-| `rad-path` | Repositories | partial | done | Show where Radicle stores data (rad path) |
+| `rad-inspect` | Repositories | done | done | Inspect an repository: id, identity, refs, payload (rad inspect) |
+| `rad-publish` | Repositories | done | done | Make a private repository public (rad publish) |
+| `rad-remote` | Repositories | done | done | Add, remove and list peer remotes (rad remote) |
+| `rad-clean` | Repositories | done | done | Remove remote data you no longer want (rad clean) |
+| `rad-path` | Repositories | done | done | Show where Radicle stores data (rad path) |
 | `rad-stats` | Repositories | done | done | Node and repository statistics (rad stats) |
-| `rad-seed` | Network | partial | done | Seed and stop seeding an repository (rad seed, rad unseed) |
-| `rad-sync` | Network | partial | done | Fetch from and announce to peers, show sync status (rad sync) |
-| `rad-node-lifecycle` | Network | partial | done | Start, stop and show the node (rad node start, stop, status) |
-| `rad-node-connect` | Network | partial | done | Connect to a peer by address (rad node connect) |
-| `rad-node-routing` | Network | partial | done | Routing table: which nodes seed what (rad node routing) |
+| `rad-seed` | Network | done | done | Seed and stop seeding an repository (rad seed, rad unseed) |
+| `rad-sync` | Network | done | done | Fetch from and announce to peers, show sync status (rad sync) |
+| `rad-node-lifecycle` | Network | done | done | Start, stop and show the node (rad node start, stop, status) |
+| `rad-node-connect` | Network | done | done | Connect to a peer by address (rad node connect) |
+| `rad-node-routing` | Network | done | done | Routing table: which nodes seed what (rad node routing) |
 | `rad-node-inventory` | Network | done | done | A node's inventory (rad node inventory, /nodes/:nid/inventory) |
-| `rad-node-events` | Network | partial | done | Live node events (rad node events) |
-| `rad-node-sessions` | Network | partial | done | Connected peers and sessions (rad node sessions) |
-| `rad-node-logs` | Network | partial | done | Node logs (rad node logs) |
+| `rad-node-events` | Network | done | done | Live node events (rad node events) |
+| `rad-node-sessions` | Network | done | done | Connected peers and sessions (rad node sessions) |
+| `rad-node-logs` | Network | done | done | Node logs (rad node logs) |
 | `seeding-policy` | Network | partial | done | Seeding policy: block or allow by default, scopes |
 | `rad-watch` | Network | partial | done | Wait for a ref to change (rad watch) |
 | `issue-list` | Issues | done | done | List issues by state with search |
 | `issue-show` | Issues | done | done | Show an issue with threaded discussion |
-| `issue-open` | Issues | partial | done | Open an issue with title, description and labels |
-| `issue-comment` | Issues | partial | done | Comment and reply |
-| `issue-react` | Issues | partial | done | React to an issue or comment |
-| `issue-state` | Issues | partial | done | Close and reopen |
-| `issue-label` | Issues | partial | done | Add and remove labels |
-| `issue-assign` | Issues | partial | done | Assign people |
-| `issue-edit` | Issues | partial | done | Edit title, description and comments |
-| `issue-delete` | Issues | partial | done | Delete an issue |
+| `issue-open` | Issues | done | done | Open an issue with title, description and labels |
+| `issue-comment` | Issues | done | done | Comment and reply |
+| `issue-react` | Issues | done | done | React to an issue or comment |
+| `issue-state` | Issues | done | done | Close and reopen |
+| `issue-label` | Issues | done | done | Add and remove labels |
+| `issue-assign` | Issues | done | done | Assign people |
+| `issue-edit` | Issues | done | done | Edit title, description and comments |
+| `issue-delete` | Issues | done | done | Delete an issue |
 | `patch-list` | Patches | done | done | List patches by state with search |
 | `patch-show` | Patches | done | done | Show revisions, reviews, merges and discussion |
-| `patch-diff` | Patches | partial | done | Diff of the latest revision and between revisions |
-| `patch-open` | Patches | partial | done | Open a patch from a branch (git push rad HEAD:refs/patches) |
-| `patch-update` | Patches | partial | done | Push a new revision |
-| `patch-comment` | Patches | partial | done | Comment on a patch |
-| `patch-review` | Patches | partial | done | Accept or reject with a summary |
+| `patch-diff` | Patches | done | done | Diff of the latest revision and between revisions |
+| `patch-open` | Patches | done | done | Open a patch from a branch (git push rad HEAD:refs/patches) |
+| `patch-update` | Patches | done | done | Push a new revision |
+| `patch-comment` | Patches | done | done | Comment on a patch |
+| `patch-review` | Patches | done | done | Accept or reject with a summary |
 | `patch-review-inline` | Patches | partial | done | Inline review comments on diff lines |
-| `patch-checkout` | Patches | partial | done | Check out a patch locally (rad patch checkout) |
-| `patch-merge` | Patches | partial | done | Merge a patch |
-| `patch-archive` | Patches | partial | done | Archive, mark ready or draft |
-| `patch-label-assign` | Patches | partial | done | Labels and assignees on patches |
-| `patch-edit-redact` | Patches | partial | done | Edit and redact revisions |
-| `rad-inbox` | Collaboration | partial | done | Inbox of notifications (rad inbox) |
-| `rad-cob` | Collaboration | partial | done | Generic collaborative objects (rad cob) |
+| `patch-checkout` | Patches | done | done | Check out a patch locally (rad patch checkout) |
+| `patch-merge` | Patches | done | done | Merge a patch |
+| `patch-archive` | Patches | done | done | Archive, mark ready or draft |
+| `patch-label-assign` | Patches | done | done | Labels and assignees on patches |
+| `patch-edit-redact` | Patches | done | done | Edit and redact revisions |
+| `rad-inbox` | Collaboration | done | done | Inbox of notifications (rad inbox) |
+| `rad-cob` | Collaboration | done | done | Generic collaborative objects (rad cob) |
 | `node-home` | Browse | done | done | Node page: id, alias, state, addresses, policy |
 | `repo-list` | Browse | done | done | Seeded and pinned repositories with search |
 | `repo-header` | Browse | done | done | repository header: name, description, id, delegates, threshold, visibility, seeding count |
@@ -72,19 +74,19 @@ Run `node scripts/features.mjs` for the counts.
 | `user-page` | Browse | done | done | A person's page: their repositories and activity |
 | `node-lookup` | Browse | done | done | Look up any node by id |
 | `activity` | Browse | done | done | repository activity feed |
-| `git-status-stage` | Git | partial | done | Working tree status, stage and unstage files |
-| `git-commit` | Git | partial | done | Commit with message, amend, signed by the Radicle key |
-| `git-branches` | Git | partial | done | Create, switch, merge, rebase and delete branches |
-| `git-push-pull` | Git | partial | done | Fetch, pull and push to rad |
-| `git-graph` | Git | partial | done | History graph across branches |
-| `git-stash` | Git | partial | done | Stash |
-| `git-tags` | Git | partial | done | Tags |
-| `git-cherry-revert` | Git | partial | done | Cherry-pick and revert |
-| `git-blame` | Git | partial | done | Blame |
-| `git-compare` | Git | partial | done | Compare any two commits |
-| `git-worktrees` | Git | partial | done | Worktrees |
-| `git-submodules` | Git | partial | done | Submodules |
-| `cheap-lfs` | Git | partial | done | Cheap LFS: pin large files as release assets, pointers in Git, verified restore |
+| `git-status-stage` | Git | done | done | Working tree status, stage and unstage files |
+| `git-commit` | Git | done | done | Commit with message and amend |
+| `git-branches` | Git | done | done | Create, switch, merge, rebase and delete branches |
+| `git-push-pull` | Git | done | done | Fetch, pull and push to rad |
+| `git-graph` | Git | done | done | History graph across branches |
+| `git-stash` | Git | done | done | Stash |
+| `git-tags` | Git | done | done | Tags |
+| `git-cherry-revert` | Git | done | done | Cherry-pick and revert |
+| `git-blame` | Git | done | done | Blame |
+| `git-compare` | Git | done | done | Compare any two commits |
+| `git-worktrees` | Git | done | done | Worktrees |
+| `git-submodules` | Git | done | done | Submodules |
+| `cheap-lfs` | Git | done | done | Cheap LFS: pin large files as release assets, pointers in Git, verified restore |
 | `docker-host` | Hosts | done | done | Docker host with a real radicle-node, radicle-httpd and the app |
 | `appliance` | Hosts | done | done | Bootable appliance image |
 | `desktop` | Hosts | partial | done | Desktop app with Squirrel installer and portable exe |

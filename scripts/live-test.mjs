@@ -116,8 +116,11 @@ async function main() {
   const log = await bridge(APP, { op: 'git-log', dir });
   const firstOid = (log.output.trim().split('\n').pop() ?? '').split('\x1f')[0];
   const featOid = log.output.split('\n').find((l) => l.includes('Add feature'))?.split('\x1f')[0];
+  // On a scratch branch, so main does not pick up the patch commit before the patch tests.
+  await bridge(APP, { op: 'git-branch-create', dir, name: 'scratch' });
   await step('git-cherry-revert', 'cherry-pick', b({ op: 'git-cherry-pick', dir, oid: featOid }));
   await step('git-cherry-revert', 'revert', b({ op: 'git-revert', dir, oid: featOid }));
+  await bridge(APP, { op: 'git-switch', dir, name: 'main' });
   await step('git-blame', 'blame', b({ op: 'git-blame', dir, file: 'docs/notes.txt' }), has(/three/));
   await step('git-compare', 'diff between commits', b({ op: 'git-diff', dir, from: firstOid, to: featOid }), has(/feature/));
   await step('git-compare', 'show a commit', b({ op: 'git-show', dir, oid: featOid }));
