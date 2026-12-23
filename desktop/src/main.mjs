@@ -11,6 +11,7 @@ import { createHosts } from './hosts.mjs';
 import { createDockerHost } from './docker-host.mjs';
 import { registerHandlers } from './ipc.mjs';
 import { openSignInWindow } from './sign-in-window.mjs';
+import { setUpDataFolders, registerRecords } from './records/register.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const roots = { ui: join(here, '..', 'app-ui'), prompt: join(here, 'prompt') };
@@ -27,6 +28,9 @@ if (squirrel) {
   if (squirrel === '--squirrel-uninstall') run(['--removeShortcut', exe]);
   setTimeout(() => app.quit(), 1000);
 }
+
+// Before the app is ready, so the chosen profile folder is the one that is opened.
+const folders = setUpDataFolders();
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
@@ -79,6 +83,7 @@ app.whenReady().then(async () => {
     localCapabilities,
     signInWindow: (parent, config, submit) => openSignInWindow(parent, join(here, 'preload-prompt.cjs'), config, submit),
   });
+  registerRecords(folders);
   ipcMain.on('window', (e, what) => {
     const w = BrowserWindow.fromWebContents(e.sender);
     if (!w) return;
