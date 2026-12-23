@@ -5,6 +5,9 @@
  "Conflict-Resolver": 860,
  "Confusion": 860,
  "Connect-Host": 860,
+ "Converter": 902,
+ "Converter-Formats": 962,
+ "Converter-PDF": 867,
  "Create-Owner": 777,
  "Docker-Host": 925,
  "Git": 1022,
@@ -24,5 +27,6 @@
  "Repository-Network": 905,
  "Sign-In": 721,
  "Source": 920,
- "Start-Docker": 860
+ "Start-Docker": 860,
+ "Tools-Home": 720
 }
