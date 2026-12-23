@@ -148,5 +148,5 @@ such as School mode, is not a modification.
 - Chrome-style automatic updates (auto-updates)
 - Original logo and packaged icon (app-icon)
 - Dim sum release code names (dim-sum-code-names)
-- Drumroll, then reveal, when GitHub Actions is disabled (der-machine-disabled-drumroll)
+- Drumroll, then reveal, when GitHub Actions is disabled (actions-disabled-drumroll)
 - Plain look: one switch to a generic look that keeps every feature (plain-look)
