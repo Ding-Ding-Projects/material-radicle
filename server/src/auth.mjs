@@ -51,6 +51,9 @@ export function createAuth({ dataDir, send, readBody, allowedOrigins = process.e
     return { ...session, token };
   }
 
+  /** Checks again after waiting: the session may have been ended in the meantime. */
+  const stillSignedIn = (res, session) => Boolean(sessions.get(session.token)) || Boolean(refuse(res, 401, 'Sign in to do this.'));
+
   /** Reading node data is public unless the owner turned that off. */
   async function mayRead(req) {
     if (!(await store.readSettings()).requireSignInToRead) return true;
@@ -118,12 +121,14 @@ export function createAuth({ dataDir, send, readBody, allowedOrigins = process.e
     if (!body) return;
     const client = limited(req, res);
     if (client === null) return;
+    const revision = sessions.revision();
     const owner = await store.readOwner();
     // Always spend the same work, so the answer does not show whether the name exists.
     dummy ??= await hashPassword('not a real password');
     const nameOk = Boolean(owner) && sameSecret(body.username, owner.username);
     const passwordOk = await verifyPassword(body.password, nameOk ? owner.password : dummy);
-    if (!nameOk || !passwordOk) return refuse(res, 401, 'The name or password is not right.');
+    // A password change that finished while this one was being checked also refuses it.
+    if (!nameOk || !passwordOk || revision !== sessions.revision()) return refuse(res, 401, 'The name or password is not right.');
     succeeded(client);
     signedIn(req, res, owner.username);
   }
@@ -146,16 +151,19 @@ export function createAuth({ dataDir, send, readBody, allowedOrigins = process.e
     if (!owner || !(await verifyPassword(body.current, owner.password))) return refuse(res, 403, 'The current password is not right.');
     const problem = passwordProblem(body.next);
     if (problem) return refuse(res, 400, problem);
-    await store.replaceOwner({ ...owner, password: await hashPassword(body.next) });
+    const next = await hashPassword(body.next);
+    if (!stillSignedIn(res, session)) return;
+    await store.replaceOwner({ ...owner, password: next });
     succeeded(client);
     sessions.endAll(); // every other browser and app has to sign in again
     signedIn(req, res, owner.username);
   }
 
   async function settings(req, res) {
-    if (!guard(req, res)) return;
+    const session = guard(req, res);
+    if (!session) return;
     const body = await parse(req, res);
-    if (!body) return;
+    if (!body || !stillSignedIn(res, session)) return;
     if (typeof body.requireSignInToRead !== 'boolean') return refuse(res, 400, 'requireSignInToRead must be true or false.');
     await store.writeSettings({ requireSignInToRead: body.requireSignInToRead });
     json(res, 200, { ok: true, requireSignInToRead: body.requireSignInToRead });

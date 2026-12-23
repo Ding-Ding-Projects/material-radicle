@@ -46,7 +46,8 @@ async function readJson(file) {
   } catch (error) {
     if (error.code === 'ENOENT') return null;
     // A damaged file must never be read as "no owner yet", or anyone could claim the host.
-    throw new Error(`Could not read ${file}: ${error.message}`);
+    // A parse error quotes the file, which holds the password hash, so it is left out of the log.
+    throw new Error(`Could not read ${file}: ${error instanceof SyntaxError ? 'it is not valid JSON' : error.message}`);
   }
 }
 

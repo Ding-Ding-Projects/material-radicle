@@ -77,3 +77,16 @@ test('failures are reported, never shown as running', async () => {
   assert.match(r.error, /did not become healthy/);
   assert.equal(CONTAINER, 'material-radicle-desktop');
 });
+
+test('a host made meanwhile by another window of the app is not removed', async () => {
+  const fake = fakeDocker();
+  const run = async (args) => {
+    if (args[0] !== 'run') return fake.run(args);
+    await fake.run(args); // the other window created it first
+    return { ok: false, out: '', err: 'Conflict. The container name "/material-radicle-desktop" is already in use by container "abc".' };
+  };
+  const host = createDockerHost({ run, sleep: async () => {} });
+  assert.equal((await host.start({ port: 8080 })).ok, false);
+  assert.ok(!fake.calls.some((c) => c.startsWith('rm ')));
+  assert.equal((await host.status()).container, 'running');
+});

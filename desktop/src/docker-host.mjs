@@ -95,7 +95,9 @@ export function createDockerHost({ run = docker, sleep = (ms) => new Promise((r)
       progress('Creating the host');
       const created = await run(runArgs({ port, lan: Boolean(lan) }), { timeoutMs: 120_000 });
       if (!created.ok) {
-        await run(['rm', '-f', CONTAINER]); // the half-made container only; the volume stays
+        // Remove the half-made container only (the volume stays). A name that is already taken
+        // belongs to a host made by another window of the app, which must be left running.
+        if (!/is already in use/i.test(created.err)) await run(['rm', '-f', CONTAINER]);
         return { ok: false, error: `Docker could not start the host: ${created.err}` };
       }
     } else if (before.container === 'stopped') {

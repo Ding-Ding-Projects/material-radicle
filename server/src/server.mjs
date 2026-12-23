@@ -46,9 +46,13 @@ async function readBody(req, max = 64 * 1024) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-async function proxy(req, res) {
+async function proxy(req, res, url) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'This API is read only.', code: 405 });
-  const target = new URL(req.url, HTTPD);
+  // Only the path and query go on. A request line such as //other-host/api/x would otherwise
+  // replace the address of radicle-httpd.
+  const target = new URL(HTTPD);
+  target.pathname = url.pathname;
+  target.search = url.search;
   try {
     const r = await fetch(target, { method: req.method, headers: { accept: 'application/json' } });
     res.writeHead(r.status, { 'content-type': r.headers.get('content-type') ?? 'application/json', ...SECURITY });
@@ -58,9 +62,10 @@ async function proxy(req, res) {
   }
 }
 
-async function serveStatic(req, res) {
-  const url = new URL(req.url, 'http://x');
-  let path = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
+async function serveStatic(res, url) {
+  let decoded;
+  try { decoded = decodeURIComponent(url.pathname); } catch { return send(res, 400, { error: 'That address is not valid.' }); }
+  let path = normalize(decoded).replace(/^(\.\.[/\\])+/, '');
   if (path.endsWith(sep) || path.endsWith('/')) path += 'index.html';
   const file = join(STATIC, path);
   if (file !== STATIC && !file.startsWith(STATIC + sep)) return send(res, 403, { error: 'Forbidden' });
@@ -79,13 +84,15 @@ async function serveStatic(req, res) {
 export function createServer(options = {}) {
   const auth = createAuth({ send, readBody, ...options });
   return http.createServer(async (req, res) => {
-    const url = new URL(req.url, 'http://x');
+    // A request that cannot be read is answered, never thrown: an unhandled error stops the server.
+    let url;
+    try { url = new URL(req.url, 'http://x'); } catch { return send(res, 400, { error: 'That address is not valid.' }); }
     if (url.pathname === '/healthz') return send(res, 200, { ok: true });
     if (url.pathname.startsWith('/auth/')) return auth.handle(req, res, url.pathname);
     if (url.pathname.startsWith('/api/')) {
       let allowed = false;
       try { allowed = await auth.mayRead(req); } catch (e) { console.error(e.message); }
-      return allowed ? proxy(req, res) : send(res, 401, { error: 'Sign in to read from this host.', code: 401 });
+      return allowed ? proxy(req, res, url) : send(res, 401, { error: 'Sign in to read from this host.', code: 401 });
     }
     if (url.pathname === '/bridge/status') {
       if (!BRIDGE) return send(res, 404, { ok: false });
@@ -100,13 +107,15 @@ export function createServer(options = {}) {
       if (!auth.guard(req, res)) return;
       try {
         const op = JSON.parse(await readBody(req, 128 * 1024));
+        // The session may have been ended while the body was still arriving.
+        if (!auth.guard(req, res)) return;
         const r = await runAction(op, (args) => run(args));
         return send(res, r.error === 'That action is not allowed.' ? 400 : 200, r);
       } catch (e) {
         return send(res, 400, { ok: false, output: '', error: e instanceof Error ? e.message : String(e) });
       }
     }
-    return serveStatic(req, res);
+    return serveStatic(res, url);
   });
 }
 

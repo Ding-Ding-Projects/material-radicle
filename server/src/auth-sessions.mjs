@@ -10,6 +10,7 @@ const digest = (token) => createHash('sha256').update(token).digest('base64');
 
 export function createSessions(now = Date.now) {
   const sessions = new Map();
+  let revision = 0; // goes up each time every session is ended
   const expired = (s) => now() - s.created > SESSION_LIFETIME || now() - s.seen > SESSION_IDLE;
 
   return {
@@ -31,7 +32,8 @@ export function createSessions(now = Date.now) {
       return s;
     },
     end(token) { if (token) sessions.delete(digest(token)); },
-    endAll() { sessions.clear(); },
+    endAll() { revision += 1; sessions.clear(); },
+    revision: () => revision,
   };
 }
 

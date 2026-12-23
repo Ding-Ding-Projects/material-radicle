@@ -3,8 +3,12 @@
 import { BrowserWindow, ipcMain } from 'electron';
 import { join } from 'node:path';
 
+let open = false; // the window's message channels can serve only one window
+
 /** Opens the window and resolves with the outcome. `submit` returns { ok, error }. */
 export function openSignInWindow(parent, preload, config, submit) {
+  if (open) return Promise.resolve({ ok: false, error: 'The sign-in window is already open.' });
+  open = true;
   return new Promise((done) => {
     const win = new BrowserWindow({
       parent, modal: true, width: 440, height: 600, minWidth: 360, minHeight: 480, show: false,
@@ -32,6 +36,7 @@ export function openSignInWindow(parent, preload, config, submit) {
     contents.setWindowOpenHandler(() => ({ action: 'deny' }));
     win.once('ready-to-show', () => win.show());
     win.once('closed', () => {
+      open = false;
       ipcMain.removeHandler('prompt:config');
       ipcMain.removeHandler('prompt:submit');
       ipcMain.removeListener('prompt:cancel', onCancel);
