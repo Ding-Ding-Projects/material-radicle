@@ -70,6 +70,7 @@ export const API_CSS = `.api-tree button[aria-current],.api-tree a[aria-current]
 @media (max-width:700px){.api-tree{order:9}.api-tree input{min-height:48px}.api-tree .row{min-height:48px!important}}
 @media (min-width:701px){.tools>div:not(:first-child),.tools>button,.tools>a{min-height:42px!important;align-items:center}}
 .mr [role="status"]:empty{display:none!important}
+.mr nav[aria-label$="sections"] a[aria-current="page"]{scroll-initial-target:nearest}
 @keyframes come{from{opacity:0;transform:translateX(-10px)}}`;
 
 /** Any suite under Tools. The Tools item joins the rail here until the shared page list has it. */
@@ -88,7 +89,7 @@ ${body}`);
 }
 export function ollamaPage(active, body, o = {}) {
   return toolApp({ tab: 'Local models', over: o.over }, `${head(o.title ?? 'Local models', o.sub ?? 'Models that run on this computer with Ollama. Nothing you type leaves it.', o.actions ?? '')}
-${subTabs('Local model sections', [['Runtime', 'memory', 0, 'Ollama-Runtime'], ['Find a model', 'search', 0, 'Ollama-Find'], ['Downloads', 'download', 2, 'Ollama-Downloads'], ['Chat', 'chat', 0, 'Ollama-Chat'], ['Start a program', 'rocket_launch', 0, 'Ollama-Launch']], active)}
+${subTabs('Local model sections', [['Runtime', 'memory', 0, 'Ollama-Runtime'], ['Find a model', 'search', 0, 'Ollama-Find'], ['Downloads', 'download', 3, 'Ollama-Downloads'], ['Chat', 'chat', 0, 'Ollama-Chat'], ['Start a program', 'rocket_launch', 0, 'Ollama-Launch']], active)}
 ${body}`);
 }
 /** The address line: method, address, Send. */

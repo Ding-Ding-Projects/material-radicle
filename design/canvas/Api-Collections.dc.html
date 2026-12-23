@@ -42,6 +42,7 @@ body{margin:0}
 @media (max-width:700px){.api-tree{order:9}.api-tree input{min-height:48px}.api-tree .row{min-height:48px!important}}
 @media (min-width:701px){.tools>div:not(:first-child),.tools>button,.tools>a{min-height:42px!important;align-items:center}}
 .mr [role="status"]:empty{display:none!important}
+.mr nav[aria-label$="sections"] a[aria-current="page"]{scroll-initial-target:nearest}
 @keyframes come{from{opacity:0;transform:translateX(-10px)}}</style>
 </helmet>
 <div class="mr" ref="{{ rootRef }}" data-motion="{{ motionState }}" data-dark="{{ darkState }}" style="min-height:860px;position:relative;display:flex;flex-direction:column;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">

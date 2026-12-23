@@ -61,6 +61,18 @@
   {
    "id": "api-share",
    "name": "API client: share"
+  },
+  {
+   "id": "ollama-models",
+   "name": "Local models: get one"
+  },
+  {
+   "id": "ollama-use",
+   "name": "Local models: use one"
+  },
+  {
+   "id": "phone",
+   "name": "Phone, 360px"
   }
  ],
  "boards": {
@@ -498,7 +510,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 923,
+   "h": 860,
    "title": "Make code from a request",
    "page": "api-share",
    "expand": "fill",
@@ -542,6 +554,93 @@
    "title": "Documentation",
    "page": "api-share",
    "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Runtime.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 948,
+   "title": "The Ollama runtime",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Find.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 877,
+   "title": "Find a model",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Model.dc.html": {
+   "x": 0,
+   "y": 1108,
+   "w": 1440,
+   "h": 981,
+   "title": "One model",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Downloads.dc.html": {
+   "x": 1940,
+   "y": 1108,
+   "w": 1440,
+   "h": 860,
+   "title": "Model downloads",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Chat.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Chat with a local model",
+   "page": "ollama-use",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Launch.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 934,
+   "title": "Start a program with a local model",
+   "page": "ollama-use",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Api-Request.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Send a request on a phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Api-Run.dc.html": {
+   "x": 860,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Check a run on a phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Ollama-Chat.dc.html": {
+   "x": 1720,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Chat on a phone",
+   "page": "phone",
    "is_interactive": true
   }
  },
@@ -593,7 +692,16 @@
   "Api-Import.dc.html",
   "Api-Export.dc.html",
   "Api-Mocks.dc.html",
-  "Api-Docs.dc.html"
+  "Api-Docs.dc.html",
+  "Ollama-Runtime.dc.html",
+  "Ollama-Find.dc.html",
+  "Ollama-Model.dc.html",
+  "Ollama-Downloads.dc.html",
+  "Ollama-Chat.dc.html",
+  "Ollama-Launch.dc.html",
+  "Phone-Api-Request.dc.html",
+  "Phone-Api-Run.dc.html",
+  "Phone-Ollama-Chat.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -979,6 +1087,78 @@
    "page": "api-share",
    "fill": "blue",
    "text": "Documentation\n\nShows: Pages written from a collection: what each request is for, its parameters and a real answer. This one describes the app’s own API.\n\nTry: Switch the example between languages. See what is still missing a description.\n\nStill unbuilt: All of it. The same pages can go on the project’s website."
+  },
+  "note-ollama-runtime": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "The Ollama runtime\n\nShows: Whether Ollama is here and healthy, and one plain next step when it is not.\n\nTry: Go through the states. In Not installed, press Install and watch the steps. In Not answering, run the checks.\n\nStill unbuilt: All of it. The app never starts Ollama or installs it without a press."
+  },
+  "note-ollama-find": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "Find a model\n\nShows: Every model in the public library, how it should run on this computer, and a list of what to download.\n\nTry: Tick models and watch the size add up. Search. Look at the old list and the offline state.\n\nStill unbuilt: All of it. The library has no official list to read, so the app has to say how complete its own copy is."
+  },
+  "note-ollama-model": {
+   "x": 1480,
+   "y": 1108,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "One model\n\nShows: Every size of one model, and the numbers behind Runs well or Unlikely.\n\nTry: Pick another size. Change how much of the conversation it should remember.\n\nStill unbuilt: All of it. The estimate has to be checked against real measurements."
+  },
+  "note-ollama-downloads": {
+   "x": 3420,
+   "y": 1108,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "Model downloads\n\nShows: Several models coming in together. One can fail without stopping the others.\n\nTry: Pause and go on. Try the failed one again. Cancel one.\n\nStill unbuilt: All of it. Ollama checks each part it receives, and the app shows that result."
+  },
+  "note-ollama-chat": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-use",
+   "fill": "blue",
+   "text": "Chat with a local model\n\nShows: A conversation with a model on this computer. Conversations stay here and can be searched, renamed, exported and deleted.\n\nTry: Send a message, stop the answer half way, ask again. Look at the empty and the stopped state.\n\nStill unbuilt: All of it. Pictures can be attached only when the model can see."
+  },
+  "note-ollama-launch": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-use",
+   "fill": "blue",
+   "text": "Start a program with a local model\n\nShows: Starting a coding tool that is already installed, set up to use a local model, with a way back to its old settings.\n\nTry: Press Start and watch the checks. See what happens when the start fails: the old settings return by themselves.\n\nStill unbuilt: All of it. Only programs on a fixed list can be started, and never a line of text as a command."
+  },
+  "note-phone-api-request": {
+   "x": 400,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Send a request on a phone\n\nShows: The request and its answer on one small screen. The address stays readable and Send stays at the bottom, near the thumb.\n\nTry: Press Send. Switch between the parts of the request.\n\nStill unbuilt: All of it. The collection list opens from Back."
+  },
+  "note-phone-api-run": {
+   "x": 1260,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Check a run on a phone\n\nShows: The result of the morning run, with the one failure first.\n\nTry: Run it again and watch it fill.\n\nStill unbuilt: All of it. Setting up a run is easier on a wide screen, but every control is there too."
+  },
+  "note-phone-ollama-chat": {
+   "x": 2120,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Chat on a phone\n\nShows: A local model answering on a small screen. The phone shows it, the host computer does the work.\n\nTry: Press Send, then Stop half way.\n\nStill unbuilt: All of it. The answer comes from the host, so the note under the box says where the words go."
   }
  },
  "designSystems": []
