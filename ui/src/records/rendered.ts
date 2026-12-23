@@ -7,7 +7,7 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { t } from '../i18n';
 
 export const EMOJI_NAMES: Record<string, string> = {
-  smile: '😄', tada: '🎉', rocket: '🚀', sparkles: '✨', bug: '🐛', fire: '🔥', memo: '📝', lock: '🔒', warning: '⚠️', white_check_mark: '✅', x: '❌', heart: '❤️', thumbsup: '👍', '+1': '👍', eyes: '👀', construction: '🚧', wrench: '🔧', art: '🎨', zap: '⚡', recycle: '♻️', books: '📚', package: '📦', seedling: '🌱',
+  smile: '😄', tada: '🎉', rocket: '🚀', sparkles: '✨', bug: '🐛', fire: '🔥', memo: '📝', lock: '🔒', warning: '⚠️', white_check_mark: '✅', x: '❌', heart: '❤️', thumbsup: '👍', '+1': '👍', eyes: '👀', construction: '🚧', wrench: '🔧', art: '🎨', zap: '⚡', recycle: '♻️', books: '📚', package: '📦', seedling: '🌍',
 };
 
 export interface CleanText { html: string; removed: number }
