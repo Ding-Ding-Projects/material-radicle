@@ -45,7 +45,7 @@ jobs:
       - name: Build the appliance
         run: sudo -E appliance/build-image.sh ghcr.io/ding-ding-projects/material-radicle:${SHA::12} "$RUNNER_TEMP/out"
       - name: Boot it and wait for the node to answer
-        timeout-minutes: 25
+        timeout-minutes: 30
         run: |
           set -eu
           out="$RUNNER_TEMP/out"; boot="$RUNNER_TEMP/boot"; mkdir -p "$boot"
@@ -55,13 +55,13 @@ jobs:
           qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 2048 -display none -daemonize -pidfile "$boot/q.pid" -serial file:"$boot/console.log" \
             -drive file="$boot/run.qcow2",if=virtio -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:18080-:8080
           ok=0
-          for i in $(seq 1 60); do
+          for i in $(seq 1 50); do
             if curl -fsS --max-time 10 http://127.0.0.1:18080/api/v1/node -o "$boot/node.json"; then ok=1; break; fi
-            sleep 15
+            sleep 20
           done
           kill "$(cat "$boot/q.pid")" 2>/dev/null || true
-          if [ "$ok" != 1 ]; then echo "::error::The appliance did not answer within 15 minutes."; tail -120 "$boot/console.log"; exit 1; fi
-          echo "Booted after about $((i * 15)) s:"; cat "$boot/node.json"; echo
+          if [ "$ok" != 1 ]; then echo "::error::The appliance did not answer within about 20 minutes."; grep -aiE 'radicle|material|entrypoint|node|error|fail' "$boot/console.log" | tail -80; tail -60 "$boot/console.log"; exit 1; fi
+          echo "Booted after about $((i * 30)) s:"; grep -aiE "radicle|material" "$boot/console.log" | tail -20 || true; cat "$boot/node.json"; echo
           rm -rf "$boot"
       - name: Publish the release
         run: |

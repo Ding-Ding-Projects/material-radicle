@@ -12,6 +12,8 @@ Environment=HOST=0.0.0.0
 Environment=WORKSPACE_DIR=/var/lib/radicle/checkouts
 Environment=CHEAP_LFS_STORE=/var/lib/radicle/cheap-lfs
 ExecStart=/bin/sh /opt/material-radicle/entrypoint.sh
+StandardOutput=journal+console
+StandardError=journal+console
 Restart=always
 RestartSec=5
 
