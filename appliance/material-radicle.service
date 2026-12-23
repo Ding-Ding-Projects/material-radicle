@@ -1,0 +1,19 @@
+[Unit]
+Description=Material Radicle: Radicle node, radicle-httpd and the web app
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=radicle
+Group=radicle
+Environment=RAD_HOME=/var/lib/radicle/.radicle
+Environment=PORT=8080
+Environment=HOST=0.0.0.0
+Environment=WORKSPACE_DIR=/var/lib/radicle/checkouts
+Environment=CHEAP_LFS_STORE=/var/lib/radicle/cheap-lfs
+ExecStart=/bin/sh /opt/material-radicle/entrypoint.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

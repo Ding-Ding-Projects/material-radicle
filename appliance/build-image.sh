@@ -1,0 +1,60 @@
+#!/bin/sh
+# Builds the Material Radicle appliance: an Ubuntu 24.04 cloud image with the Radicle node,
+# radicle-httpd and Material Radicle installed as a systemd service that starts on boot.
+#   sudo appliance/build-image.sh <docker image> <output folder>
+set -eu
+IMAGE=${1:?docker image with the host build}
+OUT=${2:?output folder}
+HERE=$(cd "$(dirname "$0")" && pwd)
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+mkdir -p "$OUT"
+
+BASE=https://cloud-images.ubuntu.com/noble/current
+NAME=noble-server-cloudimg-amd64.img
+echo "==> Downloading $NAME"
+curl -fsSL "$BASE/SHA256SUMS" -o "$WORK/SHA256SUMS"
+curl -fsSL "$BASE/$NAME" -o "$WORK/$NAME"
+expected=$(grep " \*\?$NAME\$" "$WORK/SHA256SUMS" | cut -d' ' -f1)
+actual=$(sha256sum "$WORK/$NAME" | cut -d' ' -f1)
+[ -n "$expected" ] && [ "$expected" = "$actual" ] || { echo "Checksum mismatch for $NAME"; exit 1; }
+echo "    Checksum verified: $actual"
+
+echo "==> Taking the app, Radicle and Node out of $IMAGE"
+cid=$(docker create "$IMAGE")
+mkdir -p "$WORK/root/opt/material-radicle" "$WORK/root/usr/local/bin"
+docker cp "$cid:/app/." "$WORK/root/opt/material-radicle/"
+for b in rad radicle-node git-remote-rad radicle-httpd node; do docker cp "$cid:/usr/local/bin/$b" "$WORK/root/usr/local/bin/$b"; done
+docker cp "$cid:/entrypoint.sh" "$WORK/root/opt/material-radicle/entrypoint.sh"
+docker rm "$cid" >/dev/null
+cp "$HERE/material-radicle.service" "$WORK/material-radicle.service"
+cp "$HERE/issue" "$WORK/issue"
+tar -C "$WORK/root" -czf "$WORK/payload.tgz" .
+
+echo "==> Building the disk"
+qemu-img convert -O qcow2 "$WORK/$NAME" "$WORK/disk.qcow2"
+qemu-img resize "$WORK/disk.qcow2" 12G
+virt-customize -a "$WORK/disk.qcow2" --network \
+  --run-command 'growpart /dev/sda 1 || true; resize2fs /dev/sda1 || true' \
+  --install git,openssh-client,ca-certificates \
+  --tar-in "$WORK/payload.tgz:/" \
+  --upload "$WORK/material-radicle.service:/etc/systemd/system/material-radicle.service" \
+  --upload "$WORK/issue:/etc/issue" \
+  --run-command 'useradd --system --home /var/lib/radicle --create-home --shell /usr/sbin/nologin radicle' \
+  --run-command 'chmod 0755 /usr/local/bin/rad /usr/local/bin/radicle-node /usr/local/bin/git-remote-rad /usr/local/bin/radicle-httpd /usr/local/bin/node' \
+  --run-command 'systemctl enable material-radicle.service' \
+  --run-command 'mkdir -p /etc/cloud/cloud.cfg.d && printf "datasource_list: [ NoCloud, None ]\n" > /etc/cloud/cloud.cfg.d/90-material-radicle.cfg' \
+  --hostname material-radicle \
+  --timezone UTC
+
+echo "==> Writing the outputs"
+qemu-img convert -c -O qcow2 "$WORK/disk.qcow2" "$OUT/material-radicle-appliance.qcow2"
+qemu-img convert -O raw "$WORK/disk.qcow2" "$WORK/disk.img"
+zstd -q -T0 -19 "$WORK/disk.img" -o "$OUT/material-radicle-appliance.img.zst"
+cd "$OUT"
+for f in material-radicle-appliance.qcow2 material-radicle-appliance.img.zst; do
+  size=$(stat -c %s "$f")
+  if [ "$size" -gt 2000000000 ]; then split -b 1900M -d -a 2 "$f" "$f.part-"; rm "$f"; fi
+done
+sha256sum material-radicle-appliance.* > APPLIANCE-SHA256SUMS.txt
+cat APPLIANCE-SHA256SUMS.txt

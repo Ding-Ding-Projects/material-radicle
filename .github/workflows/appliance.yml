@@ -1,0 +1,80 @@
+name: Appliance image
+
+# Builds the bootable appliance from the Docker host image that passed its own check, boots it
+# under KVM, waits until the real Radicle node answers through the app, and only then publishes.
+on:
+  workflow_run:
+    workflows: [Docker host]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: read
+
+concurrency:
+  group: appliance
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+      - name: Install image tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libguestfs-tools qemu-utils qemu-system-x86 zstd cloud-guest-utils >/dev/null
+          sudo chmod 0644 /boot/vmlinuz-*
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Get the checked Docker host image
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker pull ghcr.io/ding-ding-projects/material-radicle:${SHA::12} || docker build -f docker/Dockerfile -t ghcr.io/ding-ding-projects/material-radicle:${SHA::12} .
+      - name: Build the appliance
+        run: sudo -E appliance/build-image.sh ghcr.io/ding-ding-projects/material-radicle:${SHA::12} "$RUNNER_TEMP/out"
+      - name: Boot it and wait for the node to answer
+        timeout-minutes: 25
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/out"; boot="$RUNNER_TEMP/boot"; mkdir -p "$boot"
+          if [ -f "$out/material-radicle-appliance.qcow2" ]; then cp "$out/material-radicle-appliance.qcow2" "$boot/base.qcow2"; else cat "$out"/material-radicle-appliance.qcow2.part-* > "$boot/base.qcow2"; fi
+          qemu-img create -q -f qcow2 -F qcow2 -b "$boot/base.qcow2" "$boot/run.qcow2"
+          test -w /dev/kvm || { echo "::error::KVM is not available on this runner."; exit 1; }
+          qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 2048 -display none -daemonize -pidfile "$boot/q.pid" -serial file:"$boot/console.log" \
+            -drive file="$boot/run.qcow2",if=virtio -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:18080-:8080
+          ok=0
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 10 http://127.0.0.1:18080/api/v1/node -o "$boot/node.json"; then ok=1; break; fi
+            sleep 15
+          done
+          kill "$(cat "$boot/q.pid")" 2>/dev/null || true
+          if [ "$ok" != 1 ]; then echo "::error::The appliance did not answer within 15 minutes."; tail -120 "$boot/console.log"; exit 1; fi
+          echo "Booted after about $((i * 15)) s:"; cat "$boot/node.json"; echo
+          rm -rf "$boot"
+      - name: Publish the release
+        run: |
+          set -eu
+          tag="appliance-${{ github.run_number }}-${SHA::12}"
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          ## Material Radicle appliance
+
+          A bootable Ubuntu 24.04 disk that starts a real Radicle node, radicle-httpd and Material Radicle on boot.
+
+          - **Virtual machine:** use \`material-radicle-appliance.qcow2\` (QEMU, Proxmox, virt-manager; convert for Hyper-V). 2 CPUs and 2 GB of memory are enough.
+          - **USB stick or disk:** decompress \`material-radicle-appliance.img.zst\` and write it to the whole device.
+          - Files over 2 GB come in parts; join them with \`cat name.part-* > name\`, then check them against APPLIANCE-SHA256SUMS.txt.
+          - The console shows the address to open. Peers connect on port 8776.
+          - **Boot check:** before publishing, GitHub Actions booted this exact image under KVM and waited until the Radicle node answered through the app.
+          NOTES
+          echo "Unsigned, unofficial build. Source: $SHA" >> "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "Appliance $tag" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/out/*

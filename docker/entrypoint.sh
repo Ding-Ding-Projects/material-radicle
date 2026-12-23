@@ -21,7 +21,9 @@ HTTPD=$!
 
 trap 'kill $NODE $HTTPD 2>/dev/null; exit 0' INT TERM
 echo "Material Radicle on http://0.0.0.0:${PORT:-8080}"
-RADICLE_HTTPD=http://127.0.0.1:8081 STATIC_DIR=/app/ui node /app/server/src/server.mjs &
+APP_DIR=${APP_DIR:-$(dirname "$0")}
+[ -d "$APP_DIR/ui" ] || APP_DIR=/app
+RADICLE_HTTPD=http://127.0.0.1:8081 STATIC_DIR="$APP_DIR/ui" node "$APP_DIR/server/src/server.mjs" &
 APP=$!
 # Exit if any part stops, so the container restarts cleanly.
 while kill -0 $NODE 2>/dev/null && kill -0 $HTTPD 2>/dev/null && kill -0 $APP 2>/dev/null; do sleep 5; done
