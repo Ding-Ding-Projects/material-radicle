@@ -57,6 +57,7 @@ export async function deploy(ctx, thePlan, values) {
   }
   ctx.step('setup', 'done');
   return {
+    title: L('The card is ready', '張卡整好喇'),
     record: recordFor(disk, image, { hostName: card.name }),
     notes: [
       L('Unplug the card, put it in the Raspberry Pi and connect power. The first start takes several minutes.', '拔出張卡，插入 Raspberry Pi 再接電。第一次啟動要幾分鐘。'),

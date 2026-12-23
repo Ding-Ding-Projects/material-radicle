@@ -5,7 +5,7 @@ import { StepError, CancelledError, throwIfCancelled } from '../../core/errors.m
 import { L } from '../../core/text.mjs';
 import { listDisks, flash, diskKey, driveLetter } from './flash.mjs';
 
-export const gb = (bytes) => `${(bytes / 1e9).toFixed(bytes < 1e10 ? 1 : 0)} GB`;
+export const gb = (bytes) => (bytes < 1e8 ? `${(bytes / 1e6).toFixed(1)} MB` : `${(bytes / 1e9).toFixed(bytes < 1e10 ? 1 : 0)} GB`);
 export const serialTail = (disk) => String(disk.serial ?? '').slice(-4) || '????';
 export const driveName = (disk) => `Disk ${disk.number}, ${disk.model}`;
 export const confirmWords = (disk) => `disk ${disk.number}`;

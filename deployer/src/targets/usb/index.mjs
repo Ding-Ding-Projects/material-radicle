@@ -29,6 +29,7 @@ export async function deploy(ctx, thePlan) {
   const image = await writeImage(ctx, thePlan, { minBytes: MIN_BYTES, arch: 'x86_64' });
   const { disk } = thePlan.data;
   return {
+    title: L('The drive is ready', '手指整好喇'),
     record: recordFor(disk, image),
     notes: [
       L(`${driveName(disk)} is written and verified. You can unplug it.`, `${driveName(disk)} 已寫好同核對咗，可以拔出嚟。`),

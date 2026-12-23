@@ -3,7 +3,6 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { connect } from 'node:net';
-import { zstdCompressSync } from 'node:zlib';
 import { sleep } from '../src/core/errors.mjs';
 
 export const sha = (data) => createHash('sha256').update(data).digest('hex');
@@ -21,9 +20,13 @@ export const sampleDisks = () => [
   disk({ number: 5, serial: 'CC0011AF', size: 8_000_000_000, model: 'Generic Flash', refusal: 'too-small', volumes: [] }),
 ];
 
+// 300,000 bytes of 0x07 as zstd wrote them, so Node versions without zstd can use them too.
+const PACKED = 'KLUv/aDgkwQAVAAAEAcHAQD7/znAAgIAEAcDnwQH';
+
 // A release list holding one checked image per processor, and the files themselves.
-export function fakeReleases({ image = Buffer.alloc(300_000, 7), arm64 = true, split = false } = {}) {
-  const packed = zstdCompressSync(image);
+export function fakeReleases({ arm64 = true, split = false } = {}) {
+  const image = Buffer.alloc(300_000, 7);
+  const packed = Buffer.from(PACKED, 'base64');
   const files = new Map();
   const release = (tag, name) => {
     const pieces = split ? [[`${name}.part-00`, packed.subarray(0, 10)], [`${name}.part-01`, packed.subarray(10)]] : [[name, packed]];

@@ -111,6 +111,9 @@ md-filled-button::after { content: ''; position: absolute; inset: 0; background:
 .drive input { width: 18px; height: 18px; accent-color: var(--md-sys-color-primary); }
 .drive > span:nth-child(2) { flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
 .drive .muted { display: block; }
+.drive .chip { margin-top: 4px; }
+#panel { display: grid; gap: 14px; min-width: 0; }
+.after .url { font-size: .95rem; }
 .drive .size { font-weight: 600; font-variant-numeric: tabular-nums; }
 .notice { padding: 12px 16px; border-radius: var(--r-m); overflow-wrap: anywhere; animation: rise .3s var(--ease) both; }
 .notice p { margin: 6px 0 0; }
@@ -120,6 +123,7 @@ md-filled-button::after { content: ''; position: absolute; inset: 0; background:
 .after { display: grid; gap: 12px; }
 .after ol { margin: 0; padding-left: 20px; line-height: 1.6; }
 .after .pick { flex-wrap: wrap; }
+.after .pick md-outlined-text-field { flex: 1 1 240px; min-width: 0; }
 .steps li > div { flex: 1; }
 .steps md-linear-progress { display: block; width: 100%; margin-top: 6px; }
 md-filled-button.danger { --md-sys-color-primary: var(--md-sys-color-error, #ba1a1a); --md-sys-color-on-primary: var(--md-sys-color-on-error, #fff); }

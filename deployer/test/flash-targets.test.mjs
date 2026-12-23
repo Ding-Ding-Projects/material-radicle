@@ -14,13 +14,11 @@ import * as usb from '../src/targets/usb/index.mjs';
 import * as pi from '../src/targets/raspberry-pi/index.mjs';
 import { disk, sampleDisks, fakeDrives, fakeReleases, sha } from './fakes-flash.mjs';
 
-const zstd = !!(await import('node:zlib')).zstdCompressSync;
-const images = { skip: !zstd && 'this Node cannot make zstd test files' };
-const piped = { skip: (process.platform !== 'win32' && 'Windows named pipes') || (!zstd && 'this Node cannot make zstd test files') };
+const piped = { skip: process.platform !== 'win32' && 'Windows named pipes' };
 const temp = () => mkdtempSync(join(tmpdir(), 'mrd-flash-test-'));
 const key = (d) => `${d.number}|${d.serial}|${d.size}|${d.bus}`;
 
-function engine({ fake = fakeDrives(), releases = zstd ? fakeReleases() : { fetchImpl: async () => new Response('[]') }, health = () => false } = {}) {
+function engine({ fake = fakeDrives(), releases = fakeReleases(), health = () => false } = {}) {
   const folder = temp();
   const card = temp();
   writeFileSync(join(card, 'config.txt'), '');
@@ -44,7 +42,7 @@ async function run(world, id, values) {
   return { plan: planned.plan, end: world.events.at(-1) };
 }
 
-test('the image is downloaded, checked, unpacked and joined from parts', images, async () => {
+test('the image is downloaded, checked, unpacked and joined from parts', async () => {
   for (const split of [false, true]) {
     const releases = fakeReleases({ split });
     const folder = temp();
@@ -58,7 +56,7 @@ test('the image is downloaded, checked, unpacked and joined from parts', images,
   }
 });
 
-test('a damaged download is rejected and deleted', images, async () => {
+test('a damaged download is rejected and deleted', async () => {
   const releases = fakeReleases();
   for (const [url] of releases.files) if (url.endsWith('.zst')) releases.files.set(url, Buffer.from('not the image'));
   const folder = temp();
@@ -104,7 +102,7 @@ test('writing a USB drive: every step, the job the writer gets, and a record wit
   assert.equal((await world.made.removal(record.id)).data.length, 0);
 });
 
-test('a drive swapped between the plan and the write is refused before the writer starts', images, async () => {
+test('a drive swapped between the plan and the write is refused before the writer starts', async () => {
   const world = engine();
   const planned = await world.made.plan('usb', { disk: key(disk()), confirm: 'disk 3' });
   world.fake.disks = [disk({ serial: 'SOMEONE-ELSE' })];
@@ -162,14 +160,14 @@ test('writing a Raspberry Pi card saves the settings on it and nowhere else', pi
   for (const text of [JSON.stringify(plan), JSON.stringify(world.events), JSON.stringify(record)]) assert.doesNotMatch(text, /open sesame/);
 });
 
-test('the Raspberry Pi card is off until an ARM image is published', images, async () => {
+test('the Raspberry Pi card is off until an ARM image is published', async () => {
   const world = engine({ releases: fakeReleases({ arm64: false }) });
   const found = (await world.made.detectAll()).find((t) => t.id === 'raspberry-pi');
   assert.equal(found.available, false);
   assert.match(found.why.en, /No Raspberry Pi image/);
 });
 
-test('an address counts only when the host answers there, and only local addresses are tried', images, async () => {
+test('an address counts only when the host answers there, and only local addresses are tried', async () => {
   const world = engine({ health: (url) => url.hostname === '192.168.1.40' });
   const record = world.registry.add({ target: 'usb', name: 'x' });
   assert.equal((await world.made.call('usb', 'check', { address: '192.168.1.41', id: record.id })).ok, false);

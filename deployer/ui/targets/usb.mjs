@@ -51,8 +51,8 @@ export function drivePanel(element, api) {
           <label class="drive ${d.refusal ? 'off' : ''}">
             <input type="radio" name="drive" .checked=${d === chosen} ?disabled=${!!d.refusal} @change=${() => pick(d.key)}>
             <span><strong>${d.model}</strong><span class="muted">${t(L(`Disk ${d.number}, serial ending ${d.tail}`, `磁碟 ${d.number}，序號尾 ${d.tail}`))}
-              ${d.volumes.filter((v) => v.letter).map((v) => ` · ${v.label || ''} (${v.letter}:)`)}</span></span>
-            ${d.refusal ? html`<span class="chip">${t(REFUSED[d.refusal] ?? d.refusal)}</span>` : nothing}
+              ${d.volumes.filter((v) => v.letter).map((v) => ` · ${v.label || ''} (${v.letter}:)`)}</span>
+              ${d.refusal ? html`<span class="chip">${t(REFUSED[d.refusal] ?? d.refusal)}</span>` : nothing}</span>
             <span class="size">${gb(d.size)}</span>
           </label>`)}
         <p class="muted">${t(L('Disks built into this computer are never offered here.', '電腦內置嘅磁碟永遠唔會喺度出現。'))}</p>

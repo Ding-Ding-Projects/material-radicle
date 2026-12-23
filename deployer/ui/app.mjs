@@ -241,8 +241,9 @@ function ended(event) {
   if (event.type === 'cancelled') return;
   const ok = event.type === 'result';
   sound(ok);
-  state.announce = ok ? tr('succeeded') : tr('failedTitle');
-  if (state.settings.moments === 'notification') return toast(ok ? `${tr('succeeded')} ${event.result.url ?? ''}` : `${tr('failedTitle')}: ${tx(event.failure.message)}`);
+  const done = ok && event.result.title ? tx(event.result.title) : tr('succeeded');
+  state.announce = ok ? done : tr('failedTitle');
+  if (state.settings.moments === 'notification') return toast(ok ? `${done} ${event.result.url ?? ''}` : `${tr('failedTitle')}: ${tx(event.failure.message)}`);
   state.moment = event;
   clearTimeout(momentTimer);
   if (ok) momentTimer = setTimeout(closeMoment, 8000);
@@ -350,7 +351,7 @@ function wizard() {
       <div class="row"><md-outlined-button @click=${() => { w.stage = 'options'; draw(); }}>${tr('back')}</md-outlined-button><md-filled-button class=${w.plan.danger ? 'danger' : ''} @click=${deploy}>${w.plan.deployLabel ? tx(w.plan.deployLabel) : tr('deploy')}</md-filled-button></div>` : nothing}
     ${w.stage === 'progress' || w.stage === 'result' ? html`
       ${w.stage === 'result' && job.end ? html`<section class="card ${job.end.type === 'failure' ? 'error' : ''}">
-        <h2>${tr(job.end.type === 'result' ? 'succeeded' : job.end.type === 'failure' ? 'failedTitle' : 'cancelledTitle')}</h2>
+        <h2>${job.end.type === 'result' && job.end.result.title ? tx(job.end.result.title) : tr(job.end.type === 'result' ? 'succeeded' : job.end.type === 'failure' ? 'failedTitle' : 'cancelledTitle')}</h2>
         ${job.end.type === 'result' ? resultFacts(job.end.result) : nothing}
         ${job.end.type === 'result' && Panel?.after ? html`<div class="after" data-record=${job.end.result.record.id}></div>` : nothing}
         ${job.end.type === 'failure' ? html`${failureFacts(job.end.failure)}${leftFacts(job.end.left)}` : nothing}
@@ -468,7 +469,7 @@ function overlays() {
   return html`
     ${m && m.type === 'result' ? html`<div class="moment success" role="dialog" aria-modal="true" aria-labelledby="moment-title" tabindex="-1" @click=${closeMoment}>
       <span class="ring"></span>
-      <div><md-icon class="big" aria-hidden="true">rocket_launch</md-icon><h1 id="moment-title">${tr('succeeded')}</h1>
+      <div><md-icon class="big" aria-hidden="true">rocket_launch</md-icon><h1 id="moment-title">${m.result.title ? tx(m.result.title) : tr('succeeded')}</h1>
         <p>${m.result.record.name} · ${tx(state.targets?.find((t) => t.id === m.target)?.title ?? m.target)}</p>
         ${resultFacts(m.result)}<p class="muted">${tr('clickToContinue')}</p>
         <md-text-button @click=${closeMoment}>${tr('close')}</md-text-button></div></div>` : nothing}
