@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plain look</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..900&amp;family=Roboto+Mono:wght@400;500;600&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&amp;display=block">
+<style>
+body{margin:0}
+.mr{--accent:#4d4fc5;--md-sys-color-primary:var(--accent);--md-sys-color-on-primary:#fff;--md-sys-color-primary-container:color-mix(in srgb,var(--accent) 18%,#fff);--md-sys-color-on-primary-container:color-mix(in oklab,var(--accent) 55%,#000);--md-sys-color-secondary-container:color-mix(in srgb,var(--accent) 15%,#f4f2f8);--md-sys-color-on-secondary-container:color-mix(in oklab,var(--accent) 30%,#14141c);--md-sys-color-tertiary-container:#ffd8e9;--md-sys-color-on-tertiary-container:#5c1e44;--md-sys-color-surface:#fcf8ff;--md-sys-color-surface-container-low:#f6f2fc;--md-sys-color-surface-container:#f0ecf6;--md-sys-color-surface-container-high:#eae6f0;--md-sys-color-surface-container-highest:#e5e1eb;--md-sys-color-on-surface:#1b1b21;--md-sys-color-on-surface-variant:#47464f;--md-sys-color-outline:#777680;--md-sys-color-outline-variant:#c8c5d0;--md-sys-color-error:#ba1a1a;--md-sys-color-on-error:#fff;--md-sys-color-error-container:#ffdad6;--md-sys-color-on-error-container:#690005;--md-sys-color-inverse-surface:#303036;--md-sys-color-inverse-on-surface:#f3eff7;--add:#1a5e2a;--add-bg:#d9f0dc;--del:#a3140f;--del-bg:#ffe3e0;--warn:#6b4a00;--warn-bg:#ffe9b8}
+.mr[data-dark="on"]{--md-sys-color-primary:color-mix(in oklab,var(--accent) 42%,#fff);--md-sys-color-on-primary:color-mix(in oklab,var(--accent) 45%,#000);--md-sys-color-primary-container:color-mix(in oklab,var(--accent) 70%,#000);--md-sys-color-on-primary-container:color-mix(in oklab,var(--accent) 18%,#fff);--md-sys-color-secondary-container:color-mix(in oklab,var(--accent) 34%,#2a2933);--md-sys-color-on-secondary-container:#e6e2f4;--md-sys-color-tertiary-container:#5c1e44;--md-sys-color-on-tertiary-container:#ffd8e9;--md-sys-color-surface:#131318;--md-sys-color-surface-container-low:#1b1b21;--md-sys-color-surface-container:#1f1f25;--md-sys-color-surface-container-high:#2a292f;--md-sys-color-surface-container-highest:#35343a;--md-sys-color-on-surface:#e5e1e9;--md-sys-color-on-surface-variant:#c8c5d0;--md-sys-color-outline:#928f9a;--md-sys-color-outline-variant:#47464f;--md-sys-color-error:#ffb4ab;--md-sys-color-on-error:#690005;--md-sys-color-error-container:#93000a;--md-sys-color-on-error-container:#ffdad6;--md-sys-color-inverse-surface:#e5e1e9;--md-sys-color-inverse-on-surface:#303036;--add:#a5dcae;--add-bg:#17351d;--del:#ffb4ab;--del-bg:#4a1512;--warn:#f5cf7a;--warn-bg:#4a3500}
+.mr *{box-sizing:border-box}
+.mr a{color:var(--md-sys-color-primary)}.mr a:hover{color:var(--md-sys-color-on-surface)}
+.ms{font-family:'Material Symbols Rounded';font-weight:500;line-height:1;font-feature-settings:'liga';display:inline-block;width:1em;height:1em;overflow:hidden;flex:none;white-space:nowrap}
+.mr button,.mr summary,.mr label{-webkit-tap-highlight-color:transparent}
+.mr button:not(:disabled),.mr summary{cursor:pointer}
+.mr button:disabled{opacity:.55;cursor:not-allowed}
+.mr :focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
+.mr button:not(:disabled):hover,.mr .row:hover{filter:brightness(.97)}.mr[data-dark="on"] button:hover,.mr[data-dark="on"] .row:hover{filter:brightness(1.12)}
+.mr [aria-pressed="true"],.mr [aria-selected="true"],.mr .row[data-on="true"]{background:var(--md-sys-color-secondary-container)!important;color:var(--md-sys-color-on-secondary-container)!important}
+.mr button,.mr .row,.mr .bar{transition:background .18s cubic-bezier(.2,0,0,1),width .5s cubic-bezier(.2,0,0,1),transform .25s cubic-bezier(.2,0,0,1)}
+.shine{position:relative;overflow:hidden}.shine::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.34) 50%,transparent 65%);transform:translateX(120%);animation:shine 6s cubic-bezier(.2,0,0,1) infinite;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{opacity:0;transform:scale(.95)}}
+@keyframes sheet{from{transform:translateY(40%);opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.7);opacity:.45}}
+@keyframes shine{0%{transform:translateX(-120%)}22%,100%{transform:translateX(120%)}}
+.mr[data-motion="off"] *,.mr[data-motion="off"] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.mr *,.mr *::after{animation:none!important;transition:none!important}}
+@media (max-width:700px){.mr:has(>.mr-over) .mr-shell{display:none!important}.mr-over{position:static!important;flex:1;padding:12px!important}.mr-shell{flex-direction:column-reverse!important}.mr-rail{position:sticky;bottom:0;z-index:3;width:100%!important;flex-direction:row!important;overflow-x:auto;padding:4px!important;border-right:0!important;border-top:1px solid var(--md-sys-color-outline-variant)}.mr-rail a{min-width:76px!important;min-height:52px}.mr-wide{display:none!important}.mr-main{padding:16px!important}.mr button,.mr select,.mr input:not([type=checkbox]),.mr nav a,.mr header a,.mr a[style*="border-radius:999px"],.mr .hit{min-height:48px!important}.mr header a,.mr button[aria-label]{min-width:48px}.mr .inline{min-height:0!important}}
+.sw{width:44px;height:26px;border-radius:999px;flex:none;position:relative;background:var(--md-sys-color-surface-container-highest);border:2px solid var(--md-sys-color-outline);transition:background .2s}.sw::after{content:'';position:absolute;left:4px;top:4px;width:14px;height:14px;border-radius:999px;background:var(--md-sys-color-outline);transition:transform .2s cubic-bezier(.2,0,0,1)}[aria-checked="true"]>.sw{background:var(--md-sys-color-primary);border-color:var(--md-sys-color-primary)}[aria-checked="true"]>.sw::after{transform:translateX(18px);background:var(--md-sys-color-on-primary)}
+.rd{width:18px;height:18px;margin-top:1px;flex:none;border-radius:999px;border:2px solid var(--md-sys-color-outline)}.opt[aria-checked="true"]{border-color:var(--md-sys-color-primary)!important;background:var(--md-sys-color-secondary-container)!important}.opt[aria-checked="true"]>.rd{border:6px solid var(--md-sys-color-primary)}
+.plain button,.plain select,.plain input{all:revert;min-height:32px;margin:0 8px 0 0}.plain h1{font-size:24px;margin:0 0 4px}.plain h2{font-size:18px;margin:20px 0 6px}.plain p{margin:0 0 8px}.plain ul{margin:0 0 8px;padding-left:22px}.plain li{padding:5px 0}.plain a{color:revert}.mr[data-dark="on"] .plain a{color:#9db4ff}@media (max-width:700px){.plain nav a,.plain li a{display:inline-flex;align-items:center;min-height:44px;margin-right:8px}}</style>
+</helmet>
+<div class="mr" ref="{{ rootRef }}" data-motion="{{ motionState }}" data-dark="{{ darkState }}" style="min-height:860px;position:relative;display:flex;flex-direction:column;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<div class="plain" style="padding:12px 16px 40px;font-family:'Times New Roman',Times,serif;font-size:16px;line-height:1.4"><p><strong>Material Radicle</strong> (sample data) <button type="button">Search</button> <button type="button">Notifications (3)</button></p>
+<nav aria-label="Main"><p><strong>Home</strong> | <a href="Repositories.dc.html">Repositories</a> | <a href="Inbox.dc.html">Inbox</a> | <a href="Git.dc.html">Git</a> | <a href="Network.dc.html">Nodes</a> | <a href="Identity.dc.html">Identity</a> | <a href="Confusion.dc.html">Confusion</a> | <a href="Settings.dc.html">Settings</a></p></nav><hr>
+<h1>Home</h1><p>demo-alice on garden-host</p><p><button type="button">Start a repository</button><button type="button">Open by id</button></p>
+<h2>Needs you (3)</h2><ul><li><a href="Patch-Review.dc.html">Review: Add the seeding policy screen</a> demo-bo, demo-garden, 3 hours ago</li><li><a href="Confusion.dc.html">Push to Radicle failed</a> demo-garden, someone else pushed first, 14:12</li><li><a href="Issues.dc.html">Dark theme loses the focus ring on tabs</a> demo-chen answered you, yesterday</li></ul>
+<h2>Pinned repositories (4)</h2><div style="overflow-x:auto"><table border="1" cellpadding="6" style="border-collapse:collapse"><thead><tr><th scope="col">Name</th><th scope="col">Issues</th><th scope="col">Patches</th><th scope="col">Sync</th><th scope="col">Changed</th></tr></thead><tbody><tr><td><a href="Source.dc.html">demo-garden</a></td><td>2</td><td>1</td><td>2 to push</td><td>2 minutes ago</td></tr><tr><td><a href="Source.dc.html">heartwood</a></td><td>31</td><td>12</td><td>In sync</td><td>1 hour ago</td></tr><tr><td><a href="Source.dc.html">radicle-explorer</a></td><td>14</td><td>5</td><td>In sync</td><td>Yesterday</td></tr><tr><td><a href="Source.dc.html">demo-lantern</a></td><td>0</td><td>0</td><td>In sync</td><td>3 weeks ago</td></tr></tbody></table></div>
+<h2>Node</h2><p>Running for 9 days. 14 peers connected, 3 trying. Keeps 6 repositories. 3.3 GB of 8 GB used.<br>Node id: <code>z6MkjJVmrbTw…igizQHjn</code> <button type="button">Copy</button></p><p>Response time: 13 ms now, 41 ms highest in the last 20 checks.</p>
+<h2>Get started</h2><ul><li>Done: Connect to your own host</li><li>Done: Pin a repository</li><li><a href="People.dc.html">Follow someone</a></li></ul><p><button type="button">Hide this list</button></p>
+<h2>Look</h2><p>You are using the plain look. It keeps every feature. <button type="button">Use the modern look</button></p></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4d4fc5","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  state = {};
+  rootRef = (el) => { this.root = el; this.paint(); };
+  paint() { if (this.root) this.root.style.setProperty('--accent', this.props.accent ?? '#4d4fc5'); }
+  componentDidMount() { this.paint(); }
+  componentDidUpdate() { this.paint(); }
+  renderVals() {
+    const s = this.state;
+    const set = (patch) => () => this.setState(patch);
+    const flip = (key) => () => this.setState({ [key]: !this.state[key] });
+    return {
+      rootRef: this.rootRef,
+      motionState: (this.props.motion ?? true) ? 'on' : 'off',
+      darkState: (this.props.dark ?? false) ? 'on' : 'off',
+
+    };
+  }
+}
+</script>
+</body>
+</html>
