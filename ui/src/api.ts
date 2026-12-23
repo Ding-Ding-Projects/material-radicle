@@ -19,7 +19,7 @@ export interface TreeEntry { name: string; path: string; oid: string; kind: 'tre
 export interface Tree { path: string; name: string; entries: TreeEntry[]; lastCommit?: Commit }
 export interface Blob { path: string; name: string; binary: boolean; content: string; lastCommit?: Commit }
 export interface Reaction { emoji: string; authors: string[] }
-export interface Comment { id: string; author: Author; body: string; timestamp: number; replyTo?: string | null; reactions: Reaction[]; edits: number }
+export interface Comment { id: string; author: Author; body: string; timestamp: number; replyTo?: string | null; reactions: Reaction[]; edits: number; location?: { path: string; line?: number } }
 export interface Issue { id: string; title: string; author: Author; state: string; reason?: string; labels: string[]; assignees: Author[]; discussion: Comment[]; timestamp: number }
 export interface Review { author: Author; verdict: 'accept' | 'reject' | null; summary: string; timestamp: number; comments: Comment[] }
 export interface Revision { id: string; author: Author; description: string; base: string; oid: string; timestamp: number; discussions: Comment[]; reviews: Review[] }
@@ -111,6 +111,7 @@ export function normaliseCommit(c: any): Commit {
 function normaliseComment(c: any): Comment {
   return {
     id: String(c?.id ?? ''), author: author(c?.author), body: String(c?.body ?? ''), timestamp: ts(c?.timestamp),
+    location: c?.location?.path ? { path: String(c.location.path), line: Number(c.location.new?.start ?? c.location.new?.line ?? c.location.old?.start ?? c.location.line ?? 0) || undefined } : undefined,
     replyTo: c?.replyTo ?? null, edits: Array.isArray(c?.edits) ? c.edits.length : Number(c?.edits ?? 0),
     reactions: Array.isArray(c?.reactions) ? c.reactions.map((r: any) => ({ emoji: String(r.emoji ?? r[1] ?? ''), authors: (r.authors ?? []).map(String) })) : [],
   };

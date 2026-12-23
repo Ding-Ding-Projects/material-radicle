@@ -33,7 +33,7 @@ Run `node scripts/features.mjs` for the counts.
 | `rad-node-sessions` | Network | partial | done | Connected peers and sessions (rad node sessions) |
 | `rad-node-logs` | Network | partial | done | Node logs (rad node logs) |
 | `seeding-policy` | Network | partial | done | Seeding policy: block or allow by default, scopes |
-| `rad-watch` | Network | missing | done | Wait for a ref to change (rad watch) |
+| `rad-watch` | Network | partial | done | Wait for a ref to change (rad watch) |
 | `issue-list` | Issues | done | done | List issues by state with search |
 | `issue-show` | Issues | done | done | Show an issue with threaded discussion |
 | `issue-open` | Issues | partial | done | Open an issue with title, description and labels |
@@ -51,7 +51,7 @@ Run `node scripts/features.mjs` for the counts.
 | `patch-update` | Patches | partial | done | Push a new revision |
 | `patch-comment` | Patches | partial | done | Comment on a patch |
 | `patch-review` | Patches | partial | done | Accept or reject with a summary |
-| `patch-review-inline` | Patches | missing | done | Inline review comments on diff lines |
+| `patch-review-inline` | Patches | partial | done | Inline review comments on diff lines |
 | `patch-checkout` | Patches | partial | done | Check out a patch locally (rad patch checkout) |
 | `patch-merge` | Patches | partial | done | Merge a patch |
 | `patch-archive` | Patches | partial | done | Archive, mark ready or draft |

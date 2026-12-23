@@ -12,6 +12,7 @@ import { sound, toast } from './ui';
 import { maybeDimSum } from './dimsum';
 import { startOnboarding } from './onboarding';
 import { t } from './i18n';
+import { startWatching } from './watch';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
@@ -41,5 +42,6 @@ setInterval(() => {
   if (Date.now() - s.lastCleanReminder > 3 * 3600_000) { settings.set({ lastCleanReminder: Date.now() }); toast(t('clean.reminder'), { timeout: 10000 }); }
 }, 60_000);
 
+startWatching();
 if (!settings.get().onboarded) startOnboarding();
 else maybeDimSum();

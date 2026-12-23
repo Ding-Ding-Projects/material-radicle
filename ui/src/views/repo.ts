@@ -10,6 +10,7 @@ import { bridgeAvailable, runBridge, WHY_NO_BRIDGE } from '../bridge';
 import { newSearch, searchBox, matcher } from './search';
 import { exportData } from '../exports';
 import { cliPanel } from './cli';
+import { isWatching, toggleWatch } from '../watch';
 
 const SECTIONS: [string, string, string][] = [
   ['source', 'repo.source', 'code'], ['commits', 'repo.commits', 'commit'], ['issues', 'repo.issues', 'adjust'], ['patches', 'repo.patches', 'merge'], ['peers', 'repo.remotes', 'group'], ['activity', 'nav.activity', 'bolt'], ['network', 'nav.network', 'sync'], ['git', 'nav.git', 'account_tree'],
@@ -25,6 +26,7 @@ export function repoView(params: string[], update: () => void): TemplateResult {
     ${pageHeader(repo.name, repo.description || 'No description', html`
       ${btn(t('repo.clone'), () => copy(cloneCommand(rid), 'Clone command'), { icon: 'content_copy', important: true, title: cloneCommand(rid) })}
       ${btn(t('repo.seed'), () => act({ op: 'seed', rid }, 'Seeding started'), { kind: 'tonal', icon: 'eco', disabled: !canAct, why: WHY_NO_BRIDGE })}
+      ${btn(isWatching(rid) ? 'Stop watching' : 'Watch', () => { toggleWatch(rid, repo.name); toast(isWatching(rid) ? 'Watching: you will hear when a peer pushes' : 'Stopped watching'); update(); }, { kind: 'text', icon: isWatching(rid) ? 'notifications_off' : 'notifications_active' })}
       ${btn('Fork', () => act({ op: 'fork', rid }, 'Forked into your namespace'), { kind: 'text', icon: 'fork_right', disabled: !canAct, why: WHY_NO_BRIDGE })}
       ${repo.visibility === 'private' ? btn('Make public', async () => { if (await superConfirm('this repository public on the Radicle network', repo.name, 'Make')) act({ op: 'publish', rid }, 'Now public'); }, { kind: 'text', icon: 'public', disabled: !canAct, why: WHY_NO_BRIDGE }) : nothing}
       ${btn(t('repo.unseed'), async () => { if (await superConfirm('this repository on this node', repo.name, 'Stop seeding')) act({ op: 'unseed', rid }, 'Seeding stopped'); }, { kind: 'text', icon: 'block', disabled: !canAct, why: WHY_NO_BRIDGE })}`)}
@@ -105,10 +107,12 @@ function commits(repo: RepoSummary) {
     <ul class="commit-list">${list.map((c) => html`<li><a href="#/repo/${encodeURIComponent(repo.rid)}/commit/${c.id}"><strong>${c.summary}</strong></a><span class="muted">${c.author.name} · ${when(c.committer.time)}</span><button class="sha" title="Copy ${c.id}" @click=${() => copy(c.id, 'Commit id')}>${c.id.slice(0, 7)}</button></li>`)}</ul>`) : empty('No commits.'));
 }
 
-export function diffView(files: DiffFile[]): TemplateResult {
+export function diffView(files: DiffFile[], notes: { path: string; line?: number; body: string; who: string }[] = []): TemplateResult {
   if (!files.length) return html`<p>No changes.</p>`;
+  const noteAt = (path: string, n?: number) => notes.filter((x) => x.path === path && x.line !== undefined && x.line === n);
   return html`${files.map((f) => html`<details class="diff-file" open><summary><span class="badge">${f.state}</span> <code>${f.path}</code></summary>
-    ${f.binary ? html`<p>Binary file changed.</p>` : f.hunks.map((h) => html`<div class="hunk"><div class="hunk-head">${h.header}</div><pre>${h.lines.map((l) => html`<span class="dl ${l.type}"><span class="ln">${l.old ?? ''}</span><span class="ln">${l.new ?? ''}</span>${l.type === 'addition' ? '+' : l.type === 'deletion' ? '-' : ' '}${l.line}\n</span>`)}</pre></div>`)}
+    ${f.binary ? html`<p>Binary file changed.</p>` : f.hunks.map((h) => html`<div class="hunk"><div class="hunk-head">${h.header}</div><pre>${h.lines.map((l) => html`<span class="dl ${l.type}"><span class="ln">${l.old ?? ''}</span><span class="ln">${l.new ?? ''}</span>${l.type === 'addition' ? '+' : l.type === 'deletion' ? '-' : ' '}${l.line}\n</span>${noteAt(f.path, l.new).map((x) => html`<span class="inline-note"><strong>${x.who}</strong> ${x.body}</span>`)}`)}</pre></div>`)}
+    ${notes.filter((x) => x.path === f.path && x.line === undefined).map((x) => html`<div class="inline-note"><strong>${x.who}</strong> on this file: ${x.body}</div>`)}
   </details>`)}`;
 }
 
@@ -212,7 +216,7 @@ function patchDetail(repo: RepoSummary, id: string, update: () => void) {
           ${r.reviews.map((v) => html`<div class="review ${v.verdict ?? 'comment'}">${icon(v.verdict === 'accept' ? 'thumb_up' : v.verdict === 'reject' ? 'thumb_down' : 'rate_review')} ${person(v.author)} ${v.verdict === 'accept' ? 'accepted' : v.verdict === 'reject' ? 'rejected' : 'reviewed'} ${when(v.timestamp)}${v.summary ? html`<div class="markdown">${md(v.summary)}</div>` : nothing}</div>`)}
           ${r.discussions.length ? discussion(r.discussions, repo.rid, 'patch', p.id) : nothing}</li>`)}</ol>
         ${composer(`patch:${p.id}`, (body) => act({ op: 'patch-comment', rid: repo.rid, id: p.id, body }, 'Comment posted'), update)}`)}
-      ${latest ? card(html`<h3 class="md-typescale-title-medium">Changes in the latest revision</h3>${load(`diff:${repo.rid}:${latest.base}:${latest.oid}`, () => api.diff(repo.rid, latest.base, latest.oid), (files) => diffView(files))}`) : nothing}
+      ${latest ? card(html`<h3 class="md-typescale-title-medium">Changes in the latest revision</h3>${load(`diff:${repo.rid}:${latest.base}:${latest.oid}`, () => api.diff(repo.rid, latest.base, latest.oid), (files) => diffView(files, latest.reviews.flatMap((v) => v.comments.concat(latest.discussions).filter((c) => c.location).map((c) => ({ path: c.location!.path, line: c.location!.line, body: c.body, who: authorName(c.author) })))))}`) : nothing}
     </div><aside class="detail-side">${card(html`<dl class="facts"><dt>Id</dt><dd>${idChip(p.id, 'Patch id')}</dd><dt>Author</dt><dd>${person(p.author)}</dd><dt>Labels</dt><dd>${p.labels.length ? labels(p.labels) : 'None'}</dd>
       <dt>Merged</dt><dd>${p.merges.length ? p.merges.map((m) => html`<code>${m.commit.slice(0, 7)}</code> ${when(m.timestamp)}`) : 'Not yet'}</dd></dl>
       <h3 class="md-typescale-title-small">Review</h3>
