@@ -20,3 +20,12 @@ body { margin: 8px; font-family: system-ui, sans-serif; }
 .dl.addition { background: #dfd; } .dl.deletion { background: #fdd; }
 .tree, .cob-list, .commit-list, .link-list, .peer-list { padding-left: 18px; }
 .file-btn input { display: inline; }
+.spick { display: none; }
+.settings-nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
+.setting-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid GrayText; }
+.setting-row > :first-child { flex: 1 1 240px; }
+.explain, .setting-extra { flex-basis: 100%; }
+.motion-edit, .motion-kinds { display: block; }
+.motion-kinds button { display: inline-block; margin: 2px; }
+.sheet { max-width: min(520px, 94vw); max-height: 90vh; overflow: auto; }
+@media (max-width: 699px) { .spick { display: block; } .settings-nav { display: none; } }

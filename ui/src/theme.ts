@@ -2,6 +2,7 @@
 // density, text size and motion choices. The plain look removes every custom style.
 import { argbFromHex, hexFromArgb, themeFromSourceColor, Scheme } from '@material/material-color-utilities';
 import { settings, Settings } from './settings';
+import { motionVars } from './motion-model';
 
 const ROLES: (keyof ReturnType<Scheme['toJSON']>)[] = [
   'primary', 'onPrimary', 'primaryContainer', 'onPrimaryContainer', 'secondary', 'onSecondary', 'secondaryContainer', 'onSecondaryContainer',
@@ -19,7 +20,7 @@ export function prefersDark(s: Settings): boolean {
 }
 
 export function reducedMotion(s: Settings): boolean {
-  if (s.reducedMotion === 'on' || s.adhd.lowStimulation) return true;
+  if (s.reducedMotion === 'on' || s.adhd.lowStimulation || !s.motion.on) return true;
   if (s.reducedMotion === 'off') return false;
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -47,6 +48,12 @@ export function applyTheme(s: Settings = settings.effective()): void {
   root.dataset.dark = String(prefersDark(s));
   // Durations in the stylesheet are multiplied by this, so a higher speed means a shorter wait.
   root.style.setProperty('--motion-scale', String(Math.round((1 / s.motionSpeed) * 100) / 100));
+  const motion = motionVars(s.motion);
+  for (const [k, v] of Object.entries(motion.vars)) root.style.setProperty(k, v);
+  root.dataset.mOff = motion.off.join(' ');
+  root.dataset.contrast = s.contrast ? 'more' : 'standard';
+  root.dataset.ring = s.strongFocus ? 'strong' : 'standard';
+  root.dataset.targets = s.largeTargets ? 'large' : 'standard';
   root.style.setProperty('--app-font-scale', String(s.fontScale));
   root.style.fontSize = `${16 * s.fontScale}px`;
   const plainSheet = document.getElementById('plain-look') as HTMLLinkElement | null;

@@ -99,6 +99,6 @@ function addCard(hosts: Hosts, update: () => void): TemplateResult {
     }}>
       ${textField('Name', name, (v) => { name = v; }, { placeholder: 'Office server' })}
       ${textField('Address', url, (v) => { url = v; }, { placeholder: 'https://radicle.example.org:8080' })}
-      <div class="row">${btn('Add host', () => {}, { icon: 'add', important: true, disabled: Boolean(busy) })}</div>
+      <div class="row">${btn('Add host', () => {}, { icon: 'add', disabled: Boolean(busy) })}</div>
     </form>${outcome('add')}`);
 }
