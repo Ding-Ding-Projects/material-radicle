@@ -63,8 +63,8 @@ const ROUTES = [
   ...PAGES.map((p) => `#/${p.id}`),
   ...SECTIONS.map((s) => `#/settings/${s}`),
   ...['source', 'tree', 'blob/README.md', 'commits', 'commit/d3m0c0ffee00000000000000000000000000beef', 'issues', 'issue/a1b2c3d4e5f60718293a4b5c6d7e8f9012345678', 'new-issue', 'patches',
-    ...['talk', 'changes', 'commits', 'merge'].map((t) => `patch/p1a2b3c4d5e6f70818293a4b5c6d7e8f90123456/${t}`), 'peers', 'activity', 'network', 'git'].map((s) => `${repo}/${s}`),
-  '#/git/demo-garden', ...['changes', 'history', 'branches', 'stash', 'files', 'recover', 'radicle', 'lfs'].map((s) => `#/git/demo-garden/${s}`),
+    ...['talk', 'changes', 'commits', 'merge'].map((t) => `patch/p1a2b3c4d5e6f70818293a4b5c6d7e8f90123456/${t}`), 'peers', 'activity', 'network', 'git', 'settings'].map((s) => `${repo}/${s}`),
+  '#/git/new', '#/git/demo-garden', ...['changes', 'history', 'branches', 'stash', 'files', 'recover', 'radicle', 'lfs'].map((s) => `#/git/demo-garden/${s}`),
   `#/user/${encodeURIComponent('did:key:z6MkdemoBoVtJ3H5S2x9a8aMhYQK1n2dE7bE7Q6pGx3Ddemo')}`,
 ];
 
