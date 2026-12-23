@@ -196,7 +196,7 @@ function patches(repo: RepoSummary, state: string, update: () => void) {
   const rid = encodeURIComponent(repo.rid);
   const counts: Record<string, number> = repo.patches as any;
   return html`<div class="list-toolbar"><div class="chip-row" role="group" aria-label="Patch state">${['open', 'draft', 'archived', 'merged'].map((s) => html`<a class="state-link ${s === state ? 'active' : ''}" href="#/repo/${rid}/patches/${s}">${t(`state.${s}`)} ${counts[s] ?? 0}</a>`)}</div>${searchBox('Search patches', patchSearch, update)}</div>
-    ${load(`patches:${repo.rid}:${state}`, () => api.patches(repo.rid, state), (list: Patch[]) => {
+    ${load(`patches:${repo.rid}:${state}`, () => listPatches(repo.rid, state), (list: Patch[]) => {
       const m = matcher(patchSearch);
       const shown = list.filter((p) => m.test(`${p.title} ${p.labels.join(' ')} ${authorName(p.author)}`));
       return shown.length ? html`<ul class="cob-list">${shown.map((p) => html`<li><a href="#/repo/${rid}/patch/${p.id}">${icon('merge')}<strong>${p.title}</strong></a>${labels(p.labels)}
@@ -238,6 +238,20 @@ function patchDetail(repo: RepoSummary, id: string, update: () => void) {
       <div class="row">${btn('Delete patch', async () => { if (await superConfirm('patch', p.title, 'Delete')) act({ op: 'patch-delete', rid: repo.rid, id: p.id } as any, 'Patch deleted'); }, { kind: 'text', icon: 'delete', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
       <p class="help">Check it out locally: <code>rad patch checkout ${shortId(p.id)}</code> ${info('This makes a local branch with the patch so you can build and test it.')}</p>`)}</aside></div>`;
   });
+}
+
+/**
+ * Patches in one state. Some radicle-httpd versions list no patches that were opened by a push
+ * until their list is rebuilt, though each patch opens by id; on a host with actions, fall back to
+ * the node's own list of patch ids.
+ */
+async function listPatches(rid: string, state: string): Promise<Patch[]> {
+  const list = await api.patches(rid, state);
+  if (list.length || !canAct) return list;
+  const r = await runBridge({ op: 'cob-list', rid, type: 'xyz.radicle.patch' } as any);
+  const ids = [...new Set(r.ok ? r.output.match(/\b[0-9a-f]{40}\b/g) ?? [] : [])].slice(0, 200);
+  const all = await Promise.all(ids.map((id) => api.patch(rid, id).catch(() => null)));
+  return all.filter((p): p is Patch => !!p && p.state === state);
 }
 
 function peers(repo: RepoSummary) {
@@ -293,7 +307,7 @@ function activity(repo: RepoSummary) {
   return load(`activity:${repo.rid}`, async () => {
     const [issues, patches, commits] = await Promise.all([
       Promise.all(['open', 'closed'].map((s) => api.issues(repo.rid, s).catch(() => [] as Issue[]))).then((x) => x.flat()),
-      Promise.all(['open', 'draft', 'merged', 'archived'].map((s) => api.patches(repo.rid, s).catch(() => [] as Patch[]))).then((x) => x.flat()),
+      Promise.all(['open', 'draft', 'merged', 'archived'].map((s) => listPatches(repo.rid, s).catch(() => [] as Patch[]))).then((x) => x.flat()),
       api.commits(repo.rid, repo.head || undefined).catch(() => [] as Commit[]),
     ]);
     const ev: { at: number; icon: string; text: string; href: string }[] = [];

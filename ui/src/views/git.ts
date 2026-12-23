@@ -84,7 +84,8 @@ export function gitView(params: string[], update: () => void): TemplateResult {
       ${btn('Fetch', () => op({ op: 'git-fetch', dir }, 'Fetched'), { kind: 'tonal', icon: 'sync', disabled: !can, why: WHY_NO_BRIDGE })}
       ${btn('Pull', () => op({ op: 'git-pull', dir }, 'Pulled'), { kind: 'tonal', icon: 'download', disabled: !can, why: WHY_NO_BRIDGE })}
       ${btn('Push to Radicle', () => op({ op: 'git-push', dir, remote: 'rad' }, 'Pushed to the Radicle network'), { icon: 'upload', important: true, disabled: !can, why: WHY_NO_BRIDGE })}
-      ${btn('Open a patch', () => op({ op: 'git-push-patch', dir }, 'Patch opened'), { kind: 'outlined', icon: 'merge', disabled: !can, why: WHY_NO_BRIDGE })}`)}
+      ${btn('Open a patch', () => op({ op: 'git-push-patch', dir }, 'Patch opened'), { kind: 'outlined', icon: 'merge', disabled: !can, why: WHY_NO_BRIDGE })}
+      ${btn('Update patch', () => op({ op: 'git-push-current', dir, force: true }, 'New patch revision pushed'), { kind: 'outlined', icon: 'published_with_changes', disabled: !can, why: can ? 'On a patch branch, pushes your new commits as a new revision.' : WHY_NO_BRIDGE })}`)}
     <nav class="sub-tabs" aria-label="Git sections">${SECTIONS.map(([id, label, ic]) => html`<a href="${base}/${id}" class=${section === id ? 'active' : ''}>${icon(ic)}${label}</a>`)}</nav>
     ${!can ? card(disabledWhy(WHY_NO_BRIDGE)) : section === 'history' ? history_(dir) : section === 'branches' ? branches(dir, update) : section === 'more' ? more(dir, update) : section === 'lfs' ? lfs(dir) : section === 'radicle' ? radicle(dir) : changes(dir, update)}`;
 }

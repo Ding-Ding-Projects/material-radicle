@@ -168,7 +168,14 @@ async function main() {
   const cobId = (cobs.output.match(/[0-9a-f]{40}/) ?? [''])[0];
   await step('patch-list', 'GET patches (no filter)', () => api(APP, `/repos/${rid}/patches`), () => true);
   if (cobId) await step('patch-view', 'GET patch by cob id', () => api(APP, `/repos/${rid}/patches/${cobId}`), () => true);
-  const patches = await step('patch-list', 'GET patches', () => api(APP, `/repos/${rid}/patches?state=open`), (r) => (Array.isArray(r.body) && r.body.length ? true : 'no patches listed'));
+  // Same as the app: the httpd list first, then the node's own patch ids.
+  const patches = await step('patch-list', 'list open patches', async () => {
+    const l = await api(APP, `/repos/${rid}/patches?state=open`);
+    if (Array.isArray(l.body) && l.body.length) return l;
+    const ids = [...new Set((await bridge(APP, { op: 'cob-list', rid, type: 'xyz.radicle.patch' })).output.match(/\b[0-9a-f]{40}\b/g) ?? [])];
+    const body = (await Promise.all(ids.map(async (id) => (await api(APP, `/repos/${rid}/patches/${id}`)).body))).filter((x) => x?.state?.status === 'open');
+    return { ok: true, body };
+  }, (r) => (Array.isArray(r.body) && r.body.length ? true : 'no patches listed'));
   const patch = patches.body?.[0];
   if (patch) {
     const id = patch.id;
