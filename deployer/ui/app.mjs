@@ -8,7 +8,7 @@ import '../../ui/src/select-box.ts';
 import { applyTheme } from './theme.mjs';
 import { api, state, app, tr, tx, icon, button, toast, safely, focusHeading, titleOf, open, errorText } from './common.mjs';
 import { targetScreen, missingScreen, detect, provenance } from './views/target.mjs';
-import { wizardScreen, startWizard, jobOf, linkBox, sshBox, failureDetail, resultFacts } from './views/wizard.mjs';
+import { wizardScreen, startWizard, setValue, jobOf, linkBox, sshBox, failureDetail, resultFacts } from './views/wizard.mjs';
 import { instancesScreen, detailScreen, removeScreen, loadInstances, checkHealth, openRemoval, loadLogs } from './views/instances.mjs';
 import { settingsScreen, sourceScreen, confusionScreen } from './views/pages.mjs';
 
@@ -224,10 +224,23 @@ app.draw = draw;
 function mountPanel() {
   const holder = document.querySelector('#panel');
   const panel = state.wizard && panels[`./targets/${state.wizard.id}.mjs`];
-  if (!holder || !panel || holder.dataset.mounted) return;
-  holder.dataset.mounted = 'true';
+  if (!holder || !panel) return;
   const id = state.wizard.id;
-  panel.mount(holder, { values: () => state.wizard.values, setValue: (name, value) => { state.wizard.values = { ...state.wizard.values, [name]: value }; draw(); }, call: (name, args) => api.call(id, name, args), t: tx, lang: state.settings.language });
+  // A panel may return a function that is called after every redraw.
+  if (holder.dataset.mounted === id) return holder.update?.();
+  if (!state.wizard.fields.length) return;
+  holder.dataset.mounted = id;
+  holder.replaceChildren();
+  const content = document.createElement('div');
+  holder.append(content);
+  holder.update = panel.mount(content, {
+    values: () => state.wizard.values, setValue, call: (name, args) => api.call(id, name, args), t: tx, lang: state.settings.language,
+    // What both programs ask for stays filled in when the program is switched.
+    open: (target) => {
+      const keep = ['name', 'cpus', 'memory', 'network', 'dataGb', 'folder', 'publicOk'];
+      return startWizard(target, Object.fromEntries(Object.entries(state.wizard.values).filter(([name]) => keep.includes(name))));
+    },
+  });
 }
 
 addEventListener('keydown', (e) => {

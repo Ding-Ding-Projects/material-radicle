@@ -4,6 +4,8 @@ import { duration, submitted, routeStates } from '../format.mjs';
 import { form, defaults } from '../form.mjs';
 import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, stepBar, screen, spacer, safely, copy, open, routeList, clock, titleOf, nameOf, focusHeading, visible } from '../common.mjs';
 
+const panels = import.meta.glob('../targets/*.mjs', { eager: true, import: 'default' });
+
 export const jobOf = (id) => {
   if (!state.jobs.has(id)) state.jobs.set(id, { steps: new Map(), lines: [], end: null, cancelling: false, started: Date.now() });
   return state.jobs.get(id);
@@ -36,7 +38,7 @@ async function refreshPreview() {
 }
 
 let previewTimer;
-function setValue(name, value) {
+export function setValue(name, value) {
   const w = state.wizard;
   w.values = { ...w.values, [name]: value };
   w.touched.add(name);
@@ -111,12 +113,16 @@ function report(w, failure, planned) {
 /* ---------- screens ---------- */
 function options(w) {
   const browse = async (name, kind) => { const path = await safely(() => api.pick(kind)); if (path) setValue(name, path); };
+  // A target's own panel goes above the generic fields when it asks to (top), otherwise below them.
+  const panel = panels[`../targets/${w.id}.mjs`];
+  const holder = panel ? html`<div id="panel"></div>` : nothing;
   return screen({
     top: html`${stepBar(1)}${head(titleOf(w.id), '')}`,
     body: html`${offline()}
       <form class="form" @submit=${(e) => { e.preventDefault(); reviewPlan(); }} @keydown=${(e) => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); reviewPlan(); } }}>
+        ${panel?.top ? holder : nothing}
         ${form({ fields: w.fields, values: w.values, set: setValue, browse, suggested: w.preview?.suggested, touched: w.touched })}
-        <div id="panel"></div>
+        ${panel && !panel.top ? holder : nothing}
       </form>
       ${w.error ? html`<div class="note bad" role="alert">${icon('error')}<div class="grow"><strong>${tx(w.error.message)}</strong>${recoveryList(w.error)}${w.error.command ? html`<pre tabindex="0">${w.error.command}</pre>` : nothing}${w.error.tail?.length ? html`<pre tabindex="0">${w.error.tail.join('\n')}</pre>` : nothing}</div></div>` : nothing}
       ${w.busy ? html`<p role="status">${tr('planning')}</p><div class="progress busy" role="progressbar" aria-label=${tr('planning')}><i></i></div>` : nothing}`,

@@ -3,7 +3,7 @@
 import { html, nothing } from 'lit';
 import { button, icon, radio, select, tx, tr } from './common.mjs';
 
-export const visible = (field, values) => field.type !== 'hidden' && (!field.showIf || (values[field.showIf.name] ?? '') === field.showIf.equals);
+export const visible = (field, values) => field.type !== 'hidden' && [field.showIf ?? []].flat().every((rule) => (values[rule.name] ?? '') === rule.equals);
 
 export const defaults = (fields, values = {}) => Object.fromEntries(fields.map((f) => [f.name, values[f.name] ?? f.default ?? (f.type === 'checkbox' ? false : '')]));
 

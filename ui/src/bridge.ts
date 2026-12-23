@@ -2,6 +2,7 @@
 // Radicle identity on the machine. The desktop app and the Docker host run the `rad` command line
 // tool for these. In a plain browser with no host, the controls say why they are unavailable.
 import { jobs } from './jobs';
+import { offerNext } from './momentum';
 import { apiBase, isDemo, setRemoteBase } from './api';
 import { csrfToken, hostStatus } from './auth';
 
@@ -140,7 +141,7 @@ export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
     if (isDemo()) r = (await import('./demo-bridge')).answerDemo(op);
     else if (d) r = await d.run(op);
     else r = await runOnHost(op);
-    if (r.ok) jobs.finish(job);
+    if (r.ok) { jobs.finish(job); offerNext(op); }
     else jobs.fail(job, r.error ?? r.output);
     return r;
   } catch (e) {

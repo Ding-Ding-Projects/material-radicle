@@ -4,6 +4,7 @@ import { jobs, Job } from '../jobs';
 import { pageHeader, card, empty } from './parts';
 import { t } from '../i18n';
 import { formatTime } from '../ui';
+import { quickAddress } from './quick';
 
 const time = (ms: number) => formatTime(ms, { date: false, seconds: true });
 
@@ -24,7 +25,7 @@ export function confusionView() {
     ${card(html`<h2 class="md-typescale-title-large">Waiting (${queued.length})</h2>${queued.length ? html`<ul class="jobs">${queued.map(jobRow)}</ul>` : html`<p>Nothing is waiting.</p>`}`)}
     ${card(html`<h2 class="md-typescale-title-large">Recent problems (${failed.length})</h2>${failed.length ? html`<ul class="jobs">${failed.map(jobRow)}</ul>` : empty('No problems so far.', 'sentiment_satisfied')}`)}
     ${card(html`<h2 class="md-typescale-title-large">Quick help</h2><dl class="faq">
-      <dt>Every page says it cannot reach the node.</dt><dd>Check the address in Settings, Connection. For a local node, start it with <code>rad node start</code> and <code>radicle-httpd</code>.</dd>
+      <dt>Every page says it cannot reach the node.</dt><dd>Check the address below, the same one as in Settings, Connection. For a local node, start it with <code>rad node start</code> and <code>radicle-httpd</code>.${quickAddress()}</dd>
       <dt>Buttons to comment or open issues are grey.</dt><dd>They need a Radicle identity on the machine. The desktop app and the Docker host provide one.</dd>
       <dt>A repository is missing.</dt><dd>Your node only shows what it seeds. Seed it with <code>rad seed &lt;id&gt;</code>.</dd>
     </dl>`)}

@@ -302,6 +302,20 @@ tbody tr:nth-last-child(-n+2):not(:nth-child(-n+2)) .menu { top: auto; bottom: 4
 :root[data-motion="reduced"] .ring { display: none; }
 @media (prefers-reduced-motion: reduce) { .ring { display: none; } }
 
+/* Virtual machine options */
+.programs { border: 0; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); max-width: 560px; }
+.programs legend { font-weight: 600; padding: 0; margin-bottom: 8px; }
+.program:has(input:disabled) { cursor: default; opacity: .7; }
+.program:has(input:checked) .badge { background: var(--md-sys-color-surface); }
+.program { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; cursor: pointer; transition: background .18s, border-color .18s; }
+.program:has(input:checked) { border-color: var(--md-sys-color-primary); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.program:has(input:focus-visible) { outline: 3px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.program-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.program .badge { align-self: center; }
+.program input { accent-color: var(--md-sys-color-primary); width: 18px; height: 18px; margin: 2px 0 0; flex: none; }
+.space { margin: 0 0 16px; max-width: 560px; }
+.space.short { color: var(--md-sys-color-error); font-weight: 600; }
+
 /* Plain look: a generic, flat look with no animation, glow, shadows or rounded shapes. */
 :root[data-look="plain"] { --sans: system-ui, sans-serif; --accent: #1f4e9c;
   --md-sys-color-surface: #fff; --md-sys-color-surface-container: #eee; --md-sys-color-surface-container-low: #f6f6f6; --md-sys-color-surface-container-high: #f0f0f0; --md-sys-color-surface-container-highest: #e4e4e4; --md-sys-color-secondary-container: #ddd; --md-sys-color-on-surface: #111; --md-sys-color-on-surface-variant: #444; }
