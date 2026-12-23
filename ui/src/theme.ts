@@ -62,7 +62,8 @@ export function applyTheme(s: Settings = settings.effective()): void {
   if (modernSheet) modernSheet.disabled = plain;
   if (plain) {
     for (const r of [...ROLES, 'surfaceContainer']) root.style.removeProperty(`--md-sys-color-${kebab(r as string)}`);
-    root.style.colorScheme = 'light dark';
+    // Stock controls and colours, in the theme the person chose.
+    root.style.colorScheme = s.theme === 'system' ? 'light dark' : s.theme;
     return;
   }
   const scheme = schemeFor(s.seedColor, prefersDark(s));

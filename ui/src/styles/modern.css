@@ -31,7 +31,8 @@ md-outlined-text-field, md-outlined-select, md-filled-text-field { max-width: 48
 
 /* Settings: a section list, one compact panel. */
 .settings-page { max-width: 1040px; }
-.settings-search { max-width: 640px; margin-bottom: 12px; }
+.settings-search { flex: 1 1 320px; width: min(420px, 100%); min-width: 0; }
+.settings-page > .page-header > .actions { flex: 0 1 420px; }
 .settings-search md-outlined-text-field { max-width: none; }
 .settings-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 16px; align-items: start; }
 .settings-nav { position: sticky; top: 72px; display: grid; gap: 2px; }
@@ -43,6 +44,8 @@ md-outlined-text-field, md-outlined-select, md-filled-text-field { max-width: 48
 .changed-dot { flex: none; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 999px; background: var(--md-sys-color-primary); vertical-align: middle; }
 .spick { display: none; }
 .settings-body { min-width: 0; display: grid; gap: 16px; }
+.settings-count { margin: 0; font-size: .8125rem; color: var(--md-sys-color-on-surface-variant); }
+.settings-none { display: grid; justify-items: start; gap: 4px; }
 .settings-panel { min-width: 0; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; background: var(--md-sys-color-surface-container-low); }
 .settings-panel > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 4px 8px 4px 16px; }
 .settings-panel > header h2 { margin: 0; font-size: 1rem; scroll-margin-top: 72px; }
@@ -80,7 +83,6 @@ md-outlined-text-field, md-outlined-select, md-filled-text-field { max-width: 48
   .settings-nav { display: none; }
   .spick { display: block; position: relative; }
   .spick summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border: 1px solid var(--md-sys-color-outline); border-radius: 12px; cursor: pointer; font-weight: 600; font-size: .875rem; list-style: none; }
-  .spick summary span:first-of-type { flex: 1; min-width: 0; }
   .spick summary .muted { font-weight: 400; }
   .spick nav { display: grid; margin-top: 4px; padding: 4px; border-radius: 12px; background: var(--md-sys-color-surface-container); }
   .spick nav a { min-height: 48px; }
@@ -91,6 +93,7 @@ md-outlined-text-field, md-outlined-select, md-filled-text-field { max-width: 48
   .setting-control { grid-column: 1 / -1; grid-row: 2; justify-self: start; justify-content: flex-start; max-width: 100%; padding-right: 10px; }
   .setting-control .field.mono { width: calc(100vw - 80px); max-width: 100%; }
   .swatches { justify-content: flex-start; }
+  .swatch { width: 32px; height: 32px; }
   .demo-banner { margin: 8px 12px 0; }
   .demo-pill { display: none; }
   main { padding: 16px 12px 40px; }
@@ -225,7 +228,7 @@ md-linear-progress { animation: breathe calc(var(--m-progress-dur, 1200ms) * var
 :root[data-m-off~="shine"] .shine, :root[data-m-off~="shine"] .shine::after, :root[data-m-off~="shine"] .demo-shine span { animation: none; }
 :root[data-m-off~="result"] :is(.result-screen, .result-mark), :root[data-m-off~="result"] .demo-result span { animation: none; }
 :root[data-motion="reduced"] .shine, :root[data-motion="reduced"] .shine::after { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .shine, .shine::after { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .shine, :root:not([data-motion="full"]) .shine::after { animation: none !important; } }
 
 /* Fields are compact: 40 px with a pointer, 48 px on a phone. */
 md-outlined-text-field { --md-outlined-field-top-space: 8px; --md-outlined-field-bottom-space: 8px; }

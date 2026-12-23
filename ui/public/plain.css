@@ -20,6 +20,10 @@ body { margin: 8px; font-family: system-ui, sans-serif; }
 .dl.addition { background: #dfd; } .dl.deletion { background: #fdd; }
 .tree, .cob-list, .commit-list, .link-list, .peer-list { padding-left: 18px; }
 .file-btn input { display: inline; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sheet, .result-screen { background: Canvas; color: CanvasText; border: 1px solid; padding: 12px; }
+.sheet { width: min(520px, 94vw); box-sizing: border-box; }
+.result-screen { width: min(520px, 94vw); box-sizing: border-box; overflow-wrap: anywhere; }
 .spick { display: none; }
 .settings-nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
 .setting-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid GrayText; }

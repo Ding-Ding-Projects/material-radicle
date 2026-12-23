@@ -79,7 +79,7 @@ export function openAccess(): void {
         <dt><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd></dt><dd>${t('a11y.keys.tools')}</dd>
         <dt><kbd>Ctrl</kbd>+<kbd>W</kbd> / <kbd>Esc</kbd></dt><dd>${t('a11y.keys.close')}</dd>
         <dt><kbd>Tab</kbd> / <kbd>←</kbd> <kbd>→</kbd></dt><dd>${t('a11y.keys.move')}</dd></dl></details>
-      <div class="row access-end">${btn(t('a11y.reset'), () => { const d = defaults; settings.set({ fontScale: d.fontScale, contrast: false, strongFocus: false, largeTargets: false, reducedMotion: d.reducedMotion, accessButton: true, narrationRate: 1, narrationVoiceEn: '', narrationVoiceYue: '' }); record('setting', 'accessibility reset'); }, { kind: 'text', icon: 'undo' })}
+      <div class="row access-end">${btn(t('a11y.reset'), () => { const d = defaults; settings.set({ fontScale: d.fontScale, contrast: false, strongFocus: false, largeTargets: false, reducedMotion: d.reducedMotion, accessButton: true, narrationRate: 1, narrationPitch: 1, narrationVoiceEn: '', narrationVoiceYue: '' }); record('setting', 'accessibility reset'); }, { kind: 'text', icon: 'undo' })}
         ${s.accessButton ? btn(t('a11y.hide'), () => { void setAccessButton(false); }, { kind: 'text' }) : nothing}</div>`;
   }, { label: t('a11y.title'), className: 'sheet access', onClose: () => { modal = null; off(); if (canSpeak()) speechSynthesis.cancel(); } });
 }
