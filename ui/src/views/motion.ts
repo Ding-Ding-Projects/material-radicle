@@ -35,7 +35,7 @@ export function useProfile(name: string): void {
 
 export function saveOwnProfile(name: string): boolean {
   const trimmed = name.trim();
-  if (!trimmed || trimmed.length > 40 || (PROFILES as readonly string[]).includes(trimmed)) return false;
+  if (!trimmed || trimmed.length > 40 || trimmed === 'custom' || (PROFILES as readonly string[]).includes(trimmed)) return false;
   const m = settings.get().motion;
   const kinds = Object.fromEntries(KINDS.map((k) => [k, kindPrefs(m, k)]));
   saveMotion({ profile: trimmed, saved: [...m.saved.filter((s) => s.name !== trimmed), { name: trimmed, kinds }].slice(-20) }, 'motion profile saved');

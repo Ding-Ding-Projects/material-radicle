@@ -4,6 +4,7 @@ import { html, nothing, TemplateResult } from 'lit';
 import { settings, Settings, defaults } from '../settings';
 import { t, tr, tf, hasKey } from '../i18n';
 import { btn, icon, plain } from '../c';
+import { toast, record } from '../ui';
 import { pageHeader } from './parts';
 import { newSearch, searchBox, filterBy } from '../regex/search-box';
 import { ITEMS, SECTIONS, SECTION_ICONS, SectionId, SettingItem, sectionTitle, isChanged, resetItem } from './settings-items';
@@ -36,15 +37,25 @@ export function provenance(item: SettingItem, s: Settings): string {
   return tf(isChanged(item, s) ? 'from.changed' : 'from.shipped', { value });
 }
 
+/** Undo one or more rows. Schedules are things the person built, so they can be brought back. */
+function undo(items: SettingItem[], update: () => void): void {
+  const rules = settings.get().schedules;
+  items.forEach(resetItem);
+  if (items.some((i) => i.id === 'schedules') && rules.length) {
+    toast(t('settings.undone.schedules'), { timeout: 10000, action: t('draft.bringBack'), onAction: () => { settings.set({ schedules: rules }); record('setting', 'schedules brought back'); } });
+  }
+  update();
+}
+
 function row(i: SettingItem, s: Settings, update: () => void): TemplateResult {
   const changed = isChanged(i, s);
   const line = helpKey(i);
   const shown = open.has(i.id);
-  const undo = tf('settings.undo', { name: t(i.label) });
+  const undoName = tf('settings.undo', { name: t(i.label) });
   return html`<div class="setting-item ${changed ? 'is-changed' : ''}" id="setting-${i.id}">
     <div class="setting-row">
       <div class="setting-text"><span class="label">${t(i.label)}${changed ? html`<span class="changed-dot" title=${t('settings.changed')}><span class="sr-only">${t('settings.changed')}</span></span>` : nothing}</span>${line ? html`<span class="help">${t(line)}</span>` : nothing}</div>
-      <span class="setting-undo">${changed ? html`<button type="button" class="row-icon" aria-label=${undo} title=${undo} @click=${() => { resetItem(i); update(); }}>${plain() ? '↶' : icon('undo')}</button>` : nothing}</span>
+      <span class="setting-undo">${changed ? html`<button type="button" class="row-icon" aria-label=${undoName} title=${undoName} @click=${() => undo([i], update)}>${plain() ? '↶' : icon('undo')}</button>` : nothing}</span>
       <div class="setting-control">${i.control(s, update)}</div>
       <button type="button" class="row-icon explain-btn" aria-expanded=${String(shown)} aria-controls="explain-${i.id}" aria-label=${tf('settings.explain', { name: t(i.label) })} title=${tf('settings.explain', { name: t(i.label) })}
         @click=${() => { if (shown) open.delete(i.id); else open.add(i.id); update(); }}>${plain() ? '?' : icon('info')}</button>
@@ -58,7 +69,7 @@ function panel(id: SectionId, items: SettingItem[], s: Settings, update: () => v
   const changed = items.filter((i) => isChanged(i, s));
   return html`<section class="settings-panel" aria-labelledby="settings-${id}">
     <header><h2 id="settings-${id}">${sectionTitle(id)}</h2>
-      ${changed.length ? btn(tf('settings.undoSection', { count: changed.length }), () => { changed.forEach(resetItem); update(); }, { kind: 'text', icon: 'undo' }) : nothing}</header>
+      ${changed.length ? btn(tf('settings.undoSection', { count: changed.length }), () => undo(changed, update), { kind: 'text', icon: 'undo' }) : nothing}</header>
     ${items.map((i) => row(i, s, update))}
   </section>`;
 }
@@ -89,14 +100,13 @@ export function settingsView(params: string[], update: () => void) {
     return html`<a href="#/settings/${id}" class=${current ? 'current' : ''} aria-current=${current ? 'page' : 'false'} @click=${() => { section = id; search.text = ''; scrolledTo = id; update(); }}>
       ${icon(SECTION_ICONS[id])}<span>${sectionTitle(id)}</span>${searching ? html`<span class="count-pill" aria-label=${tf('settings.matches', { count: n })}>${n}</span>` : dirty ? html`<span class="changed-dot" title=${t('settings.changed')}><span class="sr-only">${t('settings.changed')}</span></span>` : nothing}</a>`;
   };
-  return html`<div class="settings-page">${pageHeader(t('nav.settings'), t('settings.about'))}
-    <div class="settings-search">${searchBox({ label: t('settings.search'), state: search, onChange: update })}</div>
+  return html`<div class="settings-page">${pageHeader(t('nav.settings'), t('settings.about'), html`<div class="settings-search">${searchBox({ label: t('settings.search'), state: search, onChange: update })}</div>`)}
     <div class="settings-layout">
-      <details class="spick"><summary aria-label=${t('settings.pick')}>${icon(SECTION_ICONS[section])}<span>${sectionTitle(section)}</span><span class="muted">${tf('settings.of', { at: SECTIONS.indexOf(section) + 1, count: SECTIONS.length })}</span></summary>
-        <nav aria-label=${t('settings.sections')} @click=${(e: Event) => (e.currentTarget as HTMLElement).closest('details')?.removeAttribute('open')}>${SECTIONS.map(link)}</nav></details>
+      ${searching ? nothing : html`<details class="spick"><summary aria-label=${t('settings.pick')}>${icon(SECTION_ICONS[section])}<span>${sectionTitle(section)}</span><span class="muted">${tf('settings.of', { at: SECTIONS.indexOf(section) + 1, count: SECTIONS.length })}</span></summary>
+        <nav aria-label=${t('settings.sections')} @click=${(e: Event) => (e.currentTarget as HTMLElement).closest('details')?.removeAttribute('open')}>${SECTIONS.map(link)}</nav></details>`}
       <nav class="settings-nav" aria-label=${t('settings.sections')}>${SECTIONS.map(link)}</nav>
-      <div class="settings-body">${found.pending ? html`<p aria-busy="true">${t('regex.running')}</p>`
+      <div class="settings-body">${searching && !found.pending && shown.length ? html`<p class="settings-count" role="status">${tf('settings.matches', { count: found.items.length })}</p>` : nothing}${found.pending ? html`<p aria-busy="true">${t('regex.running')}</p>`
         : shown.length ? shown.map((id) => panel(id, found.items.filter((i) => i.section === id), s, update))
-        : html`<p role="status">${t('settings.noMatch')}</p>`}</div>
+        : html`<div class="settings-none"><p role="status">${t('settings.noMatch')}</p>${btn(t('settings.clearSearch'), () => { search.text = ''; update(); }, { kind: 'text', icon: 'close' })}</div>`}</div>
     </div></div>`;
 }
