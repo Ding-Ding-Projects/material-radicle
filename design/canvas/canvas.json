@@ -45,6 +45,14 @@
   {
    "id": "virtual-disks",
    "name": "Virtual disks"
+  },
+  {
+   "id": "remote-pack",
+   "name": "Pack on GitHub"
+  },
+  {
+   "id": "test-machines",
+   "name": "Test machines"
   }
  ],
  "boards": {
@@ -397,6 +405,85 @@
    "page": "virtual-disks",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Pack-Sign-In.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Sign in for packing on GitHub",
+   "page": "remote-pack",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Remote-Pack.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Pack on GitHub",
+   "page": "remote-pack",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Test-Machines.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 876,
+   "title": "Test machines",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "New-Test-Machine.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 991,
+   "title": "New test machine",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Test-Machine.dc.html": {
+   "x": 0,
+   "y": 1151,
+   "w": 1440,
+   "h": 910,
+   "title": "One test machine",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Domain-Controller.dc.html": {
+   "x": 1940,
+   "y": 1151,
+   "w": 1440,
+   "h": 862,
+   "title": "Domain controller",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Machine-Host.dc.html": {
+   "x": 0,
+   "y": 2221,
+   "w": 1440,
+   "h": 860,
+   "title": "What the machines need",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Test-Machines-Phone.dc.html": {
+   "x": 1940,
+   "y": 2221,
+   "w": 360,
+   "h": 780,
+   "title": "Test machines on a small window",
+   "page": "test-machines",
+   "is_interactive": true
   }
  },
  "order": [
@@ -434,7 +521,15 @@
   "Quick-Pack.dc.html",
   "Disk-Change.dc.html",
   "Disk-Chain.dc.html",
-  "Disk-Boot.dc.html"
+  "Disk-Boot.dc.html",
+  "Pack-Sign-In.dc.html",
+  "Remote-Pack.dc.html",
+  "Test-Machines.dc.html",
+  "New-Test-Machine.dc.html",
+  "Test-Machine.dc.html",
+  "Domain-Controller.dc.html",
+  "Machine-Host.dc.html",
+  "Test-Machines-Phone.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -716,6 +811,70 @@
    "page": "virtual-disks",
    "fill": "blue",
    "text": "Dev Drive and starting Windows from a disk\n\nShows: Two special disks: a fast drive for code, and a disk this PC can start Windows from. Every documented limit is checked before anything runs.\n\nTry: Switch between the two, then choose \"Not possible yet\".\n\nStill unbuilt: All of it. The app never restarts the PC and never turns protection off by itself."
+  },
+  "note-pack-sign-in": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "remote-pack",
+   "fill": "blue",
+   "text": "Sign in for packing on GitHub\n\nShows: Signing in to GitHub with a short code. The password is typed on GitHub, never here.\n\nTry: Go through the eight states. The code sits alone in its box and the link sits apart from it.\n\nStill unbuilt: The whole flow, and getting the GitHub tool when it is missing."
+  },
+  "note-remote-pack": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "remote-pack",
+   "fill": "blue",
+   "text": "Pack on GitHub\n\nShows: Packing on a Windows runner instead of this PC: files are locked first, sent in parts, packed, checked and brought back, then the temporary repository is deleted.\n\nTry: Look at \"Too large\", turn both keys in Confirm, then Failed and \"Not cleaned up\".\n\nStill unbuilt: All of it. No repository has been made and no runner has been used. Sizes and times are examples."
+  },
+  "note-test-machines": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "Test machines\n\nShows: Every machine this app made, in named groups you can fold, with what runs, its address and the room it takes.\n\nTry: Search \"windows\", choose Running, fold a group. Then Remove one: two keys and a slider.\n\nStill unbuilt: All of it. The app lists and touches only machines it made. Your other VMware machines never show here."
+  },
+  "note-new-test-machine": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "New test machine\n\nShows: One page, one button: choose a system and the app downloads it from its maker, checks it, builds the machine and sets it up.\n\nTry: Choose Windows Server, tick the domain controller. Then see a licence and a failed check.\n\nStill unbuilt: All of it. The licence is always yours to accept. The app never does it for you."
+  },
+  "note-test-machine": {
+   "x": 1480,
+   "y": 1151,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "One test machine\n\nShows: One machine: setting up with a live picture of its screen, then running, with snapshots, ports, logs and changes to its size.\n\nTry: Switch to \"Setup stopped\", then \"Go back to a snapshot\".\n\nStill unbuilt: All of it. The picture of the screen is drawn here. In the app it is a real picture taken every few seconds."
+  },
+  "note-domain-controller": {
+   "x": 3420,
+   "y": 1151,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "Domain controller\n\nShows: Turning a test server into the first domain controller of a practice network, with every value explained and checked before it runs.\n\nTry: Type a name without a dot. Then look at Promoting, Failed and Working.\n\nStill unbuilt: All of it. It runs only inside a test machine, never on this PC."
+  },
+  "note-machine-host": {
+   "x": 1480,
+   "y": 2221,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "What the machines need\n\nShows: The programs that run test machines: which are here, where the others come from, and what each needs from you.\n\nTry: See one being fetched, a failed one, and a PC where virtualization is off.\n\nStill unbuilt: All of it. The app explains the firmware setting but never changes it."
+  },
+  "note-test-machines-phone": {
+   "x": 2340,
+   "y": 2221,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "Test machines on a small window\n\nShows: The same list in a 360 px window. Actions that do not fit sit in a sheet from the bottom.\n\nTry: Press the dots beside demo-win11, then close the sheet.\n\nStill unbuilt: The sheet and the small layout."
   }
  },
  "designSystems": []

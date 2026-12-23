@@ -1,0 +1,7 @@
+{
+ "Test-Machines": { "empty": { "st": "empty" }, "no-host": { "st": "no" }, "remove": { "st": "ask" } },
+ "New-Test-Machine": { "downloading": { "st": "get" }, "licence": { "st": "licence" }, "check-failed": { "st": "bad" } },
+ "Test-Machine": { "running": { "st": "on" }, "stopped": { "st": "stuck" } },
+ "Domain-Controller": { "promoting": { "st": "run" }, "working": { "st": "done" } },
+ "Machine-Host": { "getting": { "st": "get" }, "virtualization-off": { "st": "old" } }
+}

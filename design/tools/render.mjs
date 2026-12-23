@@ -105,7 +105,7 @@ for (const name of names) {
   await wait(1100);
   const h = phone ? b.h : await run('Math.ceil(document.querySelector(".mr").getBoundingClientRect().height)');
   if (!phone) heights[name] = h;
-  await size(b.w, h, phone);
+  await size(b.w, h, phone); await wait(600);
   mkdirSync(frames, { recursive: true });
   await shot(join(frames, `${name}.png`), b.w, h);
   add(`${b.w}px`, await run(`(${inspect})(${phone ? 44 : 0})`));
