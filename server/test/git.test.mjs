@@ -40,6 +40,13 @@ test('status, stage, commit, branch and log work', async () => {
   assert.match(log.output, /second \$\(not a shell\)/);
   const br = await runGit({ op: 'git-branches', dir: 'demo' });
   assert.match(br.output, /feature\/x/);
+  // Fields are split by the unit separator, which the app's parser relies on.
+  const row = br.output.split('\n').find((l) => l.startsWith('feature/x'));
+  assert.equal(row.split('\x1f')[0], 'feature/x');
+  assert.match(row.split('\x1f')[1], /^[0-9a-f]{40}$/);
+  await runGit({ op: 'git-tag-create', dir: 'demo', name: 'v1' });
+  const tags = await runGit({ op: 'git-tags', dir: 'demo' });
+  assert.equal(tags.output.split('\n')[0].split('\x1f')[0], 'v1');
 });
 
 test('cheap lfs pins a file, lists it and restores it only when the bytes match', async () => {

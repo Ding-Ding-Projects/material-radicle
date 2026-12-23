@@ -204,7 +204,8 @@ async function main() {
     }
     await step('patch-label-assign', 'assign self', b({ op: 'patch-assign', rid, id, add: [did] }));
     await step('rad-cob', 'cob list (patches)', b({ op: 'cob-list', rid, type: 'xyz.radicle.patch' }), has(/[0-9a-f]{7}/));
-    if (rev) await step('patch-edit-redact', 'redact revision (expected to refuse the only revision)', b({ op: 'patch-redact', rid, revision: rev }), () => true);
+    const revs = (await api(APP, `/repos/${rid}/patches/${id}`)).body?.revisions ?? [];
+    if (revs.length >= 2) await step('patch-edit-redact', 'redact the newest revision', b({ op: 'patch-redact', rid, revision: revs[revs.length - 1].id }));
   }
 
   // Merge the patch into main and push; Radicle then marks it merged.

@@ -48,7 +48,7 @@ export function gitArgs(op, dir) {
     case 'git-discard': { const f = files(op.files); return f && !f.includes(null) ? ['restore', '--worktree', '--', ...f] : null; }
     case 'git-commit': return typeof op.message === 'string' && op.message.trim() && op.message.length < 20_000 ? ['commit', ...(op.amend ? ['--amend'] : []), '-F', '-'] : null;
     case 'git-log': return ['log', '--all', '--date-order', `--max-count=${Math.min(Number(op.limit) || 200, 2000)}`, '--format=%H%x1f%P%x1f%an%x1f%ae%x1f%at%x1f%D%x1f%s'];
-    case 'git-branches': return ['branch', '--all', '--format=%(refname:short)%x1f%(objectname)%x1f%(upstream:short)%x1f%(upstream:track)%x1f%(HEAD)'];
+    case 'git-branches': return ['branch', '--all', '--format=%(refname:short)%1f%(objectname)%1f%(upstream:short)%1f%(upstream:track)%1f%(HEAD)'];
     case 'git-branch-create': return REF.test(op.name) ? ['switch', '-c', op.name, ...(op.from && REF.test(op.from) ? [op.from] : [])] : null;
     case 'git-switch': return REF.test(op.name) ? ['switch', op.name] : null;
     case 'git-branch-delete': return REF.test(op.name) ? ['branch', op.force ? '-D' : '-d', op.name] : null;
@@ -64,7 +64,7 @@ export function gitArgs(op, dir) {
     case 'git-stash-push': return ['stash', 'push', '--include-untracked', ...(typeof op.message === 'string' && op.message.length < 500 ? ['-m', op.message] : [])];
     case 'git-stash-pop': return /^stash@\{\d{1,4}\}$/.test(op.ref ?? 'stash@{0}') ? ['stash', 'pop', op.ref ?? 'stash@{0}'] : null;
     case 'git-stash-drop': return /^stash@\{\d{1,4}\}$/.test(op.ref) ? ['stash', 'drop', op.ref] : null;
-    case 'git-tags': return ['tag', '--list', '--format=%(refname:short)%x1f%(objectname)%x1f%(subject)'];
+    case 'git-tags': return ['tag', '--list', '--format=%(refname:short)%1f%(objectname)%1f%(subject)'];
     case 'git-tag-create': return REF.test(op.name) ? ['tag', ...(op.message ? ['-a', op.name, '-m', String(op.message).slice(0, 2000)] : [op.name]), ...(op.oid && OID.test(op.oid) ? [op.oid] : [])] : null;
     case 'git-tag-delete': return REF.test(op.name) ? ['tag', '-d', op.name] : null;
     case 'git-cherry-pick': return OID.test(op.oid) ? ['cherry-pick', op.oid] : null;
