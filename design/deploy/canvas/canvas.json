@@ -1,0 +1,223 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T12:00:00Z"
+ },
+ "title": "Material Radicle Deploy",
+ "launch": {
+  "view": "canvas",
+  "page": "start"
+ },
+ "pages": [
+  {
+   "id": "start",
+   "name": "Start a deployment"
+  },
+  {
+   "id": "deploy",
+   "name": "Progress and result"
+  },
+  {
+   "id": "instances",
+   "name": "Instances"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "Choose a target",
+   "page": "start",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Docker-Options.dc.html": {
+   "x": 1600,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "Options for Docker on this computer",
+   "page": "start",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SSH-Options.dc.html": {
+   "x": 0,
+   "y": 880,
+   "w": 1180,
+   "h": 760,
+   "title": "Docker over SSH, with host key confirmation",
+   "page": "start",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Plan-Review.dc.html": {
+   "x": 1600,
+   "y": 880,
+   "w": 1180,
+   "h": 760,
+   "title": "Plan review",
+   "page": "start",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Progress.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "Live progress",
+   "page": "deploy",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Success.dc.html": {
+   "x": 1600,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "Success",
+   "page": "deploy",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Failure.dc.html": {
+   "x": 0,
+   "y": 880,
+   "w": 1180,
+   "h": 760,
+   "title": "Failure",
+   "page": "deploy",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Instances.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "Instances",
+   "page": "instances",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Instance-Details.dc.html": {
+   "x": 1600,
+   "y": 0,
+   "w": 1180,
+   "h": 760,
+   "title": "Instance details with logs and update",
+   "page": "instances",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Remove-Instance.dc.html": {
+   "x": 0,
+   "y": 880,
+   "w": 1180,
+   "h": 760,
+   "title": "Remove an instance",
+   "page": "instances",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Docker-Options.dc.html",
+  "SSH-Options.dc.html",
+  "Plan-Review.dc.html",
+  "Progress.dc.html",
+  "Success.dc.html",
+  "Failure.dc.html",
+  "Instances.dc.html",
+  "Instance-Details.dc.html",
+  "Remove-Instance.dc.html"
+ ],
+ "notes": {
+  "note-main": {
+   "x": 1220,
+   "y": 0,
+   "w": 300,
+   "page": "start",
+   "fill": "blue",
+   "text": "Choose a target\n\nShows: Every place the app can deploy to, with what each one needs right now. The right side says what will be made and where you will open it.\n\nTry: Pick another target. The right side and the button follow it. Arrow keys move between targets.\n\nStill unbuilt: The status words come from real checks. Until a check answers, show Checking, never Ready."
+  },
+  "note-docker-options": {
+   "x": 2820,
+   "y": 0,
+   "w": 300,
+   "page": "start",
+   "fill": "blue",
+   "text": "Options for Docker on this computer\n\nShows: The few choices a Docker deployment needs. Defaults are filled in, so most people only read and continue.\n\nTry: Change who can open it, or type 80 as the web port. The address on the right follows.\n\nStill unbuilt: Port checks against ports already in use, and building the image from the included source."
+  },
+  "note-ssh-options": {
+   "x": 1220,
+   "y": 880,
+   "w": 300,
+   "page": "start",
+   "fill": "blue",
+   "text": "Docker over SSH, with host key confirmation\n\nShows: Connecting to a server. The first time, you compare its fingerprint yourself. If a known fingerprint changes, the app stops.\n\nTry: Tick the box to unlock the button. Then set the Host key tweak to changed.\n\nStill unbuilt: Password sign-in is left out on purpose. The app uses an SSH agent or a key file only."
+  },
+  "note-plan-review": {
+   "x": 2820,
+   "y": 880,
+   "w": 300,
+   "page": "start",
+   "fill": "blue",
+   "text": "Plan review\n\nShows: Everything the app is about to do, in order, before it does any of it. One button starts it.\n\nTry: Show the commands. They are the exact programs and arguments, with any secret masked.\n\nStill unbuilt: Commands must be drawn from the same plan object the runner uses, so the two can never differ."
+  },
+  "note-progress": {
+   "x": 1220,
+   "y": 0,
+   "w": 300,
+   "page": "deploy",
+   "fill": "blue",
+   "text": "Live progress\n\nShows: A deployment while it runs: the step, how far it is, real output, and the route filling in from the top.\n\nTry: Press Cancel. The dialog says what exists already and what stays behind.\n\nStill unbuilt: Percentages come from what Docker reports. When a step reports no size, show the step only, never a made-up number."
+  },
+  "note-success": {
+   "x": 2820,
+   "y": 0,
+   "w": 300,
+   "page": "deploy",
+   "fill": "blue",
+   "text": "Success\n\nShows: The moment it works. It appears only after the address on screen answered. The one big action is to create the owner account.\n\nTry: Reload the board to see the route complete from top to bottom. Turn the motion tweak off for the still version.\n\nStill unbuilt: If the check passed on 127.0.0.1 but not on the network address, say so and show the failure screen for that check."
+  },
+  "note-failure": {
+   "x": 1220,
+   "y": 880,
+   "w": 300,
+   "page": "deploy",
+   "fill": "blue",
+   "text": "Failure\n\nShows: A failed step with everything needed to fix it: the step, the exact command, the exit code, the last output, and what was left behind.\n\nTry: Press Remove what was made to see the exact list first.\n\nStill unbuilt: Matching common errors to a suggested fix. When there is no match, the first action is Try again."
+  },
+  "note-instances": {
+   "x": 1220,
+   "y": 0,
+   "w": 300,
+   "page": "instances",
+   "fill": "blue",
+   "text": "Instances\n\nShows: Everything this app has made, where it is, and whether it answered the last time it was checked.\n\nTry: Type vm or 198 in the search. Open demo-garden to see its details.\n\nStill unbuilt: The More menu: open, copy address, stop, restart, update, logs, remove. An instance the app cannot check says No answer, never Running."
+  },
+  "note-instance-details": {
+   "x": 2820,
+   "y": 0,
+   "w": 300,
+   "page": "instances",
+   "fill": "blue",
+   "text": "Instance details with logs and update\n\nShows: One instance: its address, its log, and an update that keeps the data and can go back.\n\nTry: Press Update to read what will happen first. Switch Follow off to hold the log still.\n\nStill unbuilt: Going back to the earlier image when the check after an update fails."
+  },
+  "note-remove-instance": {
+   "x": 1220,
+   "y": 880,
+   "w": 300,
+   "page": "instances",
+   "fill": "blue",
+   "text": "Remove an instance\n\nShows: Removing names each thing that goes and each thing that stays. The data is kept unless you choose otherwise and type the name.\n\nTry: Choose Delete the data as well, then type demo-garden. The button changes and unlocks.\n\nStill unbuilt: Exporting the data volume to a file before deleting it."
+  }
+ },
+ "designSystems": []
+}
