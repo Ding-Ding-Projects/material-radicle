@@ -8,6 +8,16 @@ const FALLBACK = [
   { en: 'Cheung fun (rice noodle rolls)', yue: '腸粉' }, { en: 'Egg tart', yue: '蛋撻' }, { en: 'Lo mai gai (sticky rice in lotus leaf)', yue: '糯米雞' },
 ];
 
+const words = (v: unknown) => (typeof v === 'string' ? v : '');
+
+/** Reads one catalogue entry, or null when it has no usable name. The catalogue publishes no picture address, only a path. */
+export function readDish(entry: any): { en: string; yue: string; image?: string } | null {
+  const en = words(entry?.name?.en);
+  if (!en) return null;
+  const image = words(entry?.image?.url);
+  return { en, yue: words(entry?.name?.zhHant), image: image || undefined };
+}
+
 export async function maybeDimSum(): Promise<void> {
   const s = settings.effective();
   if (s.schoolMode || !s.onboarded || Math.random() >= 0.1) return;
@@ -19,7 +29,7 @@ export async function maybeDimSum(): Promise<void> {
     const data = await r.json();
     const list: any[] = Array.isArray(data) ? data : data.dishes ?? data.items ?? [];
     const pick = list[Math.floor(Math.random() * list.length)];
-    if (pick) dish = { en: pick.name_en ?? pick.en ?? pick.name ?? dish.en, yue: pick.name_yue ?? pick.yue ?? pick.name_zh ?? '', image: pick.image_url ?? pick.url ?? pick.image };
+    dish = readDish(pick) ?? dish;
   } catch { /* offline: show the dish by name only */ }
   const el = document.createElement('aside');
   el.className = 'dim-sum';

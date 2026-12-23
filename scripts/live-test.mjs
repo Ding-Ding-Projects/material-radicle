@@ -290,7 +290,9 @@ async function main() {
     await step('patch-merge', 'patch shows as merged', () => api(APP, `/repos/${rid}/patches/${patch.id}`), (r) => (r.body?.state?.status === 'merged' ? true : `state: ${JSON.stringify(r.body?.state)}`));
   }
 
-  // Repository pages: the guided merge, on a second patch.
+  // Repository pages: the guided merge, on a second patch. It refuses a working copy with
+  // uncommitted changes, so put away what the earlier steps left behind.
+  await bridge(APP, { op: 'git-stash-push', dir, message: 'left over from earlier steps' });
   await bridge(APP, { op: 'git-switch', dir, name: 'main' });
   await bridge(APP, { op: 'git-branch-create', dir, name: 'guided' });
   await writeFile(join(WORKSPACE, dir, 'guided.txt'), 'guided\n');
