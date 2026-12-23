@@ -16,8 +16,8 @@ export function mountVmOptions(element, api, current) {
       ${programs === null ? html`<p role="status">${api.t(L('Checking which programs are installed…', '檢查緊裝咗邊啲程式…'))}</p>` : programs.map((p) => html`
         <label class="program">
           <input type="radio" name="program" .checked=${p.id === current} ?disabled=${!p.found && p.id !== current} @change=${() => api.open(p.id)}>
-          <span><span class="head"><strong>${p.name}</strong>
-            <span class="chip ${p.found ? 'ok' : ''}">${api.t(p.found ? L('Found', '搵到') : L('Not installed', '未安裝'))}</span></span>
+          <span><span class="program-head"><strong>${p.name}</strong>
+            <span class="badge ${p.found ? 'ok' : ''}">${api.t(p.found ? L('Found', '搵到') : L('Not installed', '未安裝'))}</span></span>
             <span class="muted">${p.version ? p.version : p.found ? '' : api.t(L('Install it, then check again on the first screen.', '安裝之後，喺第一版重新檢查。'))}</span></span>
         </label>`)}
     </fieldset>

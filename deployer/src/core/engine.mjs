@@ -2,6 +2,7 @@
 // lines, questions and one final outcome: result, failure or cancelled.
 import { createContext } from './context.mjs';
 import { validateValues } from './validate.mjs';
+import { defaultPreview } from './preview.mjs';
 import { StepError, CancelledError } from './errors.mjs';
 import { newId } from './registry.mjs';
 import { L } from './text.mjs';
@@ -97,6 +98,13 @@ export function createEngine({ targets, base, emit = () => {} }) {
     detectAll: () => Promise.all(targets.map(detectOne)),
     async fields(id, values = {}) {
       return (await target(id).fields(quietCtx(), values)) ?? [];
+    },
+    // "What will be made" while the person is still choosing. Reads only.
+    async preview(id, values = {}) {
+      const plugin = target(id);
+      const fields = await this.fields(id, values);
+      if (plugin.preview) return plugin.preview(quietCtx(), values);
+      return defaultPreview(quietCtx(), plugin, fields, values);
     },
     async call(id, name, args) {
       const calls = target(id).calls ?? {};

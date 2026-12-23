@@ -51,8 +51,16 @@ mark { background: color-mix(in srgb, var(--md-sys-color-tertiary, #7b5367) 28%,
 @media (prefers-reduced-motion: reduce) { .pop, .chev, button.trigger { animation: none; transition: none; } }
 `;
 
+/** The words the list shows. They follow the page's language; a page with its own wording sets `.words`. */
+export interface SelectWords { search: string; choose: string; regex: string; bad: string; nothing: string; nothingRegex: string; choices: (n: number) => string; match: (n: number, total: number) => string }
+const EN: SelectWords = { search: 'Search', choose: 'Choose…', regex: 'Use a regular expression', bad: 'That pattern does not work',
+  nothing: 'Nothing matches. Try fewer letters.', nothingRegex: 'Nothing matches. Try fewer letters or turn regex off.',
+  choices: (n) => (n === 1 ? '1 choice' : `${n} choices`), match: (n, total) => `${n} of ${total} match` };
+const YUE: SelectWords = { search: '搜尋', choose: '請揀…', regex: '用規則表達式', bad: '呢個規則寫法唔得',
+  nothing: '搵唔到。試下打少啲字。', nothingRegex: '搵唔到。試下打少啲字，或者熄咗規則表達式。',
+  choices: (n) => `有 ${n} 個選擇`, match: (n, total) => `${total} 項入面有 ${n} 項啱` };
+
 let uid = 0;
-/** The page's own language decides the dropdown's words, so every page that uses it gets both. */
 const yue = () => /^(zh|yue)/i.test(document.documentElement.lang);
 const words = (en: string, zh: string) => (yue() ? zh : en);
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -85,6 +93,13 @@ export class MrSelect extends HTMLElement {
   static get observedAttributes() { return ['label', 'name', 'value', 'placeholder', 'disabled']; }
   private _options: SelectOption[] = [];
   private _value = '';
+  private _words: Partial<SelectWords> = {};
+  set words(v: Partial<SelectWords>) { this._words = v; this.draw(); }
+  private get text(): SelectWords {
+    const own = this._words;
+    // A page that words "nothing matches" itself keeps its wording with the regex switch on too.
+    return { ...(yue() ? YUE : EN), ...(own.nothing ? { nothingRegex: own.nothing } : {}), ...own };
+  }
   private root: ShadowRoot;
   private pop?: HTMLDivElement;
   private query = '';
@@ -117,7 +132,7 @@ export class MrSelect extends HTMLElement {
 
   private draw() {
     const sel = this.selected();
-    const ph = this.getAttribute('placeholder') ?? words('Choose…', '請揀…');
+    const ph = this.getAttribute('placeholder') ?? this.text.choose;
     // Drawing replaces the button, so put the focus back if it was there.
     const held = !!this.root.activeElement;
     this.root.innerHTML = `<style>${CSS}</style><div class="field">${this.label ? `<span class="lab" id="${this.uidKey}-l">${esc(this.label)}</span>` : ''}
@@ -139,8 +154,8 @@ export class MrSelect extends HTMLElement {
     pop.attachShadow({ mode: 'open' });
     const plain = document.documentElement.dataset.look === 'plain' || this.hasAttribute('plain');
     pop.shadowRoot!.innerHTML = `<style>${CSS}</style><div class="pop" part="popup">
-      <div class="bar"><input type="search" aria-label="${esc(`${words('Search', '搜尋')} ${this.naming}`.trim())}" placeholder="${words('Search', '搜尋')}" aria-controls="${this.uidKey}-list" autocomplete="off" spellcheck="false">
-        <button class="rx" type="button" aria-pressed="${this.regex}" title="${words('Regex', '規則表達式')} (Alt+R)" aria-label="${words('Use a regular expression', '用規則表達式')}">.*</button></div>
+      <div class="bar"><input type="search" aria-label="${esc(`${this.text.search} ${this.naming}`.trim())}" placeholder="${esc(this.text.search)}" aria-controls="${this.uidKey}-list" autocomplete="off" spellcheck="false">
+        <button class="rx" type="button" aria-pressed="${this.regex}" title="${words('Regex', '規則表達式')} (Alt+R)" aria-label="${esc(this.text.regex)}">.*</button></div>
       <div class="msg" aria-live="polite"></div>
       <ul role="listbox" id="${this.uidKey}-list" aria-label="${esc(this.naming || words('Options', '選項'))}" tabindex="-1"></ul></div>`;
     if (plain) pop.shadowRoot!.querySelector('.pop')!.setAttribute('style', 'border-radius:2px;box-shadow:none;animation:none');
@@ -195,12 +210,12 @@ export class MrSelect extends HTMLElement {
     if (this.active >= list.length) this.active = Math.max(0, list.length - 1);
     const msg = sr.querySelector('.msg')!;
     msg.className = `msg${error ? ' bad' : ''}`;
-    const all = this._options.length;
-    msg.textContent = error ? `${words('That pattern does not work:', '呢個規則寫法唔得：')} ${error}` : this.query ? words(`${list.length} of ${all} match`, `${all} 項入面有 ${list.length} 項啱`) : words(all === 1 ? '1 choice' : `${all} choices`, `有 ${all} 個選擇`);
+    const t = this.text;
+    msg.textContent = error ? `${t.bad}: ${error}` : this.query ? t.match(list.length, this._options.length) : t.choices(this._options.length);
     const ul = sr.querySelector('ul')!;
     ul.innerHTML = list.length ? list.map((o, i) => `<li role="option" id="${this.uidKey}-o${i}" data-i="${i}" aria-selected="${o.value === this._value}" ${o.disabled ? 'aria-disabled="true"' : ''} class="${i === this.active ? 'active' : ''}">
       <span>${marked(o.label, error ? undefined : re)}</span>${o.hint ? `<span class="hint">${marked(o.hint, error ? undefined : re)}</span>` : ''}</li>`).join('')
-      : `<li class="empty" role="presentation">${words('Nothing matches. Try fewer letters', '搵唔到。試下打少啲字')}${this.regex ? words(' or turn regex off', '，或者熄咗規則表達式') : ''}${words('.', '。')}</li>`;
+      : `<li class="empty" role="presentation">${esc(this.regex ? t.nothingRegex : t.nothing)}</li>`;
     sr.querySelector('input')!.setAttribute('aria-activedescendant', list.length ? `${this.uidKey}-o${this.active}` : '');
     ul.querySelectorAll<HTMLElement>('[role="option"]').forEach((li) => {
       li.addEventListener('pointerenter', () => { this.active = Number(li.dataset.i); this.mark(); });

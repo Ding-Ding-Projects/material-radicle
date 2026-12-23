@@ -21,6 +21,7 @@ export function createHandlers({ engine, settings, source, info, shell }) {
     info: () => ({ ...info, source: source.info() }),
     targets: () => engine.detectAll(),
     fields: (target, values) => engine.fields(id(target), plain(values)),
+    preview: (target, values) => engine.preview(id(target), plain(values)),
     call: (target, name, args) => engine.call(id(target), word(name), plain(args)),
     plan: (target, values) => engine.plan(id(target), plain(values)),
     deploy: (planId) => ({ jobId: engine.deploy(id(planId)).jobId }),
@@ -29,12 +30,25 @@ export function createHandlers({ engine, settings, source, info, shell }) {
     instances: () => engine.instances(),
     health: (instance) => engine.health(id(instance)),
     removal: (instance) => engine.removal(id(instance)),
-    action: (instance, name, options) => ({ jobId: engine.action(id(instance), word(name), plain(options)).jobId }),
+    action: (instance, name, options) => {
+      const clean = plain(options);
+      // Deleting data needs the instance's name typed again. The page locks the button; this checks it.
+      if (name === 'remove' && clean.deleteData === true) {
+        const item = engine.instances().find((i) => i.id === instance);
+        if (!item || clean.confirmName !== item.name) fail('Type the name of the instance to delete its data.');
+      }
+      return { jobId: engine.action(id(instance), word(name), clean).jobId };
+    },
     settingsGet: () => ({ ...settings.get(), fromFile: settings.fromFile?.() ?? [], defaults: settings.defaults?.() ?? {} }),
     settingsSet: (patch) => settings.set(plain(patch)),
     pick: (kind) => shell.pick(kind === 'folder' ? 'folder' : 'file'),
     open: (url) => shell.openExternal(webUrl(url)),
     copy: (value) => shell.copy(text(value, 100_000)),
+    chrome: (colors) => {
+      const hex = (v) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : fail('Invalid colour.'));
+      const clean = { color: hex(colors?.color), symbolColor: hex(colors?.symbolColor) };
+      shell.chrome?.(clean);
+    },
     verifySource: async () => {
       try {
         const { commit, sha256 } = await source.verify();
