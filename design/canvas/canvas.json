@@ -47,6 +47,18 @@
    "name": "Editing and drawing"
   },
   {
+   "id": "extensions",
+   "name": "Extensions"
+  },
+  {
+   "id": "handoff",
+   "name": "Editors and downloads"
+  },
+  {
+   "id": "publishing",
+   "name": "Publishing elsewhere"
+  },
+  {
    "id": "workspace",
    "name": "Workspace and docking"
   }
@@ -316,7 +328,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 892,
+   "h": 896,
    "title": "Change it where you see it",
    "page": "controls",
    "expand": "fill",
@@ -349,6 +361,76 @@
    "h": 860,
    "title": "Draw on a picture",
    "page": "editing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Extensions.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 879,
+   "title": "Extensions",
+   "page": "extensions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Extension-Consent.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "What an extension asks for",
+   "page": "extensions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Open-In-Editor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Editors on this computer",
+   "page": "handoff",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Export-To-Editor.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Export and open",
+   "page": "handoff",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Downloads.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Downloads",
+   "page": "handoff",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Forge-Accounts.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Accounts on other Git hosts",
+   "page": "publishing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Forge-Publish.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Publish a copy",
+   "page": "publishing",
    "expand": "fill",
    "is_interactive": true
   },
@@ -413,6 +495,13 @@
   "Path-Drop.dc.html",
   "Editor-Presets.dc.html",
   "Draw-On-Image.dc.html",
+  "Extensions.dc.html",
+  "Extension-Consent.dc.html",
+  "Open-In-Editor.dc.html",
+  "Export-To-Editor.dc.html",
+  "Downloads.dc.html",
+  "Forge-Accounts.dc.html",
+  "Forge-Publish.dc.html",
   "Workspace-Layout.dc.html",
   "Workspace-Saved-Layouts.dc.html",
   "Workspace-Phone.dc.html"
@@ -657,6 +746,62 @@
    "page": "editing",
    "fill": "blue",
    "text": "Draw on a picture\n\nShows: Drawing on a picture from the repository before adding it to an issue. One toolbar changes shape for pens, colours and sizes, and folds to a disc.\n\nTry: Draw with each pen, slowly and fast. Hold Shift for straight lines. Rub out part of a line. Use the letter keys. Undo, clear, and open \"Save a copy\".\n\nStill unbuilt: All of it. A picture can only be looked at today. The app draws this natively, because the known drawing package needs React. Saving a file does nothing on the board."
+  },
+  "note-extensions": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "extensions",
+   "fill": "blue",
+   "text": "Extensions\n\nShows: Every extension with what it adds, what it may see and how its last runs went. Three come with the app, one was added from a folder.\n\nTry: Choose an extension to see its details. Turn one off, then turn all of them off. Search for something.\n\nStill unbuilt: All of it. Extensions run as separate programs with one question in and one answer out, so a broken one cannot take the app down."
+  },
+  "note-extension-consent": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "extensions",
+   "fill": "blue",
+   "text": "What an extension asks for\n\nShows: The question before an extension runs for the first time, or after it starts asking for more. It stays off until you say yes.\n\nTry: Compare \"New\" with \"Asks for more\", where only the new line is marked. Then allow it.\n\nStill unbuilt: All of it. The app checks what it hands over and what it takes back. It cannot stop the program doing other things, and the page says so."
+  },
+  "note-open-in-editor": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "handoff",
+   "fill": "blue",
+   "text": "Editors on this computer\n\nShows: Editors the desktop app found, which one opens files and folders, and what happens when there is none or it does not start.\n\nTry: Pick another default and watch the button name change. Look at \"None found\" and \"Would not start\".\n\nStill unbuilt: All of it. The desktop app does not look for editors today. In a browser this page says it needs the desktop app."
+  },
+  "note-export-to-editor": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "handoff",
+   "fill": "blue",
+   "text": "Export and open\n\nShows: An export that is written and then opened in the default editor. A folder opens as a workspace, and a failed opening never loses the file.\n\nTry: Choose a different format and look at the preview. Step through writing, opened, and saved but not opened.\n\nStill unbuilt: Opening afterwards, and exporting a folder. Exports to CSV, Markdown, HTML and JSON already download."
+  },
+  "note-downloads": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "handoff",
+   "fill": "blue",
+   "text": "Downloads\n\nShows: Three separate windows for one download: asking first, the transfer with pause and cancel, and the finished file. The page behind lists them all.\n\nTry: Go through Start, Downloading, Finished. Pause and carry on. Look at a download that stopped part way.\n\nStill unbuilt: All of it, and the browser extension that hands downloads over. The app saves files straight through the browser today."
+  },
+  "note-forge-accounts": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "publishing",
+   "fill": "blue",
+   "text": "Accounts on other Git hosts\n\nShows: Every account used to publish outside Radicle, in one searchable list. One is active, and each can be refreshed or signed out alone.\n\nTry: Search, choose an account, make it active. Look at \"Signing in\" and \"Sign-in ran out\".\n\nStill unbuilt: All of it. Today a remote is added by address and Git asks for the rest. On a Docker host there is no system password store, so accounts can only be added in the desktop app."
+  },
+  "note-forge-publish": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "publishing",
+   "fill": "blue",
+   "text": "Publish a copy\n\nShows: Putting a repository on another Git host: which owner, how, and what came of it. The page always says which way was used.\n\nTry: Choose the last owner to see a server that cannot fork. Then look at Publishing, Published and Refused.\n\nStill unbuilt: Choosing an owner, forking there, and the result page. Adding a remote and pushing to it already work on the Git page."
   },
   "note-workspace-layout": {
    "x": 1480,
