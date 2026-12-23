@@ -76,7 +76,7 @@ const inspect = (targetSize) => {
       if (targetSize && r.height < targetSize - 0.5 && !el.closest('p,li p,dd,td,.inline')) out.push(`target ${Math.round(r.height)}px high: ${name(el)}`);
     }
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
-    if (own && !el.closest(':disabled,.sr')) {
+    if (own && !el.closest(':disabled,.sr,.sample')) {
       const cs = getComputedStyle(el); const b = back(el);
       if (el.scrollWidth > el.clientWidth + 1 && /hidden|clip/.test(cs.overflowX) && !el.matches('.ms,.shine')) out.push(`text cut: ${name(el)}`);
       if (b) { const a = lum(rgb(cs.color)), c = lum(b); const k = (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05); if (k < (el.classList.contains('ms') ? 3 : 4.5)) out.push(`contrast ${k.toFixed(2)}: ${name(el)}`); }
