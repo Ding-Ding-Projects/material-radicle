@@ -50,7 +50,7 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4d4fc5","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":360,"height":780}}'>
 class Component extends DCLogic {
-  state = { dir: 'enc', kind: 'std', pad: true, strict: false, len: '64', te: 'utf-8', a: 'Beds: beans, peas, kale 🌱', b: 'QmVkczogYmVhbnMsIHBlYXMsIGthbGUg8J+MsQ==', open: false, copied: false };
+  state = { dir: 'enc', kind: 'std', pad: true, strict: false, len: '64', te: 'utf-8', a: 'Beds: beans, peas, kale 🌍', b: 'QmVkczogYmVhbnMsIHBlYXMsIGthbGUg8J+MsQ==', open: false, copied: false };
   rootRef = (el) => { this.root = el; this.paint(); };
   paint() { if (this.root) this.root.style.setProperty('--accent', this.props.accent ?? '#4d4fc5'); }
   componentDidMount() { this.paint(); }
