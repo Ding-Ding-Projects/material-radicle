@@ -2,6 +2,8 @@
 // fully serious (funny level 1) to most playful (level 5). The facts in every wording are the same.
 import { settings } from './settings';
 import { applyVocabulary } from './vocab';
+import { SHELL } from './i18n-shell';
+import { SETTINGS_COPY } from './i18n-settings';
 
 type Variants = string | string[];
 interface Entry { en: Variants; yue: Variants }
@@ -81,6 +83,8 @@ const S: Record<string, Entry> = {
   'update.soon': { en: 'Update coming soon', yue: '更新即將推出' },
 };
 
+for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY })) S[key] = { en, yue };
+
 export function level(lang: 'en' | 'yue'): number {
   const s = settings.effective();
   return s.schoolMode ? 1 : lang === 'en' ? s.funnyEn : s.funnyYue;
@@ -106,6 +110,11 @@ export function t(key: string): string {
   const yue = tr(key, 'yue');
   if (mode === 'yue') return yue;
   return `${en} · ${yue}`;
+}
+
+/** t() with {name} placeholders filled in. */
+export function tf(key: string, vars: Record<string, string | number>): string {
+  return Object.entries(vars).reduce((text, [name, value]) => text.split(`{${name}}`).join(String(value)), t(key));
 }
 
 /** Bilingual parts, so a layout can show the secondary label smaller. */
