@@ -1,8 +1,8 @@
 ---
 title: Set up a host with Material Radicle Deploy
 title_yue: 用部署程式開主機
-summary: A separate Windows app that creates a Docker host and checks that it answers.
-summary_yue: 另一個 Windows 程式，幫你開 Docker 主機，仲會確認佢有回應。
+summary: A separate Windows app that creates a host and checks that it answers.
+summary_yue: 另一個 Windows 程式，幫你開主機，仲會確認佢有回應。
 category: run
 order: 5
 features: deploy-app, deploy-premade-account
@@ -16,12 +16,13 @@ Material Radicle Deploy is its own app, apart from the Windows client. You choos
 | --- | --- |
 | Docker on this computer | Works |
 | Docker on another machine, over your own `ssh` | Works |
-| VMware, VirtualBox, USB stick, Raspberry Pi, AWS | Not built yet; the app says so |
+| VMware or VirtualBox on this computer, running the appliance | Built; tested with stand-in tools only, never yet booted for real |
+| USB stick, Raspberry Pi, AWS | Not built yet; the app says so |
 
 ## How to do it
 
 1. Get `Material-Radicle-Deploy-*-Setup.exe` or the portable file from the [releases page](https://github.com/Ding-Ding-Projects/material-radicle/releases).
-2. Install and start Docker on the target.
+2. Install and start Docker on the target, or install VMware or VirtualBox for a virtual machine.
 3. Choose the target, fill in the options and review the plan.
 4. Deploy, then open the link and create the owner account straight away.
 

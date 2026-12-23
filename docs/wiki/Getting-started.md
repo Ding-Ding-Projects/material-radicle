@@ -7,7 +7,7 @@
 | A machine that only does this | The appliance image | A virtual machine or a spare computer |
 | Work from Windows | The Windows app | Windows, plus a host for node features |
 
-[Material Radicle Deploy](https://github.com/Ding-Ding-Projects/material-radicle/releases) is a separate Windows app that sets up a host for you with Docker on this computer or over SSH. Its other targets are not built yet.
+[Material Radicle Deploy](https://github.com/Ding-Ding-Projects/material-radicle/releases) is a separate Windows app that sets up a host for you with Docker on this computer or over SSH, or with the appliance in VMware or VirtualBox. The virtual machine route has been tested with stand-in tools only. USB stick, Raspberry Pi and AWS are not built yet.
 
 ## First steps on a host
 

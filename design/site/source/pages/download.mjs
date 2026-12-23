@@ -36,6 +36,6 @@ hash: ${JSON.stringify(FILES.map(([f]) => (f.endsWith('.exe') ? `certutil -hashf
 <p>Compare the result with the line for that file in <code>{{sums}}</code>, published beside it on the <a href="${REPO}/releases">releases page</a>. If one character is different, delete the file.</p></div></div></section>
 <section class="run"><div class="wrap"><h2>Every file</h2>
 <table class="files"><thead><tr><th scope="col">File</th><th scope="col" class="opt">For</th><th scope="col">Size</th></tr></thead><tbody>${FILES.map(([f, d, z, tag]) => `<tr><td><a href="${url(tag, f)}">${f}</a></td><td class="opt">${d}</td><td>${z}</td></tr>`).join('')}</tbody></table>
-<p class="small muted" style="margin-top: 20px; max-width: 60em">Material Radicle Deploy is a separate Windows app that sets up a host for you with Docker on this computer or over SSH. Its other targets are not built yet, and it has not been tried on a real Windows PC. <a href="${REPO}/releases">All releases</a></p></div></section>
+<p class="small muted" style="margin-top: 20px; max-width: 60em">Material Radicle Deploy is a separate Windows app that sets up a host for you with Docker on this computer or over SSH, or with the appliance in VMware or VirtualBox. The virtual machine route is tested with stand-in tools only, and USB, Raspberry Pi and AWS are not built yet, and it has not been tried on a real Windows PC. <a href="${REPO}/releases">All releases</a></p></div></section>
 </main>`,
 };
