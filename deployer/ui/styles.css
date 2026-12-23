@@ -77,3 +77,20 @@ body:has(.moment, .scrim) { overflow: hidden; }
 @keyframes ring { 0% { opacity: .7; transform: scale(.4) } 100% { opacity: 0; transform: scale(7) } }
 :root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before { animation: none !important; transition: none !important; }
 :root[data-motion="reduced"] .ring { display: none; }
+
+/* Important buttons shine: a slow breathing glow and a light sweep. */
+md-filled-button { position: relative; overflow: hidden; animation: breathe 3.2s var(--ease) infinite; border-radius: 999px; }
+md-filled-button::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .35) 50%, transparent 70%); transform: translateX(-120%); animation: sheen 4.5s var(--ease) infinite 1s; pointer-events: none; }
+@keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-sys-color-primary) 0%, transparent); } 50% { box-shadow: 0 0 18px 2px color-mix(in srgb, var(--md-sys-color-primary) 45%, transparent); } }
+@keyframes sheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.dim-sum { position: fixed; right: 20px; bottom: 20px; z-index: 40; display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: var(--r-l); background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); font-weight: 600; cursor: pointer; animation: pop .6s var(--ease-spring) both; }
+.dim-sum .dish { font-size: 40px; }
+/* Plain look: a generic, flat look with no animation, glow, shadows or rounded shapes. */
+:root[data-look="plain"] { --r-s: 2px; --r-m: 2px; --r-l: 2px; --md-ref-typeface-brand: system-ui, sans-serif; --md-ref-typeface-plain: system-ui, sans-serif; font-family: system-ui, sans-serif;
+  --md-sys-color-primary: #1f4e9c; --md-sys-color-on-primary: #fff; --md-sys-color-surface: #fff; --md-sys-color-surface-container: #eee; --md-sys-color-surface-container-low: #f6f6f6; --md-sys-color-surface-container-high: #f0f0f0; --md-sys-color-surface-container-highest: #e4e4e4; --md-sys-color-secondary-container: #ddd; --md-sys-color-on-surface: #111; --md-sys-color-on-surface-variant: #444;
+  --md-filled-button-container-shape: 2px; --md-outlined-button-container-shape: 2px; --md-filled-tonal-button-container-shape: 2px; --md-text-button-container-shape: 2px; --md-outlined-text-field-container-shape: 2px; --md-outlined-select-text-field-container-shape: 2px; }
+:root[data-look="plain"] *, :root[data-look="plain"] *::before, :root[data-look="plain"] *::after { animation: none !important; transition: none !important; box-shadow: none !important; }
+:root[data-look="plain"] md-filled-button::after { display: none; }
+:root[data-look="plain"] nav a { border-radius: 2px; }
+:root[data-look="plain"] .card { border: 1px solid #ccc; }
+:root[data-look="plain"] .ring, :root[data-look="plain"] .dim-sum .dish { display: none; }

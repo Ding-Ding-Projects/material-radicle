@@ -1,5 +1,17 @@
 // Every word the app itself shows: [English, Traditional Chinese as used in Hong Kong].
 export const STRINGS = {
+  look: ['Look', '外觀'],
+  lookModern: ['Modern (default)', '現代（預設）'],
+  lookPlain: ['Plain: no animation or effects, saves memory', '樸素：冇動畫冇特效，慳記憶體'],
+  dimSum: ['Dim sum surprise', '點心驚喜'],
+  dimSumHelp: ['Now and then a dish says hello when the app starts.', '開程式嗰陣間中有件點心同你打招呼。'],
+  confusion: ['What is going on', '發生緊乜'],
+  confusionName: ['What is going on', '發生緊乜'],
+  confusionTitle: ['What is going on', '發生緊乜事'],
+  confusionIntro: ['Everything the app is doing now, and what it just did, with the output.', '程式而家做緊乜、啱啱做咗乜，連埋輸出。'],
+  confusionRunning: ['Running', '進行中'],
+  confusionDone: ['Finished', '完成咗'],
+  confusionNothing: ['Nothing is running. Deployments and actions show up here while they run.', '而家冇嘢做緊。部署同操作進行時會喺度顯示。'],
   app: ['Material Radicle Deploy', 'Material Radicle 部署工具'],
   home: ['Home', '主頁'],
   instances: ['Instances', '實例'],
