@@ -6,7 +6,7 @@ import { StepError, CancelledError } from './errors.mjs';
 import { newId } from './registry.mjs';
 import { L } from './text.mjs';
 
-export const ACTIONS = ['start', 'stop', 'restart', 'logs', 'update', 'duplicate', 'remove', 'health'];
+export const ACTIONS = ['start', 'stop', 'restart', 'logs', 'update', 'duplicate', 'remove', 'health', 'terminal', 'workflow'];
 
 export function failureOf(error, step) {
   const known = error instanceof StepError;

@@ -248,11 +248,19 @@ export const actions = {
     await copyImage(ctx, account, image, record.repository, tag, join(ctx.dataDir, 'aws', record.id, 'copy'));
     const next = record.image.replace(/sha256:[0-9a-f]{64}$/, image.digest);
     const keys = ['VpcId', 'SubnetA', 'SubnetB', 'Scheme', 'AllowedCidr', 'DesiredCount', ...(record.certificate ? ['CertificateArn'] : [])];
-    await aws.run(ctx, account, ['cloudformation', 'update-stack', '--stack-name', record.stack, '--use-previous-template', '--capabilities', 'CAPABILITY_IAM',
-      '--parameters', JSON.stringify([{ ParameterKey: 'ImageUri', ParameterValue: next }, ...keys.map((ParameterKey) => ({ ParameterKey, UsePreviousValue: true }))])]);
-    await aws.waitStack(ctx, account, record.stack, 'UPDATE_COMPLETE');
+    const use = async (uri) => {
+      await aws.run(ctx, account, ['cloudformation', 'update-stack', '--stack-name', record.stack, '--use-previous-template', '--capabilities', 'CAPABILITY_IAM',
+        '--parameters', JSON.stringify([{ ParameterKey: 'ImageUri', ParameterValue: uri }, ...keys.map((ParameterKey) => ({ ParameterKey, UsePreviousValue: true }))])]);
+      await aws.waitStack(ctx, account, record.stack, 'UPDATE_COMPLETE');
+    };
+    await use(next);
     const inside = await waitTarget(ctx, account, record.targetGroup);
-    if (!inside.ok) throw new StepError(L(`The new version did not pass the health check (${inside.detail}).`, `新版本通過唔到健康檢查（${inside.detail}）。`));
+    if (!inside.ok) {
+      ctx.log('The new version is not healthy; putting the previous image back.');
+      await use(record.image);
+      const back = await waitTarget(ctx, account, record.targetGroup);
+      throw new StepError(L(`The new version did not pass the health check (${inside.detail}). The previous version was put back (${back.detail}).`, `新版本通過唔到健康檢查（${inside.detail}），已換返舊版本（${back.detail}）。`));
+    }
     return { record: { ...record, image: next, version: `${tag} (${image.digest.slice(7, 19)})` }, detail: L('Updated. The health check passed.', '已更新，健康檢查通過。') };
   },
   async duplicate(ctx, record) {
