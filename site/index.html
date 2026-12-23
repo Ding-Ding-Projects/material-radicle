@@ -6,6 +6,12 @@
 <title>Material Radicle</title>
 <meta name="description" content="A Material Design 3 client for Radicle, the peer-to-peer code collaboration stack. Web app, Docker host, appliance image and desktop app.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:title" content="Material Radicle">
+<meta property="og:description" content="A Material Design 3 client for Radicle, with a Docker host, an appliance image, a desktop app and a deploy app.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ding-ding-projects.github.io/material-radicle/">
+<meta property="og:image" content="https://ding-ding-projects.github.io/material-radicle/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
 <link id="modern-look" rel="stylesheet" href="site.css">
 <link id="plain-look" rel="stylesheet" href="plain.css" disabled>
 </head>
@@ -22,7 +28,7 @@
     <h1 data-t="hero.title">Peer-to-peer code, in Material Design 3.</h1>
     <p class="lead" data-t="hero.lead">A Material Design 3 client for Radicle. Run it in a browser, as a Docker host with a real Radicle node, as a bootable appliance, or as a desktop app.</p>
     <div class="actions">
-      <a class="btn filled shine" href="https://github.com/Ding-Ding-Projects/material-radicle/releases" data-t="cta.download">Download for Windows</a>
+      <a class="btn filled shine" id="dl-main" href="https://github.com/Ding-Ding-Projects/material-radicle/releases" data-t="cta.download">Download for Windows</a><span class="dl-version" id="dl-version" aria-live="polite"></span>
       <a class="btn tonal" href="#host" data-t="cta.host">Run the Docker host</a>
       <a class="btn text" href="app/" data-t="cta.try">Try it with demo data</a>
     </div>

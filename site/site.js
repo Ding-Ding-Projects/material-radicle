@@ -39,3 +39,19 @@
     document.body.append(el); setTimeout(() => el.remove(), 6000);
   }
 })();
+
+// Point the download button at the exact installer of the newest desktop release, with its version.
+// The releases page stays as the fallback when the GitHub API does not answer.
+(async () => {
+  try {
+    const r = await fetch('https://api.github.com/repos/Ding-Ding-Projects/material-radicle/releases?per_page=20', { headers: { accept: 'application/vnd.github+json' } });
+    if (!r.ok) return;
+    const rel = (await r.json()).find((x) => /^desktop-/.test(x.tag_name) && !x.draft);
+    const asset = rel?.assets?.find((a) => /^Material-Radicle-[\d.]+-Setup\.exe$/.test(a.name));
+    if (!asset) return;
+    const a = document.getElementById('dl-main');
+    a.href = asset.browser_download_url;
+    const v = asset.name.match(/Material-Radicle-([\d.]+)-Setup/)[1];
+    document.getElementById('dl-version').textContent = ` ${v} · ${new Date(rel.published_at).toLocaleDateString()}`;
+  } catch { /* keep the releases page link */ }
+})();
