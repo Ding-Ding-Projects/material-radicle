@@ -27,8 +27,16 @@
    "name": "Navigation and search"
   },
   {
+   "id": "notifications",
+   "name": "Notifications"
+  },
+  {
    "id": "repositories",
    "name": "Repositories"
+  },
+  {
+   "id": "issues",
+   "name": "Issues"
   },
   {
    "id": "patches",
@@ -37,6 +45,26 @@
   {
    "id": "git",
    "name": "Git"
+  },
+  {
+   "id": "network",
+   "name": "Radicle network"
+  },
+  {
+   "id": "identity",
+   "name": "Identity and people"
+  },
+  {
+   "id": "settings",
+   "name": "Settings"
+  },
+  {
+   "id": "phone",
+   "name": "Phone, 360px"
+  },
+  {
+   "id": "website",
+   "name": "Website"
   }
  ],
  "boards": {
@@ -44,7 +72,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 872,
    "title": "Home",
    "page": "home",
    "expand": "fill",
@@ -54,7 +82,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 1026,
    "title": "Plain look",
    "page": "home",
    "expand": "fill",
@@ -104,7 +132,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Start a host with Docker",
    "page": "hosting",
    "expand": "fill",
@@ -114,7 +142,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 925,
    "title": "Docker host",
    "page": "hosting",
    "expand": "fill",
@@ -122,9 +150,9 @@
   },
   "Appliance.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1085,
    "w": 1440,
-   "h": 900,
+   "h": 935,
    "title": "Appliance",
    "page": "hosting",
    "expand": "fill",
@@ -132,9 +160,9 @@
   },
   "Installer.dc.html": {
    "x": 1940,
-   "y": 1060,
+   "y": 1085,
    "w": 1440,
-   "h": 900,
+   "h": 700,
    "title": "Windows installer",
    "page": "hosting",
    "expand": "fill",
@@ -180,11 +208,31 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Inbox.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Inbox",
+   "page": "notifications",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Notification-Centre.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Notification centre",
+   "page": "notifications",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Repositories.dc.html": {
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Repositories",
    "page": "repositories",
    "expand": "fill",
@@ -194,7 +242,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 920,
    "title": "Source",
    "page": "repositories",
    "expand": "fill",
@@ -202,11 +250,31 @@
   },
   "Repository-Network.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1080,
    "w": 1440,
-   "h": 900,
+   "h": 897,
    "title": "Repository network",
    "page": "repositories",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Issues.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 911,
+   "title": "Issues",
+   "page": "issues",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Issue-Edit.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Edit an issue",
+   "page": "issues",
    "expand": "fill",
    "is_interactive": true
   },
@@ -244,7 +312,7 @@
    "x": 1940,
    "y": 1308,
    "w": 1440,
-   "h": 869,
+   "h": 890,
    "title": "Merge a patch",
    "page": "patches",
    "expand": "fill",
@@ -299,6 +367,123 @@
    "page": "git",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Network.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 904,
+   "title": "Nodes",
+   "page": "network",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Seeding-Policies.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Seeding and follow policies",
+   "page": "network",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Node-Tools.dc.html": {
+   "x": 0,
+   "y": 1064,
+   "w": 1440,
+   "h": 860,
+   "title": "Node commands and logs",
+   "page": "network",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Identity.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Your identity",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "People.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "People",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Identity-Tools.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 943,
+   "title": "Keys and identity documents",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Settings",
+   "page": "settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Navigation.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: navigation",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Patch.dc.html": {
+   "x": 860,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: a patch",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Git.dc.html": {
+   "x": 1720,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: Git",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Website.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1435,
+   "title": "Website",
+   "page": "website",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Website-Plain-Look.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1214,
+   "title": "Website, plain look",
+   "page": "website",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -316,9 +501,13 @@
   "Command-Palette.dc.html",
   "Regex-Builder.dc.html",
   "Confusion.dc.html",
+  "Inbox.dc.html",
+  "Notification-Centre.dc.html",
   "Repositories.dc.html",
   "Source.dc.html",
   "Repository-Network.dc.html",
+  "Issues.dc.html",
+  "Issue-Edit.dc.html",
   "Patches.dc.html",
   "Patch-Review.dc.html",
   "Patch-Revision-Diff.dc.html",
@@ -327,7 +516,19 @@
   "Git-Graph.dc.html",
   "Hunk-Staging.dc.html",
   "Conflict-Resolver.dc.html",
-  "Cheap-LFS.dc.html"
+  "Cheap-LFS.dc.html",
+  "Network.dc.html",
+  "Seeding-Policies.dc.html",
+  "Node-Tools.dc.html",
+  "Identity.dc.html",
+  "People.dc.html",
+  "Identity-Tools.dc.html",
+  "Settings.dc.html",
+  "Phone-Navigation.dc.html",
+  "Phone-Patch.dc.html",
+  "Phone-Git.dc.html",
+  "Website.dc.html",
+  "Website-Plain-Look.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -352,7 +553,7 @@
    "w": 340,
    "page": "access",
    "fill": "blue",
-   "text": "Create the owner account\n\nShows: The first visit to a host that has no accounts yet. Whoever fills this in owns the host.\n\nTry: Type a short password to see the rule under the field, then fix it. Use the eye button to show it.\n\nStill unbuilt: All of it. The host has no accounts, password or token today, so anyone who can open its address can act with its identity. This board and Sign in are how that ends."
+   "text": "Create the owner account\n\nShows: The first visit to a host that has no accounts yet. Whoever fills this in owns the host.\n\nTry: Type a short password to see the rule under the field, then fix it. Use Show to show it.\n\nStill unbuilt: All of it. The host has no accounts, password or token today, so anyone who can open its address can act with its identity. This board and Sign in are how that ends."
   },
   "note-sign-in": {
    "x": 3420,
@@ -396,7 +597,7 @@
   },
   "note-appliance": {
    "x": 1480,
-   "y": 1060,
+   "y": 1085,
    "w": 340,
    "page": "hosting",
    "fill": "blue",
@@ -404,7 +605,7 @@
   },
   "note-installer": {
    "x": 3420,
-   "y": 1060,
+   "y": 1085,
    "w": 340,
    "page": "hosting",
    "fill": "blue",
@@ -442,6 +643,22 @@
    "fill": "blue",
    "text": "Confusion\n\nShows: One page for \"what is it doing and why did that not work\": jobs running now, jobs waiting, recent problems with the next step, and short answers.\n\nTry: Open the output of the failed push. Cancel the running fetch.\n\nStill unbuilt: The page and its five sections exist. Putting the fix on the problem itself, and cancelling a job on the host, are new."
   },
+  "note-inbox": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "notifications",
+   "fill": "blue",
+   "text": "Inbox\n\nShows: What other people did in repositories you keep: patches, issues, branches. It comes from the Radicle node.\n\nTry: Filter by kind. Press Clear all to read what is lost.\n\nStill unbuilt: The inbox list and clearing exist. Grouping by repository, filters and marking one item unread are new; Radicle has no command to mark an item unread, so that would be kept by the app."
+  },
+  "note-notification-centre": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "notifications",
+   "fill": "blue",
+   "text": "Notification centre\n\nShows: The panel behind the bell: messages from the app that would otherwise vanish, with their action still on them, and what may interrupt you.\n\nTry: Turn on Quiet. Dismiss an item. Clear the list to see the empty state.\n\nStill unbuilt: All of it. Messages appear at the bottom for a few seconds today and are then gone. The bell and its count in the title bar are new as well. The bell counts only what failed or needs you, and the list keeps 7 days on this device."
+  },
   "note-repositories": {
    "x": 1480,
    "y": 0,
@@ -460,11 +677,27 @@
   },
   "note-repository-network": {
    "x": 1480,
-   "y": 1060,
+   "y": 1080,
    "w": 340,
    "page": "repositories",
    "fill": "blue",
-   "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status and the trend are new."
+   "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status is new."
+  },
+  "note-issues": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "issues",
+   "fill": "blue",
+   "text": "Issues\n\nShows: The issue list beside the open issue, so you can go through several without losing your place.\n\nTry: Choose the other issue. Switch to Closed.\n\nStill unbuilt: List, detail, comments and reactions exist as separate pages. The two beside each other and filters by label and person are new."
+  },
+  "note-issue-edit": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "issues",
+   "fill": "blue",
+   "text": "Edit an issue\n\nShows: Changing an issue: text with preview, labels, people, and closing or deleting with what each one does.\n\nTry: Switch to Preview. Remove a label. Read the delete question.\n\nStill unbuilt: Editing text, labels, people and deleting exist inside a folded section. One form with a preview and a warning before leaving unsaved text is new."
   },
   "note-patches": {
    "x": 1480,
@@ -537,6 +770,102 @@
    "page": "git",
    "fill": "blue",
    "text": "Large files\n\nShows: Files too large for Git, kept in a store on the host with a small pointer in the repository.\n\nTry: Read the state column: here, missing and damaged each have their own action.\n\nStill unbuilt: The table, pinning and restoring exist. Progress while restoring, checking all files and space used are new."
+  },
+  "note-network": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "network",
+   "fill": "blue",
+   "text": "Nodes\n\nShows: The Radicle node on the host, its peers, and connecting to another one.\n\nTry: Paste an address without a port to see the error. Read what stopping the node does.\n\nStill unbuilt: Status, connect, start and stop exist; peers are shown as raw command output. The table and the address check while typing are new. With no peers, rad node sessions prints nothing, so its columns still need a look at real output."
+  },
+  "note-seeding-policies": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "network",
+   "fill": "blue",
+   "text": "Seeding and follow policies\n\nShows: What this node keeps, from whom, whom it follows and what is blocked, with the meaning of each choice in words.\n\nTry: Press Change on a repository to pick the scope. Press Stop to see what is lost. Switch to People or Blocked.\n\nStill unbuilt: Seed, stop, follow, unfollow and block exist as single buttons. This page and choosing the scope are new. This Radicle version has no unblock command, so that button is off until a safe way is known."
+  },
+  "note-node-tools": {
+   "x": 1480,
+   "y": 1064,
+   "w": 340,
+   "page": "network",
+   "fill": "blue",
+   "text": "Node commands and logs\n\nShows: The read-only node commands, one at a time, with their real output, a copy button and a live log.\n\nTry: Choose a command. Events shows the state when nothing arrives in time.\n\nStill unbuilt: Each command exists as its own panel. One list with one output area, filtering the log and Follow are new."
+  },
+  "note-identity": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "Your identity\n\nShows: Who you are on Radicle: name, id, key and fingerprint, what you may decide, and what you did lately.\n\nTry: Copy the id. Read the key warning.\n\nStill unbuilt: The facts exist as command output. Repositories where you are a delegate and your recent work are new. How to rename an identity that already exists has not been checked against the installed Radicle version."
+  },
+  "note-people": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "People\n\nShows: Finding a person by id, following them with your own name for them, and what they share.\n\nTry: Choose a person in the list. Change your name for them.\n\nStill unbuilt: Look up, follow, unfollow and block exist. The list with details beside it and private notes are new."
+  },
+  "note-identity-tools": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "Keys and identity documents\n\nShows: The document that says who decides in a repository, proposed changes to it, and voting on them.\n\nTry: Accept the proposal and see the count change.\n\nStill unbuilt: The document and its history are shown as command output. Proposing, accepting and rejecting a change from a form is new."
+  },
+  "note-settings": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "settings",
+   "fill": "blue",
+   "text": "Settings\n\nShows: All settings, one section at a time, with a search that goes through every section.\n\nTry: Choose a section. Search for \"sound\" or \"colour\". Choose a seed colour. Open Data and history and press Reset.\n\nStill unbuilt: Every section except Notifications exists, on one long page. One section at a time, Import settings and the Notifications section are new."
+  },
+  "note-phone-navigation": {
+   "x": 400,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Phone: navigation\n\nShows: Home on a phone. Four main pages stay at the bottom; everything else and the open tabs are under More.\n\nTry: Press More. Press the search icon.\n\nStill unbuilt: Today all 11 pages sit in a bottom bar that scrolls sideways, and the tab strip stays at the top. The More sheet with the tabs in it is new."
+  },
+  "note-phone-patch": {
+   "x": 1260,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Phone: a patch\n\nShows: Reviewing a patch on a phone: talk and changes as two tabs, long lines wrapped, and the verdict at the bottom.\n\nTry: Switch to Changes. Press Review and choose a verdict.\n\nStill unbuilt: Patches work on a narrow screen today, with side panels below. Wrapped diff lines, comments on a line and the review sheet are new. Pressing a line does nothing on this board."
+  },
+  "note-phone-git": {
+   "x": 2120,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Phone: Git\n\nShows: Git on a phone: changes with tick boxes, the commit message, and history as the second tab.\n\nTry: Tick a file, write a message, then switch to History.\n\nStill unbuilt: All Git actions are reachable on a phone today, further down one long page. This order and the fixed commit bar are new."
+  },
+  "note-website": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "website",
+   "fill": "blue",
+   "text": "Website\n\nShows: The public site: what the app is, a picture of the real app, the three ways to run it and what does not work yet.\n\nTry: Switch between the ways to run it.\n\nStill unbuilt: The site exists with the same text and a longer opening. This order, the picture of the app and the table of what works where are new. The picture area must be filled with a capture of the real app, not this drawing."
+  },
+  "note-website-plain-look": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "website",
+   "fill": "blue",
+   "text": "Website, plain look\n\nShows: The same site with no styling beyond the browser's own. It reads in the same order and every link is there.\n\nTry: Compare with Website. The accent Tweak changes nothing here on purpose.\n\nStill unbuilt: The site has a plain stylesheet already. The new order and the table have to be added to it."
   }
  },
  "designSystems": []
