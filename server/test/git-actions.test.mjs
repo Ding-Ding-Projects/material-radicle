@@ -256,3 +256,9 @@ test('unstaging works before the first commit, and new files show as a diff', as
   ok(await runGit({ op: 'git-unstage', dir: 'fresh', files: ['a file.txt'] }));
   assert.match(ok(await runGit({ op: 'git-diff-file', dir: 'fresh', file: 'a file.txt', area: 'untracked' })).output, /\+hi/);
 });
+
+test('a new folder can start with a README and a first commit', async () => {
+  ok(await runGit({ op: 'git-init', name: 'with-readme', readme: true }));
+  assert.match(readFileSync(join(ws, 'with-readme', 'README.md'), 'utf8'), /^# with-readme/);
+  assert.match(ok(await runGit({ op: 'git-log', dir: 'with-readme' })).output, /Initial commit/);
+});

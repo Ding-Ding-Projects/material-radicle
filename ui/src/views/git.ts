@@ -14,6 +14,7 @@ import { files } from './git/files';
 import { recover } from './git/recover';
 import { radicle, lfs } from './git/share';
 import './git/demo';
+import { newRepoView } from './git/new';
 import { html, say } from '../words';
 
 export { parseStatus, parseLog, lanes, parseBlame } from './git/parse';
@@ -39,6 +40,7 @@ export function gitHome(update: () => void): TemplateResult {
   const nameOk = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/.test(newRepo);
   return html`${pageHeader('Git', say('Working copies on the host. Change files, commit, branch and push to the Radicle network, all from here.'))}
   ${canGit() ? nothing : card(html`${disabledWhy(WHY_NO_GIT)}`)}
+  <div class="row">${btn(say('Create a new repository'), () => (location.hash = '#/git/new'), { kind: 'tonal', icon: 'add' })}</div>
   ${card(html`<h2 class="md-typescale-title-large">Check out a repository</h2><form class="row" @submit=${(e: Event) => e.preventDefault()}>
     ${textField('Repository id', checkoutRid, (v) => { checkoutRid = v.trim(); update(); }, { placeholder: 'rad:z…' })}
     ${btn('Check out', () => act({ op: 'git-checkout-rid', rid: checkoutRid }, 'Checked out'), { icon: 'download', important: true, disabled: !canGit() || !checkoutRid.startsWith('rad:z'), why: canGit() ? 'Paste a repository id that starts with rad:z.' : WHY_NO_GIT })}</form>`)}
@@ -56,6 +58,8 @@ export function gitHome(update: () => void): TemplateResult {
 export function gitView(params: string[], update: () => void): TemplateResult {
   const [dir, section = 'changes', arg] = params;
   if (!dir) return gitHome(update);
+  // "#/git/new" is the new repository page; a working copy called "new" keeps its sections.
+  if (dir === 'new' && params.length === 1) return newRepoView(update);
   const base = `#/git/${encodeURIComponent(dir)}`;
   const current = SECTIONS.find(([id]) => id === section) ?? SECTIONS[0];
   const off = { disabled: !canGit(), why: WHY_NO_GIT };

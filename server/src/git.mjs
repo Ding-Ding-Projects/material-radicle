@@ -3,7 +3,7 @@
 // values, paths and hostile repository settings are in git-safe.mjs.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir } from 'node:fs/promises';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gitArgs } from './git-args.mjs';
@@ -114,7 +114,12 @@ export async function runGit(op) {
     if (!target || target === WORKSPACE) return no('That folder is not in the workspace.');
     await mkdir(target, { recursive: true });
     const branch = isRef(op.branch) ? op.branch : 'main';
-    return run('git', ['init', '-b', branch], target);
+    const made = await run('git', ['init', '-b', branch], target);
+    if (!made.ok || !op.readme) return made;
+    // A first commit, so the repository can be shared and cloned. An existing README is left alone.
+    try { await writeFile(join(target, 'README.md'), `# ${op.name}\n`, { flag: 'wx' }); } catch (e) { if (e.code !== 'EEXIST') return no('The README could not be written.'); return made; }
+    const added = await run('git', ['add', '--', 'README.md'], target);
+    return added.ok ? run('git', ['commit', '-m', 'Initial commit'], target) : added;
   }
   const dir = safePath(op.dir);
   // Working copies are the folders directly inside the workspace.
