@@ -5,7 +5,7 @@ import { L, textOf } from './text.mjs';
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
 export function shown(field, values) {
-  return !field.showIf || values[field.showIf.name] === field.showIf.equals;
+  return [field.showIf ?? []].flat().every((rule) => values[rule.name] === rule.equals);
 }
 
 export function validateValues(fields, values = {}) {
