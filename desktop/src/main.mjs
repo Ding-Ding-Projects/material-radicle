@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
+import { localCapabilities } from './capabilities.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const uiDir = join(here, '..', 'app-ui');
@@ -57,7 +58,7 @@ app.whenReady().then(async () => {
     return net.fetch(pathToFileURL(file).toString());
   });
   const { runAction } = await import(pathToFileURL(actionsPath).toString());
-  ipcMain.handle('bridge:available', async () => (await rad(['--version'], 10_000)).ok);
+  ipcMain.handle('bridge:capabilities', () => localCapabilities());
   ipcMain.handle('bridge:run', async (_e, op) => runAction(op, (args) => rad(args)));
   ipcMain.on('window', (e, what) => {
     const w = BrowserWindow.fromWebContents(e.sender);

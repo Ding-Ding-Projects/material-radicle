@@ -7,7 +7,7 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     close: () => ipcRenderer.send('window', 'close'),
   },
   bridge: {
-    available: () => ipcRenderer.invoke('bridge:available'),
+    capabilities: () => ipcRenderer.invoke('bridge:capabilities'),
     run: (op) => ipcRenderer.invoke('bridge:run', op),
   },
 });
