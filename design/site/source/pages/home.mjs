@@ -62,7 +62,7 @@ copyLabel: s.copied ? 'Copied' : 'Copy',`,
 <section class="run"><div class="wrap">
 <h2>Run it where you like</h2>
 <ul class="ledger">${rows.map(([n, d, y, f, a]) => `<li><h3>${n}</h3><p class="muted">${d}</p><p class="fact ${y}"><i></i>${f}</p>${a}</li>`).join('')}
-<li class="soon"><h3>One-click deploy</h3><p class="muted">A Windows app that will put the Docker host on a machine for you.</p><p class="fact no"><i></i>Not released yet</p></li></ul>
+<li><h3>One-click deploy</h3><p class="muted">A separate Windows app that sets up the Docker host, on this computer or on another machine over SSH.</p><p class="fact no"><i></i>More targets to come</p><a class="go" href="Download.dc.html">Get the deploy app ${icon.arrow}</a></li></ul>
 <div class="cmd" style="margin-top: 32px"><code>${DOCKER}</code><button class="icon" type="button" onClick="{{copy}}">${icon.copy}<span aria-live="polite">{{copyLabel}}</span></button></div>
 </div></section>
 

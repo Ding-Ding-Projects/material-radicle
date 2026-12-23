@@ -16,7 +16,7 @@ Pictures of the app are captures of the real app on sample data. Do not redraw t
 | `Docs` | Docs and guide | 1440 | Guides grouped by task, with search |
 | `Article`, `ArticlePhone` | Docs and guide | 1440, 390 | One complete guide: contents, app or command line, steps to tick, next steps |
 | `Guide` | Docs and guide | 1440 | How a patch travels, step by step, with an offline route |
-| `Features` | Features, download and hosting | 1440 | All 83 features with search, filters and state |
+| `Features` | Features, download and hosting | 1440 | All 85 features with search, filters and state |
 | `Download` | Features, download and hosting | 1440 | One question, one file, how to check it |
 | `Host` | Features, download and hosting | 1440 | A Docker command that follows your choices |
 | `Canvas` | Canvas and settings | 1440 | Every board, from the same list that builds them |
@@ -81,11 +81,11 @@ The real pages need `<meta name="viewport" content="width=device-width, initial-
 
 ## Facts and where they come from
 
-- 83 features, 81 working and 2 in part: `docs/FEATURES.md`. Change the text when the file changes.
-- The host has no sign-in: `server/src/server.mjs`. Keep the warning until that is no longer true.
-- Files and sizes: releases `desktop-v0.1.0-41-fd17a519c88a` and `appliance-29-ab1a8f24562c`, both 2026-12-23. MB on the page means 1,048,576 bytes.
+- 85 features, 82 working and 3 in part: `docs/FEATURES.md`. Change the text when the file changes.
+- The host has one owner account; the first account registered becomes it (`server/src/auth.mjs`, `docs/articles/sign-in.md`). Keep the warning to create it first.
+- Files and sizes: releases `desktop-v0.1.0-59-2c5572d0c4ec` and `appliance-48-d5b5f09ba36c`, both 2026-12-23. MB on the page means 1,048,576 bytes.
 - The files are not signed, and the Windows app has not been tried on a real PC.
-- The one-click deploy app is always described as not released. Change that only when it has a release.
+- Material Radicle Deploy is released with the desktop app. Docker on this computer and over SSH work; its other targets are not built yet, and it has not been tried on a real Windows PC.
 
 ## Build and check
 

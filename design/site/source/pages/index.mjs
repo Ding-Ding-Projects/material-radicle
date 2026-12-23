@@ -19,8 +19,8 @@ export const BOARDS = {
   'ArticlePhone.dc.html': ['learn', 'Article, phone', 390, 5000, article, 'The same article at 390. Contents fold into one row.'],
   'Guide.dc.html': ['learn', 'How a patch travels', 1440, 1900, guide, 'Interactive guide. Try: step through it, then switch to Alice goes offline and step again. The story changes, because the other copies are enough.'],
   'Features.dc.html': ['use', 'Features', 1440, 3000, featuresPage, 'Every feature with its real state. Try: search a rad command, In part, an area, or Regex. The marks above follow the filter. Text and numbers come from docs/FEATURES.md.'],
-  'Download.dc.html': ['use', 'Download', 1440, 2400, download, 'Pick what you have, get one answer. Try all four. The deploy app is named as not released. Not built: reading releases live.'],
-  'Host.dc.html': ['use', 'Host it yourself', 1440, 3000, host, 'The command writes itself. Try: the name, My network (it warns: no sign-in), and No for peers. The default keeps the app on one computer.'],
+  'Download.dc.html': ['use', 'Download', 1440, 2400, download, 'Pick what you have, get one answer. Try all four. The deploy app files are listed, with what it cannot do yet. Release names and sizes are the ones current when drawn; the site reads them at build time.'],
+  'Host.dc.html': ['use', 'Host it yourself', 1440, 3000, host, 'The command writes itself. Try: the name, My network (it warns: create the owner account first), and No for peers. The default keeps the app on one computer.'],
   'Canvas.dc.html': ['site', 'Design canvas', 1440, 6000, null, 'Shows every board from the same list that builds them. Try: Whole page. Not built: links to the published canvas, which does not exist yet.'],
   'Settings.dc.html': ['site', 'Site settings', 1440, 1800, settings, 'Every control works on this board: language, size, theme, colour, plain look, motion and reset. Search has its own Regex builder. Not built: saving, and Chinese on the other pages.'],
 };

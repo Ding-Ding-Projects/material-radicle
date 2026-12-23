@@ -5,7 +5,7 @@ import { searchBox, searchMethods, searchState, searchVals } from '../search.mjs
 const LIST = features.map((f) => {
   const m = f.name.match(/^(.*?) \((.+)\)$/); const tail = m?.[2] ?? '';
   const isCmd = /^(rad|git) /.test(tail) && !/ has no /.test(tail);
-  return { t: m && (isCmd || f.state !== 'done') ? m[1] : f.name, cmd: isCmd ? tail : '', why: f.state !== 'done' && !isCmd ? tail[0].toUpperCase() + tail.slice(1) + '.' : '', area: f.area, ok: f.state === 'done' };
+  return { t: m && (isCmd || f.state !== 'done') ? m[1] : f.name, cmd: isCmd ? tail : '', why: f.state !== 'done' && !isCmd && tail ? tail[0].toUpperCase() + tail.slice(1) + '.' : '', area: f.area, ok: f.state === 'done' };
 });
 
 export const featuresPage = {

@@ -21,7 +21,7 @@ copyLabel: s.copied ? 'Copied' : 'Copy the command',`,
 <div class="field"><label for="alias">What should peers call your node?</label><input id="alias" type="text" maxlength="32" autocomplete="off" spellcheck="false" value="{{alias}}" onChange="{{onAlias}}"><p>Letters, numbers, dots and dashes. You can change it later in the app.</p></div>
 <div class="field"><span>Who can open the app?</span><div class="switch" style="justify-self: start" role="group" aria-label="Who can open the app?"><button type="button" aria-pressed="{{here}}" onClick="{{pickHere}}">This computer</button><button type="button" aria-pressed="{{net}}" onClick="{{pickNet}}">My network</button></div>
 <sc-if value="{{here}}" hint-placeholder-val="{{ true }}"><p>Open it at http://localhost:8080 on the same computer.</p></sc-if>
-<sc-if value="{{net}}" hint-placeholder-val="{{ false }}"><div class="warn"><strong>The app has no sign-in</strong><p>Anyone on your network who opens it can act as your node. Never put this port on the internet.</p></div></sc-if></div>
+<sc-if value="{{net}}" hint-placeholder-val="{{ false }}"><div class="warn"><strong>Create the owner account first</strong><p>The first account that registers becomes the owner, so open the Account page before anyone else can. The app speaks plain HTTP: use a network you trust, and never put this port on the internet.</p></div></sc-if></div>
 <div class="field"><span>Can other nodes connect to yours?</span><div class="switch" style="justify-self: start" role="group" aria-label="Can other nodes connect to yours?"><button type="button" aria-pressed="{{peers}}" onClick="{{pickPeers}}">Yes</button><button type="button" aria-pressed="{{alone}}" onClick="{{pickAlone}}">No</button></div>
 <sc-if value="{{peers}}" hint-placeholder-val="{{ true }}"><p>Uses port 8776. For peers outside your home, forward that port in your router.</p></sc-if><sc-if value="{{alone}}" hint-placeholder-val="{{ false }}"><p>Your node still connects out and fetches. It only stops accepting calls.</p></sc-if></div>
 </div>
@@ -38,7 +38,7 @@ copyLabel: s.copied ? 'Copied' : 'Copy the command',`,
 <div><h3>Protect the key</h3><p class="muted">Set <code>RAD_PASSPHRASE</code> in your shell and add <code>-e RAD_PASSPHRASE</code> to the command. The first start encrypts the key, and every new container needs the same passphrase.</p></div>
 <div><h3>Prefer a file?</h3><p class="muted">The repository has a ready Compose file that opens the app to your network, so read the warning above first.</p><a class="go" href="${REPO}/blob/main/docker/docker-compose.yml">docker-compose.yml ${icon.arrow}</a></div>
 <div><h3>No Docker?</h3><p class="muted">The appliance is a whole small system that starts the same node.</p><a class="go" href="Download.dc.html">Get the appliance ${icon.arrow}</a></div>
-<div><h3>One click instead</h3><p class="muted">A Windows app that does all of this for you is being built. It is not released yet.</p></div>
+<div><h3>One click instead</h3><p class="muted">Material Radicle Deploy, a separate Windows app, does this for you with Docker on this computer or over SSH.</p></div>
 </div></div></section>
 </main>`,
 };

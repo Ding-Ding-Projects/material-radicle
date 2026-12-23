@@ -42,7 +42,7 @@
       "x": 1920,
       "y": 0,
       "w": 390,
-      "h": 7081,
+      "h": 7158,
       "title": "Home, phone",
       "page": "home",
       "expand": "fill",
@@ -102,7 +102,7 @@
       "x": 0,
       "y": 0,
       "w": 1440,
-      "h": 4668,
+      "h": 4814,
       "title": "Features",
       "page": "use",
       "expand": "fill",
@@ -112,7 +112,7 @@
       "x": 1920,
       "y": 0,
       "w": 1440,
-      "h": 2406,
+      "h": 2546,
       "title": "Download",
       "page": "use",
       "expand": "fill",
@@ -224,14 +224,14 @@
       "x": 3400,
       "y": 0,
       "w": 320,
-      "text": "Pick what you have, get one answer. Try all four. The deploy app is named as not released. Not built: reading releases live.",
+      "text": "Pick what you have, get one answer. Try all four. The deploy app files are listed, with what it cannot do yet. Release names and sizes are the ones current when drawn; the site reads them at build time.",
       "page": "use"
     },
     "note-Host": {
       "x": 5320,
       "y": 0,
       "w": 320,
-      "text": "The command writes itself. Try: the name, My network (it warns: no sign-in), and No for peers. The default keeps the app on one computer.",
+      "text": "The command writes itself. Try: the name, My network (it warns: create the owner account first), and No for peers. The default keeps the app on one computer.",
       "page": "use"
     },
     "note-Canvas": {
