@@ -83,9 +83,10 @@ export function hubHeader(repo: RepoSummary, section: string, update: () => void
   const code = HUB_TABS[0][3].includes(section);
   // On a narrow screen the tabs scroll sideways: bring the current one into view.
   setTimeout(() => {
-    const nav = document.querySelector<HTMLElement>('.hub-tabs');
-    const tab = nav?.querySelector<HTMLElement>('a.active');
-    if (nav && tab && tab.offsetLeft - nav.offsetLeft + tab.offsetWidth > nav.clientWidth) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - 16;
+    for (const nav of document.querySelectorAll<HTMLElement>('.hub-tabs, .hub-pr .sub-tabs')) {
+      const tab = nav.querySelector<HTMLElement>('a.active');
+      if (tab && tab.offsetLeft - nav.offsetLeft + tab.offsetWidth > nav.clientWidth) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - 16;
+    }
   }, 0);
   return html`<header class="hub-head">
       <div class="hub-title">${owner ? avatar(owner) : nothing}

@@ -117,6 +117,13 @@ describe('route and feature parity between the two sets of words', () => {
     expect((await show(`${base}/settings`)).querySelector('.hub-settings .hub-propose')).not.toBeNull();
   });
 
+  it('counts pull requests in GitHub words', async () => {
+    settings.set({ words: 'github' });
+    const count = (await show(`${base}/patches`)).querySelector('.count')!.textContent!;
+    expect(count).not.toMatch(/patch/i);
+    expect(count).toContain('pull request');
+  });
+
   it('puts the merge box in Conversation with GitHub words, and the old merge address opens it', async () => {
     settings.set({ words: 'github' });
     const patch = `${base}/patch/p1a2b3c4d5e6f70818293a4b5c6d7e8f90123456`;

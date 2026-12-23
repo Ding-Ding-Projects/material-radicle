@@ -59,7 +59,7 @@ function stateLinks(rid: string, section: string, states: string[], state: strin
 
 function results<T extends Filterable & { id: string }>(kind: 'issues' | 'patches', items: T[], shown: T[], done: boolean, row: (x: T) => TemplateResult, emptyText: string, iconName: string): TemplateResult {
   if (!items.length) return empty(emptyText, iconName);
-  return html`<p class="count">${shown.length} of ${items.length}${done ? '' : ' loaded'} ${kind}${done ? '' : '. Filters look at what is loaded; load more to search further.'}
+  return html`<p class="count">${shown.length} of ${items.length}${done ? '' : ' loaded'} ${kind === 'patches' && hub() ? 'pull requests' : kind}${done ? '' : '. Filters look at what is loaded; load more to search further.'}
       ${btn(t('action.export'), () => exportData(kind, shown), { kind: 'text', icon: 'download' })}</p>
     ${shown.length ? html`<ul class="cob-list ${hub() ? 'hub-rows hub-cob' : ''}">${shown.map(row)}</ul>` : empty('Nothing loaded matches these filters.', 'filter_alt')}`;
 }
@@ -96,7 +96,7 @@ export function patchesView(repo: RepoSummary, state: string, update: () => void
       return html`${filterBar(list, patchFilters, false, update)}${results('patches', list, shown, done, (p) => {
         const reviews = p.revisions.flatMap((r) => r.reviews);
         return html`<li><a href=${ridPath(rid, 'patch', p.id)}>${icon('merge')}<strong>${p.title}</strong></a> <span class="badge state-${p.state}">${p.state}</span>${labels(p.labels)}
-          <span class="muted">${shortId(p.id)} by ${person(p.author)} ${when(p.timestamp)} · ${plural(p.revisions.length, 'revision')} · ${reviews.filter((r) => r.verdict === 'accept').length} accepted, ${reviews.filter((r) => r.verdict === 'reject').length} rejected</span></li>`;
+          <span class="muted">${shortId(p.id)} by ${person(p.author)} ${when(p.timestamp)} · ${plural(p.revisions.length, 'revision')} · ${reviews.filter((r) => r.verdict === 'accept').length} ${hub() ? 'approved' : 'accepted'}, ${reviews.filter((r) => r.verdict === 'reject').length} ${hub() ? 'requesting changes' : 'rejected'}</span></li>`;
       }, t('empty.patches'), 'merge')}`;
     })}`;
 }
