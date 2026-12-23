@@ -44,9 +44,10 @@ export const planBody = `${group('What will happen', box([
   ['1', 'Check Docker', 'Nothing is changed'],
   ['2', 'Download the image', `${code(REPO)} at ${code('63044ceffdac')}`],
   ['3', 'Create the data volume', code('demo-radicle-data')],
-  ['4', 'Create and start the container', `${code('demo-radicle')}, web port 8080, peer port 8776`],
-  ['5', 'Wait until the Radicle node answers', `${code('GET /api/v1/node')}, for up to 3 minutes`],
-  ['6', 'Open the address from this computer', 'Done only when this check passes'],
+  ['4', 'Pre make the host account', `${code('swift')}, only the password hash goes into the volume`],
+  ['5', 'Create and start the container', `${code('demo-radicle')}, web port 8080, peer port 8776`],
+  ['6', 'Wait until the Radicle node answers', `${code('GET /api/v1/node')}, for up to 3 minutes`],
+  ['7', 'Open the address from this computer', 'Done only when this check passes'],
 ].map(([n, a, b]) => line(`<span style="width:22px;flex:none;color:${v('on-surface-variant')};font-size:13px">${n}</span><span style="flex:1 1 210px;font-weight:600">${a}</span><span style="flex:1 1 260px;min-width:0;font-size:13px;line-height:19px;color:${v('on-surface-variant')}">${b}</span>`)).join('')))}
 ${group('Commands', iff('show', pre(`docker pull ${REPO}:63044ceffdac
 docker volume create --label dev.materialradicle.instance=demo-7f3a demo-radicle-data
@@ -71,22 +72,26 @@ export default [
     body: app({ nav: 'New deployment', top: wizard(0, 'Where should Material Radicle run?', ''), side: targetSide, foot: targetFoot }, targetBody).replace('gap:22px', 'gap:18px') },
   { name: 'Docker-Options', page: 'start', title: 'Options for Docker on this computer', w: 1180, h: 760,
     note: { shows: 'The few choices a Docker deployment needs. Defaults are filled in, so most people only read and continue.', try: 'Change who can open it, or type 80 as the web port. The address on the right follows.', unbuilt: 'Port checks against ports already in use, and building the image from the included source.' },
-    state: `{ name: 'demo-radicle', port: '8080', who: 'lan', src: 'pub' }`,
-    pre: `const n = Number(s.port); const okPort = /^[0-9]+$/.test(s.port) && n >= 1024 && n <= 65535; const okName = /^[a-z][a-z0-9-]{1,30}$/.test(s.name);`,
+    state: `{ name: 'demo-radicle', port: '8080', who: 'lan', src: 'pub', acct: true, accName: 'swift', pw: 'correct horse battery', pw2: 'correct horse battery' }`,
+    pre: `const n = Number(s.port); const okPort = /^[0-9]+$/.test(s.port) && n >= 1024 && n <= 65535; const okName = /^[a-z][a-z0-9-]{1,30}$/.test(s.name); const okAcct = !s.acct || (/^[A-Za-z0-9._-]{1,64}$/.test(s.accName) && s.pw.length >= 10 && s.pw === s.pw2);`,
     vals: `name: s.name, setName: type('name'), port: s.port, setPort: type('port'), ${who}
       pub: s.src === 'pub', own: s.src === 'own', pickPub: set({ src: 'pub' }), pickOwn: set({ src: 'own' }),
-      bad: !okPort || !okName, badPort: !okPort, badName: !okName, okPort, okName,
+      bad: !okPort || !okName || !okAcct, badPort: !okPort, badName: !okName, okPort, okName: okName && okAcct,
+      acct: s.acct, flipAcct: flip('acct'), accName: s.accName, setAccName: type('accName'), pw: s.pw, setPw: type('pw'), pw2: s.pw2, setPw2: type('pw2'),
+      badAcct: !okAcct, accountText: s.acct ? 'Ready to sign in as ' + (s.accName || '...') : 'Made in the browser after deploy',
       url: okPort ? 'http://' + (s.who === 'lan' ? '192.0.2.20' : '127.0.0.1') + ':' + s.port : 'Choose a valid port',
       whoText: s.who === 'lan' ? 'Devices on my network' : 'This computer only', volume: okName ? s.name + '-data' : 'Choose a valid name', srcText: s.src === 'pub' ? 'Published image' : 'Built from the included source',`,
     body: app({ nav: 'New deployment', top: wizard(1, 'Docker on this computer', ''), side: route([
       ['inventory_2', 'Image', '{{ srcText }}', 'Commit 63044ceffdac'],
       ['database', 'Keeps data in', '{{ volume }}', 'Survives updates'],
       ['deployed_code', 'Runs on', 'Docker on this computer', 'Restarts with Docker'],
+      ['person', 'Host account', '{{ accountText }}', 'Password is never saved'],
       ['link', 'You open', '{{ url }}', '{{ whoText }}', 'todo']]),
     foot: foot(btn('Back', { kind: 'text', icon: 'arrow_back', href: 'Main.dc.html' }), iff('okName', iff('okPort', btn('Review the plan', { kind: 'filled', href: 'Plan-Review.dc.html' }))) + iff('bad', btn('Review the plan', { off: true }), false)) },
     `${grid(`<div style="display:flex;flex-direction:column;gap:4px">${field('Name', '', { bind: 'name', on: 'setName', help: 'Used for the container and as the node alias.' })}${iff('badName', mut('Use 2 to 31 lower case letters, numbers or hyphens, starting with a letter.', 'color:var(--bad)'), false)}</div><div style="display:flex;flex-direction:column;gap:4px">${field('Web port', '', { bind: 'port', on: 'setPort', help: 'Peers use port 8776 as well.' })}${iff('badPort', mut('Use a number from 1024 to 65535.', 'color:var(--bad)'), false)}</div>`, 240)}
     ${exposure()}
-    ${group('Image', col(radio('src', `Published image ${badge('Checked before it was published', 'ok', 'verified')}`, 'Downloaded from the GitHub container registry.', 'pub', 'pickPub') + radio('src', 'Build it from the included source', 'Uses the source that came with this app. Needs the internet for the base images.', 'own', 'pickOwn'), 8))}`) },
+    ${group('Image', col(radio('src', `Published image ${badge('Checked before it was published', 'ok', 'verified')}`, 'Downloaded from the GitHub container registry.', 'pub', 'pickPub') + radio('src', 'Build it from the included source', 'Uses the source that came with this app. Needs the internet for the base images.', 'own', 'pickOwn'), 8))}
+    ${group('Host account', col(checkbox('Pre make the host account', 'Makes the sign-in account now, so the host is ready to sign in to when it starts. Leave it off to make it in the browser.', 'acct', 'flipAcct') + iff('acct', grid(field('Account name', '', { bind: 'accName', on: 'setAccName' }) + field('Password', '', { bind: 'pw', on: 'setPw', type: 'password', help: 'At least 10 characters. Not saved by this app.' }) + field('Password again', '', { bind: 'pw2', on: 'setPw2', type: 'password' }), 200)) + iff('badAcct', mut('Use a name of letters, numbers, dots, dashes or underscores, and the same password of 10 or more characters twice.', 'color:var(--bad)'), false), 8), { help: 'Only the password hash reaches the host. It is never on a command line or in a log.' })}`) },
   { name: 'SSH-Options', page: 'start', title: 'Docker over SSH, with host key confirmation', w: 1180, h: 760,
     note: { shows: 'Connecting to a server. The first time, you compare its fingerprint yourself. If a known fingerprint changes, the app stops.', try: 'Tick the box to unlock the button. Then set the Host key tweak to changed.', unbuilt: 'Password sign-in is left out on purpose. The app uses an SSH agent or a key file only.' },
     props: { hostKey: { editor: 'enum', default: 'new', options: ['new', 'changed'], section: 'State' } },

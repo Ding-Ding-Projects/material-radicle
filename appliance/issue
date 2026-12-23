@@ -7,3 +7,6 @@
 
   The Radicle node listens for peers on port 8776.
 
+  The first account created in the browser becomes the owner of this host,
+  so create yours right away.
+

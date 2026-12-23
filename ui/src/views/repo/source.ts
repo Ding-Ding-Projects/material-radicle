@@ -1,3 +1,4 @@
+import '../../select-box';
 // The source browser: branch, tag and peer switcher, file tree, folder listings and files.
 import { html, nothing, TemplateResult } from 'lit';
 import { api, Blob as RepoBlob, RepoSummary, shortId, TreeEntry } from '../../api';
@@ -46,17 +47,15 @@ export function switcher(repo: RepoSummary, update: () => void): TemplateResult 
   }, ({ refs, why }) => {
     const cur = headOf(repo);
     const chosen = Math.max(0, refs.findIndex((r) => r.sha === cur));
-    return html`<div class="rev-row"><label class="rev-switch">${icon('account_tree')}<span>Branch, tag or peer</span><select @change=${(e: Event) => {
-      const r = refs[Number((e.target as HTMLSelectElement).value)];
+    const opts = refs.map((r, i) => ({ value: String(i), label: `${r.label} · ${r.sha.slice(0, 7)}`, hint: r.group }));
+    return html`<div class="rev-row"><span class="rev-switch">${icon('account_tree')}<mr-select label="Branch, tag or peer" .options=${opts} .value=${String(chosen)} @change=${(e: Event) => {
+      const r = refs[Number((e.target as HTMLElement & { value: string }).value)];
       revision.set(repo.rid, r.sha);
       // Picking a branch leaves a pinned commit, or the choice would change nothing.
       const { suffix } = parseSuffix(location.hash);
       if (suffix) history.replaceState(null, '', location.hash.slice(0, -suffix.length));
       update();
-    }}>${['Default', 'Peer branches', 'Tags'].map((g) => {
-      const items = refs.map((r, i) => ({ r, i })).filter((x) => x.r.group === g);
-      return items.length ? html`<optgroup label=${g}>${items.map(({ r, i }) => html`<option value=${i} ?selected=${i === chosen}>${r.label} · ${r.sha.slice(0, 7)}</option>`)}</optgroup>` : nothing;
-    })}</select></label>${why ? html`<span class="why">${why}</span>` : nothing}</div>`;
+    }}></mr-select></span>${why ? html`<span class="why">${why}</span>` : nothing}</div>`;
   }, () => html``);
 }
 

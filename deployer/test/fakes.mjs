@@ -8,6 +8,7 @@ export function fakeDocker({ delay = 0, failPull = false, unhealthy = () => fals
   const calls = [];
   const containers = new Map();
   const volumes = new Map();
+  const seeded = new Map();
   const say = (stdout = '', code = 0, stderr = '') => ({ code, stdout, stderr, lines: `${stdout}\n${stderr}`.split('\n').filter(Boolean) });
 
   function docker(args) {
@@ -26,6 +27,13 @@ export function fakeDocker({ delay = 0, failPull = false, unhealthy = () => fals
       if (args[1] === 'ls') return say([...volumes.keys()].join('\n'));
       if (args[1] === 'rm') { volumes.delete(args[2]); return say(args[2]); }
       return volumes.has(args.at(-1)) ? say(`${volumes.get(args.at(-1))}\n`) : say('', 1, 'no such volume');
+    }
+    if (verb === 'run' && args.includes('--rm')) {
+      // One-off container that writes the pre-made account into a volume.
+      const vol = args[args.indexOf('-v') + 1].split(':')[0];
+      if (!volumes.has(vol)) return say('', 125, `no such volume ${vol}`);
+      seeded.set(vol, true);
+      return say();
     }
     if (verb === 'run') {
       const name = args[args.indexOf('--name') + 1];
@@ -71,7 +79,7 @@ export function fakeDocker({ delay = 0, failPull = false, unhealthy = () => fals
   }
 
   const run = async (tool, args, opts = {}) => {
-    calls.push({ tool, args, inputFile: opts.inputFile });
+    calls.push({ tool, args, inputFile: opts.inputFile, input: opts.input });
     if (opts.signal?.aborted) throw new CancelledError();
     if (delay && /^(pull|build)$/.test(tool === 'ssh' ? args.at(-1).split(' ')[1] : args[0])) await sleep(delay, opts.signal);
     const result = reply(tool, args);
@@ -79,7 +87,7 @@ export function fakeDocker({ delay = 0, failPull = false, unhealthy = () => fals
     if (result.code !== 0 && !opts.allowFail) throw new StepError(`${tool} failed with exit code ${result.code}.`, { command: `${tool} ${args.join(' ')}`, code: result.code, tail: result.lines, recovery: opts.recovery });
     return result;
   };
-  return { run, calls, containers, volumes };
+  return { run, calls, containers, volumes, seeded };
 }
 
 // Answers the health address for every address in `reachable`.

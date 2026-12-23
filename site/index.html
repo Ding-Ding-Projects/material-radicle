@@ -6,6 +6,12 @@
 <title>Material Radicle</title>
 <meta name="description" content="A Material Design 3 client for Radicle, the peer-to-peer code collaboration stack. Web app, Docker host, appliance image and desktop app.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:title" content="Material Radicle">
+<meta property="og:description" content="A Material Design 3 client for Radicle, with a Docker host, an appliance image, a desktop app and a deploy app.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ding-ding-projects.github.io/material-radicle/">
+<meta property="og:image" content="https://ding-ding-projects.github.io/material-radicle/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
 <link id="modern-look" rel="stylesheet" href="site.css">
 <link id="plain-look" rel="stylesheet" href="plain.css" disabled>
 </head>
@@ -14,7 +20,7 @@
   <a class="brand" href="#"><img src="icon.svg" alt="" width="32" height="32"><strong>Material Radicle</strong></a>
   <nav aria-label="Sections"><a href="#features" data-t="nav.features">Features</a><a href="#download" data-t="nav.download">Download</a><a href="#host" data-t="nav.host">Docker host</a><a href="app/" data-t="nav.try">Try it</a><a href="https://github.com/Ding-Ding-Projects/material-radicle">GitHub</a></nav>
   <label class="look"><input type="checkbox" id="plain-toggle"> <span data-t="look.plain">Plain look</span></label>
-  <select id="lang" aria-label="Language"><option value="en">English</option><option value="yue">廣東話</option><option value="both">Both · 雙語</option></select>
+  <mr-select id="lang" aria-label="Language"></mr-select>
 </header>
 <main>
 <section class="hero">
@@ -22,7 +28,7 @@
     <h1 data-t="hero.title">Peer-to-peer code, in Material Design 3.</h1>
     <p class="lead" data-t="hero.lead">A Material Design 3 client for Radicle. Run it in a browser, as a Docker host with a real Radicle node, as a bootable appliance, or as a desktop app.</p>
     <div class="actions">
-      <a class="btn filled shine" href="https://github.com/Ding-Ding-Projects/material-radicle/releases" data-t="cta.download">Download for Windows</a>
+      <a class="btn filled shine" id="dl-main" href="https://github.com/Ding-Ding-Projects/material-radicle/releases" data-t="cta.download">Download for Windows</a><span class="dl-version" id="dl-version" aria-live="polite"></span>
       <a class="btn tonal" href="#host" data-t="cta.host">Run the Docker host</a>
       <a class="btn text" href="app/" data-t="cta.try">Try it with demo data</a>
     </div>
@@ -31,7 +37,7 @@
 </section>
 <section id="features">
   <h2 data-t="features.title">Radicle's features, plus more</h2>
-  <p class="muted" data-t="features.status">81 of 83 features pass a live test against real nodes; 2 are still being finished. The full list is in the repository's feature checklist.</p>
+  <p class="muted" data-t="features.status">82 of 85 features pass a live test against real nodes; 3 are still being finished. The full list is in the repository's feature checklist.</p>
   <div class="cards">
     <article><h3 data-t="f1.t">Every repository</h3><p data-t="f1.d">Source, files, commits, diffs, issues, patches, reviews and peers.</p></article>
     <article><h3 data-t="f2.t">Full Git in the app</h3><p data-t="f2.d">Stage, commit, branches, graph, merge, rebase, stash, tags, blame and push to Radicle.</p></article>
@@ -44,7 +50,8 @@
 <section id="download">
   <h2 data-t="download.title">Download</h2>
   <ul class="dl">
-    <li><strong>Windows installer</strong> (Squirrel.Windows) and <strong>portable exe</strong>: <a href="https://github.com/Ding-Ding-Projects/material-radicle/releases">latest release</a>. Unsigned.</li>
+    <li><strong>Material Radicle</strong>, the app: <code>Material-Radicle-*-Setup.exe</code> (Squirrel.Windows installer) or <code>Material-Radicle-*-portable.exe</code>, on the <a href="https://github.com/Ding-Ding-Projects/material-radicle/releases">latest release</a>. Unsigned.</li>
+    <li><strong>Material Radicle Deploy</strong>, a separate app that sets up a host for you: <code>Material-Radicle-Deploy-*-Setup.exe</code> or <code>Material-Radicle-Deploy-*-portable.exe</code>, on the same release. It can pre make the host account, so the host is ready to sign in to. Unsigned.</li>
     <li><strong>Appliance</strong>: a qcow2 or USB image that boots into a Radicle node, on the same releases page.</li>
   </ul>
 </section>
@@ -56,6 +63,7 @@
 </section>
 </main>
 <footer><span>MIT licence with additional terms, including the Dim Sum clause.</span><span>Not made by the Radicle team.</span></footer>
+<script type="module" src="select-box.js"></script>
 <script src="site.js"></script>
 </body>
 </html>
