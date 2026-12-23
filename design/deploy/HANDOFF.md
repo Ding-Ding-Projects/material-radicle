@@ -10,21 +10,21 @@ One shape repeats: the route. It lists what a deployment is made of, from top to
 
 | Page | Board file | Screen |
 | --- | --- | --- |
-| Choose and check | `Main` | Choose a target |
+| Start a deployment | `Main` | Choose a target |
 | | `Docker-Options` | Docker on this computer |
 | | `SSH-Options` | Docker over SSH. Tweak `hostKey`: new, changed |
 | | `Plan-Review` | Plan with exact commands |
-| Deploy | `Progress`, `Success`, `Failure` | The run and its two endings |
+| Progress and result | `Progress`, `Success`, `Failure` | The run and its two endings |
 | Instances | `Instances`, `Instance-Details`, `Remove-Instance` | List, logs and update, removal |
 | Virtual machines | `VM-Options` | VMware and VirtualBox |
-| Drives | `USB-Drive` | Drive choice and typed erase confirmation |
+| USB drive and Raspberry Pi | `USB-Drive` | Drive choice and typed erase confirmation |
 | | `Raspberry-Pi`, `Pi-First-Boot` | Options, then finding its address |
 | | `Write-Progress` | Tweak `phase`: write, verify |
-| AWS | `AWS-Sign-In` | Tweak `session`: active, expired |
+| Amazon Web Services | `AWS-Sign-In` | Tweak `session`: active, expired |
 | | `AWS-Plan`, `AWS-Result` | Price and exposure, then link and SSH |
-| App | `Settings`, `Included-Source` | |
-| States | `Empty`, `Offline`, `Tool-Missing` | Tweak `problem`: stopped, not installed, too old |
-| 900 x 640 | `Small-Target`, `Small-Options`, `Small-Plan`, `Small-Instances` | The same bodies in the smallest window |
+| Settings and source | `Settings`, `Included-Source` | |
+| Empty, offline and missing tools | `Empty`, `Offline`, `Tool-Missing` | Tweak `problem`: stopped, not installed, too old |
+| Small window, 900 x 640 | `Small-Target`, `Small-Options`, `Small-Plan`, `Small-Instances` | The same bodies in the smallest window |
 
 Every board has the tweaks `accent`, `motion` and `dark`, with the same names as the main app. Colours are the `--md-sys-color-*` tokens in `tools/lib.mjs`.
 
