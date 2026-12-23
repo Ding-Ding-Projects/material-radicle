@@ -3,12 +3,8 @@
 import { nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { t } from './i18n';
-<<<<<<< HEAD
-import { say } from './words';
-import { html } from './words';
-=======
+import { say, html } from './words';
 import './select-box';
->>>>>>> origin/main
 
 export const plain = () => settings.effective().look === 'plain';
 

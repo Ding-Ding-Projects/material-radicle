@@ -56,14 +56,7 @@ export function switcher(repo: RepoSummary, update: () => void): TemplateResult 
       const { suffix } = parseSuffix(location.hash);
       if (suffix) history.replaceState(null, '', location.hash.slice(0, -suffix.length));
       update();
-<<<<<<< HEAD
-    }}>${['Default', say('Peer branches'), 'Tags'].map((g) => {
-      const items = refs.map((r, i) => ({ r, i })).filter((x) => x.r.group === g);
-      return items.length ? html`<optgroup label=${g}>${items.map(({ r, i }) => html`<option value=${i} ?selected=${i === chosen}>${r.label} · ${r.sha.slice(0, 7)}</option>`)}</optgroup>` : nothing;
-    })}</select></label>${why ? html`<span class="why">${why}</span>` : nothing}</div>`;
-=======
     }}></mr-select></span>${why ? html`<span class="why">${why}</span>` : nothing}</div>`;
->>>>>>> origin/main
   }, () => html``);
 }
 
