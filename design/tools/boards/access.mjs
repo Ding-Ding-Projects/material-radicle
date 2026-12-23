@@ -6,7 +6,7 @@ const title = (t, s) => `<div><h1 style="margin:0;font-size:26px;line-height:32p
 export default [
   {
     name: 'Create-Owner', title: 'Create the owner account', page: 'access', min: 720,
-    note: { shows: 'The first visit to a host that has no accounts yet. Whoever fills this in owns the host.', try: 'Type a short password to see the rule under the field, then fix it. Use the eye button to show it.', unbuilt: 'The host server has one shared access token today. Named accounts, this form and the setup code are new.' },
+    note: { shows: 'The first visit to a host that has no accounts yet. Whoever fills this in owns the host.', try: 'Type a short password to see the rule under the field, then fix it. Use the eye button to show it.', unbuilt: 'All of it. The host has no accounts, password or token today, so anyone who can open its address can act with its identity. This board and Sign in are how that ends.' },
     state: "{ name: 'demo-alice', pass: 'garden', again: '', show: false, done: false }",
     body: plainFrame(card(`${title('Create the owner account', 'This host has no accounts yet. The owner can add people, change settings and use the Radicle identity on this host.')}
 ${panel('', `${field('Setup code', '4821-7730', { mono: true, help: `Shown once in the host's log. Find it with ${code('docker logs material-radicle')}.` })}
@@ -29,7 +29,7 @@ ${help('Lost the password later? Run the reset command on the host itself. It ca
   },
   {
     name: 'Sign-In', title: 'Sign in', page: 'access', min: 720,
-    note: { shows: 'The sign in page of a shared host, with its three states: ready, wrong password and paused after too many tries.', try: 'Switch the state above the form.', unbuilt: 'Today the app asks for the host access token in Settings. This page, the pause after five tries and passkeys are new.' },
+    note: { shows: 'The sign in page of a shared host, with its three states: ready, wrong password and paused after too many tries.', try: 'Switch the state above the form.', unbuilt: 'All of it. The host has no sign in today. Passkeys need the host to be reached over HTTPS or localhost, so the button is hidden elsewhere.' },
     state: "{ at: 'ready' }",
     body: plainFrame(card(`${boardOnly(`${chip('Ready', 'ready', 'toReady')}${chip('Wrong password', 'wrong', 'toWrong')}${chip('Paused', 'paused', 'toPaused')}`)}
 ${title('Sign in', 'garden-host.example, run by demo-alice')}
@@ -45,7 +45,7 @@ ${row(`<a href="Main.dc.html" style="min-height:44px;display:flex;align-items:ce
   },
   {
     name: 'Connect-Host', title: 'Connect to a host', page: 'access',
-    note: { shows: 'Pointing the app at a Radicle host: address, access token, the check that runs before saving, and the hosts already saved.', try: 'Press Check and watch the four steps. Then choose the host that refuses the token.', unbuilt: 'Settings has one address and one token today. Saved hosts, the step by step check and finding hosts on the network are new.' },
+    note: { shows: 'Pointing the app at a Radicle host: address, access token, the check that runs before saving, and the hosts already saved.', try: 'Press Check and watch the four steps. Then choose the host that refuses the token.', unbuilt: 'Settings has one address and a Test connection button. Access tokens do not exist on the host yet. Saved hosts and the step by step check are new.' },
     state: "{ step: 0, bad: false }",
     body: app({ nav: 'Settings' }, `${head('Connect to a host', 'A host runs Radicle for you and keeps the repositories. The app reads and changes them through it.')}
 ${boardOnly(chip('Token accepted', 'good', 'check') + chip('Token refused', 'bad', 'checkBad'))}

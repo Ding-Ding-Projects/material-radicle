@@ -71,7 +71,7 @@ export const mut = (t, extra = '') => `<span style="color:${v('on-surface-varian
 export const p = (t, extra = '') => `<p style="margin:0;font-size:14px;line-height:1.5;${extra}">${t}</p>`;
 export const help = (t, extra = '') => p(t, `color:${v('on-surface-variant')};font-size:13px;${extra}`);
 const HUE = { 'demo-alice': 255, 'demo-bo': 30, 'demo-chen': 160, you: 320 };
-export const avatar = (n, s = 22) => `<span aria-hidden="true" style="width:${s}px;height:${s}px;border-radius:999px;display:inline-grid;place-items:center;flex:none;font-size:${Math.round(s / 2)}px;font-weight:700;color:#fff;background:hsl(${HUE[n] ?? 210} 50% 38%)">${n.replace('demo-', '')[0].toUpperCase()}</span>`;
+export const avatar = (n, s = 22) => `<span aria-hidden="true" style="width:${s}px;height:${s}px;border-radius:999px;display:inline-grid;place-items:center;flex:none;font-size:${Math.round(s / 2)}px;font-weight:700;color:#fff;background:hsl(${HUE[n] ?? 210} 50% 30%)">${n.replace('demo-', '')[0].toUpperCase()}</span>`;
 export const person = (n) => `<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${avatar(n)}${n}</span>`;
 export const idc = (t) => `<button type="button" aria-label="Copy ${t}" style="min-height:30px;padding:0 8px;border:0;border-radius:6px;background:${v('surface-container-highest')};color:${v('on-surface')};${MONO};font-size:12.5px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${t}${ic('content_copy', 14)}</button>`;
 

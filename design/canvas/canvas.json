@@ -11,15 +11,55 @@
  },
  "pages": [
   {
+   "id": "home",
+   "name": "Home"
+  },
+  {
    "id": "access",
    "name": "Setup and sign in"
   },
   {
+   "id": "hosting",
+   "name": "Hosting and install"
+  },
+  {
    "id": "navigation",
    "name": "Navigation and search"
+  },
+  {
+   "id": "repositories",
+   "name": "Repositories"
+  },
+  {
+   "id": "patches",
+   "name": "Patches"
+  },
+  {
+   "id": "git",
+   "name": "Git"
   }
  ],
  "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Home",
+   "page": "home",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Plain-Look.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Plain look",
+   "page": "home",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Create-Owner.dc.html": {
    "x": 0,
    "y": 0,
@@ -57,6 +97,46 @@
    "h": 720,
    "title": "First run",
    "page": "access",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Start-Docker.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Start a host with Docker",
+   "page": "hosting",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Docker-Host.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Docker host",
+   "page": "hosting",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Appliance.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "Appliance",
+   "page": "hosting",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer.dc.html": {
+   "x": 1940,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "Windows installer",
+   "page": "hosting",
    "expand": "fill",
    "is_interactive": true
   },
@@ -99,26 +179,180 @@
    "page": "navigation",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Repositories.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Repositories",
+   "page": "repositories",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Source.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Source",
+   "page": "repositories",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Repository-Network.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "Repository network",
+   "page": "repositories",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Patches.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Patches",
+   "page": "patches",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Patch-Review.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1148,
+   "title": "Patch conversation and review",
+   "page": "patches",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Patch-Revision-Diff.dc.html": {
+   "x": 0,
+   "y": 1308,
+   "w": 1440,
+   "h": 1280,
+   "title": "Patch changes with inline comments",
+   "page": "patches",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Merge-Patch.dc.html": {
+   "x": 1940,
+   "y": 1308,
+   "w": 1440,
+   "h": 869,
+   "title": "Merge a patch",
+   "page": "patches",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Git.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1022,
+   "title": "Git changes",
+   "page": "git",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Git-Graph.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Git graph with commit details",
+   "page": "git",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Hunk-Staging.dc.html": {
+   "x": 0,
+   "y": 1182,
+   "w": 1440,
+   "h": 860,
+   "title": "Stage parts of a file",
+   "page": "git",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Conflict-Resolver.dc.html": {
+   "x": 1940,
+   "y": 1182,
+   "w": 1440,
+   "h": 860,
+   "title": "Resolve a conflict",
+   "page": "git",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Cheap-LFS.dc.html": {
+   "x": 0,
+   "y": 2202,
+   "w": 1440,
+   "h": 860,
+   "title": "Large files",
+   "page": "git",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
+  "Main.dc.html",
+  "Plain-Look.dc.html",
   "Create-Owner.dc.html",
   "Sign-In.dc.html",
   "Connect-Host.dc.html",
   "Onboarding.dc.html",
+  "Start-Docker.dc.html",
+  "Docker-Host.dc.html",
+  "Appliance.dc.html",
+  "Installer.dc.html",
   "New-Tab-Catalog.dc.html",
   "Command-Palette.dc.html",
   "Regex-Builder.dc.html",
-  "Confusion.dc.html"
+  "Confusion.dc.html",
+  "Repositories.dc.html",
+  "Source.dc.html",
+  "Repository-Network.dc.html",
+  "Patches.dc.html",
+  "Patch-Review.dc.html",
+  "Patch-Revision-Diff.dc.html",
+  "Merge-Patch.dc.html",
+  "Git.dc.html",
+  "Git-Graph.dc.html",
+  "Hunk-Staging.dc.html",
+  "Conflict-Resolver.dc.html",
+  "Cheap-LFS.dc.html"
  ],
  "notes": {
+  "note-main": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "home",
+   "fill": "blue",
+   "text": "Home\n\nShows: What needs you today, your pinned repositories and whether the node is well.\n\nTry: Follow a link to its board. Turn on the dark Tweak. Turn off motion and see that nothing is lost.\n\nStill unbuilt: The node card, the response chart and pinned repositories exist. The Needs you list, sync state per repository and the disk line are new."
+  },
+  "note-plain-look": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "home",
+   "fill": "blue",
+   "text": "Plain look\n\nShows: The same Home with the plain look: the system's own controls and fonts, no colour scheme, no animation. Everything is still there, in the same order.\n\nTry: Compare with Home. Press a button: it is a real system control.\n\nStill unbuilt: The plain look exists in Settings. The new Needs you list has to be added to it as well."
+  },
   "note-create-owner": {
    "x": 1480,
    "y": 0,
    "w": 340,
    "page": "access",
    "fill": "blue",
-   "text": "Create the owner account\n\nShows: The first visit to a host that has no accounts yet. Whoever fills this in owns the host.\n\nTry: Type a short password to see the rule under the field, then fix it. Use the eye button to show it.\n\nStill unbuilt: The host server has one shared access token today. Named accounts, this form and the setup code are new."
+   "text": "Create the owner account\n\nShows: The first visit to a host that has no accounts yet. Whoever fills this in owns the host.\n\nTry: Type a short password to see the rule under the field, then fix it. Use the eye button to show it.\n\nStill unbuilt: All of it. The host has no accounts, password or token today, so anyone who can open its address can act with its identity. This board and Sign in are how that ends."
   },
   "note-sign-in": {
    "x": 3420,
@@ -126,7 +360,7 @@
    "w": 340,
    "page": "access",
    "fill": "blue",
-   "text": "Sign in\n\nShows: The sign in page of a shared host, with its three states: ready, wrong password and paused after too many tries.\n\nTry: Switch the state above the form.\n\nStill unbuilt: Today the app asks for the host access token in Settings. This page, the pause after five tries and passkeys are new."
+   "text": "Sign in\n\nShows: The sign in page of a shared host, with its three states: ready, wrong password and paused after too many tries.\n\nTry: Switch the state above the form.\n\nStill unbuilt: All of it. The host has no sign in today. Passkeys need the host to be reached over HTTPS or localhost, so the button is hidden elsewhere."
   },
   "note-connect-host": {
    "x": 1480,
@@ -134,7 +368,7 @@
    "w": 340,
    "page": "access",
    "fill": "blue",
-   "text": "Connect to a host\n\nShows: Pointing the app at a Radicle host: address, access token, the check that runs before saving, and the hosts already saved.\n\nTry: Press Check and watch the four steps. Then choose the host that refuses the token.\n\nStill unbuilt: Settings has one address and one token today. Saved hosts, the step by step check and finding hosts on the network are new."
+   "text": "Connect to a host\n\nShows: Pointing the app at a Radicle host: address, access token, the check that runs before saving, and the hosts already saved.\n\nTry: Press Check and watch the four steps. Then choose the host that refuses the token.\n\nStill unbuilt: Settings has one address and a Test connection button. Access tokens do not exist on the host yet. Saved hosts and the step by step check are new."
   },
   "note-onboarding": {
    "x": 3420,
@@ -143,6 +377,38 @@
    "page": "access",
    "fill": "blue",
    "text": "First run\n\nShows: The four first run steps: what this is, where data comes from, look and language, and what to do next.\n\nTry: Go through it with Next and Back, or jump with the step names.\n\nStill unbuilt: The four steps exist. The check of the chosen host inside step 2 and picking up at the step you left are new."
+  },
+  "note-start-docker": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "hosting",
+   "fill": "blue",
+   "text": "Start a host with Docker\n\nShows: Making the one command that starts a host, from a few choices, and waiting until it answers.\n\nTry: Change the name, port or restart choice and read the command change. Then press I ran it.\n\nStill unbuilt: The command itself works today. The form that writes it and the page that waits for the host are new."
+  },
+  "note-docker-host": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "hosting",
+   "fill": "blue",
+   "text": "Docker host\n\nShows: A running host seen from the app: is it healthy, how to reach it, what it uses, and updating it.\n\nTry: Read the update steps before pressing. Open the log.\n\nStill unbuilt: The host reports health to Docker today. This page, disk use, the log view and update notices are new. The app cannot replace its own container, so updating stays a command."
+  },
+  "note-appliance": {
+   "x": 1480,
+   "y": 1060,
+   "w": 340,
+   "page": "hosting",
+   "fill": "blue",
+   "text": "Appliance\n\nShows: The ready made system image: which file for which machine, writing it, the first start, and the screen on the device.\n\nTry: Switch between a virtual machine and a USB drive.\n\nStill unbuilt: The images and the console address exist. The status lines on the console and updating the image in place are new."
+  },
+  "note-installer": {
+   "x": 3420,
+   "y": 1060,
+   "w": 340,
+   "page": "hosting",
+   "fill": "blue",
+   "text": "Windows installer\n\nShows: Installing on Windows: the warning Windows shows, the install, and the choice of where Radicle runs.\n\nTry: Go through the four states above the window.\n\nStill unbuilt: The installer installs without questions and starts the app. The window with progress and the result is new. It has not been run on a real Windows PC yet."
   },
   "note-new-tab-catalog": {
    "x": 1480,
@@ -175,6 +441,102 @@
    "page": "navigation",
    "fill": "blue",
    "text": "Confusion\n\nShows: One page for \"what is it doing and why did that not work\": jobs running now, jobs waiting, recent problems with the next step, and short answers.\n\nTry: Open the output of the failed push. Cancel the running fetch.\n\nStill unbuilt: The page and its five sections exist. Putting the fix on the problem itself, and cancelling a job on the host, are new."
+  },
+  "note-repositories": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "repositories",
+   "fill": "blue",
+   "text": "Repositories\n\nShows: Everything this node keeps, in one table, with search, filters and what to do when nothing matches.\n\nTry: Type a name, or turn on Regex. Show favourites only. Search for something that is not there.\n\nStill unbuilt: Search, Regex, filters, favourites and export exist, as cards. The table with sync state and work on several repositories at once is new."
+  },
+  "note-source": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "repositories",
+   "fill": "blue",
+   "text": "Source\n\nShows: Browsing files: branch, path, last change per file, the open file with line links, and the README.\n\nTry: Choose a file in the tree. Turn on blame.\n\nStill unbuilt: Tree, file view, README and commits exist. Blame beside the code, search inside files and links to a range of lines are new here."
+  },
+  "note-repository-network": {
+   "x": 1480,
+   "y": 1060,
+   "w": 340,
+   "page": "repositories",
+   "fill": "blue",
+   "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status and the trend are new."
+  },
+  "note-patches": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "patches",
+   "fill": "blue",
+   "text": "Patches\n\nShows: The patch list of one repository: state, review result, revision and age in fixed columns.\n\nTry: Filter by state. The empty state shows under Archived.\n\nStill unbuilt: List, state filters and search exist. The review summary per row, sorting and acting on several patches at once are new."
+  },
+  "note-patch-review": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "patches",
+   "fill": "blue",
+   "text": "Patch conversation and review\n\nShows: One patch: what it is for, the discussion with revisions and reviews in order, and everything you can do to it.\n\nTry: Choose Accept or Ask for changes, then send the review. Open Labels, people and state.\n\nStill unbuilt: Comments, reviews and state changes exist. One time line that mixes revisions, reviews and comments, and the merge check on the right, are new."
+  },
+  "note-patch-revision-diff": {
+   "x": 1480,
+   "y": 1308,
+   "w": 340,
+   "page": "patches",
+   "fill": "blue",
+   "text": "Patch changes with inline comments\n\nShows: The changes of a patch: pick two revisions to compare, step through files, and comment on a line where it stands.\n\nTry: Press the plus beside a line to write a comment. Tick Viewed. Switch between one column and side by side.\n\nStill unbuilt: Only the latest diff is shown today, in one column. Comparing revisions, comments on lines, viewed marks and side by side are new."
+  },
+  "note-merge-patch": {
+   "x": 3420,
+   "y": 1308,
+   "w": 340,
+   "page": "patches",
+   "fill": "blue",
+   "text": "Merge a patch\n\nShows: Merging as a delegate: the checks, how the commits land, exactly what will run, and the result of each step.\n\nTry: Change the way it lands and read the commands. Press Merge. Then show the conflict state.\n\nStill unbuilt: All of it. Today you check the patch out in Git, merge there and push. The commands shown are the ones that replace those steps."
+  },
+  "note-git": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "git",
+   "fill": "blue",
+   "text": "Git changes\n\nShows: The working copy: what changed, what is staged, the commit message and where the branch stands against Radicle.\n\nTry: Write a subject over 50 letters to see the counter change. Turn on Amend.\n\nStill unbuilt: Changes, staging whole files, commit, fetch, pull and push exist. The diff beside the list and the subject counter are new."
+  },
+  "note-git-graph": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "git",
+   "fill": "blue",
+   "text": "Git graph with commit details\n\nShows: All branches as lanes, with the chosen commit beside them: message, parents, files, reach on the network and actions.\n\nTry: Choose a commit in the graph. Filter to one branch or search the messages.\n\nStill unbuilt: The lane graph, cherry-pick and revert exist. The detail panel beside it, filters and showing how many peers have a commit are new."
+  },
+  "note-hunk-staging": {
+   "x": 1480,
+   "y": 1182,
+   "w": 340,
+   "page": "git",
+   "fill": "blue",
+   "text": "Stage parts of a file\n\nShows: Choosing which parts of a changed file go into the next commit, part by part or line by line.\n\nTry: Untick a part or a single line. The counts and the button follow. The debug line starts unticked.\n\nStill unbuilt: All of it. Only whole files can be staged today. It needs a host action that applies a chosen part of a diff to the index."
+  },
+  "note-conflict-resolver": {
+   "x": 3420,
+   "y": 1182,
+   "w": 340,
+   "page": "git",
+   "fill": "blue",
+   "text": "Resolve a conflict\n\nShows: A merge that stopped: which files conflict, both versions side by side, the result, and a way out.\n\nTry: Choose a side for each conflict, or both. The merge can only finish when none is left.\n\nStill unbuilt: All of it. Today the app names the conflict and offers Abort merge. The files are edited by hand."
+  },
+  "note-cheap-lfs": {
+   "x": 1480,
+   "y": 2202,
+   "w": 340,
+   "page": "git",
+   "fill": "blue",
+   "text": "Large files\n\nShows: Files too large for Git, kept in a store on the host with a small pointer in the repository.\n\nTry: Read the state column: here, missing and damaged each have their own action.\n\nStill unbuilt: The table, pinning and restoring exist. Progress while restoring, checking all files and space used are new."
   }
  },
  "designSystems": []
