@@ -6,6 +6,7 @@ import { btn, progress, toggle, disabledWhy } from '../c';
 import { DockerHost, DockerStatus, Outcome } from '../hosts';
 import { load, refresh } from '../load';
 import { superConfirm, toast } from '../ui';
+import { t } from '../i18n';
 import { card } from './parts';
 import { showHostResult } from './host-result';
 
@@ -41,6 +42,7 @@ async function run(label: string, docker: DockerHost, action: () => Promise<Outc
 
 export function dockerCard(docker: DockerHost, update: () => void): TemplateResult {
   return card(html`<h2 class="md-typescale-title-large">Host on this computer</h2>
+    <p class="help">${t('hosts.keepOn')}</p>
     ${load('docker:status', () => docker.status(), (s) => s.docker && s.container !== 'none' ? html`<p>Your host from earlier runs in Docker here. You can keep managing it below. New hosts are made with Material Radicle Deploy.</p>${dockerBody(docker, s, update)}` : deployBody(docker, s, update))}
     ${busy ? html`<div aria-busy="true">${progress()}<p role="status">${busy}…</p></div>` : nothing}
     ${lines.length ? html`<pre class="cli-output" role="log" aria-label="Docker progress">${lines.join('\n')}</pre>` : nothing}

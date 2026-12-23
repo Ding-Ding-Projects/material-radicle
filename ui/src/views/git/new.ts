@@ -86,6 +86,7 @@ export function newRepoView(update: () => void): TemplateResult {
       <fieldset class="choices"><legend>Who can see it</legend>
         ${choice('visibility', !form.private, 'Public', 'Anyone can find and copy it. Copies cannot be called back.', () => { form.private = false; update(); })}
         ${choice('visibility', form.private, 'Private', 'Only you and people you allow can fetch it.', () => { form.private = true; update(); })}</fieldset>
+      <p class="help">${t('repos.keepOn')}</p>
       <div class="row">${btn(busy ? 'Creating' : 'Create repository', () => void create(update), { icon: 'create_new_folder', important: true, disabled: busy || Boolean(why), why })}
         ${btn(t('action.cancel'), () => history.back(), { kind: 'text' })}</div></form>`)}`;
 }

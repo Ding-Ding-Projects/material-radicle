@@ -10,6 +10,8 @@ export const SHELL: Record<string, [string, string]> = {
   'setup.finish': ['Sign in', '登入'],
   'setup.starting': ['Starting setup', '開始設定'],
   'repos.new': ['New repository', '新倉庫'],
+  'repos.keepOn': ['Repositories live on your Radicle host. A host on this computer works only while this computer is on and the host is running. With it off, nothing is lost: copies others already have stay with them, and a repository stays reachable while any other node seeds it. A host on another computer keeps working when this one is off.', '倉庫住喺你部 Radicle 主機度。主機喺呢部電腦嘅話，呢部電腦要開住、主機要行緊先得。熄咗機唔會唔見嘢：人哋已經抄咗嘅副本照留喺佢哋度，而只要有其他節點 seed 住個倉庫，佢照樣搵得到。主機喺第二部電腦嘅話，呢部熄咗都照用。'],
+  'hosts.keepOn': ['Other computers can fetch the repositories on this host only while it is running and this computer is on. Turning the computer off keeps everything saved.', '呢部主機行緊、而呢部電腦開住嘅時候，其他電腦先可以由呢度攞到倉庫。熄機唔會唔見嘢，全部照儲住。'],
   'shell.nav': ['Main', '主要導覽'],
   'shell.more': ['More', '更多'],
   'shell.skip': ['Skip to the page content', '跳到頁面內容'],
