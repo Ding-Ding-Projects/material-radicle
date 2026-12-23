@@ -30,6 +30,7 @@ export function nodesView(update: () => void) {
     <div class="row">${btn('Start node', async () => { const r = await runBridge({ op: 'node-start' }); toast(r.ok ? 'Node started' : `${r.error ?? r.output}`, { tone: r.ok ? 'info' : 'error' }); }, { kind: 'text', icon: 'play_arrow', disabled: !canAct, why: WHY_NO_BRIDGE })}
     ${btn('Stop node', async () => { const r = await runBridge({ op: 'node-stop' }); toast(r.ok ? 'Node stopped' : `${r.error ?? r.output}`, { tone: r.ok ? 'info' : 'error' }); }, { kind: 'text', icon: 'stop', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>`)}
   <div class="grid">
+    ${cliPanel('Live events', 'What your node did in the last few seconds: connections, fetches and announcements.', { op: 'node-events', seconds: 5 } as any, canAct, 'events')}
     ${cliPanel('Node status', 'Whether your node runs, and how many peers it has.', { op: 'status' }, canAct, 'status')}
     ${cliPanel('Connected peers', 'Every session your node has open with another node.', { op: 'node-sessions' }, canAct, 'sessions')}
     ${cliPanel('Routing table', 'Which nodes seed which repositories, as far as your node knows.', { op: 'node-routing' }, canAct, 'routing')}

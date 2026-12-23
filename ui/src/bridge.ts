@@ -23,7 +23,7 @@ export type BridgeOp =
   | { op: 'node-stop' }
   | { op: 'node-connect'; address: string }
   | { op: `git-${string}` | `lfs-${string}`; dir?: string; [k: string]: unknown }
-  | { op: 'issue-label' | 'issue-assign' | 'issue-edit' | 'issue-delete' | 'patch-archive' | 'patch-ready' | 'patch-label' | 'patch-checkout' | 'sync' | 'sync-status' | 'node-routing' | 'node-sessions' | 'node-logs' | 'node-inventory' | 'node-config' | 'inspect' | 'config' | 'path' | 'ls' | 'id-list' | 'block' | 'clean' | 'fork' | 'publish'; [k: string]: unknown };
+  | { op: 'issue-label' | 'issue-assign' | 'issue-edit' | 'issue-delete' | 'patch-archive' | 'patch-ready' | 'patch-label' | 'patch-checkout' | 'sync' | 'sync-status' | 'node-routing' | 'node-sessions' | 'node-logs' | 'node-inventory' | 'node-config' | 'inspect' | 'config' | 'path' | 'ls' | 'id-list' | 'block' | 'clean' | 'fork' | 'publish' | 'node-events' | 'cob-list' | 'patch-edit' | 'patch-redact'; [k: string]: unknown };
 
 export interface BridgeResult { ok: boolean; output: string; error?: string }
 

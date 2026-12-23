@@ -12,7 +12,7 @@ import { exportData } from '../exports';
 import { cliPanel } from './cli';
 
 const SECTIONS: [string, string, string][] = [
-  ['source', 'repo.source', 'code'], ['commits', 'repo.commits', 'commit'], ['issues', 'repo.issues', 'adjust'], ['patches', 'repo.patches', 'merge'], ['peers', 'repo.remotes', 'group'], ['network', 'nav.network', 'sync'], ['git', 'nav.git', 'account_tree'],
+  ['source', 'repo.source', 'code'], ['commits', 'repo.commits', 'commit'], ['issues', 'repo.issues', 'adjust'], ['patches', 'repo.patches', 'merge'], ['peers', 'repo.remotes', 'group'], ['activity', 'nav.activity', 'bolt'], ['network', 'nav.network', 'sync'], ['git', 'nav.git', 'account_tree'],
 ];
 
 let canAct = false;
@@ -54,6 +54,7 @@ function section_(repo: RepoSummary, section: string, rest: string[], update: ()
     case 'peers': return peers(repo);
     case 'git': return gitLink(repo);
     case 'network': return repoNetwork(repo);
+    case 'activity': return activity(repo);
     default: return source(repo, '');
   }
 }
@@ -200,6 +201,7 @@ function patches(repo: RepoSummary, state: string, update: () => void) {
 
 const reviewDraft = { summary: '' };
 let patchLabel = '';
+let patchMessage = '';
 function patchDetail(repo: RepoSummary, id: string, update: () => void) {
   return load(`patch:${repo.rid}:${id}`, () => api.patch(repo.rid, id), (p) => {
     const latest = p.revisions[p.revisions.length - 1];
@@ -220,6 +222,11 @@ function patchDetail(repo: RepoSummary, id: string, update: () => void) {
       <div class="row">${btn('Check out', () => act({ op: 'patch-checkout', rid: repo.rid, id: p.id }, 'Checked out'), { kind: 'text', icon: 'download', disabled: !canAct, why: WHY_NO_BRIDGE })}
       ${p.state === 'draft' ? btn('Mark ready', () => act({ op: 'patch-ready', rid: repo.rid, id: p.id }, 'Marked ready'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE }) : p.state === 'open' ? btn('Back to draft', () => act({ op: 'patch-ready', rid: repo.rid, id: p.id, undo: true }, 'Back to draft'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE }) : nothing}
       ${btn(p.state === 'archived' ? 'Unarchive' : 'Archive', () => act({ op: 'patch-archive', rid: repo.rid, id: p.id, undo: p.state === 'archived' }, p.state === 'archived' ? 'Unarchived' : 'Archived'), { kind: 'text', icon: 'archive', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
+      <details class="tools"><summary>Edit or redact</summary>
+        ${textField('New description', patchMessage || (latest?.description ?? ''), (v) => (patchMessage = v), { multiline: true, rows: 3 })}
+        <div class="row">${btn('Save description', () => act({ op: 'patch-edit', rid: repo.rid, id: p.id, message: patchMessage || (latest?.description ?? '') } as any, 'Patch edited'), { kind: 'tonal', disabled: !canAct, why: WHY_NO_BRIDGE })}
+        ${latest ? btn('Redact latest revision', async () => { if (await superConfirm('revision', latest.id.slice(0, 7), 'Redact')) act({ op: 'patch-redact', rid: repo.rid, revision: latest.id } as any, 'Revision redacted'); }, { kind: 'text', icon: 'visibility_off', disabled: !canAct, why: WHY_NO_BRIDGE }) : nothing}</div>
+        <p class="help">To push a new revision or merge, check the patch out and use the Git page: commit, then Push to Radicle on the patch branch, or merge it into the default branch and push.</p></details>
       <div class="row">${textField('Add a label', patchLabel, (v) => (patchLabel = v.trim()))}${btn('Add', () => act({ op: 'patch-label', rid: repo.rid, id: p.id, add: [patchLabel] }, 'Label added'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
       <p class="help">Check it out locally: <code>rad patch checkout ${shortId(p.id)}</code> ${info('This makes a local branch with the patch so you can build and test it.')}</p>`)}</aside></div>`;
   });
@@ -252,6 +259,8 @@ function repoNetwork(repo: RepoSummary) {
     ${cliPanel('Identity document', 'The signed document that defines the repository.', { op: 'inspect', rid, what: 'identity' }, canAct, `idd:${rid}`)}
     ${cliPanel('Identity changes', 'Proposed and accepted changes to the identity document.', { op: 'id-list', rid }, canAct, `idl:${rid}`)}
     ${cliPanel('Refs', 'Every signed ref of every peer.', { op: 'inspect', rid, what: 'refs' }, canAct, `refs:${rid}`)}
+    ${cliPanel('Collaborative objects: issues', 'Every issue object stored in the repository (rad cob list).', { op: 'cob-list', rid, type: 'xyz.radicle.issue' } as any, canAct, `cobi:${rid}`)}
+    ${cliPanel('Collaborative objects: patches', 'Every patch object.', { op: 'cob-list', rid, type: 'xyz.radicle.patch' } as any, canAct, `cobp:${rid}`)}
     ${cliPanel('Seeding policy', 'How your node treats this repository.', { op: 'inspect', rid, what: 'policy' }, canAct, `pol:${rid}`)}
   </div>`;
 }
@@ -270,4 +279,23 @@ function issueTools(repo: RepoSummary, i: Issue) {
     <div class="row">${btn('Save edit', () => act({ op: 'issue-edit', rid: repo.rid, id: i.id, title: issueForm.title || i.title, description: issueForm.description || (i.discussion[0]?.body ?? '') }, 'Issue edited'), { kind: 'tonal', disabled: !canAct, why: WHY_NO_BRIDGE })}
     ${btn('Delete issue', async () => { if (await superConfirm('issue', i.title, 'Delete')) act({ op: 'issue-delete', rid: repo.rid, id: i.id }, 'Issue deleted'); }, { kind: 'text', icon: 'delete', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
   </details>`;
+}
+
+function activity(repo: RepoSummary) {
+  return load(`activity:${repo.rid}`, async () => {
+    const [issues, patches, commits] = await Promise.all([
+      Promise.all(['open', 'closed'].map((s) => api.issues(repo.rid, s).catch(() => [] as Issue[]))).then((x) => x.flat()),
+      Promise.all(['open', 'draft', 'merged', 'archived'].map((s) => api.patches(repo.rid, s).catch(() => [] as Patch[]))).then((x) => x.flat()),
+      api.commits(repo.rid, repo.head || undefined).catch(() => [] as Commit[]),
+    ]);
+    const ev: { at: number; icon: string; text: string; href: string }[] = [];
+    const rid = encodeURIComponent(repo.rid);
+    for (const i of issues) for (const [n, c] of i.discussion.entries()) ev.push({ at: c.timestamp, icon: n ? 'chat' : 'adjust', text: `${authorName(c.author)} ${n ? 'commented on' : 'opened'} issue ${i.title}`, href: `#/repo/${rid}/issue/${i.id}` });
+    for (const p of patches) for (const [n, r] of p.revisions.entries()) {
+      ev.push({ at: r.timestamp, icon: 'merge', text: `${authorName(r.author)} ${n ? `pushed revision ${n + 1} of` : 'opened'} patch ${p.title}`, href: `#/repo/${rid}/patch/${p.id}` });
+      for (const v of r.reviews) ev.push({ at: v.timestamp, icon: 'rate_review', text: `${authorName(v.author)} ${v.verdict === 'accept' ? 'accepted' : v.verdict === 'reject' ? 'rejected' : 'reviewed'} patch ${p.title}`, href: `#/repo/${rid}/patch/${p.id}` });
+    }
+    for (const c of commits) ev.push({ at: c.committer.time, icon: 'commit', text: `${c.author.name} committed ${c.summary}`, href: `#/repo/${rid}/commit/${c.id}` });
+    return ev.sort((a, b) => b.at - a.at).slice(0, 200);
+  }, (ev) => ev.length ? card(html`<ol class="activity">${ev.map((e) => html`<li>${icon(e.icon)}<a href=${e.href}>${e.text}</a>${when(e.at)}</li>`)}</ol>`) : empty('No activity yet.', 'bolt'));
 }

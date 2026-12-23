@@ -96,6 +96,10 @@ export function buildArgs(op) {
     case 'id-list': return RID.test(op.rid) ? ['id', 'list', '--repo', op.rid] : null;
     case 'block': return RID.test(op.target) || NID.test(op.target) ? ['block', op.target] : null;
     case 'clean': return RID.test(op.rid) ? ['clean', op.rid, '--no-confirm'] : null;
+    case 'node-events': return ['node', 'events', '--timeout', String(Math.min(Math.max(Number(op.seconds) || 5, 1), 30))];
+    case 'cob-list': return RID.test(op.rid) && /^[a-z0-9.]{3,80}$/.test(op.type ?? '') ? ['cob', 'list', '--repo', op.rid, '--type', op.type] : null;
+    case 'patch-edit': { const r = repo(op.rid); return r && OID.test(op.id) && text(op.message, 50_000) ? ['patch', 'edit', op.id, ...r, '--message', op.message] : null; }
+    case 'patch-redact': { const r = repo(op.rid); return r && OID.test(op.revision) ? ['patch', 'redact', op.revision, ...r] : null; }
     case 'fork': return RID.test(op.rid) ? ['fork', op.rid] : null;
     case 'publish': return RID.test(op.rid) ? ['publish', op.rid] : null;
     default: return null;

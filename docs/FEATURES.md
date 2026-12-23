@@ -29,7 +29,7 @@ Run `node scripts/features.mjs` for the counts.
 | `rad-node-connect` | Network | partial | done | Connect to a peer by address (rad node connect) |
 | `rad-node-routing` | Network | partial | done | Routing table: which nodes seed what (rad node routing) |
 | `rad-node-inventory` | Network | done | done | A node's inventory (rad node inventory, /nodes/:nid/inventory) |
-| `rad-node-events` | Network | missing | done | Live node events (rad node events) |
+| `rad-node-events` | Network | partial | done | Live node events (rad node events) |
 | `rad-node-sessions` | Network | partial | done | Connected peers and sessions (rad node sessions) |
 | `rad-node-logs` | Network | partial | done | Node logs (rad node logs) |
 | `seeding-policy` | Network | partial | done | Seeding policy: block or allow by default, scopes |
@@ -48,17 +48,17 @@ Run `node scripts/features.mjs` for the counts.
 | `patch-show` | Patches | done | done | Show revisions, reviews, merges and discussion |
 | `patch-diff` | Patches | partial | done | Diff of the latest revision and between revisions |
 | `patch-open` | Patches | partial | done | Open a patch from a branch (git push rad HEAD:refs/patches) |
-| `patch-update` | Patches | missing | done | Push a new revision |
+| `patch-update` | Patches | partial | done | Push a new revision |
 | `patch-comment` | Patches | partial | done | Comment on a patch |
 | `patch-review` | Patches | partial | done | Accept or reject with a summary |
 | `patch-review-inline` | Patches | missing | done | Inline review comments on diff lines |
 | `patch-checkout` | Patches | partial | done | Check out a patch locally (rad patch checkout) |
-| `patch-merge` | Patches | missing | done | Merge a patch |
+| `patch-merge` | Patches | partial | done | Merge a patch |
 | `patch-archive` | Patches | partial | done | Archive, mark ready or draft |
 | `patch-label-assign` | Patches | partial | done | Labels and assignees on patches |
-| `patch-edit-redact` | Patches | missing | done | Edit and redact revisions |
+| `patch-edit-redact` | Patches | partial | done | Edit and redact revisions |
 | `rad-inbox` | Collaboration | partial | done | Inbox of notifications (rad inbox) |
-| `rad-cob` | Collaboration | missing | done | Generic collaborative objects (rad cob) |
+| `rad-cob` | Collaboration | partial | done | Generic collaborative objects (rad cob) |
 | `node-home` | Browse | done | done | Node page: id, alias, state, addresses, policy |
 | `repo-list` | Browse | done | done | Seeded and pinned repositories with search |
 | `repo-header` | Browse | done | done | repository header: name, description, id, delegates, threshold, visibility, seeding count |
@@ -71,7 +71,7 @@ Run `node scripts/features.mjs` for the counts.
 | `peers` | Browse | done | done | Peers who pushed and their heads |
 | `user-page` | Browse | done | done | A person's page: their repositories and activity |
 | `node-lookup` | Browse | done | done | Look up any node by id |
-| `activity` | Browse | missing | done | repository activity feed |
+| `activity` | Browse | done | done | repository activity feed |
 | `git-status-stage` | Git | partial | done | Working tree status, stage and unstage files |
 | `git-commit` | Git | partial | done | Commit with message, amend, signed by the Radicle key |
 | `git-branches` | Git | partial | done | Create, switch, merge, rebase and delete branches |

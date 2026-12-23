@@ -13,6 +13,7 @@ const S: Record<string, Entry> = {
   'nav.nodes': { en: 'Nodes', yue: '節點' },
   'nav.git': { en: 'Git', yue: 'Git 操作' },
   'nav.network': { en: 'Network', yue: '網絡' },
+  'nav.activity': { en: 'Activity', yue: '動態' },
   'nav.identity': { en: 'Identity', yue: '身份' },
   'nav.settings': { en: 'Settings', yue: '設定' },
   'nav.help': { en: 'Help', yue: '幫助' },
