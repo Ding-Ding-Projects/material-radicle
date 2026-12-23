@@ -1,7 +1,7 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { authorName, Author, shortId } from '../api';
 import { copy, relTime } from '../ui';
-import { icon, plain } from '../c';
+import { icon } from '../c';
 
 export function pageHeader(title: string, subtitle?: string | TemplateResult, actions?: TemplateResult): TemplateResult {
   return html`<header class="page-header"><div class="titles"><h1 class="md-typescale-headline-large">${title}</h1>${subtitle ? html`<p class="subtitle">${subtitle}</p>` : nothing}</div>${actions ? html`<div class="actions">${actions}</div>` : nothing}</header>`;
@@ -33,11 +33,11 @@ export function stateBadge(state: string): TemplateResult {
 }
 
 export function card(content: TemplateResult, cls = ''): TemplateResult {
-  return html`<section class="card ${cls}">${plain() ? nothing : html`<md-elevation></md-elevation>`}${content}</section>`;
+  return html`<section class="card ${cls}">${content}</section>`;
 }
 
-export function empty(text: string, iconName = 'inbox'): TemplateResult {
-  return html`<div class="empty">${icon(iconName)}<p>${text}</p></div>`;
+export function empty(text: string, iconName = 'inbox', action?: TemplateResult): TemplateResult {
+  return html`<div class="empty">${icon(iconName)}<p>${text}</p>${action ?? nothing}</div>`;
 }
 
 export function labels(list: string[]): TemplateResult {
