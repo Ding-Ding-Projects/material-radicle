@@ -1,7 +1,7 @@
 // The generic wizard form, built from a target's field descriptions.
 import { html, nothing } from 'lit';
 
-export const visible = (field, values) => field.type !== 'hidden' && (!field.showIf || (values[field.showIf.name] ?? '') === field.showIf.equals);
+export const visible = (field, values) => field.type !== 'hidden' && [field.showIf ?? []].flat().every((rule) => (values[rule.name] ?? '') === rule.equals);
 
 export const defaults = (fields, values = {}) => Object.fromEntries(fields.map((f) => [f.name, values[f.name] ?? f.default ?? (f.type === 'checkbox' ? false : '')]));
 
@@ -13,9 +13,7 @@ export function form({ fields, values, tx, tr, set, browse }) {
         <span>${tx(f.label)}${f.help ? html`<br><span class="muted">${tx(f.help)}</span>` : nothing}</span></label>`;
     }
     if (f.type === 'select') {
-      return html`<md-outlined-select label=${tx(f.label)} .value=${String(value)} supporting-text=${tx(f.help) || nothing} @change=${(e) => set(f.name, e.target.value)}>
-        ${f.options.map((o) => html`<md-select-option value=${o.value} ?selected=${o.value === value}><div slot="headline">${tx(o.label)}</div></md-select-option>`)}
-      </md-outlined-select>`;
+      return html`<div><mr-select block label=${tx(f.label)} ?plain=${document.documentElement.dataset.look === 'plain'} .options=${f.options.map((o) => ({ value: String(o.value), label: tx(o.label) }))} .value=${String(value)} @change=${(e) => set(f.name, e.target.value)}></mr-select>${f.help ? html`<span class="muted">${tx(f.help)}</span>` : nothing}</div>`;
     }
     const input = html`<md-outlined-text-field
       label=${tx(f.label)} .value=${String(value)} ?required=${f.required} supporting-text=${tx(f.help) || nothing}

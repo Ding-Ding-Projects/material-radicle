@@ -7,6 +7,15 @@ import { card, idChip, pageHeader } from './parts';
 import { go } from '../router';
 import { jobs } from '../jobs';
 import { liveChart } from './chart';
+import { canAct } from '../bridge';
+import { parseInbox } from '../parse/inbox';
+import { hostData, panel } from './node/shared';
+
+function inboxSummary(output: string) {
+  const inbox = parseInbox(output);
+  const text = inbox.empty ? 'Your inbox is empty.' : inbox.total ? `${inbox.unread} unread of ${inbox.total} notifications.` : 'There are notifications. Open the inbox to read them.';
+  return html`<p>${text}</p><div class="row">${btn('Open inbox', () => go('inbox'), { kind: 'tonal', icon: 'inbox' })}</div>`;
+}
 
 export function homeView() {
   return html`${pageHeader(t('home.title'), html`${t('home.connected')} <code>${isDemo() ? 'demo data' : apiBase() || location.origin}</code>`,
@@ -26,6 +35,7 @@ export function homeView() {
       const done = jobs.all().filter((j) => j.kind === 'Fetch' && j.ended).slice(0, 40).reverse();
       return done.map((j) => (j.ended! - j.started));
     })}`)}
+    ${canAct() ? panel('Inbox', '', hostData('inbox', { op: 'inbox' }, inboxSummary), 'inbox') : nothing}
     ${load('home:pinned', () => api.repos('pinned').catch(() => api.repos('all')), (repos: RepoSummary[]) => card(html`
       <h2 class="md-typescale-title-large">Pinned repositories</h2>
       ${repos.length ? html`<ul class="link-list">${repos.slice(0, 8).map((r) => html`<li><a href="#/repo/${encodeURIComponent(r.rid)}/source">${r.name}</a><span class="muted">${r.description}</span></li>`)}</ul>` : html`<p>${t('empty.repos')}</p>`}`))}

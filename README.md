@@ -35,11 +35,25 @@ docker run -d --name material-radicle -p 8080:8080 -p 8776:8776 -v radicle-home:
 
 Open http://localhost:8080. Port 8776 lets other Radicle nodes reach yours.
 
+### Sign-in
+
+The web app listens on your network, so actions need an account. **The first account registered owns the host.** There is no setup code, so open the Account page and create it right after the first start.
+
+- Passwords are stored with scrypt in `material-radicle/owner.json` under `RAD_HOME` (or in `DATA_DIR` if set), readable only by the host's user.
+- Sessions last up to seven days, end after a day without use, and end when the host restarts.
+- Reading repositories, issues and patches stays public until the owner turns on **Require sign-in to read**.
+- Behind a reverse proxy that changes the `Host` header, list the public addresses in `ALLOWED_ORIGINS` (comma separated), and have the proxy send `X-Forwarded-Proto: https` so the cookie is marked Secure.
+- Sign-in attempts are limited per client address. Behind a reverse proxy all clients share the proxy's address.
+- Forgot the password? Delete `owner.json` on the host and register again.
+- Use https, or a network you trust: over plain http the password is not encrypted on the way.
+
+The desktop app can use this computer or any such host (the Hosts page), and can start one here with Docker. It keeps sessions in memory only, so you sign in again after restarting it.
+
 On Windows with Docker Desktop, `host.bat` does the same with `docker/docker-compose.yml`: it pulls the published image, starts it, waits until the node answers and prints the network link. `host.bat --detached` returns after the check, `host.bat --logs` follows the logs and leaves the containers running, and a double click shows a key menu.
 
 ## Deploy with one click
 
-**Material Radicle Deploy** ([deployer/](deployer/README.md)) is a separate Windows app. Choose a target, review what will be created, and get back a link that was checked. Docker on this computer and Docker on another machine over your own `ssh` work today; the virtual machine, USB, Raspberry Pi and AWS targets say "Not built yet" until they are. It is tested with fake tools and has not yet made a real deployment.
+**Material Radicle Deploy** ([deployer/](deployer/README.md)) is a separate Windows app. Choose a target, review what will be created, and get back a link that was checked. Docker on this computer, Docker on another machine over your own `ssh`, VMware and VirtualBox are built; the USB, Raspberry Pi and AWS targets say "Not built yet" until they are. Everything is tested with stand-in tools, and no real deployment has been made with it yet.
 
 ## Build on Windows
 

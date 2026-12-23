@@ -1,0 +1,216 @@
+// Saved hosts and their sessions, kept in the main process. The page asks by host id; it never
+// sees a session cookie or a CSRF token, and no password passes through it. Requests are made
+// here, so the host needs no cross-origin access for the desktop app.
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+
+export const LOCAL = 'local';
+const LOOPBACK = /^(localhost|127(\.\d{1,3}){3}|\[::1\])$/;
+const SHORT = 8000;
+const LONG = 6 * 60_000; // cloning a large repository takes a while
+
+/** The origin of a typed host address. Throws with a message the person can act on. */
+export function hostOrigin(input) {
+  const typed = String(input ?? '').trim();
+  let url;
+  try { url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(typed) ? typed : `https://${typed}`); }
+  catch { throw new Error('That is not a web address. Use the form https://host:port.'); }
+  if (!typed || (url.protocol !== 'http:' && url.protocol !== 'https:')) throw new Error('Use an http or https address.');
+  if (url.username || url.password) throw new Error('Leave the name and password out of the address; you are asked for them separately.');
+  if (url.pathname !== '/' || url.search || url.hash) throw new Error('Give only the address and port, without a path.');
+  return url.origin;
+}
+
+export function isInsecure(origin) {
+  const url = new URL(origin);
+  return url.protocol === 'http:' && !LOOPBACK.test(url.hostname);
+}
+
+export async function createHosts({ file, fetchImpl = fetch }) {
+  const sessions = new Map();
+  let state = { active: LOCAL, hosts: [] };
+  try {
+    const saved = JSON.parse(await readFile(file, 'utf8'));
+    const hosts = (saved.hosts ?? []).filter((h) => typeof h.id === 'string' && typeof h.name === 'string' && typeof h.url === 'string');
+    state = { hosts, active: hosts.some((h) => h.id === saved.active) ? saved.active : LOCAL };
+  } catch { /* first run, or an unreadable file: start with this computer only */ }
+
+  async function save() {
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, JSON.stringify(state, null, 2), { mode: 0o600 });
+  }
+
+  const find = (id) => state.hosts.find((h) => h.id === id);
+  const need = (id) => {
+    const host = find(id);
+    if (!host) throw new Error('That host is no longer saved.');
+    return host;
+  };
+
+  async function request(host, method, path, body, timeout = SHORT) {
+    const session = sessions.get(host.id);
+    const response = await fetchImpl(`${host.url}${path}`, {
+      method,
+      redirect: 'error', // never carry the session or a password to another address
+      signal: AbortSignal.timeout(timeout),
+      headers: {
+        accept: 'application/json',
+        'content-type': 'application/json',
+        origin: host.url,
+        ...(session ? { cookie: session.cookie, 'x-csrf-token': session.csrf } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    let json = null;
+    try { json = await response.json(); } catch { /* not this kind of host */ }
+    if (response.status === 401 && path !== '/auth/login') sessions.delete(host.id);
+    return { status: response.status, body: json, response };
+  }
+
+  const reason = (error) => (error?.name === 'TimeoutError' ? 'The host did not answer in time.' : `The host could not be reached: ${error?.cause?.message ?? error?.message ?? error}`);
+
+  /** The host's sign-in state, or an error that says what is at that address. */
+  async function statusOf(host) {
+    let r;
+    try { r = await request(host, 'GET', '/auth/status'); }
+    catch (error) { return { ok: false, error: reason(error) }; }
+    if (r.body?.auth !== true) return { ok: false, error: r.body?.error ?? 'That address did not answer as a Material Radicle host with sign-in. It may run an older version.' };
+    if (!r.body.signedIn) sessions.delete(host.id);
+    return { ok: true, ...r.body };
+  }
+
+  /** Takes the session out of a sign-in answer and keeps it here. */
+  function keep(host, r) {
+    if (r.status >= 300 || !r.body?.ok) return { ok: false, error: r.body?.error ?? `The host answered ${r.status}.` };
+    const cookie = r.response.headers.getSetCookie()[0]?.split(';')[0];
+    if (!cookie) return { ok: false, error: 'The host did not start a session.' };
+    sessions.set(host.id, { cookie, csrf: r.body.csrf, user: r.body.user });
+    return { ok: true };
+  }
+
+  async function send(host, path, body) {
+    try { return keep(host, await request(host, 'POST', path, body)); }
+    catch (error) { return { ok: false, error: reason(error) }; }
+  }
+
+  async function change(host, path, body) {
+    if (!sessions.has(host.id)) return { ok: false, error: 'Sign in to this host first.' };
+    try {
+      const r = await request(host, 'POST', path, body);
+      return r.body?.ok ? { ok: true } : { ok: false, error: r.body?.error ?? `The host answered ${r.status}.` };
+    } catch (error) { return { ok: false, error: reason(error) }; }
+  }
+
+  return {
+    activeHost: () => find(state.active) ?? null,
+
+    async list() {
+      const hosts = await Promise.all(state.hosts.map(async (h) => {
+        const status = await statusOf(h);
+        const session = sessions.get(h.id);
+        return { id: h.id, name: h.name, url: h.url, insecure: isInsecure(h.url), signedIn: Boolean(status.signedIn && session), user: session?.user, requireSignInToRead: Boolean(status.requireSignInToRead) };
+      }));
+      return { active: state.active, hosts };
+    },
+
+    async add({ name, url } = {}) {
+      let origin;
+      try { origin = hostOrigin(url); } catch (error) { return { ok: false, error: error.message }; }
+      const label = String(name ?? '').trim().slice(0, 60) || new URL(origin).host;
+      if (state.hosts.some((h) => h.url === origin)) return { ok: false, error: 'That address is already saved.' };
+      if (state.hosts.length >= 50) return { ok: false, error: 'Remove a host before adding another.' };
+      const host = { id: randomUUID(), name: label, url: origin };
+      const status = await statusOf(host);
+      if (!status.ok) return status;
+      state.hosts.push(host);
+      await save();
+      return { ok: true, message: status.hasOwner ? `Added ${label}. Sign in to use its actions.` : `Added ${label}. It has no owner yet: sign in to create the owner account.` };
+    },
+
+    /** Saves a host the app started itself, without asking it anything. */
+    async remember(name, url) {
+      const origin = hostOrigin(url);
+      if (state.hosts.some((h) => h.url === origin)) return;
+      state.hosts.push({ id: randomUUID(), name, url: origin });
+      await save();
+    },
+
+    async remove(id) {
+      const host = find(id);
+      if (!host) return { ok: false, error: 'That host is no longer saved.' };
+      if (sessions.has(id)) await change(host, '/auth/logout', {});
+      sessions.delete(id);
+      state.hosts = state.hosts.filter((h) => h.id !== id);
+      if (state.active === id) state.active = LOCAL;
+      await save();
+      return { ok: true };
+    },
+
+    async select(id) {
+      if (id !== LOCAL && !find(id)) return { ok: false, error: 'That host is no longer saved.' };
+      state.active = id;
+      await save();
+      return { ok: true };
+    },
+
+    async test(id) {
+      const host = find(id);
+      if (!host) return { ok: false, error: 'That host is no longer saved.' };
+      const started = Date.now();
+      const status = await statusOf(host);
+      if (!status.ok) return status;
+      return { ok: true, message: `The host answered in ${Date.now() - started} ms. ${!status.hasOwner ? 'It has no owner yet.' : status.signedIn ? 'You are signed in.' : 'You are not signed in.'}` };
+    },
+
+    /** What the sign-in window has to ask for. */
+    async prepareSignIn(id) {
+      const host = need(id);
+      const status = await statusOf(host);
+      if (!status.ok) return status;
+      return { ok: true, mode: status.hasOwner ? 'signin' : 'register', name: host.name, url: host.url, insecure: isInsecure(host.url) };
+    },
+    signIn: (id, { username, password, register } = {}) => send(need(id), register ? '/auth/register' : '/auth/login', { username, password }),
+    changePassword: (id, { current, next } = {}) => (sessions.has(id) ? send(need(id), '/auth/password', { current, next }) : Promise.resolve({ ok: false, error: 'Sign in to this host first.' })),
+    async signOut(id) {
+      const r = await change(need(id), '/auth/logout', {});
+      sessions.delete(id);
+      return r;
+    },
+    setRequireSignIn: (id, on) => change(need(id), '/auth/settings', { requireSignInToRead: Boolean(on) }),
+
+    /** Reads node data through the selected host. Null when this computer is selected. */
+    async api(path) {
+      const host = find(state.active);
+      if (!host) return null;
+      const target = new URL(String(path), host.url);
+      if (target.origin !== host.url || !target.pathname.startsWith('/api/')) return { status: 400, body: { error: 'That address is not allowed.' }, url: host.url };
+      try {
+        const r = await request(host, 'GET', `${target.pathname}${target.search}`, undefined, 30_000);
+        return { status: r.status, body: r.body, url: target.href };
+      } catch (error) { return { status: 0, body: { error: reason(error) }, url: target.href }; }
+    },
+
+    async capabilities() {
+      const host = need(state.active);
+      const none = { git: false, rad: false, docker: false, hostUrl: host.url };
+      const status = await statusOf(host);
+      if (!status.ok) return { ...none, state: 'no-host' };
+      if (!status.signedIn || !sessions.has(host.id)) return { ...none, state: 'signed-out' };
+      try {
+        const r = await request(host, 'GET', '/bridge/status', undefined, 30_000);
+        if (r.status !== 200) return { ...none, state: r.status === 401 ? 'signed-out' : 'no-host' };
+        return { ...none, git: Boolean(r.body?.git), rad: Boolean(r.body?.rad), version: r.body?.version, state: 'ready' };
+      } catch { return { ...none, state: 'no-host' }; }
+    },
+
+    async run(op) {
+      const host = need(state.active);
+      if (!sessions.has(host.id)) return { ok: false, output: '', error: `Sign in to ${host.name} first, on the Hosts page.` };
+      try {
+        const r = await request(host, 'POST', '/bridge/run', op, LONG);
+        return r.body && typeof r.body.ok === 'boolean' ? r.body : { ok: false, output: '', error: `The host answered ${r.status}.` };
+      } catch (error) { return { ok: false, output: '', error: reason(error) }; }
+    },
+  };
+}

@@ -1,1 +1,96 @@
 /* Modern look styles for the shell pages. Colours come from the --md-sys-color-* tokens. */
+
+/* Shell: tabs, sheets, search, notifications and settings. */
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 8px; top: 8px; z-index: 90; padding: 12px 16px; border-radius: 12px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+.tab-bar { display: flex; align-items: flex-end; gap: 4px; padding-right: 8px; background: var(--md-sys-color-surface-container); }
+.tab-bar .tab-strip { flex: 1; min-width: 0; }
+.tab-bar .tab-new { flex: none; width: 48px; height: 48px; margin: 0; }
+.tab a { min-height: 48px; display: inline-flex; align-items: center; gap: 6px; }
+.tab-close { width: 48px; height: 48px; margin: 0; }
+.tab.pinned a { padding-right: 16px; }
+.pin-mark { font-size: .75rem; }
+
+.bell { position: relative; display: grid; place-items: center; min-width: 48px; height: 48px; color: inherit; border-radius: 999px; text-decoration: none; }
+.nav-count { min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); font-size: .7rem; font-weight: 700; line-height: 18px; text-align: center; }
+.bell .nav-count { position: absolute; top: 4px; right: 2px; }
+.rail a { position: relative; }
+.rail a .nav-count { position: absolute; top: 2px; right: 10px; }
+.rail a, .more-btn { min-height: 48px; }
+.more-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: var(--r-m); background: transparent; color: var(--md-sys-color-on-surface-variant); font: inherit; font-size: .75rem; font-weight: 500; cursor: pointer; }
+.more-btn.active { color: var(--md-sys-color-on-surface); background: var(--md-sys-color-secondary-container); }
+
+.sheet, .palette, .super-confirm, .onboarding { max-height: 85vh; overflow-y: auto; }
+.sheet { width: min(640px, 94vw); padding: 24px; border-radius: var(--r-xl); background: var(--md-sys-color-surface-container-high); display: grid; gap: 12px; animation: pop calc(.35s * var(--motion-scale, 1)) var(--ease-spring); }
+.sheet h2, .super-confirm h2 { margin: 0; }
+.sheet:focus, .palette:focus { outline: none; }
+.sheet-head { display: flex; align-items: flex-start; gap: 8px; }
+.sheet-head > h2, .sheet-head > .search-box { flex: 1; min-width: 0; }
+.sheet-close { flex: none; width: 48px; height: 48px; border: 0; border-radius: 999px; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }
+.palette { padding: 16px; }
+.palette ul { max-height: 50vh; }
+.palette li { min-height: 48px; }
+.catalog-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 8px; }
+.catalog-list a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: var(--r-m); background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); text-decoration: none; overflow-wrap: anywhere; }
+.catalog-list a span { min-width: 0; }
+.catalog-list small { display: block; color: var(--md-sys-color-on-surface-variant); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch; }
+.plain-btn.primary-btn, .sheet > .plain-btn { min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font: inherit; font-weight: 600; cursor: pointer; }
+.super-confirm .actions .plain-btn { min-height: 48px; }
+.sheet input[type="password"], .super-confirm input { min-height: 48px; font: inherit; padding: 0 12px; }
+
+.search-box { min-width: 0; }
+.search-box .search-row { margin: 4px 0; }
+.search-box md-outlined-text-field { flex: 1 1 220px; }
+.regex-error { margin: 0; min-height: 0; color: var(--md-sys-color-error); font-size: .85rem; }
+.regex-error:empty { display: none; }
+.search-box .regex-builder { display: grid; gap: 8px; }
+.regex-flags { display: flex; flex-wrap: wrap; gap: 4px 16px; border: 0; margin: 0; padding: 0; }
+.regex-flags label { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; }
+.regex-insert summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.regex-insert ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 4px; }
+.regex-insert button { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 48px; padding: 4px 12px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--r-s); background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.regex-builder textarea { font-family: var(--mono); padding: 8px; }
+.regex-sample { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.regex-sample mark { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+
+.notices { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.notice { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px 16px; border-radius: var(--r-m); background: var(--md-sys-color-surface-container); }
+.notice > div { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+.notice.unread { border-left: 4px solid var(--md-sys-color-primary); }
+.notice.error { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+.notice.error .help { color: inherit; }
+.notice-link { display: inline-flex; align-items: center; min-height: 48px; padding: 0 8px; }
+
+.settings-body { min-width: 0; }
+.setting-item { display: grid; gap: 4px; min-width: 0; scroll-margin-top: 72px; }
+.settings-card h2 { scroll-margin-top: 72px; }
+.setting-reset { display: flex; justify-content: flex-end; }
+.settings-nav a { min-height: 48px; display: flex; align-items: center; }
+.swatch { width: 48px; height: 48px; }
+.swatch[aria-pressed="true"] { border: 4px solid var(--md-sys-color-on-surface); }
+.row-control { min-height: 48px; }
+.file-btn { min-height: 48px; }
+.file-btn:focus-within { outline: 3px solid var(--md-sys-color-primary); outline-offset: 2px; }
+.file-btn input { display: block; position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+@media (max-width: 700px) {
+  .body { flex-direction: column; }
+  .bottom-bar.rail { flex-direction: row; justify-content: space-around; align-items: stretch; width: 100%; height: auto; position: sticky; bottom: 0; top: auto; padding: 4px; z-index: 6; }
+  .bottom-bar.rail a, .bottom-bar .more-btn { flex: 1 1 0; width: auto; min-width: 0; }
+  .bottom-bar .nav-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .title-bar { gap: 8px; padding: 0 8px; }
+  .title-bar .brand { min-width: 0; }
+  .title-bar .brand strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 36vw; }
+  .palette-btn { flex: none; width: 48px; height: 48px; padding: 0; justify-content: center; margin-left: auto; }
+  .busy { min-width: 0; } .busy span { display: none; }
+  .demo-pill { padding: 2px 8px; white-space: nowrap; font-size: .7rem; }
+  .toast-host { bottom: 88px; }
+}
+
+/* Long bilingual labels must wrap instead of widening the page. */
+.settings-card, .setting-item { grid-template-columns: minmax(0, 1fr); }
+.setting-item md-outlined-select, .setting-item md-slider { min-width: 0; max-width: 100%; }
+.row-control .text, .row-control .label, .row-control .help { min-width: 0; overflow-wrap: anywhere; }
+.row-control md-switch { flex: none; }
+.setting-reset md-text-button { max-width: 100%; }
+@media (max-width: 860px) { .settings-layout { grid-template-columns: minmax(0, 1fr); } }

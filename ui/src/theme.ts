@@ -45,6 +45,8 @@ export function applyTheme(s: Settings = settings.effective()): void {
   root.dataset.density = s.density;
   root.dataset.motion = reducedMotion(s) ? 'reduced' : 'full';
   root.dataset.dark = String(prefersDark(s));
+  // Durations in the stylesheet are multiplied by this, so a higher speed means a shorter wait.
+  root.style.setProperty('--motion-scale', String(Math.round((1 / s.motionSpeed) * 100) / 100));
   root.style.setProperty('--app-font-scale', String(s.fontScale));
   root.style.fontSize = `${16 * s.fontScale}px`;
   const plainSheet = document.getElementById('plain-look') as HTMLLinkElement | null;

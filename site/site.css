@@ -32,3 +32,4 @@ footer { display: flex; flex-wrap: wrap; gap: 20px; padding: 28px clamp(16px, 4v
 @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.98); } }
 @keyframes shine { 0% { transform: translateX(-120%); } 45%, 100% { transform: translateX(120%); } }
 @media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
+.dl-version { margin-left: 10px; font-size: .9rem; opacity: .8; font-variant-numeric: tabular-nums; }
