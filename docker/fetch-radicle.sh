@@ -6,6 +6,7 @@ ARCH=$(uname -m)
 TARGET="${ARCH}-unknown-linux-musl"
 OUT=${1:-/usr/local/bin}
 BASE=https://files.radicle.dev/releases
+mkdir -p "$OUT"
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
