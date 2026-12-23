@@ -48,7 +48,7 @@ function document(doc: IdentityDoc | null) {
     ${doc.defaultBranch ? html`<dt>Default branch</dt><dd><code>${doc.defaultBranch}</code></dd>` : nothing}
     <dt>Visibility</dt><dd>${doc.visibility}<span class="help">${doc.visibility === 'private' ? 'Only delegates and the people allowed below can get it.' : 'Anyone on the network can get it.'}</span></dd>
     ${doc.allow.length ? html`<dt>Allowed</dt><dd>${doc.allow.map((d) => copyValue(d, 'DID'))}</dd>` : nothing}
-    <dt>Threshold</dt><dd>${doc.threshold} of ${doc.delegates.length}<span class="help">How many delegates must accept a change.</span></dd>
+    <dt>Threshold</dt><dd>${doc.threshold} of ${doc.delegates.length}<span class="help">How many delegates must push the same commit before it becomes the default branch. Changing this document needs more than half of the delegates.</span></dd>
     <dt>Delegates</dt><dd>${doc.delegates.map((d) => copyValue(d, 'DID'))}<span class="help">The people who can change this repository.</span></dd>
     ${doc.otherPayloads.length ? html`<dt>Other data</dt><dd>${doc.otherPayloads.join(', ')}</dd>` : nothing}
   </dl>`;

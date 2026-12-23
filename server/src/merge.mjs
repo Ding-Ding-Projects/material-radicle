@@ -20,7 +20,8 @@ async function inTheWay(git, dir, added) {
       const there = await lstat(join(dir, part)).catch(() => null);
       if (!there) break;
       if (there.isDirectory() && n < parts.length) continue;
-      const untracked = await git('ls-files', '--others', '-z', '--', `:(top,literal,icase)${part}`);
+      // The host reads paths literally by default; this check needs the case-insensitive form.
+      const untracked = await git('--no-literal-pathspecs', 'ls-files', '--others', '-z', '--', `:(top,literal,icase)${part}`);
       if (!untracked.ok || untracked.output) found.push(part);
       break;
     }
