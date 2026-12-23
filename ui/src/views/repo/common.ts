@@ -69,4 +69,6 @@ export function filterSelect(label: string, value: string, options: [string, str
   return html`<label class="filter-select"><span>${label}</span><select @change=${(e: Event) => onChange((e.target as HTMLSelectElement).value)}>${options.map(([v, l]) => html`<option value=${v} ?selected=${v === value}>${l}</option>`)}</select></label>`;
 }
 
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
 export function didOf(id: string): string { return id.startsWith('did:') ? id : `did:key:${id}`; }

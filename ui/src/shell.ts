@@ -112,7 +112,7 @@ function titleBar(): TemplateResult {
     ${isDemo() ? html`<span class="demo-pill" title=${t('demo.banner')}>Demo data</span>` : nothing}
     ${s.adhd.timeAwareness ? html`<span class="clock">${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>` : nothing}
     <button class="palette-btn" style="-webkit-app-region: no-drag" @click=${openPalette} title="Search everything (Ctrl+Shift+F)">${icon('search')}<span>${t('palette.placeholder')}</span><kbd>Ctrl+Shift+F</kbd></button>
-    <span class="busy" aria-live="polite">${jobs.running().length ? html`${icon('sync')} ${jobs.running().length} working` : nothing}</span>
+    <span class="busy" aria-live="polite"></span>
     ${desktop ? html`<span class="window-controls" style="-webkit-app-region: no-drag">
       <button aria-label="Minimise" @click=${() => desktop.minimize()}>${icon('remove')}</button>
       <button aria-label="Maximise" @click=${() => desktop.maximize()}>${icon('crop_square')}</button>
@@ -146,6 +146,8 @@ export function draw(): void {
       </div>
     </div>
   </div>`, root);
+  // The busy count has its own render root: nothing in the page template may write inside it.
+  drawBusyOnly();
 }
 
 export function startShell(el: HTMLElement): void {
