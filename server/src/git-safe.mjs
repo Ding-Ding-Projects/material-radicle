@@ -61,6 +61,8 @@ export function repoFile(dir, file) {
   const p = resolve(dir, file);
   if (!p.startsWith(dir + sep)) return null;
   const rel = relative(dir, p).split(sep).join('/');
+  // On Windows a colon names a data stream, so "folder::$INDEX_ALLOCATION" is the folder itself.
+  if (process.platform === 'win32' && rel.includes(':')) return null;
   if (rel.split('/').some((part) => /^(\.git|git~\d)$/i.test(part.replace(/[. ]+$/, '')))) return null;
   // The folder that holds the file must really be inside the working copy.
   if (!isInside(dir, dirname(p), true)) return null;
@@ -136,13 +138,47 @@ export function localConfig(cwd) {
   });
 }
 
+/**
+ * The settings of a working copy and of every submodule checked out in it. git also runs inside
+ * submodules, where their own filters would otherwise apply.
+ */
+async function allConfig(cwd, depth = 0) {
+  const found = await localConfig(cwd);
+  if (depth >= 8) return found;
+  for (const path of await gitlinks(cwd)) {
+    const sub = join(cwd, path);
+    if (existsSync(join(sub, '.git'))) found.push(...await allConfig(sub, depth + 1));
+  }
+  return found;
+}
+
+/** The submodule folders recorded in the index. Listing them runs nothing from the repository. */
+function gitlinks(cwd) {
+  return new Promise((done) => {
+    const found = new Set();
+    let child;
+    try { child = spawn('git', ['ls-files', '--stage', '-z'], { cwd, env: withConfig(baseEnv(), ALWAYS) }); }
+    catch { done([]); return; }
+    child.stdout.setEncoding('utf8');
+    // Keep only the gitlink records, so a large index is not held in memory.
+    let rest = '';
+    child.stdout.on('data', (d) => {
+      const parts = (rest + d).split('\0');
+      rest = parts.pop();
+      for (const p of parts) if (p.startsWith('160000 ')) found.add(p.slice(p.indexOf('\t') + 1));
+    });
+    child.on('error', () => done([]));
+    child.on('close', () => done([...found]));
+  });
+}
+
 /** The environment for a git or rad command run in `cwd`. Child git processes inherit it. */
 export async function gitEnv(cwd) {
   const env = baseEnv();
   Object.assign(env, { GIT_LITERAL_PATHSPECS: '1', GIT_EDITOR: 'true', GIT_SEQUENCE_EDITOR: 'true', GIT_PAGER: 'cat', GIT_CEILING_DIRECTORIES: WORKSPACE });
   const pairs = [...ALWAYS];
   if (existsSync(join(cwd, '.git'))) {
-    for (const [key] of await localConfig(cwd)) {
+    for (const [key] of await allConfig(cwd)) {
       const value = neutralise(key);
       if (value !== null) pairs.push([key, value]);
     }

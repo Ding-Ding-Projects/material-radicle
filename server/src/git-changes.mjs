@@ -1,5 +1,6 @@
 // Actions that take more than one git command: diffs of single files, staging by hunk or line,
 // the state of a half-finished merge or rebase, and resolving conflicts.
+import { isUtf8 } from 'node:buffer';
 import { lstat, readFile, readlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PLAIN_DIFF } from './git-args.mjs';
@@ -13,13 +14,13 @@ const json = (value) => ({ ok: true, output: JSON.stringify(value) });
 const AREAS = ['unstaged', 'staged', 'untracked'];
 
 /** The diff of one file in one area, as text. */
-async function fileDiff(dir, file, area) {
+async function fileDiff(dir, file, area, encoding) {
   if (area === 'untracked') {
     // git exits with 1 when the files differ, which here is the normal case.
     const r = await run('git', ['diff', '--no-index', ...PLAIN_DIFF, '--', '/dev/null', file], dir);
     return r.output ? { ok: true, output: r.output } : r;
   }
-  return run('git', ['diff', ...PLAIN_DIFF, '-U3', '--no-renames', ...(area === 'staged' ? ['--cached'] : []), '--', file], dir);
+  return run('git', ['diff', ...PLAIN_DIFF, '-U3', '--no-renames', ...(area === 'staged' ? ['--cached'] : []), '--', file], dir, undefined, undefined, encoding);
 }
 
 async function diffFile(op, dir) {
@@ -41,16 +42,17 @@ async function applyLines(op, dir) {
   const lines = op.lines === undefined || op.lines === null ? null : op.lines;
   if (lines !== null && !(Array.isArray(lines) && lines.length && lines.length <= 100_000 && lines.every(Number.isInteger))) return no('Choose at least one changed line.');
   if (!Number.isInteger(op.hunk) || op.hunk < 0) return no('That part of the file was not found.');
-  const d = await fileDiff(dir, file, op.action === 'unstage' ? 'staged' : 'unstaged');
+  // Read and applied as latin1, which keeps every byte of a file that is not UTF-8.
+  const d = await fileDiff(dir, file, op.action === 'unstage' ? 'staged' : 'unstaged', 'latin1');
   if (!d.ok) return d;
   const diff = parseDiff(d.output);
   const hunk = diff.hunks[op.hunk];
   // Refuse if the file changed since the page showed it, so the wrong lines are never touched.
-  if (!hunk || [hunk.header, ...hunk.lines].join('\n') !== op.expect) return no('The file changed since this page was drawn. Reload the diff and choose again.');
+  if (!hunk || Buffer.from([hunk.header, ...hunk.lines].join('\n'), 'latin1').toString('utf8') !== op.expect) return no('The file changed since this page was drawn. Reload the diff and choose again.');
   const patch = buildPatch(diff, op.hunk, lines, op.action !== 'stage');
   if (!patch) return no('Choose at least one changed line.');
   const args = ['apply', '--whitespace=nowarn', ...(op.action === 'discard' ? [] : ['--cached']), ...(op.action === 'stage' ? [] : ['-R']), '-'];
-  return run('git', args, dir, patch);
+  return run('git', args, dir, patch, undefined, 'latin1');
 }
 
 async function gitDirOf(dir) {
@@ -97,15 +99,21 @@ async function conflictFile(op, dir) {
   const [base, ours, theirs] = await Promise.all([side(1), side(2), side(3)]);
   const s = await lstat(join(dir, file)).catch(() => null);
   const link = !!s?.isSymbolicLink();
-  const working = s?.isFile() && s.size <= 2_000_000 ? await readFile(join(dir, file), 'utf8') : null;
+  const bytes = s?.isFile() && s.size <= 2_000_000 ? await readFile(join(dir, file)) : null;
+  const working = bytes?.toString('utf8') ?? null;
   const binary = [base, ours, theirs, working].some((t) => t !== null && t.includes('\0'));
-  const editable = !link && !binary && (working !== null || !s) && (working?.length ?? 0) <= MAX_EDIT;
+  // The page can only hand back UTF-8, so other encodings are not edited here.
+  const editable = !link && !binary && (!bytes || isUtf8(bytes)) && (working !== null || !s) && (working?.length ?? 0) <= MAX_EDIT;
   return json({ file, base, ours, theirs, working, binary, link, editable });
 }
 
 async function resolveConflict(op, dir) {
   const file = repoFile(dir, op.file);
   if (!file) return no('That file is not in the working copy.');
+  // Without this, a second click after the conflict is settled would delete or overwrite the file.
+  const unmerged = await run('git', ['ls-files', '-u', '-z', '--', file], dir);
+  if (!unmerged.ok) return unmerged;
+  if (!unmerged.output.split('\0').some((l) => l.slice(l.indexOf('\t') + 1) === file)) return no('That file has no conflict any more. Reload the page.');
   if (op.how === 'ours' || op.how === 'theirs') {
     const has = await run('git', ['cat-file', '-e', `:${op.how === 'ours' ? 2 : 3}:${file}`], dir);
     // The chosen side deleted the file, so resolving with it means removing it.
@@ -117,7 +125,16 @@ async function resolveConflict(op, dir) {
     if (typeof op.content !== 'string' || op.content.length > MAX_EDIT) return no('The edited file is too large to save from the page.');
     const s = await lstat(join(dir, file)).catch(() => null);
     if (s && !s.isFile()) return no('That path is a link or a folder, so it cannot be edited here.');
-    await writeFile(join(dir, file), op.content);
+    let content = op.content;
+    if (s) {
+      const bytes = await readFile(join(dir, file));
+      if (!isUtf8(bytes)) return no('This file is not UTF-8 text, so saving it from the page would damage it. Edit it on the host.');
+      // A text box hands back LF only; keep the CRLF endings the file has.
+      const text = bytes.toString('utf8');
+      const crlf = text.split('\r\n').length - 1;
+      if (!content.includes('\r') && crlf > text.split('\n').length - 1 - crlf) content = content.replace(/\n/g, '\r\n');
+    }
+    await writeFile(join(dir, file), content);
     return run('git', ['add', '--', file], dir);
   }
   if (op.how === 'mark') return run('git', ['add', '-A', '--', file], dir);
