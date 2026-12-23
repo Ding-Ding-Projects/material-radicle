@@ -17,12 +17,31 @@ One web app, shipped four ways: a Docker host, a bootable appliance image, a des
 
 | Part | State |
 | --- | --- |
-| Web app (`ui/`) | Works: browse a node, repositories, source tree, files, README, commits with diffs, issues, patches with revisions and reviews, peers. Builds and passes its tests in CI. |
-| Actions (open issue, comment, react, review, seed) | Written. They run the `rad` tool on the host (`server/`); untested against a live node so far. |
-| Docker host | Not published yet. |
-| Appliance image | Not published yet. |
-| Desktop app (installer and portable) | Not published yet. |
-| Landing page | Not published yet. |
+| Web app (`ui/`) | Works: node home, repositories, source with a branch and peer switcher, files, README, commits with diffs, issues, patches with revisions, reviews and inline review notes, peers, people, activity, watch. CI builds and tests it on every push. |
+| Actions (issues, patches, seeding, sync, follow, block, node tools) | Run the `rad` tool on the host through an allow-list (`server/src/bridge.mjs`). Checked by tests; exercised against a real node only for `rad --version` so far. |
+| Git in the GUI | Status, staging, commit, branches, graph, merge, rebase, stash, tags, cherry-pick, revert, blame, compare, worktrees, submodules, push to Radicle, rad init and peer remotes. Tested against real Git. |
+| Cheap LFS | Pins large files into a store on the host and leaves a `desktop-material/cheap-lfs/v1` pointer; restores only after the SHA-256 matches. Tested. |
+| [Docker host](#run-the-docker-host) | Works. CI starts the image and waits until the real Radicle node answers through the app before pushing `ghcr.io/ding-ding-projects/material-radicle`. |
+| Appliance image | Builds; the KVM boot check before publishing is still being fixed. |
+| Desktop app | Squirrel.Windows installer and portable exe published by CI on every push to `main`, built with `build-installer.bat`. Not yet installed and opened on a real Windows PC. Radicle has no Windows node, so on Windows point it at a node such as the Docker host. |
+| Landing page (`site/`) | Written; goes live once GitHub Pages is turned on for the repository. |
+| Feature checklist | [docs/FEATURES.md](docs/FEATURES.md): every upstream Radicle feature with app and design state. |
+
+## Run the Docker host
+
+```sh
+docker run -d --name material-radicle -p 8080:8080 -p 8776:8776 -v radicle-home:/radicle ghcr.io/ding-ding-projects/material-radicle:latest
+```
+
+Open http://localhost:8080. Port 8776 lets other Radicle nodes reach yours.
+
+## Build on Windows
+
+```bat
+.\build.bat --run
+```
+
+`build.bat` fetches a pinned, checksum-verified Node into your user folder, installs packages, runs the tests, builds the app and starts it after a good build. `build-installer.bat` builds the Squirrel.Windows installer and the portable exe and prints their SHA-256; with `--no-publish` it stops there, otherwise it makes a GitHub release from a clean, pushed checkout. Both accept `/s` for a silent run.
 
 ## What it does
 
@@ -47,7 +66,11 @@ Point `RADICLE_API` at any `radicle-httpd`. With no node, turn on **Settings, Co
 | Folder | What is in it |
 | --- | --- |
 | `ui/` | The web app (TypeScript, Lit, Material Web components) |
-| `server/` | The host server: serves the app, forwards `/api` to `radicle-httpd`, runs allow-listed `rad` actions |
+| `server/` | The host server: serves the app, forwards `/api` to `radicle-httpd`, runs allow-listed `rad` and Git actions and Cheap LFS |
+| `desktop/` | The Electron desktop app |
+| `docker/` | The Docker host image |
+| `appliance/` | The bootable appliance image |
+| `site/` | The landing page |
 | `.github/workflows/` | CI |
 
 ## Licence
