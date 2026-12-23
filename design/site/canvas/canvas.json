@@ -1,0 +1,91 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-23T10:30:00Z"
+  },
+  "title": "Material Radicle Website",
+  "launch": {
+    "view": "canvas",
+    "page": "home"
+  },
+  "pages": [
+    {
+      "id": "home",
+      "name": "Home"
+    },
+    {
+      "id": "learn",
+      "name": "Docs and guide"
+    },
+    {
+      "id": "use",
+      "name": "Features, download and hosting"
+    },
+    {
+      "id": "site",
+      "name": "Canvas and settings"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 5912,
+      "title": "Home",
+      "page": "home",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "HomePhone.dc.html": {
+      "x": 1920,
+      "y": 0,
+      "w": 390,
+      "h": 7083,
+      "title": "Home, phone",
+      "page": "home",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "HomeDark.dc.html": {
+      "x": 2790,
+      "y": 0,
+      "w": 1440,
+      "h": 5912,
+      "title": "Home, dark theme",
+      "page": "home",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "HomePhone.dc.html",
+    "HomeDark.dc.html"
+  ],
+  "notes": {
+    "note-Main": {
+      "x": 1480,
+      "y": 0,
+      "w": 320,
+      "text": "Home on a wide screen. Try: Pause motion, the three patch steps, Copy. Tweaks: accent, motion, dark. Not built: Chinese copy is drawn in Settings only.",
+      "page": "home"
+    },
+    "note-HomePhone": {
+      "x": 2350,
+      "y": 0,
+      "w": 320,
+      "text": "The same page at 390. The header stays one row and the menu opens as a sheet. Peers overlap so all three stay in view.",
+      "page": "home"
+    },
+    "note-HomeDark": {
+      "x": 4270,
+      "y": 0,
+      "w": 320,
+      "text": "Dark theme. Same markup, other tokens. The Git band steps up a surface so it still reads as its own band.",
+      "page": "home"
+    }
+  },
+  "designSystems": []
+}
