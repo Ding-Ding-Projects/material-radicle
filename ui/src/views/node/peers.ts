@@ -9,6 +9,8 @@ import { runBridge } from '../../bridge';
 import { load } from '../../load';
 import { act, copyValue, hostData, panel, redraw, reload, whyNoHost, original } from './shared';
 import { html, say } from '../../words';
+import { hub } from '../github/l';
+import { mirroredList } from '../github/mirrored';
 
 let address = '';
 const ADDRESS = /^z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}@[A-Za-z0-9.\-:[\]]{1,255}:\d{1,5}$/;
@@ -70,6 +72,7 @@ const localRepos = () => load('people:ls', () => runBridge({ op: 'ls' }), (r) =>
 
 export function overviewSection() {
   return html`${stateCard()}
+    ${hub() ? mirroredList() : nothing}
     ${panel(say('Connected peers'), say('Every session your node has open with another node.'), html`
       <form class="row" @submit=${(e: Event) => { e.preventDefault(); void connect(); }}>
         ${textField(say('Peer address'), address, (v) => (address = v.trim()), { placeholder: 'z6Mk…@seed.example.org:8776' })}

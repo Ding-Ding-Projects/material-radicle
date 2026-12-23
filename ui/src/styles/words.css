@@ -22,6 +22,10 @@
 .words-table caption { text-align: start; font-weight: 600; margin-bottom: 8px; }
 .words-table th, .words-table td { text-align: start; padding: 6px 8px; border-bottom: 1px solid var(--md-sys-color-outline-variant); overflow-wrap: anywhere; }
 .words-notes { margin: 0 0 12px; }
+.words-notes summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; color: var(--md-sys-color-on-surface-variant); }
+.words-notes summary::before { content: 'ⓘ'; }
+.words-notes summary::after { content: '▸'; }
+.words-notes details[open] summary::after { content: '▾'; }
 .words-note { display: flex; gap: 8px; margin: 4px 0; color: var(--md-sys-color-on-surface-variant); }
 .words-note::before { content: 'ⓘ'; flex: none; }
 .words-note span { display: block; }

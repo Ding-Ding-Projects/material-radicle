@@ -9,6 +9,8 @@ import { parseSelf, SelfInfo } from '../../parse/self';
 import { act, copyValue, hostData, panel, redraw, whyNoHost } from './shared';
 import { showSection } from './nodes';
 import { html, say } from '../../words';
+import { hub } from '../github/l';
+import { ownProfile } from '../github/profile';
 
 const create = { alias: '', pass: '' };
 
@@ -45,9 +47,14 @@ function view(info: SelfInfo | null) {
     </dl>`) : nothing}`;
 }
 
-export function identityView() {
+export function identityView(update: () => void) {
+  if (hub()) return ownProfile(account(), update);
   return html`${pageHeader(t('nav.identity'), say('Your Radicle identity: your DID, your node id and the alias other people see.'))}
-    ${canAct()
+    ${account()}`;
+}
+
+function account() {
+  return html`${canAct()
       ? hostData('self', { op: 'self' }, (out) => view(parseSelf(out)))
       : panel('Your identity', say('Your identity lives on the machine that runs your node.'), html`${hostData('self', { op: 'self' }, () => html``)}<p>On that machine, run <code>rad self</code> to see it, or <code>rad auth</code> to create one.</p>`)}
     ${panel('Create an identity', say('Only for a computer with no Radicle identity yet. The passphrase locks your key; leave it empty for none. It goes straight to rad and is not kept by the app.'), html`

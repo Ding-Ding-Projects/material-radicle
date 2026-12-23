@@ -11,6 +11,8 @@ import { canAct } from '../bridge';
 import { parseInbox } from '../parse/inbox';
 import { hostData, panel } from './node/shared';
 import { html, say } from '../words';
+import { hub } from './github/l';
+import { dashboard } from './github/dashboard';
 
 function inboxSummary(output: string) {
   const inbox = parseInbox(output);
@@ -18,10 +20,15 @@ function inboxSummary(output: string) {
   return html`<p>${text}</p><div class="row">${btn(say('Open inbox'), () => go('inbox'), { kind: 'tonal', icon: 'inbox' })}</div>`;
 }
 
-export function homeView() {
+export function homeView(update: () => void) {
+  if (hub()) return dashboard(serverDetails(), update);
   return html`${pageHeader(t('home.title'), html`${t('home.connected')} <code>${isDemo() ? 'demo data' : apiBase() || location.origin}</code>`,
     html`${btn('Browse repositories', () => go('repos'), { icon: 'folder_open', important: true })}${btn(say('Node settings'), () => go('settings', 'connection'), { kind: 'tonal', icon: 'tune' })}`)}
-  <div class="grid">
+  ${serverDetails()}`;
+}
+
+function serverDetails() {
+  return html`<div class="grid">
     ${load('home:node', async () => ({ node: await api.node(), root: await api.root(), stats: await api.stats() }), ({ node, root, stats }) => card(html`
       <h2 class="md-typescale-title-large">${node.alias ?? say('Unnamed node')}</h2>
       <dl class="facts">

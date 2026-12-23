@@ -5,6 +5,7 @@ import { settings } from '../settings';
 import { t } from '../i18n';
 import { truths, wordsMode } from '../words';
 import { Location } from '../router';
+import { bi } from './github/l';
 
 /** Page pattern (the route without repository and item ids) to the terms explained there. */
 export const NOTES: Record<string, string[]> = {
@@ -33,5 +34,7 @@ export function wordNotes(l: Location): TemplateResult | typeof nothing {
   if (!list.length) return nothing;
   const s = settings.effective();
   const lang = s.schoolMode ? 'en' : s.language;
-  return html`<aside class="words-notes" aria-label=${t('words.note')}>${list.map((id) => html`<p class="words-note" data-term=${id}>${lang === 'yue' ? truths[id].zh : truths[id].en}${lang === 'both' ? html`<span lang="zh-HK">${truths[id].zh}</span>` : nothing}</p>`)}</aside>`;
+  const notes = list.map((id) => html`<p class="words-note" data-term=${id}>${lang === 'yue' ? truths[id].zh : truths[id].en}${lang === 'both' ? html`<span lang="zh-HK">${truths[id].zh}</span>` : nothing}</p>`);
+  // One or two sentences sit in the open; a longer list folds away so the page itself stays first.
+  return html`<aside class="words-notes" aria-label=${t('words.note')}>${list.length > 2 ? html`<details><summary>${bi('Good to know', '使知')} (${list.length})</summary>${notes}</details>` : notes}</aside>`;
 }

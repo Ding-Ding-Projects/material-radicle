@@ -8,6 +8,7 @@ import { t } from '../../i18n';
 import { parseInbox, InboxItem } from '../../parse/inbox';
 import { act, hostData, panel, redraw, reload, original } from './shared';
 import { html, say } from '../../words';
+import { noticeTabs } from '../github/notice-tabs';
 
 /** The notification opened last, kept on screen after the list reloads. */
 let opened: { id: string; output: string } | null = null;
@@ -54,6 +55,7 @@ function list(output: string) {
 
 export function inboxView() {
   return html`${pageHeader(t('nav.inbox'), say('Notifications from repositories you follow: new issues, comments, patches and reviews.'))}
+    ${noticeTabs('inbox')}
     ${canAct()
       ? panel('Notifications', 'Opening a notification also marks it as read.', hostData('inbox', { op: 'inbox' }, list), 'inbox')
       : panel('Notifications', say('The inbox reads notifications from your own node.'), disabledWhy(WHY_NO_BRIDGE))}

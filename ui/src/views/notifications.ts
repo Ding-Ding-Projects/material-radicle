@@ -8,6 +8,7 @@ import { confirm, formatTime } from '../ui';
 import { newSearch, searchBox, filterBy } from '../regex/search-box';
 import { pageHeader, card, empty } from './parts';
 import { html, say } from '../words';
+import { noticeTabs } from './github/notice-tabs';
 
 let filter: NoticeFilter = 'all';
 const search = newSearch();
@@ -25,6 +26,7 @@ export function notificationsView(update: () => void) {
   const filters: NoticeFilter[] = ['all', 'unread', 'problems', 'watched'];
   const count = watches().length;
   return html`${pageHeader(t('nav.notifications'), t('notices.about'))}
+    ${noticeTabs('notifications')}
     ${card(html`
       <p class="muted">${tf('notices.summary', { unread: filterNotices(all, 'unread').length, watched: count })}${sample ? html` <strong>${t('notices.sample')}</strong>` : nothing}</p>
       <div class="chip-row" role="group" aria-label=${t('notices.filter')}>${filters.map((f) => chip(t(`notices.filter.${f}`), filter === f, () => { filter = f; update(); }))}</div>

@@ -81,6 +81,12 @@ function fork(repo: RepoSummary): TemplateResult {
 export function hubHeader(repo: RepoSummary, section: string, update: () => void): TemplateResult {
   const owner = repo.delegates[0];
   const code = HUB_TABS[0][3].includes(section);
+  // On a narrow screen the tabs scroll sideways: bring the current one into view.
+  setTimeout(() => {
+    const nav = document.querySelector<HTMLElement>('.hub-tabs');
+    const tab = nav?.querySelector<HTMLElement>('a.active');
+    if (nav && tab && tab.offsetLeft - nav.offsetLeft + tab.offsetWidth > nav.clientWidth) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - 16;
+  }, 0);
   return html`<header class="hub-head">
       <div class="hub-title">${owner ? avatar(owner) : nothing}
         <h1>${owner ? html`<a href="#/user/${encodeURIComponent(didOf(owner.id))}" data-user-text>${authorName(owner)}</a> / ` : nothing}<span data-user-text>${repo.name}</span></h1>

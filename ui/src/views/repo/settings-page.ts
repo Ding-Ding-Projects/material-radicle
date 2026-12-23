@@ -9,7 +9,7 @@ import { card } from '../parts';
 import { parseIdentityDoc, parseProposals, IdentityDoc } from '../../parse/identity';
 import { identityPanel, updateOp } from '../node/identity-doc';
 import { hostData, redraw, whyNoHost } from '../node/shared';
-import { act as run, actionBtn, selfDid } from './common';
+import { act as run, actionBtn, didOf, selfDid } from './common';
 import { load } from '../../load';
 import { makePublic, mirrored } from '../github/header';
 import { html, say } from '../../words';
@@ -51,10 +51,10 @@ function general(repo: RepoSummary, s: Settings): TemplateResult {
     ${textField(bi('Description', '簡介'), s.description, (v) => (s.description = v))}`);
 }
 
-function maintainers(doc: IdentityDoc, s: Settings, me: string, update: () => void): TemplateResult {
+function maintainers(repo: RepoSummary, doc: IdentityDoc, s: Settings, me: string, update: () => void): TemplateResult {
   const n = doc.delegates.length;
   return card(html`<h2 id="settings-maintainers">${bi('Maintainers', '維護者')} <span class="count-pill">${n}</span></h2>
-    <ul class="hub-rows">${doc.delegates.map((d) => html`<li><code title=${d}>${shortId(d)}</code>${d === me ? html`<span class="hub-pill">${bi('You', '你')}</span>` : nothing}
+    <ul class="hub-rows">${doc.delegates.map((d) => html`<li><span data-user-text>${repo.delegates.find((x) => didOf(x.id) === d)?.alias ?? ''}</span><code title=${d}>${shortId(d)}</code>${d === me ? html`<span class="hub-pill">${bi('You', '你')}</span>` : nothing}
       <span class="grow">${s.remove.includes(d) ? bi('Will be removed', '將會移除') : bi('Can merge and change settings', '可以合併同改設定')}</span>
       ${btn(s.remove.includes(d) ? bi('Keep', '保留') : bi('Remove', '移除'), () => { s.remove = s.remove.includes(d) ? s.remove.filter((x) => x !== d) : [...s.remove, d]; update(); }, { kind: 'text', disabled: !canAct() })}</li>`)}</ul>
     ${textField(bi('Add a maintainer (account ID, starts with did:key:)', '加維護者（帳戶 ID，以 did:key: 開頭）'), s.add, (v) => (s.add = v.trim()))}
@@ -103,12 +103,12 @@ export function settingsPage(repo: RepoSummary, update: () => void): TemplateRes
   if (!hub()) return identityPanel(rid);
   const form = (output: string) => {
     const doc = parseIdentityDoc(output);
-    if (!doc) return html`<p class="help" role="note">${bi('The settings could not be read into a form. The original text is below.', '讀唔到設定做表格，原文喺下面。')}</p><pre class="cli-output" tabindex="0">${output}</pre>`;
+    if (!doc) return html`<p class="help" role="note">${bi('The settings could not be read into a form. The original text is below.', '讀唔到設定做表格，原文喺下面。')}</p>`;
     const s = drafts.get(rid) ?? fromDoc(doc);
     drafts.set(rid, s);
     const n = doc.delegates.length;
     return html`${general(repo, s)}
-      ${load('hub-self', () => selfDid(), (me) => maintainers(doc, s, me, update), () => maintainers(doc, s, '', update))}
+      ${load(`hub-self:${canAct()}`, () => selfDid(), (me) => maintainers(repo, doc, s, me, update), () => maintainers(repo, doc, s, '', update))}
       ${access(doc, s, update)}
       <div class="hub-propose"><p>${bi(`Saving proposes the change and signs it with your key. It takes effect when more than half of the maintainers approve: ${needed(n)} of ${n}.`, `儲存即係提議改動，用你嘅鎖匙簽名。要多過一半維護者批准先生效：${n} 位要 ${needed(n)} 位。`)}</p>
         ${textField(bi('Why this change (optional)', '點解要改（可以唔填）'), s.why, (v) => (s.why = v))}

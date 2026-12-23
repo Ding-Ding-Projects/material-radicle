@@ -111,6 +111,12 @@ describe('route and feature parity between the two sets of words', () => {
     }
   }, 60_000);
 
+  it('shows your repositories on your profile, and the settings as a form', async () => {
+    settings.set({ words: 'github' });
+    expect((await show('#/identity')).querySelector('h1')!.textContent).toContain('demo-alice');
+    expect((await show(`${base}/settings`)).querySelector('.hub-settings .hub-propose')).not.toBeNull();
+  });
+
   it('puts the merge box in Conversation with GitHub words, and the old merge address opens it', async () => {
     settings.set({ words: 'github' });
     const patch = `${base}/patch/p1a2b3c4d5e6f70818293a4b5c6d7e8f90123456`;
