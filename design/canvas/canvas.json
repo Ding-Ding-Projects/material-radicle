@@ -53,6 +53,14 @@
   {
    "id": "test-machines",
    "name": "Test machines"
+  },
+  {
+   "id": "installer-builder",
+   "name": "Installer builder"
+  },
+  {
+   "id": "container-sites",
+   "name": "Container site builder"
   }
  ],
  "boards": {
@@ -484,6 +492,125 @@
    "title": "Test machines on a small window",
    "page": "test-machines",
    "is_interactive": true
+  },
+  "Installer-Studio.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Installer builder",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Files.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 879,
+   "title": "Files in the installer",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Flow.dc.html": {
+   "x": 0,
+   "y": 1039,
+   "w": 1440,
+   "h": 924,
+   "title": "Setup screens",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Convert.dc.html": {
+   "x": 1940,
+   "y": 1039,
+   "w": 1440,
+   "h": 860,
+   "title": "Convert an installer",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Build.dc.html": {
+   "x": 0,
+   "y": 2123,
+   "w": 1440,
+   "h": 860,
+   "title": "Build and test",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Projects.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Container sites",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Studio.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Site editor",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Menu.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "The editor menu",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Data.dc.html": {
+   "x": 1940,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "Connect a site to data",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Compare.dc.html": {
+   "x": 0,
+   "y": 2120,
+   "w": 1440,
+   "h": 900,
+   "title": "Versions of a site",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Deploy.dc.html": {
+   "x": 1940,
+   "y": 2120,
+   "w": 1440,
+   "h": 900,
+   "title": "Put a site online",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Editor-Phone.dc.html": {
+   "x": 0,
+   "y": 3180,
+   "w": 360,
+   "h": 780,
+   "title": "Site editor on a small window",
+   "page": "container-sites",
+   "is_interactive": true
   }
  },
  "order": [
@@ -529,7 +656,19 @@
   "Test-Machine.dc.html",
   "Domain-Controller.dc.html",
   "Machine-Host.dc.html",
-  "Test-Machines-Phone.dc.html"
+  "Test-Machines-Phone.dc.html",
+  "Installer-Studio.dc.html",
+  "Installer-Files.dc.html",
+  "Installer-Flow.dc.html",
+  "Installer-Convert.dc.html",
+  "Installer-Build.dc.html",
+  "Site-Projects.dc.html",
+  "Site-Studio.dc.html",
+  "Site-Menu.dc.html",
+  "Site-Data.dc.html",
+  "Site-Compare.dc.html",
+  "Site-Deploy.dc.html",
+  "Site-Editor-Phone.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -875,6 +1014,102 @@
    "page": "test-machines",
    "fill": "blue",
    "text": "Test machines on a small window\n\nShows: The same list in a 360 px window. Actions that do not fit sit in a sheet from the bottom.\n\nTry: Press the dots beside demo-win11, then close the sheet.\n\nStill unbuilt: The sheet and the small layout."
+  },
+  "note-installer-studio": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Installer builder\n\nShows: One project that makes every kind of Windows installer. Sections on the left, the chosen one in the middle, which kinds to make on the right.\n\nTry: Go through the sections. Turn on MSIX to read why it cannot be made yet. Break the version number.\n\nStill unbuilt: All of it. Unsigned is the first and default choice. A signature needs your own certificate."
+  },
+  "note-installer-files": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Files in the installer\n\nShows: What goes into the installer, as folders on the person's PC. The same files can be opened in File Explorer as a small virtual disk.\n\nTry: Choose a file to see its rules. See Dropping, then a file that is gone.\n\nStill unbuilt: All of it. Opening as a drive needs one Windows permission. The plain folder way needs none."
+  },
+  "note-installer-flow": {
+   "x": 1480,
+   "y": 1039,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Setup screens\n\nShows: The screens a person goes through, in order. Turn screens on and off, move them and edit the words where they stand.\n\nTry: Go through the six screens. Switch the kind to WiX: screens it does not have are marked.\n\nStill unbuilt: All of it. The picture is a drawing. The real look comes from each kit and is checked in the install test."
+  },
+  "note-installer-convert": {
+   "x": 3420,
+   "y": 1039,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Convert an installer\n\nShows: Reading an existing installer into a project: what came across, what did not, and what to make from it.\n\nTry: See Reading and \"Cannot read it\". The list of what is missing comes before the button.\n\nStill unbuilt: All of it. The installer is only read, never run."
+  },
+  "note-installer-build": {
+   "x": 1480,
+   "y": 2123,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Build and test\n\nShows: Building every chosen kind at once, then a real install test that puts it on, checks it, takes it off and compares.\n\nTry: Go through Building, One failed, Install test and \"Remote build lost\".\n\nStill unbuilt: All of it. A build on GitHub or in a test machine carries on when the app is closed."
+  },
+  "note-site-projects": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Container sites\n\nShows: Every site you made, with a picture of its first page, unsaved changes and whether it is online. Each one is a Git repository.\n\nTry: Search, then sort by name. See Docker is off, and Delete one.\n\nStill unbuilt: All of it. The pictures are drawings here. In the app they are taken from the site itself."
+  },
+  "note-site-studio": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Site editor\n\nShows: The editor: parts and layers, the page itself, and settings for the chosen part. Marks show what differs from the desktop size.\n\nTry: Type a new heading. Switch to Phone: the size is marked as changed there. Turn on Code. See Dragging.\n\nStill unbuilt: All of it. Keyboard moves (Alt and arrows) do the same as dragging."
+  },
+  "note-site-menu": {
+   "x": 1480,
+   "y": 1060,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "The editor menu\n\nShows: What opens on a right click or a long press: first what fits the chosen part, then one way to everything else in the app.\n\nTry: Type \"undo\": it finds it inside the second menu and says where it lives.\n\nStill unbuilt: All of it. Shift and F10 open it from the keyboard."
+  },
+  "note-site-data": {
+   "x": 3420,
+   "y": 1060,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Connect a site to data\n\nShows: Where the page gets its data, a real answer to look at, and which part shows which value.\n\nTry: See \"Answer changed\": the connection that broke is named, with a way to point it somewhere else.\n\nStill unbuilt: All of it. Keys stay on the server side of the site. They are never put in the page."
+  },
+  "note-site-compare": {
+   "x": 1480,
+   "y": 2120,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Versions of a site\n\nShows: Two versions side by side as pages, with every changed part listed in words. Bringing one back makes a new version, so nothing is lost.\n\nTry: Point at a change to see it on both pages. Then \"Bring one back\".\n\nStill unbuilt: All of it. Each version is a Git commit, so other Git tools can read it too."
+  },
+  "note-site-deploy": {
+   "x": 3420,
+   "y": 2120,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Put a site online\n\nShows: Four places a site can run, what each needs, the log while it goes up, and one press back to the version before.\n\nTry: Choose AWS to see what costs money before anything is made. See Failed: the old version keeps running.\n\nStill unbuilt: All of it. No image was published, no server was touched and no AWS account was used."
+  },
+  "note-site-editor-phone": {
+   "x": 400,
+   "y": 3180,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Site editor on a small window\n\nShows: The editor at 360 px: the page fills the window and the chosen part's actions come up from the bottom.\n\nTry: Press \"More from this app\", then Back.\n\nStill unbuilt: The sheet, its two pages and long press."
   }
  },
  "designSystems": []
