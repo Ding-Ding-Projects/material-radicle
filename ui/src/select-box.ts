@@ -51,6 +51,11 @@ mark { background: color-mix(in srgb, var(--md-sys-color-tertiary, #7b5367) 28%,
 @media (prefers-reduced-motion: reduce) { .pop, .chev, button.trigger { animation: none; transition: none; } }
 `;
 
+/** The words the list shows. A page in another language sets `.words`; the defaults are English. */
+export interface SelectWords { search: string; choose: string; regex: string; bad: string; nothing: string; choices: (n: number) => string; match: (n: number, total: number) => string }
+const WORDS: SelectWords = { search: 'Search', choose: 'Choose…', regex: 'Use a regular expression', bad: 'That pattern does not work', nothing: 'Nothing matches. Try fewer letters.',
+  choices: (n) => `${n} choices`, match: (n, total) => `${n} of ${total} match` };
+
 let uid = 0;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 
@@ -82,6 +87,8 @@ export class MrSelect extends HTMLElement {
   static get observedAttributes() { return ['label', 'value', 'placeholder', 'disabled']; }
   private _options: SelectOption[] = [];
   private _value = '';
+  private _words: SelectWords = WORDS;
+  set words(v: Partial<SelectWords>) { this._words = { ...WORDS, ...v }; this.draw(); }
   private root: ShadowRoot;
   private pop?: HTMLDivElement;
   private query = '';
@@ -112,7 +119,7 @@ export class MrSelect extends HTMLElement {
 
   private draw() {
     const sel = this.selected();
-    const ph = this.getAttribute('placeholder') ?? 'Choose…';
+    const ph = this.getAttribute('placeholder') ?? this._words.choose;
     this.root.innerHTML = `<style>${CSS}</style><div class="field">${this.label ? `<span class="lab" id="${this.uidKey}-l">${esc(this.label)}</span>` : ''}
       <button class="trigger" type="button" part="trigger" aria-haspopup="listbox" aria-expanded="${this.hasAttribute('open')}" ${this.label ? `aria-labelledby="${this.uidKey}-l ${this.uidKey}-v"` : `aria-label="${esc(sel?.label ?? ph)}"`} ${this.hasAttribute('disabled') ? 'disabled' : ''}>
         <span class="val ${sel ? '' : 'placeholder'}" id="${this.uidKey}-v">${esc(sel?.label ?? ph)}</span>
@@ -131,8 +138,8 @@ export class MrSelect extends HTMLElement {
     pop.attachShadow({ mode: 'open' });
     const plain = document.documentElement.dataset.look === 'plain' || this.hasAttribute('plain');
     pop.shadowRoot!.innerHTML = `<style>${CSS}</style><div class="pop" part="popup">
-      <div class="bar"><input type="search" aria-label="Search ${esc(this.label)}" placeholder="Search" aria-controls="${this.uidKey}-list" autocomplete="off" spellcheck="false">
-        <button class="rx" type="button" aria-pressed="${this.regex}" title="Regex (Alt+R)" aria-label="Use a regular expression">.*</button></div>
+      <div class="bar"><input type="search" aria-label="${esc(this._words.search)} ${esc(this.label)}" placeholder="${esc(this._words.search)}" aria-controls="${this.uidKey}-list" autocomplete="off" spellcheck="false">
+        <button class="rx" type="button" aria-pressed="${this.regex}" title="Regex (Alt+R)" aria-label="${esc(this._words.regex)}">.*</button></div>
       <div class="msg" aria-live="polite"></div>
       <ul role="listbox" id="${this.uidKey}-list" aria-label="${esc(this.label || 'Options')}" tabindex="-1"></ul></div>`;
     if (plain) pop.shadowRoot!.querySelector('.pop')!.setAttribute('style', 'border-radius:2px;box-shadow:none;animation:none');
@@ -187,11 +194,11 @@ export class MrSelect extends HTMLElement {
     if (this.active >= list.length) this.active = Math.max(0, list.length - 1);
     const msg = sr.querySelector('.msg')!;
     msg.className = `msg${error ? ' bad' : ''}`;
-    msg.textContent = error ? `That pattern does not work: ${error}` : this.query ? `${list.length} of ${this._options.length} match` : `${this._options.length} choices`;
+    msg.textContent = error ? `${this._words.bad}: ${error}` : this.query ? this._words.match(list.length, this._options.length) : this._words.choices(this._options.length);
     const ul = sr.querySelector('ul')!;
     ul.innerHTML = list.length ? list.map((o, i) => `<li role="option" id="${this.uidKey}-o${i}" data-i="${i}" aria-selected="${o.value === this._value}" ${o.disabled ? 'aria-disabled="true"' : ''} class="${i === this.active ? 'active' : ''}">
       <span>${marked(o.label, error ? undefined : re)}</span>${o.hint ? `<span class="hint">${marked(o.hint, error ? undefined : re)}</span>` : ''}</li>`).join('')
-      : `<li class="empty" role="presentation">Nothing matches. Try fewer letters${this.regex ? ' or turn regex off' : ''}.</li>`;
+      : `<li class="empty" role="presentation">${esc(this._words.nothing)}</li>`;
     sr.querySelector('input')!.setAttribute('aria-activedescendant', list.length ? `${this.uidKey}-o${this.active}` : '');
     ul.querySelectorAll<HTMLElement>('[role="option"]').forEach((li) => {
       li.addEventListener('pointerenter', () => { this.active = Number(li.dataset.i); this.mark(); });

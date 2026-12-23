@@ -46,7 +46,7 @@ export async function defaultPreview(ctx, plugin, fields, values = {}) {
   const port = value('webPort') || suggested.webPort;
   const reach = value('reach');
   let address = L('An address found after it starts', '啟動後先搵到嘅位址');
-  if (port) {
+  if (port && reach) {
     if (reach === 'local') address = local ? `http://127.0.0.1:${port}` : L('Through an ssh tunnel', '經 ssh 通道');
     else address = `http://${server || ctx.lan()[0]?.address || '127.0.0.1'}:${port}`;
   }

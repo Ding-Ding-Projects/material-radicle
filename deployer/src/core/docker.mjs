@@ -19,13 +19,13 @@ export function dockerFields() {
   return [
     { name: 'name', type: 'text', label: L('Name', '名稱'), help: L('Small letters, numbers and hyphens. Leave empty for a free name.', '細楷字母、數字同連字號。留空就自動改名。'), pattern: NAME_PATTERN },
     { name: 'imageSource', type: 'select', label: L('Where the image comes from', '映像來源'), default: 'published', options: [
-      { value: 'published', label: L('Published image (recommended)', '已發佈映像（建議）') },
-      { value: 'build', label: L('Build from the included source', '用附帶原始碼自行建置') },
+      { value: 'published', label: L('Published image (recommended)', '已發佈映像（建議）'), detail: L('Downloaded from the GitHub container registry.', '由 GitHub 容器登錄庫下載。') },
+      { value: 'build', label: L('Build from the included source', '用附帶原始碼自行建置'), detail: L('Uses the source that came with this app. Needs the internet for the base images.', '用呢個程式附帶嘅原始碼。基礎映像要上網攞。') },
     ] },
     { name: 'tag', type: 'text', label: L('Image tag', '映像標籤'), default: 'latest', required: true, pattern: '[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}', showIf: { name: 'imageSource', equals: 'published' } },
-    { name: 'reach', type: 'select', label: L('Who can open it', '邊個可以開啟'), default: 'lan', options: [
-      { value: 'lan', label: L('Devices on the same network', '同一網絡嘅裝置') },
-      { value: 'local', label: L('Only the computer that runs it', '只限執行嗰部電腦') },
+    { name: 'reach', type: 'select', label: L('Who can open it', '邊個可以開啟'), default: 'lan', help: L('The first person to register on a new host becomes its owner, so create your account as soon as it starts.', '新主機第一個註冊嘅人係擁有者，所以一開機就快啲開帳戶。'), options: [
+      { value: 'lan', label: L('Devices on the same network', '同一網絡嘅裝置'), detail: L('Phones and computers at home or work can open it, and could register before you.', '屋企或者公司嘅手機同電腦都開到，亦可能搶先過你註冊。') },
+      { value: 'local', label: L('Only the computer that runs it', '只限執行嗰部電腦'), detail: L('Other devices cannot connect.', '其他裝置連唔到。') },
     ] },
     { name: 'publicOk', type: 'checkbox', label: L('Allow access from the internet if that computer has a public address', '如果嗰部電腦有公開位址，容許由互聯網存取'), help: L('Anyone who finds the address could reach it. Leave this off unless that is what you want.', '搵到個位址嘅人都可以連到。除非你真係想咁，否則唔好剔。'), showIf: { name: 'reach', equals: 'lan' } },
     { name: 'webPort', type: 'port', label: L('Web port', '網頁連接埠'), min: 1024, help: L('Leave empty to pick a free one, starting at 8080.', '留空就由 8080 起自動揀一個空置嘅。') },
@@ -113,6 +113,17 @@ export async function planDocker(ctx, host, targetId, values) {
     { kind: L('Image', '映像'), name: image },
     { kind: L('Open port', '開放連接埠'), name: L(`${web} (web), ${peer} (peers), to ${bind.en}`, `${web}（網頁）、${peer}（節點），對象：${bind['zh-HK']}`) },
   ];
+  // The programs each step runs, shown behind a switch on the review screen. No secrets are in them.
+  const cmd = (...args) => [...(host.commandPrefix ?? []), 'docker', ...args].join(' ');
+  const run = runArgs({ id: '<instance id>', name, volume: `${name}-data`, image, reach: values.reach, ports: { web, peer } });
+  const commands = {
+    engine: [cmd('version', '--format', '{{.Server.Version}}')],
+    image: [values.imageSource === 'build' ? cmd('build', '-f', 'docker/Dockerfile', '-t', image, '-') : cmd('pull', image)],
+    create: [cmd('volume', 'create', '--label', `${LABEL}=<instance id>`, `${name}-data`), cmd(...run)],
+    health: [cmd('exec', name, 'node', '-e', `<GET ${HEALTH_PATH}>`)],
+    address: [`GET ${HEALTH_PATH} on port ${web}`],
+  };
+  for (const step of steps) if (commands[step.id]) step.commands = commands[step.id];
   return { steps, creates, warnings, data: { targetId, name, web, peer, image } };
 }
 
@@ -379,7 +390,7 @@ export function dockerActions(connect) {
       const host = await connect(ctx, record);
       const state = await ownedState(host, record);
       if (!state) return { ok: false, detail: record.status === 'data-kept' ? L('Removed, data kept', '已移除，資料保留') : L('The container is gone', '容器唔見咗') };
-      if (state.status !== 'running') return { ok: false, detail: L(`Container ${state.status}`, `容器狀態：${state.status}`) };
+      if (state.status !== 'running') return { ok: false, state: state.status === 'exited' ? 'stopped' : undefined, detail: L(`Container ${state.status}`, `容器狀態：${state.status}`) };
       if (record.url) {
         const found = await ctx.health.check(record.url);
         return { ok: found.ok, url: record.url, detail: found.detail };

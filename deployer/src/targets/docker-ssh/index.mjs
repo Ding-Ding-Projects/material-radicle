@@ -78,6 +78,7 @@ export async function sshHost(ctx, connection) {
   return {
     key: `ssh:${dest}:${connection.sshPort || ''}`,
     local: false,
+    commandPrefix: ['ssh', ...(connection.sshPort ? ['-p', String(connection.sshPort)] : []), dest],
     engineRecovery: CONNECT_HELP,
     recordFields: { connection: { sshHost: connection.sshHost, sshUser: connection.sshUser || '', sshPort: connection.sshPort || '', identityFile: connection.identityFile || '' } },
     docker: (args, opts) => remote(['docker', ...args], opts),
