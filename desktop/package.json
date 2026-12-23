@@ -40,7 +40,7 @@
         "filter": [
           "actions.mjs",
           "bridge.mjs",
-          "git.mjs",
+          "git*.mjs",
           "cheap-lfs.mjs"
         ]
       }
