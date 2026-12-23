@@ -9,9 +9,10 @@ import { copy, toast, sound, record, superConfirm } from '../ui';
 import { bridgeAvailable, runBridge, WHY_NO_BRIDGE } from '../bridge';
 import { newSearch, searchBox, matcher } from './search';
 import { exportData } from '../exports';
+import { cliPanel } from './cli';
 
 const SECTIONS: [string, string, string][] = [
-  ['source', 'repo.source', 'code'], ['commits', 'repo.commits', 'commit'], ['issues', 'repo.issues', 'adjust'], ['patches', 'repo.patches', 'merge'], ['peers', 'repo.remotes', 'group'], ['git', 'nav.git', 'account_tree'],
+  ['source', 'repo.source', 'code'], ['commits', 'repo.commits', 'commit'], ['issues', 'repo.issues', 'adjust'], ['patches', 'repo.patches', 'merge'], ['peers', 'repo.remotes', 'group'], ['network', 'nav.network', 'sync'], ['git', 'nav.git', 'account_tree'],
 ];
 
 let canAct = false;
@@ -50,6 +51,7 @@ function section_(repo: RepoSummary, section: string, rest: string[], update: ()
     case 'patch': return patchDetail(repo, rest[0], update);
     case 'peers': return peers(repo);
     case 'git': return gitLink(repo);
+    case 'network': return repoNetwork(repo);
     default: return source(repo, '');
   }
 }
@@ -143,6 +145,7 @@ function issueDetail(repo: RepoSummary, id: string, update: () => void) {
         <dt>Labels</dt><dd>${i.labels.length ? labels(i.labels) : 'None'}</dd><dt>Assignees</dt><dd>${i.assignees.length ? i.assignees.map(person) : 'Nobody'}</dd>
         ${i.reason ? html`<dt>Closed as</dt><dd>${i.reason}</dd>` : nothing}</dl>
         ${btn(i.state === 'open' ? 'Close issue' : 'Reopen issue', () => act({ op: 'issue-state', rid: repo.rid, id: i.id, state: i.state === 'open' ? 'closed' : 'open' }, i.state === 'open' ? 'Issue closed' : 'Issue reopened'), { kind: 'tonal', icon: i.state === 'open' ? 'check_circle' : 'replay', disabled: !canAct, why: WHY_NO_BRIDGE })}
+        ${issueTools(repo, i)}
         <p class="help">From the command line: <code>rad issue show ${shortId(i.id)}</code></p>`)}</aside>
     </div>`);
 }
@@ -179,6 +182,7 @@ function patches(repo: RepoSummary, state: string, update: () => void) {
 }
 
 const reviewDraft = { summary: '' };
+let patchLabel = '';
 function patchDetail(repo: RepoSummary, id: string, update: () => void) {
   return load(`patch:${repo.rid}:${id}`, () => api.patch(repo.rid, id), (p) => {
     const latest = p.revisions[p.revisions.length - 1];
@@ -196,6 +200,10 @@ function patchDetail(repo: RepoSummary, id: string, update: () => void) {
       ${textField('Review summary', reviewDraft.summary, (v) => { reviewDraft.summary = v; }, { multiline: true, rows: 3 })}
       <div class="row">${btn('Accept', () => act({ op: 'patch-review', rid: repo.rid, id: p.id, verdict: 'accept', summary: reviewDraft.summary }, 'Review sent'), { kind: 'tonal', icon: 'thumb_up', disabled: !canAct, why: WHY_NO_BRIDGE })}
       ${btn('Reject', () => act({ op: 'patch-review', rid: repo.rid, id: p.id, verdict: 'reject', summary: reviewDraft.summary }, 'Review sent'), { kind: 'outlined', icon: 'thumb_down', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
+      <div class="row">${btn('Check out', () => act({ op: 'patch-checkout', rid: repo.rid, id: p.id }, 'Checked out'), { kind: 'text', icon: 'download', disabled: !canAct, why: WHY_NO_BRIDGE })}
+      ${p.state === 'draft' ? btn('Mark ready', () => act({ op: 'patch-ready', rid: repo.rid, id: p.id }, 'Marked ready'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE }) : p.state === 'open' ? btn('Back to draft', () => act({ op: 'patch-ready', rid: repo.rid, id: p.id, undo: true }, 'Back to draft'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE }) : nothing}
+      ${btn(p.state === 'archived' ? 'Unarchive' : 'Archive', () => act({ op: 'patch-archive', rid: repo.rid, id: p.id, undo: p.state === 'archived' }, p.state === 'archived' ? 'Unarchived' : 'Archived'), { kind: 'text', icon: 'archive', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
+      <div class="row">${textField('Add a label', patchLabel, (v) => (patchLabel = v.trim()))}${btn('Add', () => act({ op: 'patch-label', rid: repo.rid, id: p.id, add: [patchLabel] }, 'Label added'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
       <p class="help">Check it out locally: <code>rad patch checkout ${shortId(p.id)}</code> ${info('This makes a local branch with the patch so you can build and test it.')}</p>`)}</aside></div>`;
   });
 }
@@ -212,4 +220,37 @@ function gitLink(repo: RepoSummary) {
     return card(w ? html`<p>This repository is checked out as <strong>${w.name}</strong>.</p>${btn('Open in Git', () => (location.hash = `#/git/${encodeURIComponent(w.name)}/changes`), { icon: 'account_tree', important: true })}`
       : html`<p>No working copy yet.</p>${btn('Check out', () => act({ op: 'git-checkout-rid', rid: repo.rid } as any, 'Checked out'), { icon: 'download', important: true })}`);
   });
+}
+
+function repoNetwork(repo: RepoSummary) {
+  const rid = repo.rid;
+  return html`${card(html`<h2 class="md-typescale-title-large">Sync with the network</h2><p class="help">Fetch the newest refs from seeds, or announce yours so others fetch them.</p>
+    <div class="row">${btn('Sync', () => act({ op: 'sync', rid }, 'Synced'), { icon: 'sync', important: true, disabled: !canAct, why: WHY_NO_BRIDGE })}
+    ${btn('Fetch only', () => act({ op: 'sync', rid, mode: 'fetch' }, 'Fetched'), { kind: 'tonal', disabled: !canAct, why: WHY_NO_BRIDGE })}
+    ${btn('Announce only', () => act({ op: 'sync', rid, mode: 'announce' }, 'Announced'), { kind: 'tonal', disabled: !canAct, why: WHY_NO_BRIDGE })}
+    ${btn('Remove local copy', async () => { if (await superConfirm('the local copy of this repository', repo.name, 'Remove')) act({ op: 'clean', rid }, 'Removed'); }, { kind: 'text', icon: 'delete', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>`)}
+  <div class="grid">
+    ${cliPanel('Sync status', 'Which seeds have the same refs as you.', { op: 'sync-status', rid }, canAct, `sync:${rid}`)}
+    ${cliPanel('Delegates', 'Who can sign changes to this repository.', { op: 'inspect', rid, what: 'delegates' }, canAct, `del:${rid}`)}
+    ${cliPanel('Identity document', 'The signed document that defines the repository.', { op: 'inspect', rid, what: 'identity' }, canAct, `idd:${rid}`)}
+    ${cliPanel('Identity changes', 'Proposed and accepted changes to the identity document.', { op: 'id-list', rid }, canAct, `idl:${rid}`)}
+    ${cliPanel('Refs', 'Every signed ref of every peer.', { op: 'inspect', rid, what: 'refs' }, canAct, `refs:${rid}`)}
+    ${cliPanel('Seeding policy', 'How your node treats this repository.', { op: 'inspect', rid, what: 'policy' }, canAct, `pol:${rid}`)}
+  </div>`;
+}
+
+const issueForm = { label: '', assignee: '', title: '', description: '' };
+function issueTools(repo: RepoSummary, i: Issue) {
+  return html`<details class="tools"><summary>Labels, people and editing</summary>
+    <div class="row">${textField('Label', issueForm.label, (v) => (issueForm.label = v.trim()))}
+      ${btn('Add', () => act({ op: 'issue-label', rid: repo.rid, id: i.id, add: [issueForm.label] }, 'Label added'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE })}
+      ${btn('Remove', () => act({ op: 'issue-label', rid: repo.rid, id: i.id, remove: [issueForm.label] }, 'Label removed'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
+    <div class="row">${textField('Person (did:key:…)', issueForm.assignee, (v) => (issueForm.assignee = v.trim()))}
+      ${btn('Assign', () => act({ op: 'issue-assign', rid: repo.rid, id: i.id, add: [issueForm.assignee] }, 'Assigned'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE })}
+      ${btn('Unassign', () => act({ op: 'issue-assign', rid: repo.rid, id: i.id, remove: [issueForm.assignee] }, 'Unassigned'), { kind: 'text', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
+    ${textField('New title', issueForm.title || i.title, (v) => (issueForm.title = v))}
+    ${textField('New description', issueForm.description || (i.discussion[0]?.body ?? ''), (v) => (issueForm.description = v), { multiline: true, rows: 4 })}
+    <div class="row">${btn('Save edit', () => act({ op: 'issue-edit', rid: repo.rid, id: i.id, title: issueForm.title || i.title, description: issueForm.description || (i.discussion[0]?.body ?? '') }, 'Issue edited'), { kind: 'tonal', disabled: !canAct, why: WHY_NO_BRIDGE })}
+    ${btn('Delete issue', async () => { if (await superConfirm('issue', i.title, 'Delete')) act({ op: 'issue-delete', rid: repo.rid, id: i.id }, 'Issue deleted'); }, { kind: 'text', icon: 'delete', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
+  </details>`;
 }

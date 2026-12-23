@@ -3,6 +3,7 @@
 const RID = /^rad:z[1-9A-HJ-NP-Za-km-z]{20,60}$/;
 const NID = /^z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}$/;
 const OID = /^[0-9a-f]{7,64}$/;
+const DID = /^did:key:z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}$/;
 const EMOJI = /^\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}]*$/u;
 const ADDR = /^z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}@[A-Za-z0-9.\-:[\]]{1,255}:\d{1,5}$/;
 const text = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max && !v.includes('\0');
@@ -52,6 +53,51 @@ export function buildArgs(op) {
       if (!r || !OID.test(op.id) || !['accept', 'reject'].includes(op.verdict)) return null;
       return ['patch', 'review', op.id, ...r, `--${op.verdict}`, ...(text(op.summary, 50_000) ? ['--message', op.summary] : [])];
     }
+    case 'issue-label': {
+      const r = repo(op.rid);
+      const add = (op.add ?? []).filter((l) => text(l, 50) && /^[\w\-. ]+$/.test(l)).slice(0, 20);
+      const del = (op.remove ?? []).filter((l) => text(l, 50) && /^[\w\-. ]+$/.test(l)).slice(0, 20);
+      if (!r || !OID.test(op.id) || (!add.length && !del.length)) return null;
+      return ['issue', 'label', op.id, ...r, ...add.flatMap((l) => ['--add', l]), ...del.flatMap((l) => ['--delete', l])];
+    }
+    case 'issue-assign': {
+      const r = repo(op.rid);
+      const add = (op.add ?? []).filter((d) => DID.test(d)).slice(0, 20);
+      const del = (op.remove ?? []).filter((d) => DID.test(d)).slice(0, 20);
+      if (!r || !OID.test(op.id) || (!add.length && !del.length)) return null;
+      return ['issue', 'assign', op.id, ...r, ...add.flatMap((d) => ['--add', d]), ...del.flatMap((d) => ['--delete', d])];
+    }
+    case 'issue-edit': {
+      const r = repo(op.rid);
+      if (!r || !OID.test(op.id) || !text(op.title, 300) || (op.description && !text(op.description, 50_000))) return null;
+      return ['issue', 'edit', op.id, ...r, '--title', op.title, '--description', op.description ?? ''];
+    }
+    case 'issue-delete': { const r = repo(op.rid); return r && OID.test(op.id) ? ['issue', 'delete', op.id, ...r] : null; }
+    case 'patch-archive': { const r = repo(op.rid); return r && OID.test(op.id) ? ['patch', 'archive', op.id, ...r, ...(op.undo ? ['--undo'] : [])] : null; }
+    case 'patch-ready': { const r = repo(op.rid); return r && OID.test(op.id) ? ['patch', 'ready', op.id, ...r, ...(op.undo ? ['--undo'] : [])] : null; }
+    case 'patch-label': {
+      const r = repo(op.rid);
+      const add = (op.add ?? []).filter((l) => text(l, 50) && /^[\w\-. ]+$/.test(l)).slice(0, 20);
+      if (!r || !OID.test(op.id) || !add.length) return null;
+      return ['patch', 'label', op.id, ...r, ...add.flatMap((l) => ['--add', l])];
+    }
+    case 'patch-checkout': { const r = repo(op.rid); return r && OID.test(op.id) ? ['patch', 'checkout', op.id, ...r] : null; }
+    case 'sync': return RID.test(op.rid) ? ['sync', op.rid, ...(op.mode === 'fetch' ? ['--fetch'] : op.mode === 'announce' ? ['--announce'] : [])] : null;
+    case 'sync-status': return RID.test(op.rid) ? ['sync', 'status', op.rid] : null;
+    case 'node-routing': return ['node', 'routing'];
+    case 'node-sessions': return ['node', 'sessions'];
+    case 'node-logs': return ['node', 'logs'];
+    case 'node-inventory': return ['node', 'inventory'];
+    case 'node-config': return ['node', 'config'];
+    case 'inspect': return RID.test(op.rid) ? ['inspect', op.rid, ...(['payload', 'identity', 'refs', 'delegates', 'policy', 'history'].includes(op.what) ? [`--${op.what}`] : [])] : null;
+    case 'config': return ['config'];
+    case 'path': return ['path'];
+    case 'ls': return ['ls'];
+    case 'id-list': return RID.test(op.rid) ? ['id', 'list', '--repo', op.rid] : null;
+    case 'block': return RID.test(op.target) || NID.test(op.target) ? ['block', op.target] : null;
+    case 'clean': return RID.test(op.rid) ? ['clean', op.rid, '--no-confirm'] : null;
+    case 'remote-list': return null;
+    case 'publish': return null;
     default: return null;
   }
 }

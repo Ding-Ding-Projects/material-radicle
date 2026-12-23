@@ -22,7 +22,8 @@ export type BridgeOp =
   | { op: 'node-start' }
   | { op: 'node-stop' }
   | { op: 'node-connect'; address: string }
-  | { op: `git-${string}` | `lfs-${string}`; dir?: string; [k: string]: unknown };
+  | { op: `git-${string}` | `lfs-${string}`; dir?: string; [k: string]: unknown }
+  | { op: 'issue-label' | 'issue-assign' | 'issue-edit' | 'issue-delete' | 'patch-archive' | 'patch-ready' | 'patch-label' | 'patch-checkout' | 'sync' | 'sync-status' | 'node-routing' | 'node-sessions' | 'node-logs' | 'node-inventory' | 'node-config' | 'inspect' | 'config' | 'path' | 'ls' | 'id-list' | 'block' | 'clean'; [k: string]: unknown };
 
 export interface BridgeResult { ok: boolean; output: string; error?: string }
 

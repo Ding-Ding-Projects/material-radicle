@@ -29,3 +29,12 @@ test('serves health and refuses unknown bridge actions', async () => {
     srv.close();
   }
 });
+
+test('new node and collaboration actions build checked arguments', () => {
+  assert.deepEqual(buildArgs({ op: 'sync', rid: RID, mode: 'fetch' }), ['sync', RID, '--fetch']);
+  assert.deepEqual(buildArgs({ op: 'inspect', rid: RID, what: 'delegates' }), ['inspect', RID, '--delegates']);
+  assert.equal(buildArgs({ op: 'inspect', rid: RID, what: '--evil' })[2], undefined);
+  assert.equal(buildArgs({ op: 'issue-assign', rid: RID, id: 'abcdef1', add: ['not-a-did'] }), null);
+  assert.deepEqual(buildArgs({ op: 'patch-archive', rid: RID, id: 'abcdef1' }), ['patch', 'archive', 'abcdef1', '--repo', RID]);
+  assert.equal(buildArgs({ op: 'block', target: 'x; rm' }), null);
+});
