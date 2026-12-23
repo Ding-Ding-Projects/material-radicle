@@ -7,6 +7,7 @@ import { icon, plain } from './c';
 import { setRerender } from './load';
 import { jobs } from './jobs';
 import { isDemo } from './api';
+import { bridgeAvailable, onAvailability } from './bridge';
 import { contextMenu, copy, toast, sound } from './ui';
 import { homeView } from './views/home';
 import { reposView } from './views/repos';
@@ -150,6 +151,8 @@ export function draw(): void {
 export function startShell(el: HTMLElement): void {
   root = el;
   setRerender(draw);
+  onAvailability(draw);
+  void bridgeAvailable();
   jobs.subscribe(() => { if (current.name === 'confusion' || current.name === 'home') draw(); else drawBusyOnly(); });
   settings.subscribe(() => draw());
   addEventListener('hashchange', () => { current = parse(); draw(); document.getElementById('content')?.focus({ preventScroll: true }); window.scrollTo(0, 0); });

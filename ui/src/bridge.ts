@@ -34,10 +34,17 @@ function desktop(): DesktopBridge | undefined {
 }
 
 let availability: Promise<boolean> | null = null;
+let usable = false;
+const watchers = new Set<() => void>();
+
+/** Whether host actions can run right now. Views read this each time they draw. */
+export function canAct(): boolean { return usable; }
+/** Runs when the answer of canAct() changes, so the page can redraw. */
+export function onAvailability(fn: () => void): void { watchers.add(fn); }
 
 export function bridgeAvailable(): Promise<boolean> {
-  if (isDemo()) return Promise.resolve(false);
   availability ??= (async () => {
+    if (isDemo()) return true; // demo answers come from demo-bridge.ts and change nothing
     const d = desktop();
     if (d) return d.available();
     try {
@@ -46,11 +53,11 @@ export function bridgeAvailable(): Promise<boolean> {
     } catch {
       return false;
     }
-  })();
+  })().then((v) => { if (v !== usable) { usable = v; for (const w of watchers) w(); } return v; });
   return availability;
 }
 
-export function resetBridgeCache(): void { availability = null; }
+export function resetBridgeCache(): void { availability = null; void bridgeAvailable(); }
 
 export const WHY_NO_BRIDGE = 'This needs a Radicle identity on the machine. Use the desktop app or the Docker host, or install the rad command line tool on the server, to make this usable.';
 
@@ -59,7 +66,8 @@ export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
   try {
     let r: BridgeResult;
     const d = desktop();
-    if (d) r = await d.run(op);
+    if (isDemo()) r = (await import('./demo-bridge')).answerDemo(op);
+    else if (d) r = await d.run(op);
     else {
       const res = await fetch(`${apiBase()}/bridge/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(op) });
       r = (await res.json()) as BridgeResult;

@@ -5,7 +5,7 @@ import { html, nothing, TemplateResult } from 'lit';
 import { load, refresh } from '../load';
 import { btn, chip, icon, textField, toggle, disabledWhy, info } from '../c';
 import { pageHeader, card, empty } from './parts';
-import { runBridge, bridgeAvailable, WHY_NO_BRIDGE } from '../bridge';
+import { runBridge, WHY_NO_BRIDGE, canAct } from '../bridge';
 import { toast, sound, record, superConfirm, copy } from '../ui';
 
 interface FileChange { path: string; index: string; work: string; untracked: boolean }
@@ -49,8 +49,6 @@ async function op(o: Record<string, unknown>, done: string): Promise<boolean> {
 }
 
 const SECTIONS: [string, string, string][] = [['changes', 'Changes', 'edit_note'], ['history', 'History', 'timeline'], ['branches', 'Branches', 'account_tree'], ['more', 'Stash, tags and more', 'inventory_2'], ['lfs', 'Cheap LFS', 'cloud_upload'], ['radicle', 'Radicle', 'hub']];
-let can = false;
-bridgeAvailable().then((v) => (can = v));
 const selected = new Set<string>();
 let message = '';
 let amend = false;
@@ -64,14 +62,14 @@ let compareTo = '';
 
 export function gitHome(update: () => void): TemplateResult {
   return html`${pageHeader('Git', 'Working copies on the host. Change files, commit, branch and push to the Radicle network, all from here.')}
-  ${can ? nothing : card(html`${disabledWhy(WHY_NO_BRIDGE)}`)}
+  ${canAct() ? nothing : card(html`${disabledWhy(WHY_NO_BRIDGE)}`)}
   ${card(html`<h2 class="md-typescale-title-large">Check out a repository</h2><form class="row" @submit=${(e: Event) => e.preventDefault()}>
     ${textField('Repository id', checkoutRid, (v) => (checkoutRid = v.trim()), { placeholder: 'rad:z…' })}
-    ${btn('Check out', () => op({ op: 'git-checkout-rid', rid: checkoutRid }, 'Checked out'), { icon: 'download', important: true, disabled: !can, why: WHY_NO_BRIDGE })}</form>`)}
+    ${btn('Check out', () => op({ op: 'git-checkout-rid', rid: checkoutRid }, 'Checked out'), { icon: 'download', important: true, disabled: !canAct(), why: WHY_NO_BRIDGE })}</form>`)}
   ${card(html`<h2 class="md-typescale-title-large">Start a new repository</h2><form class="row" @submit=${(e: Event) => e.preventDefault()}>
     ${textField('Folder name', newRepo, (v) => (newRepo = v.trim()), { placeholder: 'my-project' })}
-    ${btn('Create', () => op({ op: 'git-init', name: newRepo }, 'Repository created'), { icon: 'create_new_folder', disabled: !can || !/^[A-Za-z0-9._-]{1,100}$/.test(newRepo), why: can ? 'Use letters, digits, dots, dashes or underscores.' : WHY_NO_BRIDGE })}</form>`)}
-  ${can ? load('git:workspaces', async () => JSON.parse((await runBridge({ op: 'git-workspaces' } as any)).output || '[]') as { name: string; rid: string; branch: string }[], (list) => list.length
+    ${btn('Create', () => op({ op: 'git-init', name: newRepo }, 'Repository created'), { icon: 'create_new_folder', disabled: !canAct() || !/^[A-Za-z0-9._-]{1,100}$/.test(newRepo), why: canAct() ? 'Use letters, digits, dots, dashes or underscores.' : WHY_NO_BRIDGE })}</form>`)}
+  ${canAct() ? load('git:workspaces', async () => JSON.parse((await runBridge({ op: 'git-workspaces' } as any)).output || '[]') as { name: string; rid: string; branch: string }[], (list) => list.length
     ? html`<div class="repo-grid">${list.map((w) => card(html`<a class="repo-card-link" href="#/git/${encodeURIComponent(w.name)}/changes"><h2 class="md-typescale-title-large">${icon('folder')} ${w.name}</h2></a><p class="muted">Branch ${w.branch || 'unknown'} · ${w.rid || 'not a Radicle repository yet'}</p>`, 'repo-card'))}</div>`
     : empty('No working copies yet. Check one out above.', 'folder_off')) : nothing}`;
 }
@@ -81,13 +79,13 @@ export function gitView(params: string[], update: () => void): TemplateResult {
   if (!dir) return gitHome(update);
   const base = `#/git/${encodeURIComponent(dir)}`;
   return html`${pageHeader(dir, 'Working copy on the host', html`
-      ${btn('Fetch', () => op({ op: 'git-fetch', dir }, 'Fetched'), { kind: 'tonal', icon: 'sync', disabled: !can, why: WHY_NO_BRIDGE })}
-      ${btn('Pull', () => op({ op: 'git-pull', dir }, 'Pulled'), { kind: 'tonal', icon: 'download', disabled: !can, why: WHY_NO_BRIDGE })}
-      ${btn('Push to Radicle', () => op({ op: 'git-push', dir, remote: 'rad' }, 'Pushed to the Radicle network'), { icon: 'upload', important: true, disabled: !can, why: WHY_NO_BRIDGE })}
-      ${btn('Open a patch', () => op({ op: 'git-push-patch', dir }, 'Patch opened'), { kind: 'outlined', icon: 'merge', disabled: !can, why: WHY_NO_BRIDGE })}
-      ${btn('Update patch', () => op({ op: 'git-push-current', dir, force: true }, 'New patch revision pushed'), { kind: 'outlined', icon: 'published_with_changes', disabled: !can, why: can ? 'On a patch branch, pushes your new commits as a new revision.' : WHY_NO_BRIDGE })}`)}
+      ${btn('Fetch', () => op({ op: 'git-fetch', dir }, 'Fetched'), { kind: 'tonal', icon: 'sync', disabled: !canAct(), why: WHY_NO_BRIDGE })}
+      ${btn('Pull', () => op({ op: 'git-pull', dir }, 'Pulled'), { kind: 'tonal', icon: 'download', disabled: !canAct(), why: WHY_NO_BRIDGE })}
+      ${btn('Push to Radicle', () => op({ op: 'git-push', dir, remote: 'rad' }, 'Pushed to the Radicle network'), { icon: 'upload', important: true, disabled: !canAct(), why: WHY_NO_BRIDGE })}
+      ${btn('Open a patch', () => op({ op: 'git-push-patch', dir }, 'Patch opened'), { kind: 'outlined', icon: 'merge', disabled: !canAct(), why: WHY_NO_BRIDGE })}
+      ${btn('Update patch', () => op({ op: 'git-push-current', dir, force: true }, 'New patch revision pushed'), { kind: 'outlined', icon: 'published_with_changes', disabled: !canAct(), why: canAct() ? 'On a patch branch, pushes your new commits as a new revision.' : WHY_NO_BRIDGE })}`)}
     <nav class="sub-tabs" aria-label="Git sections">${SECTIONS.map(([id, label, ic]) => html`<a href="${base}/${id}" class=${section === id ? 'active' : ''}>${icon(ic)}${label}</a>`)}</nav>
-    ${!can ? card(disabledWhy(WHY_NO_BRIDGE)) : section === 'history' ? history_(dir) : section === 'branches' ? branches(dir, update) : section === 'more' ? more(dir, update) : section === 'lfs' ? lfs(dir) : section === 'radicle' ? radicle(dir) : changes(dir, update)}`;
+    ${!canAct() ? card(disabledWhy(WHY_NO_BRIDGE)) : section === 'history' ? history_(dir) : section === 'branches' ? branches(dir, update) : section === 'more' ? more(dir, update) : section === 'lfs' ? lfs(dir) : section === 'radicle' ? radicle(dir) : changes(dir, update)}`;
 }
 
 function changes(dir: string, update: () => void) {
