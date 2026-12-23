@@ -24,5 +24,7 @@
  "Repository-Network": 905,
  "Sign-In": 721,
  "Source": 920,
- "Start-Docker": 860
+ "Start-Docker": 860,
+ "Workspace-Layout": 860,
+ "Workspace-Saved-Layouts": 860
 }

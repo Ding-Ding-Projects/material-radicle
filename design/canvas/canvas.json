@@ -37,6 +37,10 @@
   {
    "id": "git",
    "name": "Git"
+  },
+  {
+   "id": "workspace",
+   "name": "Workspace and docking"
   }
  ],
  "boards": {
@@ -44,7 +48,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 872,
    "title": "Home",
    "page": "home",
    "expand": "fill",
@@ -54,7 +58,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 1026,
    "title": "Plain look",
    "page": "home",
    "expand": "fill",
@@ -104,7 +108,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Start a host with Docker",
    "page": "hosting",
    "expand": "fill",
@@ -114,7 +118,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 925,
    "title": "Docker host",
    "page": "hosting",
    "expand": "fill",
@@ -122,9 +126,9 @@
   },
   "Appliance.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1085,
    "w": 1440,
-   "h": 900,
+   "h": 935,
    "title": "Appliance",
    "page": "hosting",
    "expand": "fill",
@@ -132,9 +136,9 @@
   },
   "Installer.dc.html": {
    "x": 1940,
-   "y": 1060,
+   "y": 1085,
    "w": 1440,
-   "h": 900,
+   "h": 700,
    "title": "Windows installer",
    "page": "hosting",
    "expand": "fill",
@@ -184,7 +188,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Repositories",
    "page": "repositories",
    "expand": "fill",
@@ -194,7 +198,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 920,
    "title": "Source",
    "page": "repositories",
    "expand": "fill",
@@ -202,9 +206,9 @@
   },
   "Repository-Network.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1080,
    "w": 1440,
-   "h": 900,
+   "h": 905,
    "title": "Repository network",
    "page": "repositories",
    "expand": "fill",
@@ -244,7 +248,7 @@
    "x": 1940,
    "y": 1308,
    "w": 1440,
-   "h": 869,
+   "h": 890,
    "title": "Merge a patch",
    "page": "patches",
    "expand": "fill",
@@ -299,6 +303,35 @@
    "page": "git",
    "expand": "fill",
    "is_interactive": true
+  },
+  "Workspace-Layout.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Docked workspace",
+   "page": "workspace",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Workspace-Saved-Layouts.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Saved layouts",
+   "page": "workspace",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Workspace-Phone.dc.html": {
+   "x": 3880,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Workspace on a phone",
+   "page": "workspace",
+   "is_interactive": true
   }
  },
  "order": [
@@ -327,7 +360,10 @@
   "Git-Graph.dc.html",
   "Hunk-Staging.dc.html",
   "Conflict-Resolver.dc.html",
-  "Cheap-LFS.dc.html"
+  "Cheap-LFS.dc.html",
+  "Workspace-Layout.dc.html",
+  "Workspace-Saved-Layouts.dc.html",
+  "Workspace-Phone.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -396,7 +432,7 @@
   },
   "note-appliance": {
    "x": 1480,
-   "y": 1060,
+   "y": 1085,
    "w": 340,
    "page": "hosting",
    "fill": "blue",
@@ -404,7 +440,7 @@
   },
   "note-installer": {
    "x": 3420,
-   "y": 1060,
+   "y": 1085,
    "w": 340,
    "page": "hosting",
    "fill": "blue",
@@ -460,11 +496,11 @@
   },
   "note-repository-network": {
    "x": 1480,
-   "y": 1060,
+   "y": 1080,
    "w": 340,
    "page": "repositories",
    "fill": "blue",
-   "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status and the trend are new."
+   "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status is new."
   },
   "note-patches": {
    "x": 1480,
@@ -537,6 +573,30 @@
    "page": "git",
    "fill": "blue",
    "text": "Large files\n\nShows: Files too large for Git, kept in a store on the host with a small pointer in the repository.\n\nTry: Read the state column: here, missing and damaged each have their own action.\n\nStill unbuilt: The table, pinning and restoring exist. Progress while restoring, checking all files and space used are new."
+  },
+  "note-workspace-layout": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Docked workspace\n\nShows: The page area as movable groups of tabs. The tabs keep everything they have today: close, pin, menus with shortcuts, reopening and one tab per repository.\n\nTry: Drag a tab onto another group, or use the three dots to move, float or pin it. Drag the bars between groups, or focus one and press the arrow keys. Press Reset layout. Narrow the window: all tabs join one group.\n\nStill unbuilt: All of the docking. Today there is one tab strip and one page. The app would use the public dockview-core package, pinned, with these tokens as its theme."
+  },
+  "note-workspace-saved-layouts": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Saved layouts\n\nShows: The layouts a person has saved, what each one holds, and what happens when one cannot be restored.\n\nTry: Use another layout. Switch to \"Would not load\" to see the fallback, and to \"None saved\" for a new account.\n\nStill unbuilt: Everything here. The app only remembers the order of the tab strip and which tabs are pinned."
+  },
+  "note-workspace-phone": {
+   "x": 4280,
+   "y": 0,
+   "w": 340,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Workspace on a phone\n\nShows: The same workspace at 360px: one group, with every tab one press away.\n\nTry: Open the tab button to see all tabs by where they sit on a wide window, then pick one.\n\nStill unbuilt: Today the tab strip scrolls sideways on a phone and there is no list of tabs."
   }
  },
  "designSystems": []
