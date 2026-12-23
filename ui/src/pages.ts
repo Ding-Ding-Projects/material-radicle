@@ -9,6 +9,7 @@ export const PAGES: Page[] = [
   { id: 'notifications', key: 'nav.notifications', icon: 'notifications' },
   { id: 'git', key: 'nav.git', icon: 'account_tree' },
   { id: 'draw', key: 'nav.draw', icon: 'draw' },
+  { id: 'extensions', key: 'nav.extensions', icon: 'extension' },
   { id: 'nodes', key: 'nav.nodes', icon: 'hub' },
   { id: 'identity', key: 'nav.identity', icon: 'fingerprint' },
   { id: 'signin', key: 'nav.account', icon: 'account_circle' },

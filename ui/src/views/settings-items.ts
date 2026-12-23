@@ -135,6 +135,7 @@ export const ITEMS: SettingItem[] = [
     control: (s) => select(t('set.layoutStart'), s.workspace.start, [['restore', t('layouts.startRestore')], ['default', t('layouts.startDefault')]], (v) => set({ workspace: { ...settings.get().workspace, start: v === 'default' ? 'default' : 'restore' } }, 'layout at start')),
   },
   { id: 'editor', section: 'data', label: 'set.editor', help: 'set.editor.help', control: (_s, update) => editorSetting(update) },
+  { id: 'extensions', section: 'data', label: 'set.extensions', control: () => html`<p><a href="#/extensions">${t('ext.manage')}</a></p>` },
   choice('density', 'appearance', 'density', () => [['comfortable', t('set.density.comfortable')], ['compact', t('set.density.compact')]]),
   range('textSize', 'appearance', 'fontScale', 0.8, 1.6, 0.1),
   choice('motion', 'appearance', 'reducedMotion', () => [['system', t('set.system')], ['on', t('set.motion.reduce')], ['off', t('set.motion.full')]]),

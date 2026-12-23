@@ -1,4 +1,5 @@
 // The app frame: title bar, navigation rail or bottom bar, tabs, content and keyboard shortcuts.
+import { extensionsView } from './views/extensions';
 import { openInEditor } from './editor';
 import { html, render, nothing, TemplateResult } from 'lit';
 import { settings, SHIPPED_NAME } from './settings';
@@ -50,6 +51,7 @@ function content(l: Location): TemplateResult {
     case 'git': return gitView(l.params, draw);
     case 'user': return userView(l.params);
     case 'draw': return drawView(draw);
+    case 'extensions': return extensionsView(draw);
     case 'nodes': return nodesView(draw);
     case 'identity': return identityView();
     // Host pages: account and connections.

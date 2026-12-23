@@ -1,4 +1,5 @@
 // What changed, what will be committed, and the commit itself.
+import { extensionBar } from '../extensions';
 import { presetBar } from '../../presets';
 import { html, nothing, TemplateResult } from 'lit';
 import { btn, icon, textField, toggle } from '../../c';
@@ -129,6 +130,7 @@ function commitCard(dir: string, staged: FileChange[], state: RepoState, update:
   return card(html`<h2 class="md-typescale-title-large">Commit</h2>
     <p class="muted">${staged.length} staged file(s) will be committed.</p>
     ${presetBar('commit', () => ({ message }), (v) => { message = v.message; update(); })}
+    ${extensionBar('commit.message', () => ({ message }), (v) => { message = String(v.message); update(); }, update)}
     ${textField('Commit message', message, (v) => { message = v; update(); }, { multiline: true, rows: 5, supporting: hint })}
     <div class="row">
       ${btn('Suggest from staged files', () => { message = suggestMessage(staged); update(); }, { kind: 'text', icon: 'edit_note', disabled: !staged.length, why: 'Stage a file first.' })}
