@@ -25,7 +25,6 @@ import { helpView, changelogView, historyView } from './views/help';
 import { notificationsView } from './views/notifications';
 import { gitView } from './views/git';
 import { userView } from './views/user';
-import { wordNotes } from './views/words-notes';
 // Host pages: account and connections.
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
@@ -116,7 +115,7 @@ export function draw(): void {
       <div class="main">
         ${tabStrip(tabKey(current), openCatalog)}
         ${isDemo() ? html`<div class="demo-banner" role="note">${t('demo.banner')}</div>` : nothing}
-        <main id="content" tabindex="-1">${wordNotes(current)}${content(current)}</main>
+        <main id="content" tabindex="-1">${content(current)}</main>
       </div>
       ${narrow ? bottomBar() : nothing}
     </div>
