@@ -1,0 +1,121 @@
+// Copy for English and Hong Kong Cantonese. Each entry may carry several wordings, ordered from
+// fully serious (funny level 1) to most playful (level 5). The facts in every wording are the same.
+import { settings } from './settings';
+import { applyVocabulary } from './vocab';
+
+type Variants = string | string[];
+interface Entry { en: Variants; yue: Variants }
+
+const S: Record<string, Entry> = {
+  'nav.home': { en: 'Home', yue: '主頁' },
+  'nav.repos': { en: 'Repositories', yue: '倉庫' },
+  'nav.inbox': { en: 'Inbox', yue: '收件匣' },
+  'nav.nodes': { en: 'Nodes', yue: '節點' },
+  'nav.identity': { en: 'Identity', yue: '身份' },
+  'nav.settings': { en: 'Settings', yue: '設定' },
+  'nav.help': { en: 'Help', yue: '幫助' },
+  'nav.changelog': { en: 'Changelog', yue: '更新紀錄' },
+  'nav.history': { en: 'History', yue: '歷史' },
+  'nav.extensions': { en: 'Extensions', yue: '擴充' },
+  'repo.source': { en: 'Source', yue: '原始碼' },
+  'repo.commits': { en: 'Commits', yue: '提交' },
+  'repo.issues': { en: 'Issues', yue: '議題' },
+  'repo.patches': { en: 'Patches', yue: '補丁' },
+  'repo.remotes': { en: 'Peers', yue: '同伴' },
+  'repo.clone': { en: 'Clone', yue: '複製' },
+  'repo.seed': { en: 'Seed', yue: '做種' },
+  'repo.unseed': { en: 'Stop seeding', yue: '停止做種' },
+  'home.title': {
+    en: ['Your Radicle node', 'Your Radicle node', 'Your node at a glance', 'Your node, looking sharp', 'Your node is up and gossiping'],
+    yue: ['你嘅 Radicle 節點', '你嘅 Radicle 節點', '節點一覽', '節點靚仔一覽', '你個節點醒晒，周圍傾緊偈'],
+  },
+  'home.connected': { en: 'Connected to', yue: '已連線到' },
+  'home.offline': {
+    en: ['The node could not be reached.', 'The node could not be reached.', 'The node did not answer.', 'The node is not picking up.', 'The node is ghosting us. It did not answer.'],
+    yue: ['連唔到節點。', '連唔到節點。', '節點冇回應。', '節點唔聽電話。', '節點已讀不回，冇回應。'],
+  },
+  'empty.issues': {
+    en: ['There are no issues in this state.', 'No issues here.', 'No issues here.', 'No issues. Suspiciously calm.', 'Zero issues. Enjoy the quiet while it lasts.'],
+    yue: ['呢個狀態冇議題。', '冇議題。', '冇議題。', '冇議題，靜到有啲可疑。', '一個議題都冇，趁靜靜享受下。'],
+  },
+  'empty.patches': {
+    en: ['There are no patches in this state.', 'No patches here.', 'No patches here.', 'No patches. Everyone is busy.', 'Zero patches. The code reviewers are napping.'],
+    yue: ['呢個狀態冇補丁。', '冇補丁。', '冇補丁。', '冇補丁，大家忙緊。', '一個補丁都冇，審碼嘅人去咗瞓覺。'],
+  },
+  'empty.repos': {
+    en: ['No repositories are seeded on this node yet.', 'No repositories yet.', 'No repositories yet.', 'No repositories yet. Seed one!', 'This node is an empty garden. Plant a repository!'],
+    yue: ['呢個節點未有做種嘅倉庫。', '未有倉庫。', '未有倉庫。', '未有倉庫，做種一個啦！', '個節點仲係一片空地，種個倉庫落去啦！'],
+  },
+  'loading': { en: ['Loading', 'Loading', 'Loading', 'Fetching from peers', 'Asking the peers nicely'], yue: ['載入中', '載入中', '載入中', '問緊同伴', '好有禮貌咁問緊同伴'] },
+  'demo.banner': {
+    en: 'Demo data: these repositories are sample records shipped with the app, not a live node.',
+    yue: '示範資料：呢啲倉庫係程式附帶嘅樣本，唔係真節點。',
+  },
+  'error.title': { en: ['Something went wrong', 'Something went wrong', 'That did not work', 'That did not go to plan', 'Oops, that went sideways'], yue: ['出咗問題', '出咗問題', '唔成功', '唔似預期', '哎呀，搞唔掂'] },
+  'action.retry': { en: 'Try again', yue: '再試' },
+  'action.open': { en: 'Open', yue: '打開' },
+  'action.close': { en: 'Close', yue: '關閉' },
+  'action.copy': { en: 'Copy', yue: '複製' },
+  'action.copied': { en: 'Copied', yue: '已複製' },
+  'action.search': { en: 'Search', yue: '搜尋' },
+  'action.save': { en: 'Save', yue: '儲存' },
+  'action.cancel': { en: 'Cancel', yue: '取消' },
+  'action.export': { en: 'Export', yue: '匯出' },
+  'action.newIssue': { en: 'New issue', yue: '新議題' },
+  'action.comment': { en: 'Comment', yue: '留言' },
+  'action.openEveryTab': { en: 'Open every tab', yue: '打開所有分頁' },
+  'palette.placeholder': { en: 'Search pages, settings, repositories and actions', yue: '搜尋頁面、設定、倉庫同動作' },
+  'state.open': { en: 'Open', yue: '開放' },
+  'state.closed': { en: 'Closed', yue: '已關閉' },
+  'state.draft': { en: 'Draft', yue: '草稿' },
+  'state.merged': { en: 'Merged', yue: '已合併' },
+  'state.archived': { en: 'Archived', yue: '已封存' },
+  'confusion.title': { en: 'What the app is doing right now', yue: '程式而家做緊乜' },
+  'clean.reminder': {
+    en: ['Reminder: tidy up finished work.', 'Reminder: tidy up finished work.', 'Did you clean the mess yet?', 'Did you clean the mess yet?', 'Did you clean the mess yet? Three hours have passed!'],
+    yue: ['提提你：執好做完嘅嘢。', '提提你：執好做完嘅嘢。', '你執咗啲嘢未呀？', '你執咗啲嘢未呀？', '三個鐘喇！你執咗啲嘢未呀？'],
+  },
+  'update.soon': { en: 'Update coming soon', yue: '更新即將推出' },
+};
+
+export function level(lang: 'en' | 'yue'): number {
+  const s = settings.effective();
+  return s.schoolMode ? 1 : lang === 'en' ? s.funnyEn : s.funnyYue;
+}
+
+function pickVariant(v: Variants, lvl: number): string {
+  if (typeof v === 'string') return v;
+  return v[Math.min(v.length - 1, Math.max(0, lvl - 1))];
+}
+
+export function tr(key: string, lang: 'en' | 'yue'): string {
+  const e = S[key];
+  if (!e) return key;
+  return pickVariant(e[lang], level(lang));
+}
+
+/** The text to show for a key in the current language mode. */
+export function t(key: string): string {
+  const s = settings.effective();
+  const mode = s.schoolMode ? 'en' : s.language;
+  const en = applyVocabulary(tr(key, 'en'));
+  if (mode === 'en') return en;
+  const yue = tr(key, 'yue');
+  if (mode === 'yue') return yue;
+  return `${en} · ${yue}`;
+}
+
+/** Bilingual parts, so a layout can show the secondary label smaller. */
+export function tParts(key: string): { primary: string; secondary?: string } {
+  const s = settings.effective();
+  const mode = s.schoolMode ? 'en' : s.language;
+  if (mode === 'en') return { primary: applyVocabulary(tr(key, 'en')) };
+  if (mode === 'yue') return { primary: tr(key, 'yue') };
+  return { primary: applyVocabulary(tr(key, 'en')), secondary: tr(key, 'yue') };
+}
+
+export function hasKey(key: string): boolean {
+  return key in S;
+}
+
+export const allKeys = Object.keys(S);

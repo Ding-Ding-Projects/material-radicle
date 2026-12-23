@@ -1,0 +1,102 @@
+// Material Radicle host server: serves the web app, forwards /api to radicle-httpd, and runs a
+// small allow-listed set of `rad` commands for actions that need the node's identity.
+import http from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { join, normalize, extname } from 'node:path';
+import { spawn } from 'node:child_process';
+import { buildArgs } from './bridge.mjs';
+
+const PORT = Number(process.env.PORT ?? 8080);
+const HOST = process.env.HOST ?? '0.0.0.0';
+const HTTPD = process.env.RADICLE_HTTPD ?? 'http://127.0.0.1:8081';
+const STATIC = process.env.STATIC_DIR ?? new URL('../../ui/dist', import.meta.url).pathname;
+const RAD = process.env.RAD_BIN ?? 'rad';
+const BRIDGE = process.env.BRIDGE !== 'off';
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.map': 'application/json' };
+const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-frame-options': 'DENY' };
+
+function send(res, code, body, type = 'application/json') {
+  res.writeHead(code, { 'content-type': type, ...SECURITY });
+  res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+}
+
+function run(args, timeoutMs = 60_000) {
+  return new Promise((resolve) => {
+    let out = '';
+    let err = '';
+    let child;
+    try { child = spawn(RAD, args, { env: { ...process.env, NO_COLOR: '1' } }); }
+    catch (e) { resolve({ ok: false, output: '', error: String(e) }); return; }
+    const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs);
+    child.stdout.on('data', (d) => { out += d; if (out.length > 1e6) child.kill(); });
+    child.stderr.on('data', (d) => { err += d; });
+    child.on('error', (e) => { clearTimeout(timer); resolve({ ok: false, output: out, error: e.code === 'ENOENT' ? 'The rad command line tool is not installed on this host.' : e.message }); });
+    child.on('close', (code) => { clearTimeout(timer); resolve({ ok: code === 0, output: out, error: code === 0 ? undefined : err.trim() || `rad exited with code ${code}` }); });
+  });
+}
+
+async function readBody(req, max = 64 * 1024) {
+  let size = 0;
+  const chunks = [];
+  for await (const c of req) { size += c.length; if (size > max) throw new Error('Request too large'); chunks.push(c); }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+async function proxy(req, res) {
+  const target = new URL(req.url, HTTPD);
+  try {
+    const r = await fetch(target, { method: req.method, headers: { accept: 'application/json' } });
+    res.writeHead(r.status, { 'content-type': r.headers.get('content-type') ?? 'application/json', ...SECURITY });
+    res.end(Buffer.from(await r.arrayBuffer()));
+  } catch {
+    send(res, 502, { error: `radicle-httpd did not answer at ${HTTPD}`, code: 502 });
+  }
+}
+
+async function serveStatic(req, res) {
+  const url = new URL(req.url, 'http://x');
+  let path = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
+  if (path.endsWith('/')) path += 'index.html';
+  const file = join(STATIC, path);
+  if (!file.startsWith(STATIC)) return send(res, 403, { error: 'Forbidden' });
+  try {
+    const s = await stat(file);
+    if (!s.isFile()) throw new Error('not a file');
+    const cache = /\/assets\//.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache';
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': cache, ...SECURITY });
+    res.end(await readFile(file));
+  } catch {
+    try { send(res, 200, await readFile(join(STATIC, 'index.html')), TYPES['.html']); }
+    catch { send(res, 404, 'Not found', 'text/plain'); }
+  }
+}
+
+export function createServer() {
+  return http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/healthz') return send(res, 200, { ok: true });
+    if (url.pathname.startsWith('/api/')) return proxy(req, res);
+    if (url.pathname === '/bridge/status') {
+      if (!BRIDGE) return send(res, 404, { ok: false });
+      const r = await run(['--version'], 10_000);
+      return send(res, r.ok ? 200 : 503, { ok: r.ok, version: r.output.trim(), error: r.error });
+    }
+    if (url.pathname === '/bridge/run' && req.method === 'POST') {
+      if (!BRIDGE) return send(res, 404, { ok: false, output: '', error: 'Actions are turned off on this host.' });
+      try {
+        const op = JSON.parse(await readBody(req));
+        const args = buildArgs(op);
+        if (!args) return send(res, 400, { ok: false, output: '', error: 'That action is not allowed.' });
+        return send(res, 200, await run(args));
+      } catch (e) {
+        return send(res, 400, { ok: false, output: '', error: e instanceof Error ? e.message : String(e) });
+      }
+    }
+    return serveStatic(req, res);
+  });
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  createServer().listen(PORT, HOST, () => console.log(`Material Radicle on http://${HOST}:${PORT} (radicle-httpd at ${HTTPD})`));
+}

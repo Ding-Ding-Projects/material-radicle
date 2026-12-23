@@ -1,0 +1,44 @@
+import { html, nothing, TemplateResult } from 'lit';
+import { authorName, Author, shortId } from '../api';
+import { copy, relTime } from '../ui';
+import { icon, plain } from '../c';
+
+export function pageHeader(title: string, subtitle?: string | TemplateResult, actions?: TemplateResult): TemplateResult {
+  return html`<header class="page-header"><div class="titles"><h1 class="md-typescale-headline-large">${title}</h1>${subtitle ? html`<p class="subtitle">${subtitle}</p>` : nothing}</div>${actions ? html`<div class="actions">${actions}</div>` : nothing}</header>`;
+}
+
+export function idChip(id: string, label = 'Id'): TemplateResult {
+  return html`<button class="id-chip" title="Copy ${id}" @click=${() => copy(id, label)}>${icon('content_copy')}<code>${shortId(id)}</code></button>`;
+}
+
+export function avatar(a: Author): TemplateResult {
+  // A stable colour from the id, so each person is easy to tell apart.
+  let h = 0;
+  for (const c of a.id) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const name = authorName(a);
+  return html`<span class="avatar" style="--hue:${h}" aria-hidden="true">${name.slice(0, 1).toUpperCase()}</span>`;
+}
+
+export function person(a: Author): TemplateResult {
+  return html`<span class="person" title=${a.id}>${avatar(a)}<span>${authorName(a)}</span></span>`;
+}
+
+export function when(ts: number): TemplateResult {
+  return html`<time datetime=${new Date(ts * 1000).toISOString()} title=${new Date(ts * 1000).toLocaleString()}>${relTime(ts)}</time>`;
+}
+
+export function stateBadge(state: string): TemplateResult {
+  return html`<span class="badge state-${state}">${state}</span>`;
+}
+
+export function card(content: TemplateResult, cls = ''): TemplateResult {
+  return html`<section class="card ${cls}">${plain() ? nothing : html`<md-elevation></md-elevation>`}${content}</section>`;
+}
+
+export function empty(text: string, iconName = 'inbox'): TemplateResult {
+  return html`<div class="empty">${icon(iconName)}<p>${text}</p></div>`;
+}
+
+export function labels(list: string[]): TemplateResult {
+  return list.length ? html`<span class="labels">${list.map((l) => html`<span class="label-chip">${l}</span>`)}</span>` : html``;
+}

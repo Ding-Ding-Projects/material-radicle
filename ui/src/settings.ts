@@ -1,0 +1,225 @@
+// Persisted, versioned settings. Every value here is a user choice; nothing is sent anywhere.
+
+export type LanguageMode = 'en' | 'yue' | 'both';
+export type ThemeMode = 'system' | 'light' | 'dark';
+export type Density = 'comfortable' | 'compact';
+
+export interface Settings {
+  version: 1;
+  look: 'modern' | 'plain';
+  language: LanguageMode;
+  funnyEn: number;
+  funnyYue: number;
+  dialogEmoji: boolean;
+  theme: ThemeMode;
+  seedColor: string;
+  density: Density;
+  fontScale: number;
+  reducedMotion: 'system' | 'on' | 'off';
+  sounds: boolean;
+  narration: boolean;
+  narrationRate: number;
+  narrationPitch: number;
+  narrationVoiceEn: string;
+  narrationVoiceYue: string;
+  displayName: string;
+  schoolMode: boolean;
+  schoolModeName: string;
+  adhd: { focus: boolean; lowStimulation: boolean; timeAwareness: boolean; oneThing: boolean; momentum: boolean };
+  apiBase: string;
+  demo: boolean;
+  documentLabel: boolean;
+  openTabs: string[];
+  everOffered: string[];
+  closedTabs: string[];
+  onboarded: boolean;
+  tourDone: boolean;
+  lastCleanReminder: number;
+  schedules: ScheduleRule[];
+  favourites: string[];
+  locks: string[];
+}
+
+export interface ScheduleRule {
+  id: string;
+  key: 'look' | 'theme' | 'language' | 'density';
+  value: string;
+  from: string; // HH:MM local time
+  to: string; // HH:MM local time, may cross midnight
+  days: number[]; // 0 = Sunday; empty = every day
+  enabled: boolean;
+}
+
+export const SHIPPED_NAME = 'Material Radicle';
+export const STORAGE_KEY = 'material-radicle.settings.v1';
+
+export const defaults: Settings = {
+  version: 1,
+  look: 'modern',
+  language: 'en',
+  funnyEn: 5,
+  funnyYue: 5,
+  dialogEmoji: true,
+  theme: 'system',
+  seedColor: '#5b5bd6',
+  density: 'comfortable',
+  fontScale: 1,
+  reducedMotion: 'system',
+  sounds: true,
+  narration: false,
+  narrationRate: 1,
+  narrationPitch: 1,
+  narrationVoiceEn: '',
+  narrationVoiceYue: '',
+  displayName: SHIPPED_NAME,
+  schoolMode: false,
+  schoolModeName: 'School mode',
+  adhd: { focus: false, lowStimulation: false, timeAwareness: false, oneThing: false, momentum: false },
+  apiBase: '',
+  demo: false,
+  documentLabel: true,
+  openTabs: [],
+  everOffered: [],
+  closedTabs: [],
+  onboarded: false,
+  tourDone: false,
+  lastCleanReminder: 0,
+  schedules: [],
+  favourites: [],
+  locks: [],
+};
+
+type Listener = (s: Settings, changed: (keyof Settings)[]) => void;
+
+function clamp(n: unknown, lo: number, hi: number, fallback: number): number {
+  const v = typeof n === 'number' && Number.isFinite(n) ? n : fallback;
+  return Math.min(hi, Math.max(lo, v));
+}
+
+/** Validates a stored record field by field, so one bad value never resets everything else. */
+export function sanitize(raw: unknown): Settings {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, any>;
+  const pick = <T extends string>(v: unknown, allowed: readonly T[], d: T): T => (allowed.includes(v as T) ? (v as T) : d);
+  const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
+  const str = (v: unknown, d: string, max = 200) => (typeof v === 'string' && v.length <= max ? v : d);
+  const strList = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, 200) : []);
+  const adhd = (r.adhd && typeof r.adhd === 'object' ? r.adhd : {}) as Record<string, unknown>;
+  return {
+    version: 1,
+    look: pick(r.look, ['modern', 'plain'] as const, defaults.look),
+    language: pick(r.language, ['en', 'yue', 'both'] as const, defaults.language),
+    funnyEn: Math.round(clamp(r.funnyEn, 1, 5, defaults.funnyEn)),
+    funnyYue: Math.round(clamp(r.funnyYue, 1, 5, defaults.funnyYue)),
+    dialogEmoji: bool(r.dialogEmoji, defaults.dialogEmoji),
+    theme: pick(r.theme, ['system', 'light', 'dark'] as const, defaults.theme),
+    seedColor: /^#[0-9a-f]{6}$/i.test(String(r.seedColor)) ? String(r.seedColor) : defaults.seedColor,
+    density: pick(r.density, ['comfortable', 'compact'] as const, defaults.density),
+    fontScale: clamp(r.fontScale, 0.8, 1.6, 1),
+    reducedMotion: pick(r.reducedMotion, ['system', 'on', 'off'] as const, 'system'),
+    sounds: bool(r.sounds, true),
+    narration: bool(r.narration, false),
+    narrationRate: clamp(r.narrationRate, 0.5, 2, 1),
+    narrationPitch: clamp(r.narrationPitch, 0, 2, 1),
+    narrationVoiceEn: str(r.narrationVoiceEn, ''),
+    narrationVoiceYue: str(r.narrationVoiceYue, ''),
+    displayName: str(r.displayName, SHIPPED_NAME, 60).trim() || SHIPPED_NAME,
+    schoolMode: bool(r.schoolMode, false),
+    schoolModeName: str(r.schoolModeName, 'School mode', 40).trim() || 'School mode',
+    adhd: {
+      focus: bool(adhd.focus, false),
+      lowStimulation: bool(adhd.lowStimulation, false),
+      timeAwareness: bool(adhd.timeAwareness, false),
+      oneThing: bool(adhd.oneThing, false),
+      momentum: bool(adhd.momentum, false),
+    },
+    apiBase: str(r.apiBase, '', 500),
+    demo: bool(r.demo, false),
+    documentLabel: bool(r.documentLabel, true),
+    openTabs: strList(r.openTabs),
+    everOffered: strList(r.everOffered),
+    closedTabs: strList(r.closedTabs),
+    onboarded: bool(r.onboarded, false),
+    tourDone: bool(r.tourDone, false),
+    lastCleanReminder: typeof r.lastCleanReminder === 'number' ? r.lastCleanReminder : 0,
+    schedules: Array.isArray(r.schedules) ? r.schedules.filter(validRule).slice(0, 50) : [],
+    favourites: strList(r.favourites),
+    locks: strList(r.locks),
+  };
+}
+
+function validRule(x: any): x is ScheduleRule {
+  return (
+    x && typeof x.id === 'string' && ['look', 'theme', 'language', 'density'].includes(x.key) && typeof x.value === 'string' &&
+    /^\d\d:\d\d$/.test(x.from) && /^\d\d:\d\d$/.test(x.to) && Array.isArray(x.days) && typeof x.enabled === 'boolean'
+  );
+}
+
+/** Returns the value a schedule rule imposes right now, or undefined. Rules later in the list win. */
+export function scheduledOverrides(rules: ScheduleRule[], now = new Date()): Partial<Settings> {
+  const out: Partial<Record<string, string>> = {};
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const toMin = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  for (const r of rules) {
+    if (!r.enabled) continue;
+    const from = toMin(r.from);
+    const to = toMin(r.to);
+    const crosses = to <= from;
+    // For a rule that crosses midnight, the part after midnight belongs to the previous day's rule.
+    const inWindow = crosses ? minutes >= from || minutes < to : minutes >= from && minutes < to;
+    if (!inWindow) continue;
+    const day = crosses && minutes < to ? (now.getDay() + 6) % 7 : now.getDay();
+    if (r.days.length && !r.days.includes(day)) continue;
+    out[r.key] = r.value;
+  }
+  return sanitizePartial(out);
+}
+
+function sanitizePartial(o: Partial<Record<string, string>>): Partial<Settings> {
+  const s = sanitize({ ...defaults, ...o });
+  const result: Partial<Settings> = {};
+  for (const k of Object.keys(o) as (keyof Settings)[]) (result as any)[k] = (s as any)[k];
+  return result;
+}
+
+class Store {
+  private value: Settings;
+  private listeners = new Set<Listener>();
+  constructor() {
+    let raw: unknown = undefined;
+    try {
+      raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+    } catch {
+      raw = undefined;
+    }
+    this.value = sanitize(raw ?? defaults);
+  }
+  get(): Settings {
+    return this.value;
+  }
+  /** The settings in effect: the saved base values with any active schedule applied on top. */
+  effective(): Settings {
+    return { ...this.value, ...scheduledOverrides(this.value.schedules) };
+  }
+  set(patch: Partial<Settings>): void {
+    const next = sanitize({ ...this.value, ...patch });
+    const changed = (Object.keys(patch) as (keyof Settings)[]).filter(
+      (k) => JSON.stringify((this.value as any)[k]) !== JSON.stringify((next as any)[k]),
+    );
+    this.value = next;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      /* storage full or blocked: the setting still applies for this session */
+    }
+    if (changed.length) for (const l of this.listeners) l(next, changed);
+  }
+  reset(): void {
+    this.set({ ...defaults });
+  }
+  subscribe(l: Listener): () => void {
+    this.listeners.add(l);
+    return () => this.listeners.delete(l);
+  }
+}
+
+export const settings = new Store();

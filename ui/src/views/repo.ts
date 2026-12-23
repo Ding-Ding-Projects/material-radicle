@@ -1,0 +1,205 @@
+import { html, nothing, TemplateResult } from 'lit';
+import { api, authorName, cloneCommand, Commit, DiffFile, Issue, Patch, RepoSummary, shortId } from '../api';
+import { load, refresh } from '../load';
+import { t } from '../i18n';
+import { btn, chip, icon, textField, info, disabledWhy } from '../c';
+import { pageHeader, card, idChip, person, when, stateBadge, empty, labels } from './parts';
+import { md } from '../markdown';
+import { copy, toast, sound, record, superConfirm } from '../ui';
+import { bridgeAvailable, runBridge, WHY_NO_BRIDGE } from '../bridge';
+import { newSearch, searchBox, matcher } from './search';
+import { exportData } from '../exports';
+
+const SECTIONS: [string, string, string][] = [
+  ['source', 'repo.source', 'code'], ['commits', 'repo.commits', 'commit'], ['issues', 'repo.issues', 'adjust'], ['patches', 'repo.patches', 'merge'], ['peers', 'repo.remotes', 'group'],
+];
+
+let canAct = false;
+bridgeAvailable().then((v) => { canAct = v; });
+
+export function repoView(params: string[], update: () => void): TemplateResult {
+  const [rid, section = 'source', ...rest] = params;
+  if (!rid) return empty('No repository chosen.');
+  return load(`repo:${rid}`, () => api.repo(rid), (repo) => html`
+    ${pageHeader(repo.name, repo.description || 'No description', html`
+      ${btn(t('repo.clone'), () => copy(cloneCommand(rid), 'Clone command'), { icon: 'content_copy', important: true, title: cloneCommand(rid) })}
+      ${btn(t('repo.seed'), () => act({ op: 'seed', rid }, 'Seeding started'), { kind: 'tonal', icon: 'eco', disabled: !canAct, why: WHY_NO_BRIDGE })}
+      ${btn(t('repo.unseed'), async () => { if (await superConfirm('this repository on this node', repo.name, 'Stop seeding')) act({ op: 'unseed', rid }, 'Seeding stopped'); }, { kind: 'text', icon: 'block', disabled: !canAct, why: WHY_NO_BRIDGE })}`)}
+    <div class="repo-meta">${idChip(rid, 'Repository id')}<span>${repo.visibility}</span><span>${repo.seeding} seeding</span>
+      <span>Delegates: ${repo.delegates.map((d) => person(d))}</span><span>Threshold ${repo.threshold}</span><code class="clone-cmd">${cloneCommand(rid)}</code></div>
+    <nav class="sub-tabs" aria-label="Repository sections">${SECTIONS.map(([id, key, ic]) => html`<a href="#/repo/${encodeURIComponent(rid)}/${id}" class=${section === id || section.startsWith(id.slice(0, -1)) ? 'active' : ''} aria-current=${section === id ? 'page' : nothing}>${icon(ic)}${t(key)}${id === 'issues' ? html`<span class="count-pill">${repo.issues.open}</span>` : id === 'patches' ? html`<span class="count-pill">${repo.patches.open}</span>` : nothing}</a>`)}</nav>
+    <div class="repo-body">${section_(repo, section, rest, update)}</div>`);
+}
+
+async function act(op: Parameters<typeof runBridge>[0], done: string) {
+  const r = await runBridge(op);
+  if (r.ok) { toast(done); sound('success'); record('action', `${op.op}`); refresh(); }
+  else { toast(`That did not work: ${r.error ?? r.output}`, { tone: 'error', timeout: 9000 }); sound('error'); }
+}
+
+function section_(repo: RepoSummary, section: string, rest: string[], update: () => void): TemplateResult {
+  switch (section) {
+    case 'tree': return source(repo, rest.join('/'));
+    case 'blob': return blob(repo, rest.join('/'));
+    case 'commits': return commits(repo);
+    case 'commit': return commitDetail(repo, rest[0]);
+    case 'issues': return issues(repo, rest[0] ?? 'open', update);
+    case 'issue': return issueDetail(repo, rest[0], update);
+    case 'new-issue': return newIssue(repo, update);
+    case 'patches': return patches(repo, rest[0] ?? 'open', update);
+    case 'patch': return patchDetail(repo, rest[0], update);
+    case 'peers': return peers(repo);
+    default: return source(repo, '');
+  }
+}
+
+function crumbs(repo: RepoSummary, path: string) {
+  const parts = path.split('/').filter(Boolean);
+  return html`<nav class="crumbs" aria-label="Path"><a href="#/repo/${encodeURIComponent(repo.rid)}/tree">${repo.name}</a>${parts.map((p, i) => html` / <a href="#/repo/${encodeURIComponent(repo.rid)}/tree/${parts.slice(0, i + 1).join('/')}">${p}</a>`)}</nav>`;
+}
+
+function source(repo: RepoSummary, path: string) {
+  const head = repo.head || repo.defaultBranch;
+  return html`<div class="source-layout">
+    ${load(`tree:${repo.rid}:${head}:${path}`, () => api.tree(repo.rid, head, path), (tree) => card(html`
+      ${crumbs(repo, path)}
+      ${tree.lastCommit ? html`<p class="last-commit">${icon('commit')} <a href="#/repo/${encodeURIComponent(repo.rid)}/commit/${tree.lastCommit.id}">${tree.lastCommit.summary}</a> · ${tree.lastCommit.author.name} · ${when(tree.lastCommit.committer.time)}</p>` : nothing}
+      <ul class="tree" role="list">${tree.entries.map((e) => html`<li><a href="#/repo/${encodeURIComponent(repo.rid)}/${e.kind === 'tree' ? 'tree' : 'blob'}/${e.path}">${icon(e.kind === 'tree' ? 'folder' : e.kind === 'submodule' ? 'folder_special' : 'description')}<span>${e.name}</span></a></li>`)}</ul>`, 'tree-card'))}
+    ${path === '' ? load(`readme:${repo.rid}:${head}`, () => api.readme(repo.rid, head), (r) => r ? card(html`<h2 class="md-typescale-title-medium">${icon('menu_book')} ${r.path}</h2><article class="markdown">${md(r.content)}</article>`, 'readme') : html``) : nothing}
+  </div>`;
+}
+
+function blob(repo: RepoSummary, path: string) {
+  const head = repo.head || repo.defaultBranch;
+  return load(`blob:${repo.rid}:${head}:${path}`, () => api.blob(repo.rid, head, path), (b) => card(html`
+    ${crumbs(repo, path)}
+    <div class="blob-actions">${btn(t('action.copy'), () => copy(b.content, 'File'), { kind: 'text', icon: 'content_copy' })}${btn('Download', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b.content])); a.download = b.name; a.click(); }, { kind: 'text', icon: 'download' })}</div>
+    ${b.binary ? html`<p>This is a binary file, so it is not shown.</p>` : /\.(md|markdown)$/i.test(b.name) ? html`<article class="markdown">${md(b.content)}</article>`
+      : html`<pre class="code" tabindex="0"><code>${b.content.split('\n').map((l, i) => html`<span class="ln">${i + 1}</span>${l}\n`)}</code></pre>`}`, 'blob-card'));
+}
+
+function commits(repo: RepoSummary) {
+  return load(`commits:${repo.rid}`, () => api.commits(repo.rid, repo.head || undefined), (list: Commit[]) => list.length ? card(html`
+    <div class="list-head">${btn(t('action.export'), () => exportData('commits', list), { kind: 'text', icon: 'download' })}</div>
+    <ul class="commit-list">${list.map((c) => html`<li><a href="#/repo/${encodeURIComponent(repo.rid)}/commit/${c.id}"><strong>${c.summary}</strong></a><span class="muted">${c.author.name} · ${when(c.committer.time)}</span><button class="sha" title="Copy ${c.id}" @click=${() => copy(c.id, 'Commit id')}>${c.id.slice(0, 7)}</button></li>`)}</ul>`) : empty('No commits.'));
+}
+
+export function diffView(files: DiffFile[]): TemplateResult {
+  if (!files.length) return html`<p>No changes.</p>`;
+  return html`${files.map((f) => html`<details class="diff-file" open><summary><span class="badge">${f.state}</span> <code>${f.path}</code></summary>
+    ${f.binary ? html`<p>Binary file changed.</p>` : f.hunks.map((h) => html`<div class="hunk"><div class="hunk-head">${h.header}</div><pre>${h.lines.map((l) => html`<span class="dl ${l.type}"><span class="ln">${l.old ?? ''}</span><span class="ln">${l.new ?? ''}</span>${l.type === 'addition' ? '+' : l.type === 'deletion' ? '-' : ' '}${l.line}\n</span>`)}</pre></div>`)}
+  </details>`)}`;
+}
+
+function commitDetail(repo: RepoSummary, sha: string) {
+  return load(`commit:${repo.rid}:${sha}`, () => api.commit(repo.rid, sha), (d) => html`${card(html`<h2 class="md-typescale-title-large">${d.commit.summary}</h2>
+    ${d.commit.description ? html`<pre class="commit-desc">${d.commit.description}</pre>` : nothing}
+    <p class="muted">${d.commit.author.name} &lt;${d.commit.author.email}&gt; · ${when(d.commit.committer.time)}</p>
+    <p>${idChip(d.commit.id, 'Commit id')} ${d.commit.parents.map((p) => html`Parent <a href="#/repo/${encodeURIComponent(repo.rid)}/commit/${p}"><code>${p.slice(0, 7)}</code></a> `)}</p>
+    <p class="diffstat"><span class="add">+${d.stats.insertions}</span> <span class="del">-${d.stats.deletions}</span> in ${d.stats.files} files</p>`)}
+    ${diffView(d.files)}`);
+}
+
+const issueSearch = newSearch();
+function issues(repo: RepoSummary, state: string, update: () => void) {
+  const rid = encodeURIComponent(repo.rid);
+  return html`<div class="list-toolbar">
+      <div class="chip-row" role="group" aria-label="Issue state">${['open', 'closed'].map((s) => html`<a class="state-link ${s === state ? 'active' : ''}" href="#/repo/${rid}/issues/${s}">${t(`state.${s}`)} ${s === 'open' ? repo.issues.open : repo.issues.closed}</a>`)}</div>
+      ${searchBox('Search issues', issueSearch, update)}
+      ${btn(t('action.newIssue'), () => (location.hash = `#/repo/${rid}/new-issue`), { icon: 'add', important: true, disabled: !canAct, why: WHY_NO_BRIDGE })}
+    </div>
+    ${load(`issues:${repo.rid}:${state}`, () => api.issues(repo.rid, state), (list: Issue[]) => {
+      const m = matcher(issueSearch);
+      const shown = list.filter((i) => m.test(`${i.title} ${i.labels.join(' ')} ${authorName(i.author)}`));
+      return shown.length ? html`${btn(t('action.export'), () => exportData('issues', shown), { kind: 'text', icon: 'download' })}<ul class="cob-list">${shown.map((i) => html`<li>
+        <a href="#/repo/${rid}/issue/${i.id}">${icon(i.state === 'open' ? 'adjust' : 'check_circle')}<strong>${i.title}</strong></a>${labels(i.labels)}
+        <span class="muted">${shortId(i.id)} opened by ${person(i.author)} ${when(i.timestamp)} · ${Math.max(0, i.discussion.length - 1)} comments</span></li>`)}</ul>` : empty(t('empty.issues'), 'task_alt');
+    })}`;
+}
+
+function discussion(list: Issue['discussion'], rid: string, kind: 'issue' | 'patch', id: string) {
+  return html`<ol class="discussion">${list.map((c, idx) => html`<li class="comment ${c.replyTo ? 'reply' : ''}" id="c-${c.id}">
+    <header>${person(c.author)} ${idx === 0 ? 'opened this' : 'commented'} ${when(c.timestamp)}${c.edits > 1 ? html` · edited` : nothing}</header>
+    <div class="markdown">${md(c.body)}</div>
+    <footer>${c.reactions.map((r) => html`<span class="reaction" title=${r.authors.length + ' people'}>${r.emoji} ${r.authors.length}</span>`)}
+      ${kind === 'issue' ? ['👍', '🎉', '❤️', '👀'].map((e) => html`<button class="react-btn" aria-label="React ${e}" ?disabled=${!canAct} title=${canAct ? `React ${e}` : WHY_NO_BRIDGE} @click=${() => act({ op: 'issue-react', rid, id, comment: c.id, emoji: e }, 'Reaction added')}>${e}</button>`) : nothing}
+    </footer></li>`)}</ol>`;
+}
+
+const drafts = new Map<string, string>();
+function composer(key: string, onSend: (body: string) => void, update: () => void) {
+  const v = drafts.get(key) ?? '';
+  return html`<div class="composer">${textField('Write a comment (Markdown)', v, (x) => { drafts.set(key, x); }, { multiline: true, rows: 4 })}
+    <div class="row">${btn(t('action.comment'), () => { const b = (drafts.get(key) ?? '').trim(); if (!b) { toast('Write something first.'); return; } onSend(b); drafts.delete(key); update(); }, { icon: 'send', disabled: !canAct, why: WHY_NO_BRIDGE })}</div></div>`;
+}
+
+function issueDetail(repo: RepoSummary, id: string, update: () => void) {
+  return load(`issue:${repo.rid}:${id}`, () => api.issue(repo.rid, id), (i) => html`
+    <div class="detail-layout">
+      <div class="detail-main">${card(html`<h2 class="md-typescale-headline-small">${i.title} ${stateBadge(i.state)}</h2>${discussion(i.discussion, repo.rid, 'issue', i.id)}
+        ${composer(`issue:${i.id}`, (body) => act({ op: 'issue-comment', rid: repo.rid, id: i.id, body }, 'Comment posted'), update)}`)}</div>
+      <aside class="detail-side">${card(html`<dl class="facts"><dt>Id</dt><dd>${idChip(i.id, 'Issue id')}</dd><dt>Author</dt><dd>${person(i.author)}</dd>
+        <dt>Labels</dt><dd>${i.labels.length ? labels(i.labels) : 'None'}</dd><dt>Assignees</dt><dd>${i.assignees.length ? i.assignees.map(person) : 'Nobody'}</dd>
+        ${i.reason ? html`<dt>Closed as</dt><dd>${i.reason}</dd>` : nothing}</dl>
+        ${btn(i.state === 'open' ? 'Close issue' : 'Reopen issue', () => act({ op: 'issue-state', rid: repo.rid, id: i.id, state: i.state === 'open' ? 'closed' : 'open' }, i.state === 'open' ? 'Issue closed' : 'Issue reopened'), { kind: 'tonal', icon: i.state === 'open' ? 'check_circle' : 'replay', disabled: !canAct, why: WHY_NO_BRIDGE })}
+        <p class="help">From the command line: <code>rad issue show ${shortId(i.id)}</code></p>`)}</aside>
+    </div>`);
+}
+
+const newIssueDraft = { title: '', description: '', labels: '' };
+function newIssue(repo: RepoSummary, update: () => void) {
+  return card(html`<h2 class="md-typescale-headline-small">${t('action.newIssue')}</h2>
+    <form class="guided-form" @submit=${(e: Event) => e.preventDefault()}>
+      <p class="step-help">Step 1 of 2: say what is wrong or what you want, in one line.</p>
+      ${textField('Title', newIssueDraft.title, (v) => { newIssueDraft.title = v; }, { supporting: 'Short and specific, for example "Clone button copies the wrong id".' })}
+      <p class="step-help">Step 2 of 2: add the details someone needs to help.</p>
+      ${textField('Description (Markdown)', newIssueDraft.description, (v) => { newIssueDraft.description = v; }, { multiline: true, rows: 8, supporting: 'What you did, what you expected, and what happened instead.' })}
+      ${textField('Labels, separated by commas', newIssueDraft.labels, (v) => { newIssueDraft.labels = v; })}
+      <div class="row">${btn('Open issue', async () => {
+        if (!newIssueDraft.title.trim()) { toast('Add a title first.'); return; }
+        await act({ op: 'issue-open', rid: repo.rid, title: newIssueDraft.title, description: newIssueDraft.description, labels: newIssueDraft.labels.split(',').map((s) => s.trim()).filter(Boolean) }, 'Issue opened');
+        Object.assign(newIssueDraft, { title: '', description: '', labels: '' });
+        location.hash = `#/repo/${encodeURIComponent(repo.rid)}/issues`;
+      }, { icon: 'send', important: true, disabled: !canAct, why: WHY_NO_BRIDGE })}${btn(t('action.cancel'), () => history.back(), { kind: 'text' })}</div>
+    </form>`);
+}
+
+const patchSearch = newSearch();
+function patches(repo: RepoSummary, state: string, update: () => void) {
+  const rid = encodeURIComponent(repo.rid);
+  const counts: Record<string, number> = repo.patches as any;
+  return html`<div class="list-toolbar"><div class="chip-row" role="group" aria-label="Patch state">${['open', 'draft', 'archived', 'merged'].map((s) => html`<a class="state-link ${s === state ? 'active' : ''}" href="#/repo/${rid}/patches/${s}">${t(`state.${s}`)} ${counts[s] ?? 0}</a>`)}</div>${searchBox('Search patches', patchSearch, update)}</div>
+    ${load(`patches:${repo.rid}:${state}`, () => api.patches(repo.rid, state), (list: Patch[]) => {
+      const m = matcher(patchSearch);
+      const shown = list.filter((p) => m.test(`${p.title} ${p.labels.join(' ')} ${authorName(p.author)}`));
+      return shown.length ? html`<ul class="cob-list">${shown.map((p) => html`<li><a href="#/repo/${rid}/patch/${p.id}">${icon('merge')}<strong>${p.title}</strong></a>${labels(p.labels)}
+        <span class="muted">${shortId(p.id)} by ${person(p.author)} ${when(p.timestamp)} · ${p.revisions.length} revisions · ${p.revisions.flatMap((r) => r.reviews).filter((r) => r.verdict === 'accept').length} accepted</span></li>`)}</ul>` : empty(t('empty.patches'), 'merge');
+    })}`;
+}
+
+const reviewDraft = { summary: '' };
+function patchDetail(repo: RepoSummary, id: string, update: () => void) {
+  return load(`patch:${repo.rid}:${id}`, () => api.patch(repo.rid, id), (p) => {
+    const latest = p.revisions[p.revisions.length - 1];
+    return html`<div class="detail-layout"><div class="detail-main">
+      ${card(html`<h2 class="md-typescale-headline-small">${p.title} ${stateBadge(p.state)}</h2>
+        <ol class="revisions">${p.revisions.map((r, n) => html`<li><header><strong>Revision ${n + 1}</strong> ${person(r.author)} ${when(r.timestamp)} <code>${r.oid.slice(0, 7)}</code> on <code>${r.base.slice(0, 7)}</code></header>
+          ${r.description ? html`<div class="markdown">${md(r.description)}</div>` : nothing}
+          ${r.reviews.map((v) => html`<div class="review ${v.verdict ?? 'comment'}">${icon(v.verdict === 'accept' ? 'thumb_up' : v.verdict === 'reject' ? 'thumb_down' : 'rate_review')} ${person(v.author)} ${v.verdict === 'accept' ? 'accepted' : v.verdict === 'reject' ? 'rejected' : 'reviewed'} ${when(v.timestamp)}${v.summary ? html`<div class="markdown">${md(v.summary)}</div>` : nothing}</div>`)}
+          ${r.discussions.length ? discussion(r.discussions, repo.rid, 'patch', p.id) : nothing}</li>`)}</ol>
+        ${composer(`patch:${p.id}`, (body) => act({ op: 'patch-comment', rid: repo.rid, id: p.id, body }, 'Comment posted'), update)}`)}
+      ${latest ? card(html`<h3 class="md-typescale-title-medium">Changes in the latest revision</h3>${load(`diff:${repo.rid}:${latest.base}:${latest.oid}`, () => api.diff(repo.rid, latest.base, latest.oid), (files) => diffView(files))}`) : nothing}
+    </div><aside class="detail-side">${card(html`<dl class="facts"><dt>Id</dt><dd>${idChip(p.id, 'Patch id')}</dd><dt>Author</dt><dd>${person(p.author)}</dd><dt>Labels</dt><dd>${p.labels.length ? labels(p.labels) : 'None'}</dd>
+      <dt>Merged</dt><dd>${p.merges.length ? p.merges.map((m) => html`<code>${m.commit.slice(0, 7)}</code> ${when(m.timestamp)}`) : 'Not yet'}</dd></dl>
+      <h3 class="md-typescale-title-small">Review</h3>
+      ${textField('Review summary', reviewDraft.summary, (v) => { reviewDraft.summary = v; }, { multiline: true, rows: 3 })}
+      <div class="row">${btn('Accept', () => act({ op: 'patch-review', rid: repo.rid, id: p.id, verdict: 'accept', summary: reviewDraft.summary }, 'Review sent'), { kind: 'tonal', icon: 'thumb_up', disabled: !canAct, why: WHY_NO_BRIDGE })}
+      ${btn('Reject', () => act({ op: 'patch-review', rid: repo.rid, id: p.id, verdict: 'reject', summary: reviewDraft.summary }, 'Review sent'), { kind: 'outlined', icon: 'thumb_down', disabled: !canAct, why: WHY_NO_BRIDGE })}</div>
+      <p class="help">Check it out locally: <code>rad patch checkout ${shortId(p.id)}</code> ${info('This makes a local branch with the patch so you can build and test it.')}</p>`)}</aside></div>`;
+  });
+}
+
+function peers(repo: RepoSummary) {
+  return load(`remotes:${repo.rid}`, () => api.remotes(repo.rid), (list) => list.length ? card(html`<ul class="peer-list">${list.map((r) => html`<li>${person({ id: r.id, alias: r.alias })}${r.delegate ? html`<span class="badge">delegate</span>` : nothing}
+    <span class="heads">${Object.entries(r.heads).map(([b, sha]) => html`<code title=${sha}>${b} ${sha.slice(0, 7)}</code> `)}</span></li>`)}</ul>`) : empty('No peers have pushed to this repository yet.', 'group_off'));
+}

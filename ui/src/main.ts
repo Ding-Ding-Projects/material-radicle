@@ -1,0 +1,45 @@
+import '@fontsource-variable/roboto-flex';
+import '@fontsource-variable/roboto-mono';
+import 'material-symbols/rounded.css';
+import './md';
+import modernCss from './styles/app.css?inline';
+import { applyTheme, watchSystem } from './theme';
+import { settings } from './settings';
+import { startShell, initTabs } from './shell';
+import { saveVocabulary } from './vocab';
+import { celebrate } from './celebrate';
+import { sound, toast } from './ui';
+import { maybeDimSum } from './dimsum';
+import { startOnboarding } from './onboarding';
+import { t } from './i18n';
+
+const modern = document.createElement('style');
+modern.id = 'modern-look';
+modern.textContent = modernCss;
+document.head.append(modern);
+applyTheme();
+watchSystem();
+settings.subscribe(() => applyTheme());
+setInterval(() => applyTheme(), 60_000); // schedules can switch looks while the app is open
+initTabs();
+startShell(document.getElementById('app')!);
+
+// Drop a personal-wording JSON anywhere on the window.
+addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+addEventListener('drop', async (e) => {
+  const f = e.dataTransfer?.files?.[0];
+  if (!f || !/json$/i.test(f.name + f.type)) return;
+  e.preventDefault();
+  const r = saveVocabulary(await f.text());
+  if (r.ok) celebrate(r.vocabulary.name);
+  else { sound('invalid'); toast(`The dropped file was not used: ${r.error}`, { tone: 'error' }); }
+});
+
+// A gentle reminder every three hours to tidy up finished work.
+setInterval(() => {
+  const s = settings.get();
+  if (Date.now() - s.lastCleanReminder > 3 * 3600_000) { settings.set({ lastCleanReminder: Date.now() }); toast(t('clean.reminder'), { timeout: 10000 }); }
+}, 60_000);
+
+if (!settings.get().onboarded) startOnboarding();
+else maybeDimSum();

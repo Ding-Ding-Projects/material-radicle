@@ -1,0 +1,15 @@
+{
+  "name": "material-radicle",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A Material Design 3 client for the Radicle peer-to-peer code collaboration stack: web app, Docker host, appliance image and desktop app.",
+  "license": "MIT",
+  "workspaces": ["ui", "server"],
+  "scripts": {
+    "build": "npm run build -w ui && npm run build -w server",
+    "test": "npm test -w ui && npm test -w server",
+    "lint:public-language": "node scripts/check-public-language.mjs",
+    "check": "npm run lint:public-language && npm test && npm run build"
+  },
+  "engines": { "node": ">=20" }
+}

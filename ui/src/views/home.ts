@@ -1,0 +1,42 @@
+import { html, nothing } from 'lit';
+import { api, apiBase, isDemo, RepoSummary } from '../api';
+import { load } from '../load';
+import { t } from '../i18n';
+import { btn } from '../c';
+import { card, idChip, pageHeader } from './parts';
+import { go } from '../router';
+import { jobs } from '../jobs';
+import { liveChart } from './chart';
+
+export function homeView() {
+  return html`${pageHeader(t('home.title'), html`${t('home.connected')} <code>${isDemo() ? 'demo data' : apiBase() || location.origin}</code>`,
+    html`${btn('Browse repositories', () => go('repos'), { icon: 'folder_open', important: true })}${btn('Node settings', () => go('settings', 'connection'), { kind: 'tonal', icon: 'tune' })}`)}
+  <div class="grid">
+    ${load('home:node', async () => ({ node: await api.node(), root: await api.root(), stats: await api.stats() }), ({ node, root, stats }) => card(html`
+      <h2 class="md-typescale-title-large">${node.alias ?? 'Unnamed node'}</h2>
+      <dl class="facts">
+        <dt>Node id</dt><dd>${idChip(node.id, 'Node id')}</dd>
+        <dt>State</dt><dd><span class="badge state-${node.state === 'running' ? 'open' : 'closed'}">${node.state ?? 'unknown'}</span></dd>
+        <dt>HTTP service</dt><dd>${root.service ?? 'radicle-httpd'} ${root.version ?? ''}</dd>
+        <dt>Repositories</dt><dd>${stats.repos}</dd>
+        <dt>Seeding policy</dt><dd>${node.seedingPolicy ?? 'not shared by this node'}</dd>
+        ${node.externalAddresses.length ? html`<dt>Addresses</dt><dd>${node.externalAddresses.map((a) => html`<code>${a}</code> `)}</dd>` : nothing}
+      </dl>`, 'node-card'))}
+    ${card(html`<h2 class="md-typescale-title-large">Response times</h2><p class="help">How long this node takes to answer, live, in milliseconds.</p>${liveChart(() => {
+      const done = jobs.all().filter((j) => j.kind === 'Fetch' && j.ended).slice(0, 40).reverse();
+      return done.map((j) => (j.ended! - j.started));
+    })}`)}
+    ${load('home:pinned', () => api.repos('pinned').catch(() => api.repos('all')), (repos: RepoSummary[]) => card(html`
+      <h2 class="md-typescale-title-large">Pinned repositories</h2>
+      ${repos.length ? html`<ul class="link-list">${repos.slice(0, 8).map((r) => html`<li><a href="#/repo/${encodeURIComponent(r.rid)}/source">${r.name}</a><span class="muted">${r.description}</span></li>`)}</ul>` : html`<p>${t('empty.repos')}</p>`}`))}
+    ${card(html`<h2 class="md-typescale-title-large">Get started with Radicle</h2>
+      <ol class="steps">
+        <li>Install the Radicle command line tool: <code>curl -sSLf https://radicle.dev/install | sh</code></li>
+        <li>Create your identity: <code>rad auth</code></li>
+        <li>Start your node: <code>rad node start</code></li>
+        <li>Share a Git repository on the network: <code>rad init</code></li>
+        <li>Clone someone else's: <code>rad clone &lt;repository id&gt;</code></li>
+      </ol>
+      <p class="help">The Docker host and the appliance image do steps 1 to 3 for you.</p>`)}
+  </div>`;
+}

@@ -1,0 +1,73 @@
+// Actions that change things (open an issue, comment, seed a repository, review a patch) need a
+// Radicle identity on the machine. The desktop app and the Docker host run the `rad` command line
+// tool for these. In a plain browser with no host, the controls say why they are unavailable.
+import { jobs } from './jobs';
+import { apiBase, isDemo } from './api';
+
+export type BridgeOp =
+  | { op: 'status' }
+  | { op: 'self' }
+  | { op: 'inbox' }
+  | { op: 'issue-open'; rid: string; title: string; description: string; labels?: string[] }
+  | { op: 'issue-comment'; rid: string; id: string; body: string; replyTo?: string }
+  | { op: 'issue-state'; rid: string; id: string; state: 'open' | 'closed' }
+  | { op: 'issue-react'; rid: string; id: string; comment: string; emoji: string }
+  | { op: 'patch-comment'; rid: string; id: string; body: string }
+  | { op: 'patch-review'; rid: string; id: string; verdict: 'accept' | 'reject'; summary: string }
+  | { op: 'seed'; rid: string }
+  | { op: 'unseed'; rid: string }
+  | { op: 'follow'; nid: string; alias?: string }
+  | { op: 'unfollow'; nid: string }
+  | { op: 'clone'; rid: string; dir?: string }
+  | { op: 'node-start' }
+  | { op: 'node-stop' }
+  | { op: 'node-connect'; address: string };
+
+export interface BridgeResult { ok: boolean; output: string; error?: string }
+
+interface DesktopBridge { run(op: BridgeOp): Promise<BridgeResult>; available(): Promise<boolean> }
+
+function desktop(): DesktopBridge | undefined {
+  return (globalThis as any).materialRadicle?.bridge as DesktopBridge | undefined;
+}
+
+let availability: Promise<boolean> | null = null;
+
+export function bridgeAvailable(): Promise<boolean> {
+  if (isDemo()) return Promise.resolve(false);
+  availability ??= (async () => {
+    const d = desktop();
+    if (d) return d.available();
+    try {
+      const r = await fetch(`${apiBase()}/bridge/status`, { method: 'GET' });
+      return r.ok;
+    } catch {
+      return false;
+    }
+  })();
+  return availability;
+}
+
+export function resetBridgeCache(): void { availability = null; }
+
+export const WHY_NO_BRIDGE = 'This needs a Radicle identity on the machine. Use the desktop app or the Docker host, or install the rad command line tool on the server, to make this usable.';
+
+export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
+  const job = jobs.start('Action', op.op, ['Asked the host']);
+  try {
+    let r: BridgeResult;
+    const d = desktop();
+    if (d) r = await d.run(op);
+    else {
+      const res = await fetch(`${apiBase()}/bridge/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(op) });
+      r = (await res.json()) as BridgeResult;
+    }
+    if (r.ok) jobs.finish(job);
+    else jobs.fail(job, r.error ?? r.output);
+    return r;
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    jobs.fail(job, msg);
+    return { ok: false, output: '', error: msg };
+  }
+}

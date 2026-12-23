@@ -1,0 +1,44 @@
+import { html } from 'lit';
+import { api, RepoSummary } from '../api';
+import { load } from '../load';
+import { t } from '../i18n';
+import { chip, btn, icon } from '../c';
+import { pageHeader, card, idChip, empty } from './parts';
+import { newSearch, searchBox, matcher } from './search';
+import { settings } from '../settings';
+import { exportData } from '../exports';
+
+const search = newSearch();
+let show: 'all' | 'pinned' = 'all';
+let onlyFav = false;
+let filtersOpen = true;
+
+export function reposView(update: () => void) {
+  return html`${pageHeader(t('nav.repos'), 'Repositories this node seeds. Open one to browse its source, issues and patches.')}
+  <details class="filters" ?open=${filtersOpen} @toggle=${(e: Event) => { filtersOpen = (e.target as HTMLDetailsElement).open; }}>
+    <summary>Search and filters</summary>
+    ${searchBox('Search repositories', search, update)}
+    <div class="chip-row">${chip('All seeded', show === 'all', () => { show = 'all'; update(); })}${chip('Pinned', show === 'pinned', () => { show = 'pinned'; update(); })}${chip('Favourites', onlyFav, () => { onlyFav = !onlyFav; update(); })}</div>
+  </details>
+  ${load(`repos:${show}`, () => api.repos(show), (repos: RepoSummary[]) => {
+    const m = matcher(search);
+    const favs = settings.get().favourites;
+    const list = repos.filter((r) => m.test(`${r.name} ${r.description} ${r.rid}`) && (!onlyFav || favs.includes(r.rid)));
+    if (!repos.length) return empty(t('empty.repos'), 'folder_off');
+    return html`<p class="count">${list.length} of ${repos.length} repositories ${btn(t('action.export'), () => exportData('repositories', list), { kind: 'text', icon: 'download' })}</p>
+    <div class="repo-grid">${list.map((r) => repoCard(r, update))}</div>`;
+  })}`;
+}
+
+function repoCard(r: RepoSummary, update: () => void) {
+  const fav = settings.get().favourites.includes(r.rid);
+  return card(html`<a class="repo-card-link" href="#/repo/${encodeURIComponent(r.rid)}/source"><h2 class="md-typescale-title-large">${r.name}</h2></a>
+    <p>${r.description || 'No description'}</p>
+    <div class="meta">${idChip(r.rid, 'Repository id')}
+      <span class="stat" title="Open issues">${icon('adjust')} ${r.issues.open}</span><span class="stat" title="Open patches">${icon('merge')} ${r.patches.open}</span><span class="stat" title="Nodes seeding">${icon('eco')} ${r.seeding}</span>
+      <button class="fav" aria-pressed=${String(fav)} aria-label=${fav ? 'Remove from favourites' : 'Add to favourites'} @click=${() => {
+        const s = settings.get();
+        settings.set({ favourites: fav ? s.favourites.filter((x) => x !== r.rid) : [...s.favourites, r.rid] });
+        update();
+      }}>${icon(fav ? 'star' : 'star_outline')}</button></div>`, 'repo-card');
+}

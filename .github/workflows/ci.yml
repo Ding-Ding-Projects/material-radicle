@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Public language check
+        run: npm run lint:public-language
+      - name: Type check and tests
+        run: npm test
+      - name: Build the web app
+        run: npm run build
+      - name: Upload the built web app
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-app
+          path: ui/dist
+          retention-days: 14
