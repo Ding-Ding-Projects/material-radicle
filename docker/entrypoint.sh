@@ -11,6 +11,9 @@ if [ ! -f "$RAD_HOME/keys/radicle" ]; then
   rad auth --alias "$ALIAS" --stdin </dev/null || printf '%s\n' "$RAD_PASSPHRASE" | rad auth --alias "$ALIAS" --stdin
 fi
 rad self || true
+# Commits made from the app need a Git author; use the node alias unless one is already set.
+git config --global user.name >/dev/null 2>&1 || git config --global user.name "$ALIAS"
+git config --global user.email >/dev/null 2>&1 || git config --global user.email "$ALIAS@radicle.local"
 
 echo "Starting radicle-node on 0.0.0.0:${RAD_NODE_PORT:-8776}"
 radicle-node --listen "0.0.0.0:${RAD_NODE_PORT:-8776}" &

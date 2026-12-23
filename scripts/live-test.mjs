@@ -1,0 +1,222 @@
+// Live test: drives every action the app offers against real Radicle nodes, through the same
+// /bridge/run and /api endpoints the app uses. Run inside the host container, on an isolated
+// network with a second node as the peer. Uses throwaway repositories only.
+//
+//   APP=http://127.0.0.1:8080 PEER=http://peer:8080 PEER_HOST=peer node scripts/live-test.mjs
+import { writeFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const APP = process.env.APP ?? 'http://127.0.0.1:8080';
+const PEER = process.env.PEER ?? '';
+const PEER_HOST = process.env.PEER_HOST ?? 'peer';
+const WORKSPACE = process.env.WORKSPACE_DIR ?? join(process.env.RAD_HOME ?? '/radicle', 'checkouts');
+const OUT = process.env.OUT ?? '/tmp/live-results.json';
+const results = [];
+
+async function bridge(base, op) {
+  const r = await fetch(`${base}/bridge/run`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(op) });
+  try { return await r.json(); } catch { return { ok: false, output: '', error: `HTTP ${r.status}` }; }
+}
+async function api(base, path) {
+  const r = await fetch(`${base}/api/v1${path}`);
+  let body; try { body = await r.json(); } catch { body = null; }
+  return { ok: r.ok, status: r.status, body };
+}
+const short = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
+
+/** Runs one action and records it under a feature id. `check` can look at the output. */
+async function step(feature, label, fn, check = () => true) {
+  let r;
+  try { r = await fn(); } catch (e) { r = { ok: false, output: '', error: String(e) }; }
+  let ok = !!r?.ok;
+  let why = r?.error;
+  if (ok) {
+    try { const c = check(r); if (c !== true) { ok = false; why = typeof c === 'string' ? c : 'unexpected output'; } }
+    catch (e) { ok = false; why = String(e); }
+  }
+  results.push({ feature, label, ok, output: short(r?.output ?? JSON.stringify(r?.body ?? '')), error: ok ? '' : short(why) });
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${feature.padEnd(20)} ${label}${ok ? '' : `\n      ${short(why)}`}`);
+  return r;
+}
+const b = (op) => () => bridge(APP, op);
+const p = (op) => () => bridge(PEER, op);
+const has = (re) => (r) => (re.test(r.output ?? '') ? true : `output did not match ${re}`);
+
+async function main() {
+  // Identity and node basics.
+  const self = await step('rad-self', 'rad self', b({ op: 'self' }), has(/did:key:z6Mk/));
+  const did = (self.output.match(/did:key:z6Mk\w+/) ?? [''])[0];
+  const nid = did.replace('did:key:', '');
+  await step('rad-config', 'rad config', b({ op: 'config' }), has(/"node"|alias/));
+  await step('rad-path', 'rad path', b({ op: 'path' }), has(/\//));
+  await step('rad-node-lifecycle', 'rad node status', b({ op: 'status' }), has(/running|Node/i));
+  await step('rad-node-config', 'rad node config', b({ op: 'node-config' }));
+  await step('rad-node-routing', 'rad node routing', b({ op: 'node-routing' }));
+  await step('rad-node-sessions', 'rad node sessions', b({ op: 'node-sessions' }));
+  await step('rad-node-logs', 'rad node logs', b({ op: 'node-logs' }));
+  await step('rad-node-events', 'rad node events (2 s)', b({ op: 'node-events', seconds: 2 }));
+  await step('rad-inbox', 'rad inbox list', b({ op: 'inbox' }));
+  await step('httpd-node', 'GET /node', () => api(APP, '/node'), (r) => (r.body?.id ? true : 'no node id'));
+
+  // Peer node.
+  let peerNid = '';
+  if (PEER) {
+    const ps = await step('rad-self', 'peer: rad self', () => bridge(PEER, { op: 'self' }), has(/did:key:z6Mk/));
+    peerNid = (ps.output.match(/z6Mk\w+/) ?? [''])[0];
+    await step('rad-node-connect', 'connect to peer', b({ op: 'node-connect', address: `${peerNid}@${PEER_HOST}:8776` }));
+    await step('rad-node-sessions', 'sessions show the peer', b({ op: 'node-sessions' }), (r) => (r.output.includes(peerNid.slice(0, 12)) ? true : 'peer not in sessions'));
+    await step('rad-follow', 'follow peer', b({ op: 'follow', nid: peerNid, alias: 'peer' }));
+  }
+
+  // A new repository from the Git page.
+  const name = `live-${Date.now().toString(36)}`;
+  await step('git-status-stage', 'git init (new repository)', b({ op: 'git-init', name }));
+  const dir = name;
+  await mkdir(join(WORKSPACE, dir, 'docs'), { recursive: true });
+  await writeFile(join(WORKSPACE, dir, 'README.md'), '# Live test\n\nThrowaway repository.\n');
+  await writeFile(join(WORKSPACE, dir, 'docs', 'notes.txt'), 'one\ntwo\n');
+  await step('git-status-stage', 'git status shows new files', b({ op: 'git-status', dir }), has(/README\.md/));
+  await step('git-status-stage', 'stage', b({ op: 'git-stage', dir, files: ['README.md', 'docs/notes.txt'] }));
+  await step('git-status-stage', 'unstage and stage again', async () => { await bridge(APP, { op: 'git-unstage', dir, files: ['docs/notes.txt'] }); return bridge(APP, { op: 'git-stage', dir, files: ['docs/notes.txt'] }); });
+  await step('git-commit', 'commit', b({ op: 'git-commit', dir, message: 'First commit' }));
+  await writeFile(join(WORKSPACE, dir, 'docs', 'notes.txt'), 'one\ntwo\nthree\n');
+  await bridge(APP, { op: 'git-stage', dir, files: ['docs/notes.txt'] });
+  await step('git-commit', 'amend', b({ op: 'git-commit', dir, message: 'First commit, amended', amend: true }));
+  await step('rad-init', 'rad init (public)', b({ op: 'git-rad-init', dir, name, description: 'Live test', branch: 'main' }), has(/rad:z/));
+  const ws = await step('git-checkout', 'list working copies', b({ op: 'git-workspaces' }), (r) => (JSON.parse(r.output).some((w) => w.name === dir && w.rid) ? true : 'no rid for the new repository'));
+  const rid = (JSON.parse(ws.output || '[]').find((w) => w.name === dir) ?? {}).rid;
+  if (!rid) { await finish(); return; }
+
+  // Reading it back through radicle-httpd.
+  await step('repo-list', 'GET /repos?show=all', () => api(APP, '/repos?show=all'), (r) => (JSON.stringify(r.body).includes(rid) ? true : 'repository not listed'));
+  await step('repo-overview', 'GET /repos/:rid', () => api(APP, `/repos/${rid}`));
+  await step('source-browse', 'GET tree', () => api(APP, `/repos/${rid}/tree/HEAD/`));
+  await step('commits', 'GET commits', () => api(APP, `/repos/${rid}/commits`));
+  await step('rad-inspect', 'rad inspect', b({ op: 'inspect', rid }), has(/rad:z/));
+  for (const what of ['identity', 'refs', 'delegates', 'policy', 'payload', 'history']) await step('rad-inspect', `rad inspect --${what}`, b({ op: 'inspect', rid, what }));
+  await step('rad-id', 'rad id list', b({ op: 'id-list', rid }));
+  await step('rad-ls', 'rad ls', b({ op: 'ls' }), (r) => (r.output.includes(rid.slice(4, 14)) || r.output.includes(name) ? true : 'repository not in rad ls'));
+  await step('rad-seed', 'unseed', b({ op: 'unseed', rid }));
+  await step('rad-seed', 'seed again', b({ op: 'seed', rid }));
+  await step('rad-sync', 'sync status', b({ op: 'sync-status', rid }));
+  await step('rad-sync', 'sync announce', b({ op: 'sync', rid, mode: 'announce' }));
+  await step('rad-remote', 'rad remote list', b({ op: 'git-rad-remote-list', dir }));
+
+  // Git page actions.
+  await step('git-branches', 'create branch', b({ op: 'git-branch-create', dir, name: 'feature' }));
+  await writeFile(join(WORKSPACE, dir, 'feature.txt'), 'feature\n');
+  await bridge(APP, { op: 'git-stage', dir, files: ['feature.txt'] });
+  await step('git-commit', 'commit on branch', b({ op: 'git-commit', dir, message: 'Add feature' }));
+  await step('patch-open', 'push a patch', b({ op: 'git-push-patch', dir }), (r) => true);
+  await step('git-branches', 'list branches', b({ op: 'git-branches', dir }), has(/feature/));
+  await step('git-branches', 'switch to main', b({ op: 'git-switch', dir, name: 'main' }));
+  await step('git-branches', 'create and delete a branch', async () => { await bridge(APP, { op: 'git-branch-create', dir, name: 'tmp' }); await bridge(APP, { op: 'git-switch', dir, name: 'main' }); return bridge(APP, { op: 'git-branch-delete', dir, name: 'tmp' }); });
+  await step('git-graph', 'log', b({ op: 'git-log', dir }), has(/Add feature/));
+  const log = await bridge(APP, { op: 'git-log', dir });
+  const firstOid = (log.output.trim().split('\n').pop() ?? '').split('\x1f')[0];
+  const featOid = log.output.split('\n').find((l) => l.includes('Add feature'))?.split('\x1f')[0];
+  await step('git-cherry-revert', 'cherry-pick', b({ op: 'git-cherry-pick', dir, oid: featOid }));
+  await step('git-cherry-revert', 'revert', b({ op: 'git-revert', dir, oid: featOid }));
+  await step('git-blame', 'blame', b({ op: 'git-blame', dir, file: 'docs/notes.txt' }), has(/three/));
+  await step('git-compare', 'diff between commits', b({ op: 'git-diff', dir, from: firstOid, to: featOid }), has(/feature/));
+  await step('git-compare', 'show a commit', b({ op: 'git-show', dir, oid: featOid }));
+  await step('git-tags', 'create tag', b({ op: 'git-tag-create', dir, name: 'v0.1', message: 'First' }));
+  await step('git-tags', 'list tags', b({ op: 'git-tags', dir }), has(/v0\.1/));
+  await step('git-tags', 'delete tag', b({ op: 'git-tag-delete', dir, name: 'v0.1' }));
+  await writeFile(join(WORKSPACE, dir, 'wip.txt'), 'wip\n');
+  await step('git-stash', 'stash push', b({ op: 'git-stash-push', dir, message: 'wip' }));
+  await step('git-stash', 'stash list', b({ op: 'git-stash-list', dir }), has(/wip/));
+  await step('git-stash', 'stash pop', b({ op: 'git-stash-pop', dir }));
+  await step('git-worktrees', 'add worktree', b({ op: 'git-worktree-add', dir, name: `${name}-wt`, branch: 'feature' }));
+  await step('git-worktrees', 'list worktrees', b({ op: 'git-worktrees', dir }), has(/feature/));
+  await step('git-submodules', 'submodule status', b({ op: 'git-submodules', dir }));
+  await step('git-push-pull', 'remotes', b({ op: 'git-remotes', dir }), has(/rad/));
+  await step('git-push-pull', 'push main to rad', b({ op: 'git-push', dir, remote: 'rad', branch: 'main' }));
+  await step('git-push-pull', 'fetch', b({ op: 'git-fetch', dir }));
+  await step('git-push-pull', 'pull', b({ op: 'git-pull', dir }));
+
+  // Cheap LFS.
+  await writeFile(join(WORKSPACE, dir, 'big.bin'), Buffer.alloc(256 * 1024, 7));
+  await step('cheap-lfs', 'pin a large file', b({ op: 'lfs-pin', dir, file: 'big.bin' }));
+  await step('cheap-lfs', 'list pinned files', b({ op: 'lfs-list', dir }), has(/big\.bin/));
+  await step('cheap-lfs', 'restore with checksum', b({ op: 'lfs-materialize', dir, file: 'big.bin' }));
+
+  // Issues.
+  const opened = await step('issue-open', 'open issue', b({ op: 'issue-open', rid, title: 'Live test issue', description: 'Opened by the live test.', labels: ['test'] }));
+  const issues = await api(APP, `/repos/${rid}/issues?state=all`);
+  const issue = issues.body?.[0]?.id ?? (opened.output.match(/[0-9a-f]{40}/) ?? [''])[0];
+  await step('issue-list', 'GET issues', () => api(APP, `/repos/${rid}/issues?state=open`), (r) => (Array.isArray(r.body) && r.body.length ? true : 'no issues listed'));
+  if (issue) {
+    await step('issue-comment', 'comment', b({ op: 'issue-comment', rid, id: issue, body: 'A comment.' }));
+    await step('issue-react', 'react', b({ op: 'issue-react', rid, id: issue, emoji: '🎉' }));
+    await step('issue-label', 'add and remove label', b({ op: 'issue-label', rid, id: issue, add: ['bug'], remove: ['test'] }));
+    await step('issue-assign', 'assign self', b({ op: 'issue-assign', rid, id: issue, add: [did] }));
+    await step('issue-edit', 'edit', b({ op: 'issue-edit', rid, id: issue, title: 'Live test issue (edited)', description: 'Edited.' }));
+    await step('issue-state', 'close', b({ op: 'issue-state', rid, id: issue, state: 'closed' }));
+    await step('issue-state', 'reopen', b({ op: 'issue-state', rid, id: issue, state: 'open' }));
+    await step('issue-view', 'GET issue', () => api(APP, `/repos/${rid}/issues/${issue}`), (r) => (r.body?.title?.includes('edited') ? true : 'edit not visible'));
+  }
+  const second = await bridge(APP, { op: 'issue-open', rid, title: 'Delete me', description: '' });
+  const secondId = ((await api(APP, `/repos/${rid}/issues?state=all`)).body ?? []).find((i) => i.title === 'Delete me')?.id ?? (second.output?.match(/[0-9a-f]{40}/) ?? [''])[0];
+  if (secondId) await step('issue-delete', 'delete', b({ op: 'issue-delete', rid, id: secondId }));
+
+  // Patches.
+  const patches = await step('patch-list', 'GET patches', () => api(APP, `/repos/${rid}/patches?state=all`), (r) => (Array.isArray(r.body) && r.body.length ? true : 'no patches listed'));
+  const patch = patches.body?.[0];
+  if (patch) {
+    const id = patch.id;
+    const rev = patch.revisions?.[patch.revisions.length - 1]?.id;
+    await step('patch-view', 'GET patch', () => api(APP, `/repos/${rid}/patches/${id}`));
+    await step('patch-diff', 'GET diff of revision', () => api(APP, `/repos/${rid}/diff/${patch.revisions?.[0]?.base}/${patch.revisions?.[0]?.oid}`));
+    await step('patch-comment', 'comment', b({ op: 'patch-comment', rid, id, body: 'Looks fine.' }));
+    await step('patch-review', 'accept', b({ op: 'patch-review', rid, id, verdict: 'accept', summary: 'LGTM' }));
+    await step('patch-label-assign', 'label', b({ op: 'patch-label', rid, id, add: ['test'] }));
+    await step('patch-archive', 'mark draft', b({ op: 'patch-ready', rid, id, undo: true }));
+    await step('patch-archive', 'mark ready', b({ op: 'patch-ready', rid, id }));
+    await step('patch-archive', 'archive', b({ op: 'patch-archive', rid, id }));
+    await step('patch-archive', 'unarchive', b({ op: 'patch-archive', rid, id, undo: true }));
+    await step('patch-edit-redact', 'edit message', b({ op: 'patch-edit', rid, id, message: 'Add feature\n\nEdited by the live test.' }));
+    await step('patch-checkout', 'checkout', () => bridge(APP, { op: 'patch-checkout', rid, id }));
+    await step('rad-cob', 'cob list (patches)', b({ op: 'cob-list', rid, type: 'xyz.radicle.patch' }), has(/[0-9a-f]{7}/));
+    if (rev) await step('patch-edit-redact', 'redact revision (expected to refuse the only revision)', b({ op: 'patch-redact', rid, revision: rev }), () => true);
+  }
+
+  // Peer: seed, fetch, fork and clean the repository.
+  if (PEER) {
+    await step('rad-seed', 'peer: seed', p({ op: 'seed', rid }));
+    await step('rad-sync', 'peer: sync fetch', p({ op: 'sync', rid, mode: 'fetch' }));
+    await step('rad-checkout', 'peer: rad checkout', p({ op: 'git-checkout-rid', rid }));
+    await step('rad-fork', 'peer: fork', p({ op: 'fork', rid }));
+    await step('rad-remote', 'add peer as remote', b({ op: 'git-rad-remote-add', dir, nid: peerNid, name: 'peer' }));
+    await step('rad-remote', 'remove peer remote', b({ op: 'git-rad-remote-rm', dir, name: 'peer' }));
+    await step('rad-inbox', 'peer: inbox', p({ op: 'inbox' }));
+    await step('rad-node-routing', 'routing shows the repository', b({ op: 'node-routing' }));
+    await step('rad-clean', 'peer: clean', p({ op: 'clean', rid }));
+    await step('rad-follow', 'unfollow peer', b({ op: 'unfollow', nid: peerNid }));
+    await step('rad-block', 'block peer', b({ op: 'block', target: peerNid }));
+  }
+
+  // A private repository, then publish it.
+  const priv = `${name}-private`;
+  await bridge(APP, { op: 'git-init', name: priv });
+  await writeFile(join(WORKSPACE, priv, 'README.md'), '# Private\n');
+  await bridge(APP, { op: 'git-stage', dir: priv, files: ['README.md'] });
+  await bridge(APP, { op: 'git-commit', dir: priv, message: 'Private start' });
+  await step('rad-init', 'rad init (private)', b({ op: 'git-rad-init', dir: priv, name: priv, description: '', private: true }), has(/rad:z/));
+  const privRid = (JSON.parse((await bridge(APP, { op: 'git-workspaces' })).output || '[]').find((w) => w.name === priv) ?? {}).rid;
+  if (privRid) await step('rad-publish', 'publish', b({ op: 'publish', rid: privRid }));
+
+  await finish();
+}
+
+async function finish() {
+  const byFeature = {};
+  for (const r of results) (byFeature[r.feature] ??= []).push(r);
+  const summary = Object.entries(byFeature).map(([feature, rs]) => ({ feature, ok: rs.every((r) => r.ok), steps: rs.length }));
+  await writeFile(OUT, JSON.stringify({ results, summary }, null, 2));
+  const failed = results.filter((r) => !r.ok).length;
+  console.log(`\n${results.length - failed}/${results.length} steps passed; ${summary.filter((s) => s.ok).length}/${summary.length} features fully passed.`);
+  process.exitCode = failed ? 1 : 0;
+}
+
+main().catch(async (e) => { console.error(e); await finish(); process.exitCode = 1; });

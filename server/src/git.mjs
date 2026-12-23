@@ -102,6 +102,14 @@ export async function runGit(op) {
     await mkdir(WORKSPACE, { recursive: true });
     return run('rad', ['checkout', op.rid], WORKSPACE, undefined, 300_000);
   }
+  if (op.op === 'git-init') {
+    if (typeof op.name !== 'string' || !NAME.test(op.name)) return { ok: false, output: '', error: 'Give the folder a name of letters, digits, dots, dashes or underscores.' };
+    const target = safePath(op.name);
+    if (!target || target === WORKSPACE) return { ok: false, output: '', error: 'That folder is not in the workspace.' };
+    await mkdir(target, { recursive: true });
+    const branch = typeof op.branch === 'string' && REF.test(op.branch) ? op.branch : 'main';
+    return run('git', ['init', '-b', branch], target);
+  }
   const dir = safePath(op.dir);
   if (!dir || dir === WORKSPACE) return { ok: false, output: '', error: 'That folder is not a working copy in the workspace.' };
   if (op.op.startsWith('lfs-')) return (await import('./cheap-lfs.mjs')).runLfs(op, dir);

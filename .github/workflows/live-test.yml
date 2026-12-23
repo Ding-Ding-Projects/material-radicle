@@ -1,0 +1,65 @@
+name: Live node test
+
+# Starts two real Radicle nodes from the Docker host image on an isolated network with no
+# internet access, then drives every app action against them with throwaway repositories.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -f docker/Dockerfile -t material-radicle:test .
+      - name: Start two nodes on an isolated network
+        run: |
+          docker network create --internal radnet
+          docker run -d --name app  --network radnet -e RAD_ALIAS=alice material-radicle:test
+          docker run -d --name peer --network radnet -e RAD_ALIAS=bob   material-radicle:test
+          for c in app peer; do
+            ok=0
+            for i in $(seq 1 60); do
+              if docker exec $c node -e "fetch('http://127.0.0.1:8080/api/v1/node').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"; then ok=1; break; fi
+              sleep 3
+            done
+            test "$ok" = 1 || { docker logs $c | tail -60; echo "::error::$c did not start"; exit 1; }
+          done
+      - name: Record the rad command help
+        if: always()
+        run: |
+          mkdir -p out
+          docker exec app rad --version > out/rad-help.txt
+          for c in auth self config id follow unfollow block init clone checkout fork inspect publish remote clean path ls seed unseed sync node watch issue patch inbox cob; do
+            echo "===== rad $c --help" >> out/rad-help.txt
+            docker exec app rad $c --help >> out/rad-help.txt 2>&1 || true
+          done
+          for c in "node connect" "node events" "node logs" "sync status" "issue react" "issue label" "issue assign" "issue edit" "issue comment" "patch review" "patch edit" "patch redact" "patch label" "patch ready" "patch archive" "patch checkout" "patch comment" "id update" "config set" "cob list"; do
+            echo "===== rad $c --help" >> out/rad-help.txt
+            docker exec app rad $c --help >> out/rad-help.txt 2>&1 || true
+          done
+      - name: Drive every action
+        run: |
+          docker cp scripts/live-test.mjs app:/tmp/live-test.mjs
+          docker exec -e APP=http://127.0.0.1:8080 -e PEER=http://peer:8080 -e PEER_HOST=peer -e OUT=/tmp/live-results.json app node /tmp/live-test.mjs
+      - name: Collect results
+        if: always()
+        run: |
+          mkdir -p out
+          docker cp app:/tmp/live-results.json out/ || true
+          docker logs app > out/app.log 2>&1 || true
+          docker logs peer > out/peer.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-test
+          path: out
+          retention-days: 14
