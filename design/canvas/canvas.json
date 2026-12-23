@@ -43,8 +43,16 @@
    "name": "History and records"
   },
   {
+   "id": "work",
+   "name": "Work in progress"
+  },
+  {
    "id": "updates",
    "name": "Updates"
+  },
+  {
+   "id": "help",
+   "name": "Help and guidance"
   }
  ],
  "boards": {
@@ -212,7 +220,7 @@
    "x": 0,
    "y": 1080,
    "w": 1440,
-   "h": 905,
+   "h": 897,
    "title": "Repository network",
    "page": "repositories",
    "expand": "fill",
@@ -358,6 +366,36 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Work-Queue.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Waiting work",
+   "page": "work",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Progress-Recovery.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Push",
+   "page": "work",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Live-Chart.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Live chart",
+   "page": "work",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Updates.dc.html": {
    "x": 0,
    "y": 0,
@@ -385,6 +423,76 @@
    "h": 911,
    "title": "Changelog",
    "page": "updates",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Help.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Help",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Questions.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Questions",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Rendered-Text.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Text from other people",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Guided-Form.dc.html": {
+   "x": 1940,
+   "y": 1020,
+   "w": 1440,
+   "h": 935,
+   "title": "New repository",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Context-Menu.dc.html": {
+   "x": 0,
+   "y": 2115,
+   "w": 1440,
+   "h": 860,
+   "title": "Issues",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Setup-And-Tour.dc.html": {
+   "x": 1940,
+   "y": 2115,
+   "w": 1440,
+   "h": 860,
+   "title": "First run",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Tidy-Reminder.dc.html": {
+   "x": 0,
+   "y": 3135,
+   "w": 1440,
+   "h": 860,
+   "title": "Tidy reminder",
+   "page": "help",
    "expand": "fill",
    "is_interactive": true
   }
@@ -421,9 +529,19 @@
   "Bulk-Actions.dc.html",
   "Data-Folder.dc.html",
   "Problem-Log.dc.html",
+  "Work-Queue.dc.html",
+  "Progress-Recovery.dc.html",
+  "Live-Chart.dc.html",
   "Updates.dc.html",
   "Update-Coming-Soon.dc.html",
-  "Changelog.dc.html"
+  "Changelog.dc.html",
+  "Help.dc.html",
+  "Questions.dc.html",
+  "Rendered-Text.dc.html",
+  "Guided-Form.dc.html",
+  "Context-Menu.dc.html",
+  "Setup-And-Tour.dc.html",
+  "Tidy-Reminder.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -674,6 +792,30 @@
    "fill": "blue",
    "text": "Private problem log\n\nShows: An optional, private record of what goes wrong, sent at most once an hour to a repository only you can read. You see the exact text first.\n\nTry: Walk through Off, Sign in and On. Then Paused: the repository became public, so sending stopped by itself.\n\nStill unbuilt: All of it. Problems are only kept in memory today and are gone after a restart."
   },
+  "note-work-queue": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "work",
+   "fill": "blue",
+   "text": "Waiting work\n\nShows: Pressing a busy action puts it in line at once, and the same button takes it out again. Every waiting job says what it waits for.\n\nTry: Press Push: it becomes \"Take out of line\" and joins the list. Move it up, cancel it, or switch to A job failed and choose what the waiting ones do. The last state is the calm page when nothing is happening.\n\nStill unbuilt: The app can store a waiting job but nothing ever makes one. The buttons, the order, starting by itself and the choices after a failure are new. The Confusion page has the first three lists already, without a bar, a cancel or a link to the log."
+  },
+  "note-progress-recovery": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "work",
+   "fill": "blue",
+   "text": "Push\n\nShows: A push that shows its own progress in its own dialog, names the slow optional part, and offers the way out right where it failed.\n\nTry: Step through the strip. \"Someone was faster\" offers to bring their commits in first. It never offers a force push.\n\nStill unbuilt: A push shows only a spinner and a message at the bottom. The bar, the phases, stopping after sending, and the recovery choices beside the error are new. Git recovery has a page of its own already."
+  },
+  "note-live-chart": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "work",
+   "fill": "blue",
+   "text": "Live chart\n\nShows: One smooth line for anything that changes by itself: connected peers, transfer speed, build time. Point at it, or use the arrow keys, to read any moment.\n\nTry: Move the pointer over the line, or focus it and press Left. Change the time range. Pause it. The strip shows loading, empty and an old reading.\n\nStill unbuilt: A chart exists with straight lines and a waiting text. The smooth line, reading a point, the change badge, time ranges, pause and the old-reading state are new."
+  },
   "note-updates": {
    "x": 1480,
    "y": 0,
@@ -697,6 +839,62 @@
    "page": "updates",
    "fill": "blue",
    "text": "Changelog\n\nShows: What changed in every version, with the commit behind each line. Search, kind and dates work together, and the export holds what you see.\n\nTry: Type \"image\", or press Security. Set From to 2026-12-01. Versions with nothing recorded say so.\n\nStill unbuilt: One version with three lines and no commit links exists. Kinds, commit links checked at build time, search, dates and the export are new. The versions here are sample data."
+  },
+  "note-help": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Help\n\nShows: Guides you read inside the app, without a network. Search looks in the titles and the text. Links between guides stay in the app.\n\nTry: Search for \"volume\": the word is only in the text of one guide. Follow a link under Related. Search for \"zebra\" to see nothing found.\n\nStill unbuilt: Help has four fixed cards today. The guides, their search, their own addresses and the links are new. The texts here are short samples."
+  },
+  "note-questions": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Questions\n\nShows: Short answers to what people ask, each with its own address and a link to the full guide.\n\nTry: Open a question. Search for \"key\". Turn on Regex and type \"server|host\". A broken pattern such as \"(\" says so and keeps the list.\n\nStill unbuilt: Three questions on a card exist. Search, patterns, addresses to share and the links to guides are new."
+  },
+  "note-rendered-text": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Text from other people\n\nShows: Everything written by someone else (issues, comments, README files, release notes, commit messages) drawn the same safe way.\n\nTry: Switch between what was typed and what you see. Step through the strip: nothing written, and a text that tried to run code.\n\nStill unbuilt: One safe renderer exists and is used for issues, patches and README files. Commit messages and release notes, emoji names, links inside a repository, pictures that wait for a press and the note about removed parts are new."
+  },
+  "note-guided-form": {
+   "x": 3420,
+   "y": 1020,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "New repository\n\nShows: A form that helps while you fill it in: pickers with real choices, a clear button, checks as you type, and an info button right above the thing it explains.\n\nTry: Press the info button at Who can see it, then use the try-it box there. Clear the name, or type \"my garden!\". Move the experience choice: it only changes how much is explained.\n\nStill unbuilt: Creating a repository has plain fields. The info button exists but shows one line at the bottom of the screen, in five places. The panel, the steps, the example, the try-it box and the experience choice are new."
+  },
+  "note-context-menu": {
+   "x": 1480,
+   "y": 2115,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Issues\n\nShows: The right-click menu of one issue: type to find an entry, change a setting without leaving the menu, and see the shortcut that works.\n\nTry: Type \"copy\" or \"zebra\". Turn on the pattern button and type \"lock|link\". Use Down, Enter and Escape. Change the row height in the menu. \"Close as solved\" is off for a reason it gives.\n\nStill unbuilt: Menus exist for links, selected text and tabs, with shortcuts typed by hand. The search, the switches inside the menu, the entries for each kind of thing, reading shortcuts from the list of commands, and focus going back are new."
+  },
+  "note-setup-and-tour": {
+   "x": 3420,
+   "y": 2115,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "First run\n\nShows: What setup is missing: a real check of the host, carrying on after the app was closed, and a short tour of the finished app.\n\nTry: Go through the strip. In the tour press Next to the end, or skip it. A failed check keeps what you typed and says what to do.\n\nStill unbuilt: Setup has four steps with Back, Next and Skip, drawn on the First run board. The host check with results, saving where you were, and the tour are new."
+  },
+  "note-tidy-reminder": {
+   "x": 1480,
+   "y": 3135,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Tidy reminder\n\nShows: A small, friendly nudge to tidy up. It never blocks anything, and its settings say when it may come.\n\nTry: Press each of the three buttons. Shorten the time to under 3 hours: it will not go. Turn on quiet hours.\n\nStill unbuilt: All of it. Notifications and quiet hours exist, so this uses both."
   }
  },
  "designSystems": []
