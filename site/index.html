@@ -30,7 +30,8 @@
   <div class="mock" aria-hidden="true"><div class="bar"></div><div class="rail"></div><div class="tile t1"></div><div class="tile t2"></div><div class="tile t3"></div><div class="tile t4"></div></div>
 </section>
 <section id="features">
-  <h2 data-t="features.title">Every Radicle feature, plus more</h2>
+  <h2 data-t="features.title">Radicle's features, plus more</h2>
+  <p class="muted" data-t="features.status">77 of 83 features pass a live test against real nodes; 6 are still being finished. The full list is in the repository's feature checklist.</p>
   <div class="cards">
     <article><h3 data-t="f1.t">Every repository</h3><p data-t="f1.d">Source, files, commits, diffs, issues, patches, reviews and peers.</p></article>
     <article><h3 data-t="f2.t">Full Git in the app</h3><p data-t="f2.d">Stage, commit, branches, graph, merge, rebase, stash, tags, blame and push to Radicle.</p></article>
@@ -51,6 +52,7 @@
   <h2 data-t="host.title">Docker host</h2>
   <p data-t="host.lead">One command starts a real Radicle node, radicle-httpd and the app. Open port 8080 in a browser.</p>
   <pre><code>docker run -d --name material-radicle -p 8080:8080 -p 8776:8776 -v radicle-home:/radicle ghcr.io/ding-ding-projects/material-radicle:latest</code></pre>
+  <p data-t="host.ports">Port 8080 is the app in your browser. Port 8776 lets other Radicle nodes connect to yours; leave it out to keep the node private.</p>
 </section>
 </main>
 <footer><span>MIT licence with additional terms, including the Dim Sum clause.</span><span>Not made by the Radicle team.</span></footer>
