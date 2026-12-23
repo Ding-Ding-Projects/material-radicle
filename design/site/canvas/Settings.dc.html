@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Site settings: Material Radicle</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,75..125,400..720&amp;family=Roboto+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="--accent: {{accent}}">
+<header class="top"><div class="wrap">
+<a class="logo" href="Main.dc.html"><img src="./icon.svg" alt="" width="34" height="34">Material Radicle</a>
+<nav aria-label="Main"><a href="Guide.dc.html">How it works</a><a href="Docs.dc.html">Docs</a><a href="Features.dc.html">Features</a><a href="Host.dc.html">Host it yourself</a><a href="Download.dc.html">Download</a></nav>
+<a class="icon" href="Settings.dc.html" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle></svg></a>
+<a class="btn fill slim" href="https://ding-ding-projects.github.io/material-radicle/app/">Try the app</a>
+<button class="icon menu" type="button" aria-label="{{menuLabel}}" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}"><sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if><sc-if value="{{menuShut}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if></button>
+</div><sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="sheet" aria-label="Menu"><a href="Guide.dc.html">How it works</a><a href="Docs.dc.html">Docs</a><a href="Features.dc.html">Features</a><a href="Host.dc.html">Host it yourself</a><a href="Download.dc.html">Download</a><a class="btn fill" href="https://ding-ding-projects.github.io/material-radicle/app/">Try the app</a></nav></sc-if></header>
+<main style="{{scale}}"><div class="wrap">
+<div class="head-page"><h1 class="page">{{heading}}</h1><p class="lead">{{intro}}</p><div class="{{findClass}}" role="search">
+<div class="bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg><label class="sr" for="find">Search the settings</label><input id="find" type="text" autocomplete="off" spellcheck="false" maxlength="120" placeholder="Search the settings" value="{{q}}" onChange="{{onQuery}}">
+<sc-if value="{{hasQuery}}" hint-placeholder-val="{{ false }}"><button class="icon" type="button" aria-label="Clear the search" onClick="{{clearQuery}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+<button class="chip" type="button" aria-pressed="{{rx}}" onClick="{{toggleRx}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4v8M11.6 6l6.8 4M18.4 6l-6.8 4"></path><circle cx="7" cy="18" r="1.4" fill="currentColor"></circle></svg>Regex</button></div>
+<sc-if value="{{rx}}" hint-placeholder-val="{{ false }}"><div class="builder"><div class="chips"><button class="chip" type="button" onClick="{{piece0}}"><code>^</code>starts with</button><button class="chip" type="button" onClick="{{piece1}}"><code>$</code>ends with</button><button class="chip" type="button" onClick="{{piece2}}"><code>.*</code>anything</button><button class="chip" type="button" onClick="{{piece3}}"><code>|</code>or</button><button class="chip" type="button" onClick="{{piece4}}"><code>\b</code>word edge</button><button class="chip" type="button" onClick="{{piece5}}"><code>\w+</code>a word</button><button class="chip" type="button" onClick="{{piece6}}"><code>\d+</code>a number</button><button class="chip" type="button" onClick="{{piece7}}"><code>[abc]</code>one of these</button><button class="chip" type="button" onClick="{{piece8}}"><code>?</code>optional</button></div>
+<div class="chips"><button class="chip" type="button" aria-pressed="{{cs}}" onClick="{{toggleCs}}">Match capitals</button></div></div></sc-if>
+<p class="{{statusClass}}" role="status">{{status}}</p></div></div>
+<sc-if value="{{has0}}" hint-placeholder-val="{{ true }}"><section class="group"><div><h2>{{group0}}</h2></div><ul class="set"><sc-if value="{{show_lang}}" hint-placeholder-val="{{ true }}"><li><div><h3>{{name_lang}}</h3><p>{{help_lang}}</p></div><div class="switch" role="group" aria-label="Language"><button type="button" aria-pressed="{{lang0}}" onClick="{{set_lang0}}">English</button><button type="button" aria-pressed="{{lang1}}" onClick="{{set_lang1}}">廣東話</button><button type="button" aria-pressed="{{lang2}}" onClick="{{set_lang2}}">English + 廣東話</button></div></li></sc-if><sc-if value="{{show_size}}" hint-placeholder-val="{{ true }}"><li><div><h3>{{name_size}}</h3><p>{{help_size}}</p></div><div class="switch" role="group" aria-label="Text size"><button type="button" aria-pressed="{{size0}}" onClick="{{set_size0}}">100%</button><button type="button" aria-pressed="{{size1}}" onClick="{{set_size1}}">115%</button><button type="button" aria-pressed="{{size2}}" onClick="{{set_size2}}">130%</button></div></li></sc-if></ul></section></sc-if><sc-if value="{{has1}}" hint-placeholder-val="{{ true }}"><section class="group"><div><h2>{{group1}}</h2></div><ul class="set"><sc-if value="{{show_theme}}" hint-placeholder-val="{{ true }}"><li><div><h3>{{name_theme}}</h3><p>{{help_theme}}</p></div><div class="switch" role="group" aria-label="Theme"><button type="button" aria-pressed="{{theme0}}" onClick="{{set_theme0}}">{{themeName0}}</button><button type="button" aria-pressed="{{theme1}}" onClick="{{set_theme1}}">{{themeName1}}</button><button type="button" aria-pressed="{{theme2}}" onClick="{{set_theme2}}">{{themeName2}}</button></div></li></sc-if><sc-if value="{{show_accent}}" hint-placeholder-val="{{ true }}"><li><div><h3>{{name_accent}}</h3><p>{{help_accent}}</p></div><div class="inks" role="group" aria-label="Colour"><button type="button" aria-label="Indigo" aria-pressed="{{ink0}}" onClick="{{set_ink0}}"><i style="background: #4b45c6"></i></button><button type="button" aria-label="Teal" aria-pressed="{{ink1}}" onClick="{{set_ink1}}"><i style="background: #0b6a61"></i></button><button type="button" aria-label="Orange" aria-pressed="{{ink2}}" onClick="{{set_ink2}}"><i style="background: #b0460a"></i></button><button type="button" aria-label="Blue" aria-pressed="{{ink3}}" onClick="{{set_ink3}}"><i style="background: #1f5fae"></i></button></div></li></sc-if><sc-if value="{{show_plain}}" hint-placeholder-val="{{ true }}"><li><div><h3>{{name_plain}}</h3><p>{{help_plain}}</p></div><button class="onoff" type="button" role="switch" aria-label="Plain look" aria-checked="{{plain}}" onClick="{{flipPlain}}"></button></li></sc-if></ul></section></sc-if><sc-if value="{{has2}}" hint-placeholder-val="{{ true }}"><section class="group"><div><h2>{{group2}}</h2></div><ul class="set"><sc-if value="{{show_motion}}" hint-placeholder-val="{{ true }}"><li><div><h3>{{name_motion}}</h3><p>{{help_motion}}</p></div><button class="onoff" type="button" role="switch" aria-label="Motion" aria-checked="{{moves}}" onClick="{{flipMoves}}"></button></li></sc-if></ul></section></sc-if>
+<div style="padding-bottom: clamp(56px, 6cqi, 96px)"><button class="btn line" type="button" disabled="{{unchanged}}" onClick="{{resetAll}}">{{resetLabel}}</button></div>
+</div></main>
+<footer class="foot"><div class="wrap">
+<div style="display: grid; gap: 14px; align-content: start"><a class="logo" href="Main.dc.html"><img src="./icon.svg" alt="" width="34" height="34">Material Radicle</a>
+<p class="small muted" style="max-width: 38ch">An independent client for Radicle. It is not made by the Radicle team. MIT licence with additional terms.</p></div>
+<div class="cols">
+<div><h3>Use it</h3><ul><li><a href="Download.dc.html">Download</a></li><li><a href="Host.dc.html">Host it yourself</a></li><li><a href="Features.dc.html">Features</a></li></ul></div>
+<div><h3>Learn</h3><ul><li><a href="Guide.dc.html">How a patch travels</a></li><li><a href="Docs.dc.html">Documentation</a></li><li><a href="Canvas.dc.html">Design canvas</a></li></ul></div>
+<div><h3>Project</h3><ul><li><a href="https://github.com/Ding-Ding-Projects/material-radicle">Source on GitHub</a></li><li><a href="https://github.com/Ding-Ding-Projects/material-radicle/releases">Releases</a></li><li><a href="Settings.dc.html">Site settings</a></li></ul></div>
+</div></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4b45c6","options":["#4b45c6","#0b6a61","#b0460a","#1f5fae"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":1730}}'>
+class Component extends DCLogic {
+state = { menu: false, reduced: false, q: '', rx: false, cs: false, sys: false, lang: 0, size: 0, theme: 0, ink: 0, plain: false, moves: true };
+componentDidMount() {
+this.quiet = matchMedia('(prefers-reduced-motion: reduce)');
+this.onQuiet = () => this.setState({ reduced: this.quiet.matches });
+this.quiet.addEventListener('change', this.onQuiet);
+this.onQuiet();
+this.night = matchMedia('(prefers-color-scheme: dark)'); this.onNight = () => this.setState({ sys: this.night.matches }); this.night.addEventListener('change', this.onNight); this.onNight();
+}
+componentWillUnmount() { this.quiet.removeEventListener('change', this.onQuiet); }
+
+finder() {
+const q = this.state.q.trim();
+if (!q) return { test: () => true };
+if (!this.state.rx) { const words = q.toLowerCase().split(/\s+/); return { test: (t) => words.every((w) => t.toLowerCase().includes(w)) }; }
+try { const r = new RegExp(q, this.state.cs ? 'u' : 'iu'); return { test: (t) => r.test(t) }; }
+catch { return { bad: true, test: () => true }; }
+}
+renderVals() {
+const s = this.state, p = this.props;
+const moving = (p.motion ?? true) && !s.reduced;
+return {
+accent: p.accent ?? '#4b45c6',
+rootClass: 'mr' + ((p.dark ?? false) ? ' dark' : '') + (moving ? '' : ' still'),
+menuOpen: s.menu, menuShut: !s.menu, menuLabel: s.menu ? 'Close the menu' : 'Open the menu',
+toggleMenu: () => this.setState({ menu: !this.state.menu }),
+...(() => {
+const find = this.finder();
+const say = (en, zh, gap = ' ') => (s.lang === 0 ? en : s.lang === 1 ? zh : en + gap + zh);
+const rows = [["lang",0,"Language","語言","Applies to every page. Commands and names stay as they are.","套用到每一頁。指令同名稱唔會譯。"],["size",0,"Text size","字體大細","Makes everything on the page larger, not only the text.","成頁一齊放大，唔淨係啲字。"],["theme",1,"Theme","主題","Automatic follows your device.","自動即係跟你部機。"],["accent",1,"Colour","顏色","The colour of links, buttons and the first peer.","連結、按鈕同第一個 peer 嘅顏色。"],["plain",1,"Plain look","簡樸外觀","System fonts, square corners and no shadows.","用系統字體，方角，冇陰影。"],["motion",2,"Motion","動畫","The travelling patch and small transitions. Always off when your device asks for less motion.","個 patch 沿住條線走，同埋細微轉場。部機要求減少動態嗰陣一定會停。"]].map(([key, g, en, zh, he, hz]) => ({ key, g, name: say(en, zh), help: say(he, hz, '\n'), show: find.test([en, zh, he, hz].join(' ')) }));
+const shown = rows.filter((r) => r.show);
+const isDark = s.theme === 2 || (s.theme === 0 && s.sys) || !!p.dark;
+const out = {};
+rows.forEach((r) => { out['show_' + r.key] = r.show; out['name_' + r.key] = r.name; out['help_' + r.key] = r.help; });
+[["Reading","閱讀"],["Look","外觀"],["Movement","動態"]].forEach(([en, zh], i) => { out['group' + i] = say(en, zh); out['has' + i] = shown.some((r) => r.g === i); });
+[["Automatic","自動"],["Light","淺色"],["Dark","深色"]].forEach(([en, zh], i) => { out['themeName' + i] = say(en, zh); });
+const changed = s.lang || s.size || s.theme || s.ink || s.plain || !s.moves;
+return { ...out,
+heading: say('Site settings', '網站設定'), intro: say('For this website only. The app has its own settings.', '只係關呢個網站事。個 app 有自己嘅設定。', '\n'),
+resetLabel: say('Reset everything', '全部還原'), unchanged: !changed,
+accent: s.ink ? ["#4b45c6","#0b6a61","#b0460a","#1f5fae"][s.ink] : (p.accent ?? '#4b45c6'),
+rootClass: 'mr' + (isDark ? ' dark' : '') + (s.plain ? ' plain' : '') + (moving && s.moves ? '' : ' still'),
+scale: 'zoom: ' + [1, 1.15, 1.3][s.size],
+q: s.q, rx: s.rx, cs: s.cs, hasQuery: !!s.q, findClass: 'find' + (s.rx ? ' rx' : ''),
+onQuery: (e) => this.setState({ q: e.target.value }), clearQuery: () => this.setState({ q: '' }), toggleRx: () => this.setState({ rx: !this.state.rx }), toggleCs: () => this.setState({ cs: !this.state.cs }),
+piece0: () => this.setState({ q: (this.state.q + "^").slice(0, 120) }),
+piece1: () => this.setState({ q: (this.state.q + "$").slice(0, 120) }),
+piece2: () => this.setState({ q: (this.state.q + ".*").slice(0, 120) }),
+piece3: () => this.setState({ q: (this.state.q + "|").slice(0, 120) }),
+piece4: () => this.setState({ q: (this.state.q + "\\b").slice(0, 120) }),
+piece5: () => this.setState({ q: (this.state.q + "\\w+").slice(0, 120) }),
+piece6: () => this.setState({ q: (this.state.q + "\\d+").slice(0, 120) }),
+piece7: () => this.setState({ q: (this.state.q + "[abc]").slice(0, 120) }),
+piece8: () => this.setState({ q: (this.state.q + "?").slice(0, 120) }),
+statusClass: 'status' + (find.bad ? ' bad' : ''),
+status: find.bad ? 'This pattern is not finished yet, so everything is shown.' : s.q.trim() ? ((n) => n === 0 ? 'Nothing matches. Try fewer words.' : n + (n === 1 ? ' setting matches.' : ' settings match.'))(shown.length) : "Saved in this browser. Nothing is sent anywhere.", };
+})(),
+lang0: s.lang === 0, set_lang0: () => this.setState({ lang: 0 }), lang1: s.lang === 1, set_lang1: () => this.setState({ lang: 1 }), lang2: s.lang === 2, set_lang2: () => this.setState({ lang: 2 }), size0: s.size === 0, set_size0: () => this.setState({ size: 0 }), size1: s.size === 1, set_size1: () => this.setState({ size: 1 }), size2: s.size === 2, set_size2: () => this.setState({ size: 2 }), theme0: s.theme === 0, set_theme0: () => this.setState({ theme: 0 }), theme1: s.theme === 1, set_theme1: () => this.setState({ theme: 1 }), theme2: s.theme === 2, set_theme2: () => this.setState({ theme: 2 }), ink0: s.ink === 0, set_ink0: () => this.setState({ ink: 0 }), ink1: s.ink === 1, set_ink1: () => this.setState({ ink: 1 }), ink2: s.ink === 2, set_ink2: () => this.setState({ ink: 2 }), ink3: s.ink === 3, set_ink3: () => this.setState({ ink: 3 }),
+plain: s.plain, flipPlain: () => this.setState({ plain: !this.state.plain }), moves: s.moves, flipMoves: () => this.setState({ moves: !this.state.moves }),
+resetAll: () => this.setState({ lang: 0, size: 0, theme: 0, ink: 0, plain: false, moves: true }),
+};
+}
+}
+</script>
+</body>
+</html>

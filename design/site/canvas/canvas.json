@@ -127,6 +127,26 @@
       "page": "use",
       "expand": "fill",
       "is_interactive": true
+    },
+    "Canvas.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 6056,
+      "title": "Design canvas",
+      "page": "site",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Settings.dc.html": {
+      "x": 1920,
+      "y": 0,
+      "w": 1440,
+      "h": 1730,
+      "title": "Site settings",
+      "page": "site",
+      "expand": "fill",
+      "is_interactive": true
     }
   },
   "order": [
@@ -139,7 +159,9 @@
     "Guide.dc.html",
     "Features.dc.html",
     "Download.dc.html",
-    "Host.dc.html"
+    "Host.dc.html",
+    "Canvas.dc.html",
+    "Settings.dc.html"
   ],
   "notes": {
     "note-Main": {
@@ -211,6 +233,20 @@
       "w": 320,
       "text": "The command writes itself. Try: the name, My network (it warns: no sign-in), and No for peers. The default keeps the app on one computer.",
       "page": "use"
+    },
+    "note-Canvas": {
+      "x": 1480,
+      "y": 0,
+      "w": 320,
+      "text": "Shows every board from the same list that builds them. Try: Whole page. Not built: links to the published canvas, which does not exist yet.",
+      "page": "site"
+    },
+    "note-Settings": {
+      "x": 3400,
+      "y": 0,
+      "w": 320,
+      "text": "Every control works on this board: language, size, theme, colour, plain look, motion and reset. Search has its own Regex builder. Not built: saving, and Chinese on the other pages.",
+      "page": "site"
     }
   },
   "designSystems": []

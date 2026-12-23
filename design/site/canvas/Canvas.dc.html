@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design canvas: Material Radicle</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,75..125,400..720&amp;family=Roboto+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="--accent: {{accent}}">
+<header class="top"><div class="wrap">
+<a class="logo" href="Main.dc.html"><img src="./icon.svg" alt="" width="34" height="34">Material Radicle</a>
+<nav aria-label="Main"><a href="Guide.dc.html">How it works</a><a href="Docs.dc.html">Docs</a><a href="Features.dc.html">Features</a><a href="Host.dc.html">Host it yourself</a><a href="Download.dc.html">Download</a></nav>
+<a class="icon" href="Settings.dc.html" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle></svg></a>
+<a class="btn fill slim" href="https://ding-ding-projects.github.io/material-radicle/app/">Try the app</a>
+<button class="icon menu" type="button" aria-label="{{menuLabel}}" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}"><sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if><sc-if value="{{menuShut}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if></button>
+</div><sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="sheet" aria-label="Menu"><a href="Guide.dc.html">How it works</a><a href="Docs.dc.html">Docs</a><a href="Features.dc.html">Features</a><a href="Host.dc.html">Host it yourself</a><a href="Download.dc.html">Download</a><a class="btn fill" href="https://ding-ding-projects.github.io/material-radicle/app/">Try the app</a></nav></sc-if></header>
+<main><div class="wrap">
+<div class="head-page"><h1 class="page">Every page, as it was designed</h1>
+<div style="display: flex; flex-wrap: wrap; gap: 20px 40px; align-items: center; justify-content: space-between"><p class="lead" style="max-width: 32em">These are the boards this website is built from. The pictures are made from the boards themselves, and each one opens as a working page.</p>
+<div class="switch" role="group" aria-label="How much of each board to show"><button type="button" aria-pressed="{{top}}" onClick="{{showTop}}">Top of the page</button><button type="button" aria-pressed="{{whole}}" onClick="{{showWhole}}">Whole page</button></div></div></div>
+<section class="cat"><h2>Home</h2><div class="{{wall}}"><figure style="--span: 8"><a class="sheetimg" href="Main.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/Main.webp" alt="" width="1440" height="5912"></a><figcaption><a href="Main.dc.html">Home</a><span class="small muted">Drawn at 1440 wide</span></figcaption></figure><figure style="--span: 4"><a class="sheetimg" href="HomePhone.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/HomePhone.webp" alt="" width="390" height="7081"></a><figcaption><a href="HomePhone.dc.html">Home, phone</a><span class="small muted">Drawn at 390 wide</span></figcaption></figure><figure style="--span: 12"><a class="sheetimg" href="HomeDark.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/HomeDark.webp" alt="" width="1440" height="5912"></a><figcaption><a href="HomeDark.dc.html">Home, dark theme</a><span class="small muted">Drawn at 1440 wide</span></figcaption></figure></div></section><section class="cat"><h2>Docs and guide</h2><div class="{{wall}}"><figure style="--span: 8"><a class="sheetimg" href="Article.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/Article.webp" alt="" width="1440" height="3469"></a><figcaption><a href="Article.dc.html">Article</a><span class="small muted">Drawn at 1440 wide</span></figcaption></figure><figure style="--span: 4"><a class="sheetimg" href="ArticlePhone.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/ArticlePhone.webp" alt="" width="390" height="4476"></a><figcaption><a href="ArticlePhone.dc.html">Article, phone</a><span class="small muted">Drawn at 390 wide</span></figcaption></figure><figure style="--span: 6"><a class="sheetimg" href="Docs.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/Docs.webp" alt="" width="1440" height="2967"></a><figcaption><a href="Docs.dc.html">Documentation home</a><span class="small muted">Drawn at 1440 wide</span></figcaption></figure><figure style="--span: 6"><a class="sheetimg" href="Guide.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/Guide.webp" alt="" width="1440" height="2169"></a><figcaption><a href="Guide.dc.html">How a patch travels</a><span class="small muted">Drawn at 1440 wide</span></figcaption></figure></div></section><section class="cat"><h2>Features, download and hosting</h2><div class="{{wall}}"><figure style="--span: 4"><a class="sheetimg" href="Features.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/Features.webp" alt="" width="1440" height="4668"></a><figcaption><a href="Features.dc.html">Features</a><span class="small muted">Drawn at 1440 wide</span></figcaption></figure><figure style="--span: 4"><a class="sheetimg" href="Download.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/Download.webp" alt="" width="1440" height="2406"></a><figcaption><a href="Download.dc.html">Download</a><span class="small muted">Drawn at 1440 wide</span></figcaption></figure><figure style="--span: 4"><a class="sheetimg" href="Host.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/Host.webp" alt="" width="1440" height="2802"></a><figcaption><a href="Host.dc.html">Host it yourself</a><span class="small muted">Drawn at 1440 wide</span></figcaption></figure></div></section><section class="cat"><h2>Canvas and settings</h2><div class="{{wall}}"><figure style="--span: 6"><a class="sheetimg" href="Canvas.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/Canvas.webp" alt="" width="1440" height="6056"></a><figcaption><a href="Canvas.dc.html">Design canvas</a><span class="small muted">Drawn at 1440 wide</span></figcaption></figure><figure style="--span: 6"><a class="sheetimg" href="Settings.dc.html" tabindex="-1" aria-hidden="true"><img src="./boards/Settings.webp" alt="" width="1440" height="1730"></a><figcaption><a href="Settings.dc.html">Site settings</a><span class="small muted">Drawn at 1440 wide</span></figcaption></figure></div></section>
+<section class="cat" style="padding-bottom: var(--section)"><h2>The app has a canvas of its own</h2><p class="lead" style="margin-block: 16px">The designs of the app are kept beside its source.</p><a class="go" href="https://github.com/Ding-Ding-Projects/material-radicle/tree/main/design">Open the design folder <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></section>
+</div></main>
+<footer class="foot"><div class="wrap">
+<div style="display: grid; gap: 14px; align-content: start"><a class="logo" href="Main.dc.html"><img src="./icon.svg" alt="" width="34" height="34">Material Radicle</a>
+<p class="small muted" style="max-width: 38ch">An independent client for Radicle. It is not made by the Radicle team. MIT licence with additional terms.</p></div>
+<div class="cols">
+<div><h3>Use it</h3><ul><li><a href="Download.dc.html">Download</a></li><li><a href="Host.dc.html">Host it yourself</a></li><li><a href="Features.dc.html">Features</a></li></ul></div>
+<div><h3>Learn</h3><ul><li><a href="Guide.dc.html">How a patch travels</a></li><li><a href="Docs.dc.html">Documentation</a></li><li><a href="Canvas.dc.html">Design canvas</a></li></ul></div>
+<div><h3>Project</h3><ul><li><a href="https://github.com/Ding-Ding-Projects/material-radicle">Source on GitHub</a></li><li><a href="https://github.com/Ding-Ding-Projects/material-radicle/releases">Releases</a></li><li><a href="Settings.dc.html">Site settings</a></li></ul></div>
+</div></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4b45c6","options":["#4b45c6","#0b6a61","#b0460a","#1f5fae"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":6056}}'>
+class Component extends DCLogic {
+state = { menu: false, reduced: false, whole: false };
+componentDidMount() {
+this.quiet = matchMedia('(prefers-reduced-motion: reduce)');
+this.onQuiet = () => this.setState({ reduced: this.quiet.matches });
+this.quiet.addEventListener('change', this.onQuiet);
+this.onQuiet();
+
+}
+componentWillUnmount() { this.quiet.removeEventListener('change', this.onQuiet); }
+
+renderVals() {
+const s = this.state, p = this.props;
+const moving = (p.motion ?? true) && !s.reduced;
+return {
+accent: p.accent ?? '#4b45c6',
+rootClass: 'mr' + ((p.dark ?? false) ? ' dark' : '') + (moving ? '' : ' still'),
+menuOpen: s.menu, menuShut: !s.menu, menuLabel: s.menu ? 'Close the menu' : 'Open the menu',
+toggleMenu: () => this.setState({ menu: !this.state.menu }),
+whole: s.whole, top: !s.whole, showTop: () => this.setState({ whole: false }), showWhole: () => this.setState({ whole: true }), wall: 'wall' + (s.whole ? ' whole' : ''),
+};
+}
+}
+</script>
+</body>
+</html>

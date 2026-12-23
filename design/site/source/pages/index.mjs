@@ -5,6 +5,10 @@ import { featuresPage } from './features.mjs';
 import { guide } from './guide.mjs';
 import { host } from './host.mjs';
 import { home } from './home.mjs';
+import { settings } from './settings.mjs';
+import { showcase } from './showcase.mjs';
+
+export const PAGES = [['home', 'Home'], ['learn', 'Docs and guide'], ['use', 'Features, download and hosting'], ['site', 'Canvas and settings']];
 // file: [page of the canvas, name, width, height, content, sticky note, options]
 export const BOARDS = {
   'Main.dc.html': ['home', 'Home', 1440, 5200, home, 'Home on a wide screen. Try: Pause motion, the three patch steps, Copy. Tweaks: accent, motion, dark. Not built: Chinese copy is drawn in Settings only.'],
@@ -17,5 +21,8 @@ export const BOARDS = {
   'Features.dc.html': ['use', 'Features', 1440, 3000, featuresPage, 'Every feature with its real state. Try: search a rad command, In part, an area, or Regex. The marks above follow the filter. Text and numbers come from docs/FEATURES.md.'],
   'Download.dc.html': ['use', 'Download', 1440, 2400, download, 'Pick what you have, get one answer. Try all four. The deploy app is named as not released. Not built: reading releases live.'],
   'Host.dc.html': ['use', 'Host it yourself', 1440, 3000, host, 'The command writes itself. Try: the name, My network (it warns: no sign-in), and No for peers. The default keeps the app on one computer.'],
+  'Canvas.dc.html': ['site', 'Design canvas', 1440, 6000, null, 'Shows every board from the same list that builds them. Try: Whole page. Not built: links to the published canvas, which does not exist yet.'],
+  'Settings.dc.html': ['site', 'Site settings', 1440, 1800, settings, 'Every control works on this board: language, size, theme, colour, plain look, motion and reset. Search has its own Regex builder. Not built: saving, and Chinese on the other pages.'],
 };
-export const PAGES = [['home', 'Home'], ['learn', 'Docs and guide'], ['use', 'Features, download and hosting'], ['site', 'Canvas and settings']];
+/** Content for a board; the canvas page needs the finished list and the measured sizes. */
+export const contentOf = (file, sizes) => BOARDS[file][4] ?? showcase(BOARDS, PAGES, sizes);

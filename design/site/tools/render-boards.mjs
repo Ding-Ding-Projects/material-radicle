@@ -59,6 +59,7 @@ try {
     const found = await p.eval(AUDIT);
     await p.size(w, real, 1); await sleep(300);
     writeFileSync(new URL(`${name}.webp`, out), await p.shot({ format: 'webp', quality: 84 }));
+    if (outAt < 0) { mkdirSync(new URL('boards/', canvas), { recursive: true }); writeFileSync(new URL(`boards/${name}.webp`, canvas), await p.shot({ format: 'webp', quality: 80, clip: { x: 0, y: 0, width: w, height: real, scale: w < 600 ? 1 : 0.6 } })); } // for the canvas page
     if (!flag('--measure') && Math.abs(real - h) > 4) found.push(`frame is ${h} high, the page is ${real}`);
     if (flag('--check') && !index.boards[file].checked) for (const width of [320, 360, 390, 480, 600, 768, 859, 860, 959, 1019, 1020, 1280, 1440, 1680, 1920]) { await p.size(width, 900, 1); await sleep(120); for (const f of await p.eval(AUDIT)) found.push(`${width}: ${f}`); }
     const ours = p.problems.filter((m) => !FOREIGN.test(m));
