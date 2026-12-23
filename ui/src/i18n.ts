@@ -22,6 +22,9 @@ const S: Record<string, Entry> = {
   'nav.changelog': { en: 'Changelog', yue: '更新紀錄' },
   'nav.history': { en: 'History', yue: '歷史' },
   'nav.extensions': { en: 'Extensions', yue: '擴充' },
+  // Host pages: account and connections.
+  'nav.account': { en: 'Account', yue: '帳戶' },
+  'nav.hosts': { en: 'Hosts', yue: '主機' },
   'repo.source': { en: 'Source', yue: '原始碼' },
   'repo.commits': { en: 'Commits', yue: '提交' },
   'repo.issues': { en: 'Issues', yue: '議題' },

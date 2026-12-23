@@ -7,7 +7,7 @@ import { t, tf } from '../i18n';
 import { btn, toggle, select, slider, textField, info } from '../c';
 import { saveVocabulary, clearVocabulary, loadVocabulary, LIMITS } from '../vocab';
 import { toast, sound, voices, record, superConfirm, confirm, formatTime } from '../ui';
-import { apiBase } from '../api';
+import { api, apiBase } from '../api';
 import { refresh } from '../load';
 import { resetBridgeCache } from '../bridge';
 import { download } from '../exports';
@@ -116,8 +116,8 @@ export const ITEMS: SettingItem[] = [
     control: (s) => html`${textField(t('set.api'), s.apiBase, (v) => set({ apiBase: v.trim() }, 'api address'), { supporting: `${t('set.api.inUse')} ${apiBase() || location.origin}` })}
       <p class="regex-error" role="status">${validAddress(s.apiBase) ? '' : t('set.api.bad')}</p>
       <div class="row">${btn(t('set.api.test'), async () => {
-        try { const r = await fetch(`${apiBase()}/api/v1`); toast(r.ok ? t('set.api.ok') : `${t('set.api.status')} ${r.status}`, { tone: r.ok ? 'info' : 'error' }); }
-        catch { toast(t('set.api.none'), { tone: 'error' }); }
+        try { await api.root(); toast(t('set.api.ok')); }
+        catch (e) { toast(e instanceof Error && e.message ? e.message : t('set.api.none'), { tone: 'error' }); }
       }, { kind: 'tonal', icon: 'network_check' })}${btn(t('set.api.reload'), () => { resetBridgeCache(); refresh(); }, { kind: 'text', icon: 'refresh' })}${info(t('set.api.help'))}</div>`,
   },
   onOff('demo', 'connection', 'demo', () => { resetBridgeCache(); refresh(); }),

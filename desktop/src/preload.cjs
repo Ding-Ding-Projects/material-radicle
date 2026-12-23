@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
+const invoke = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
+
 contextBridge.exposeInMainWorld('materialRadicle', {
   window: {
     minimize: () => ipcRenderer.send('window', 'minimize'),
@@ -7,7 +9,32 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     close: () => ipcRenderer.send('window', 'close'),
   },
   bridge: {
-    available: () => ipcRenderer.invoke('bridge:available'),
-    run: (op) => ipcRenderer.invoke('bridge:run', op),
+    capabilities: invoke('bridge:capabilities'),
+    run: invoke('bridge:run'),
+  },
+  // Saved hosts. Passwords and sessions stay in the main process.
+  hosts: {
+    list: invoke('hosts:list'),
+    add: invoke('hosts:add'),
+    remove: invoke('hosts:remove'),
+    select: invoke('hosts:select'),
+    test: invoke('hosts:test'),
+    signIn: invoke('hosts:sign-in'),
+    signOut: invoke('hosts:sign-out'),
+    changePassword: invoke('hosts:change-password'),
+    setRequireSignIn: invoke('hosts:set-require-sign-in'),
+    api: invoke('hosts:api'),
+  },
+  docker: {
+    status: invoke('docker:status'),
+    start: invoke('docker:start'),
+    stop: invoke('docker:stop'),
+    remove: invoke('docker:remove'),
+    deleteData: invoke('docker:delete-data'),
+    onProgress: (fn) => {
+      const listener = (_event, line) => fn(String(line));
+      ipcRenderer.on('docker:progress', listener);
+      return () => ipcRenderer.removeListener('docker:progress', listener);
+    },
   },
 });

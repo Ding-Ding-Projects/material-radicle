@@ -34,6 +34,8 @@ export function errorView(error: Error, retry: () => void): TemplateResult {
   const status = error instanceof ApiError ? error.status : 0;
   const hint = !(error instanceof ApiError)
     ? 'Something went wrong inside the app. Try again; the technical details below say what failed.'
+    : status === 401
+    ? 'This host asks you to sign in before it shows anything. Sign in on the Account page.'
     : status === 0
     ? 'The app could not reach the Radicle HTTP API. Check the node address in Settings, start your node, or turn on demo data to look around.'
     : status === 404 ? 'The node does not have this item. It may not be seeded here yet.' : 'The node answered with an error.';
@@ -41,6 +43,6 @@ export function errorView(error: Error, retry: () => void): TemplateResult {
     <h2>${t('error.title')}</h2>
     <p class="plain-words">${hint}</p>
     <details><summary>Technical details</summary><pre>${error.message}</pre></details>
-    <div class="row">${btn(t('action.retry'), retry, { icon: 'refresh' })}${btn('Open settings', () => (location.hash = '#/settings/connection'), { kind: 'text' })}</div>
+    <div class="row">${btn(t('action.retry'), retry, { icon: 'refresh' })}${status === 401 ? btn('Open Account', () => (location.hash = '#/signin'), { kind: 'tonal' }) : ''}${btn('Open settings', () => (location.hash = '#/settings/connection'), { kind: 'text' })}</div>
   </section>`;
 }

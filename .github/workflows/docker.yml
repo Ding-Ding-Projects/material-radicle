@@ -36,7 +36,8 @@ jobs:
           cat node.json; echo
           curl -fsS http://127.0.0.1:8080/api/v1 ; echo
           curl -fsS http://127.0.0.1:8080/ | grep -q "Material Radicle"
-          curl -fsS http://127.0.0.1:8080/bridge/status ; echo
+          # Actions are closed to anyone who is not signed in.
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' http://127.0.0.1:8080/bridge/status)" = 401
       - name: Push to ghcr.io
         if: github.ref == 'refs/heads/main'
         run: |

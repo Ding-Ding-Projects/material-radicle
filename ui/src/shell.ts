@@ -25,6 +25,9 @@ import { helpView, changelogView, historyView } from './views/help';
 import { notificationsView } from './views/notifications';
 import { gitView } from './views/git';
 import { userView } from './views/user';
+// Host pages: account and connections.
+import { accountView } from './views/signin';
+import { connectView } from './views/connect';
 
 export { PAGES, type Page } from './pages';
 export { initTabs, closeTab, openEveryTab } from './tabs';
@@ -45,6 +48,9 @@ function content(l: Location): TemplateResult {
     case 'user': return userView(l.params);
     case 'nodes': return nodesView(draw);
     case 'identity': return identityView();
+    // Host pages: account and connections.
+    case 'signin': return accountView(draw);
+    case 'connect': return connectView(draw);
     case 'confusion': return confusionView();
     case 'history': return historyView(draw);
     case 'changelog': return changelogView();
