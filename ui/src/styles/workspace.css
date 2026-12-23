@@ -42,3 +42,7 @@ main.dock-main { flex: 1; min-height: 0; padding: 0; position: relative; animati
 @media (max-width: 700px) { .dock-page > div { padding: 16px 16px 48px; } .rail { position: static; } }
 .palette-control { display: block; min-width: 0; cursor: auto; }
 .palette-control md-outlined-select, .palette-control md-slider, .palette-control md-outlined-text-field { max-width: 100%; }
+.preset-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.preset-title { font-size: .8125rem; font-weight: 600; line-height: 40px; }
+.preset { display: grid; justify-items: start; gap: 2px; max-width: 220px; }
+.preset small { font-size: .75rem; color: var(--md-sys-color-on-surface-variant); }

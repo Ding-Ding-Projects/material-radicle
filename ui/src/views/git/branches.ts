@@ -1,4 +1,5 @@
 // Branches, tags and remotes.
+import { presetBar } from '../../presets';
 import { html, nothing, TemplateResult } from 'lit';
 import { btn, icon, select, textField } from '../../c';
 import { card } from '../parts';
@@ -72,7 +73,8 @@ function tagCard(dir: string, tags: string[][], update: () => void) {
       <div class="row">${btn('Push to Radicle', () => act({ op: 'git-push', dir, remote: 'rad', tag: n }, `Tag ${n} pushed`), { kind: 'text' })}
         ${btn('Delete', async () => { if (await confirm(`Delete tag ${n}?`, 'The tag is removed from this working copy. A pushed copy stays on the remote.', 'Delete')) act({ op: 'git-tag-delete', dir, name: n }, 'Tag deleted'); }, { kind: 'text' })}</div></li>`)}</ul>` : html`<p>No tags.</p>`}
     ${textField('New tag', tagName, (v) => { tagName = v.trim(); update(); }, { placeholder: 'v1.0.0' })}
-    ${textField('Note (makes an annotated tag)', tagNote, (v) => (tagNote = v))}
+    ${presetBar('tag', () => ({ note: tagNote }), (v) => { tagNote = v.note; update(); })}
+    ${textField('Note (makes an annotated tag)', tagNote, (v) => (tagNote = v), { multiline: true, rows: 4 })}
     <div class="row">${btn('Tag the current commit', async () => { if (await act({ op: 'git-tag-create', dir, name: tagName, message: tagNote || undefined }, 'Tagged')) { tagName = ''; tagNote = ''; update(); } }, { kind: 'tonal', icon: 'sell', disabled: !tagName, why: 'Type a tag name first.' })}</div>`);
 }
 

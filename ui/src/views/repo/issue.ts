@@ -1,4 +1,5 @@
 // One issue, and the form for a new one.
+import { presetBar } from '../../presets';
 import { html, nothing, TemplateResult } from 'lit';
 import { api, Issue, RepoSummary, shortId } from '../../api';
 import { load } from '../../load';
@@ -61,6 +62,7 @@ const fresh = { title: '', description: '', labels: '' };
 export function newIssue(repo: RepoSummary, update: () => void): TemplateResult {
   return card(html`<h2 class="md-typescale-headline-small">${t('action.newIssue')}</h2>
     <form class="guided-form" @submit=${(e: Event) => e.preventDefault()}>
+      ${presetBar('issue', () => fresh, (v) => { Object.assign(fresh, v); update(); })}
       <p class="step-help">Step 1 of 2: say what is wrong or what you want, in one line.</p>
       ${textField('Title', fresh.title, (v) => { fresh.title = v; }, { supporting: 'Short and specific, for example "Clone button copies the wrong id".' })}
       <p class="step-help">Step 2 of 2: add the details someone needs to help.</p>
