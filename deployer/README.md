@@ -83,6 +83,18 @@ parts and checking `APPLIANCE-SHA256SUMS.txt`: `fetchAppliance(ctx, 'qcow2' | 'r
 returns `{ forget: false, record }` when something is kept. Throw `StepError(text, { command, code,
 tail, recovery })`; a recovery entry is text, or `{ text, values }` to offer another try.
 
+### Optional fields the window can use
+
+All of these may be left out; the window then shows less, never something made up.
+
+- A plan step may carry `commands` (strings), shown on the review screen behind a switch. Never put a secret in one.
+- A target may export `preview(ctx, values, fields)` returning `{ stops: [{ icon, label, value, detail?, step?, pending? }], suggested: {} }` for the "What will be made" column. Without it a general one is worked out from the fields.
+- A host object may set `commandPrefix` (for example `['ssh', 'user@host']`) so shown commands match what runs.
+- A health answer may set `state: 'stopped'`, so the list says "Stopped" rather than "No answer".
+- A select option may carry `detail`. Choices of three or fewer become radio cards, longer lists use the shared searchable dropdown.
+
+The window keeps three related settings: `reach` and `imageSource` (first choices for new deployments) and `openOwner` (open the new host after success, because the first person to register owns it).
+
 ### A complete small target
 
 ```js
