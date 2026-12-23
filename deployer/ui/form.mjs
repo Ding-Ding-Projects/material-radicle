@@ -1,7 +1,7 @@
 // The generic wizard form, built from a target's field descriptions.
 import { html, nothing } from 'lit';
 
-export const visible = (field, values) => field.type !== 'hidden' && (!field.showIf || (values[field.showIf.name] ?? '') === field.showIf.equals);
+export const visible = (field, values) => field.type !== 'hidden' && [field.showIf ?? []].flat().every((rule) => (values[rule.name] ?? '') === rule.equals);
 
 export const defaults = (fields, values = {}) => Object.fromEntries(fields.map((f) => [f.name, values[f.name] ?? f.default ?? (f.type === 'checkbox' ? false : '')]));
 
