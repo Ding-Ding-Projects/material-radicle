@@ -45,6 +45,10 @@
   {
    "id": "file-converter",
    "name": "File converter"
+  },
+  {
+   "id": "base64",
+   "name": "Base64"
   }
  ],
  "boards": {
@@ -356,6 +360,55 @@
    "title": "Phone: file converter",
    "page": "file-converter",
    "is_interactive": true
+  },
+  "Base64-Text.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Base64: text",
+   "page": "base64",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Base64-Files.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 940,
+   "title": "Base64: files",
+   "page": "base64",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Base64-Data-URL.dc.html": {
+   "x": 0,
+   "y": 1100,
+   "w": 1440,
+   "h": 860,
+   "title": "Base64: data URLs",
+   "page": "base64",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Base64-History.dc.html": {
+   "x": 1940,
+   "y": 1100,
+   "w": 1440,
+   "h": 762,
+   "title": "Base64: history",
+   "page": "base64",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Base64.dc.html": {
+   "x": 3880,
+   "y": 1100,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: Base64",
+   "page": "base64",
+   "is_interactive": true
   }
  },
  "order": [
@@ -389,7 +442,12 @@
   "Converter.dc.html",
   "Converter-Formats.dc.html",
   "Converter-PDF.dc.html",
-  "Phone-Converter.dc.html"
+  "Phone-Converter.dc.html",
+  "Base64-Text.dc.html",
+  "Base64-Files.dc.html",
+  "Base64-Data-URL.dc.html",
+  "Base64-History.dc.html",
+  "Phone-Base64.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -639,6 +697,46 @@
    "page": "file-converter",
    "fill": "blue",
    "text": "Phone: file converter\n\nShows: The converter on a phone. The queue keeps the screen; the format list comes up from the bottom.\n\nTry: Press a file, pick a format, close the sheet, then convert.\n\nStill unbuilt: All of it. The wide layout also works at this width; this is the better shape for it."
+  },
+  "note-base64-text": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "base64",
+   "fill": "blue",
+   "text": "Base64: text\n\nShows: Text to Base64 and back while you type, with every variant, and the exact place of a mistake.\n\nTry: Type in the left box: the result is real. Decode, then remove a character. Switch the encoding to Latin-1 and watch the plant fail.\n\nStill unbuilt: All of it. Build this first: it is small and the file page reuses its rules."
+  },
+  "note-base64-files": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "base64",
+   "fill": "blue",
+   "text": "Base64: files\n\nShows: Files of any size in both directions, the check that nothing changed, and a safe look at what came out.\n\nTry: Press a file to see it on the right. Pause backup.tar. Look at the failed file and at a web page that is shown as text only.\n\nStill unbuilt: All of it. Writing beside the original works in the desktop app; a browser saves to Downloads instead and says so."
+  },
+  "note-base64-data-url": {
+   "x": 1480,
+   "y": 1100,
+   "w": 340,
+   "page": "base64",
+   "fill": "blue",
+   "text": "Base64: data URLs\n\nShows: Making a data: address from text or a file, and taking one apart into its type and content.\n\nTry: Paste any data: address on the right; it is really read. Remove the comma to see the message.\n\nStill unbuilt: All of it. The size warning at 32 kB is advice, not a limit."
+  },
+  "note-base64-history": {
+   "x": 3420,
+   "y": 1100,
+   "w": 340,
+   "page": "base64",
+   "fill": "blue",
+   "text": "Base64: history\n\nShows: Everything converted here, with undo and redo, what each step used, and clearing it all.\n\nTry: Undo twice, then redo. Press Clear history, type the words and hold the button.\n\nStill unbuilt: All of it. It uses the app history that exists, with a filter for this tool. Undo takes back the record and offers to remove the file it made."
+  },
+  "note-phone-base64": {
+   "x": 4280,
+   "y": 1100,
+   "w": 340,
+   "page": "base64",
+   "fill": "blue",
+   "text": "Phone: Base64\n\nShows: Base64 on a phone: one box above the other, the choices in a sheet, and Copy always in reach.\n\nTry: Type in the top box. Switch to Decode. Press the sliders.\n\nStill unbuilt: All of it. Files, data addresses and history stay one press away in the row under the title."
   }
  },
  "designSystems": []

@@ -1,5 +1,9 @@
 {
  "Appliance": 935,
+ "Base64-Data-URL": 860,
+ "Base64-Files": 940,
+ "Base64-History": 762,
+ "Base64-Text": 860,
  "Cheap-LFS": 860,
  "Command-Palette": 760,
  "Conflict-Resolver": 860,
