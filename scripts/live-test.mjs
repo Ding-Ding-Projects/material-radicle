@@ -160,6 +160,12 @@ async function main() {
     await step('issue-edit', 'edit', b({ op: 'issue-edit', rid, id: issue, title: 'Live test issue (edited)', description: 'Edited.' }));
     await step('issue-state', 'close', b({ op: 'issue-state', rid, id: issue, state: 'closed' }));
     await step('issue-state', 'reopen', b({ op: 'issue-state', rid, id: issue, state: 'open' }));
+    // Repository pages: close as solved, reply with text that starts with a dash, remove an assignee.
+    await step('issue-state', 'close as solved', b({ op: 'issue-state', rid, id: issue, state: 'closed', reason: 'solved' }));
+    await step('issue-state', 'shows as solved', () => api(APP, `/repos/${rid}/issues/${issue}`), (r) => (r.body?.state?.reason === 'solved' ? true : `state: ${JSON.stringify(r.body?.state)}`));
+    await bridge(APP, { op: 'issue-state', rid, id: issue, state: 'open' });
+    if (cm) await step('issue-comment', 'reply starting with a dash', b({ op: 'issue-comment', rid, id: issue, body: '- a list reply', replyTo: cm }));
+    await step('issue-assign', 'unassign self', b({ op: 'issue-assign', rid, id: issue, remove: [did] }));
     await step('issue-view', 'GET issue', () => api(APP, `/repos/${rid}/issues/${issue}`), (r) => (r.body?.title?.includes('edited') ? true : 'edit not visible'));
   }
   const second = await bridge(APP, { op: 'issue-open', rid, title: 'Delete me', description: '' });
@@ -194,6 +200,18 @@ async function main() {
     await step('patch-archive', 'archive', b({ op: 'patch-archive', rid, id }));
     await step('patch-archive', 'unarchive', b({ op: 'patch-archive', rid, id, undo: true }));
     await step('patch-edit-redact', 'edit message', b({ op: 'patch-edit', rid, id, message: 'Add feature\n\nEdited by the live test.' }));
+    // Repository pages: comments on a revision, their edit, reaction and redaction, and a removed label.
+    await step('patch-review', 'reject a chosen revision without a message', b({ op: 'patch-review', rid, id, revision: rev, verdict: 'reject', summary: '' }));
+    const note = ((await api(APP, `/repos/${rid}/patches/${id}`)).body?.revisions?.[0]?.discussions ?? [])[0]?.id;
+    if (note) {
+      await step('patch-comment', 'reply', b({ op: 'patch-comment', rid, id, revision: rev, body: 'A reply.', replyTo: note }));
+      await step('patch-comment', 'edit', b({ op: 'patch-comment', rid, id, revision: rev, body: 'Looks fine, edited.', edit: note }));
+      await step('patch-comment', 'react', b({ op: 'patch-comment-react', rid, id, revision: rev, comment: note, emoji: '🎉' }));
+      await step('patch-comment', 'take the reaction back', b({ op: 'patch-comment-react', rid, id, revision: rev, comment: note, emoji: '🎉', undo: true }));
+      await step('patch-comment', 'redact', b({ op: 'patch-comment-redact', rid, id, revision: rev, comment: note }));
+    }
+    await step('patch-label-assign', 'remove label', b({ op: 'patch-label', rid, id, remove: ['test'] }));
+    await step('patch-label-assign', 'label again', b({ op: 'patch-label', rid, id, add: ['test'] }));
     await step('patch-checkout', 'checkout', () => bridge(APP, { op: 'patch-checkout', rid, id }));
     const br = (await bridge(APP, { op: 'git-branches', dir })).output.split('\n').map((l) => l.split('\x1f')).find((f) => f[0]?.startsWith('patch/'))?.[0];
     await step('patch-checkout', 'checkout made a patch branch', async () => ({ ok: !!br, output: br ?? '' }));
@@ -219,6 +237,31 @@ async function main() {
     await step('patch-merge', 'push main', b({ op: 'git-push', dir, remote: 'rad', branch: 'main' }));
     await step('patch-merge', 'patch shows as merged', () => api(APP, `/repos/${rid}/patches/${patch.id}`), (r) => (r.body?.state?.status === 'merged' ? true : `state: ${JSON.stringify(r.body?.state)}`));
   }
+
+  // Repository pages: the guided merge, on a second patch.
+  await bridge(APP, { op: 'git-switch', dir, name: 'main' });
+  await bridge(APP, { op: 'git-branch-create', dir, name: 'guided' });
+  await writeFile(join(WORKSPACE, dir, 'guided.txt'), 'guided\n');
+  await bridge(APP, { op: 'git-stage', dir, files: ['guided.txt'] });
+  await bridge(APP, { op: 'git-commit', dir, message: 'Guided merge patch' });
+  await bridge(APP, { op: 'git-push-patch', dir });
+  await bridge(APP, { op: 'git-switch', dir, name: 'main' });
+  const ids = (await bridge(APP, { op: 'cob-list', rid, type: 'xyz.radicle.patch' })).output.match(/\b[0-9a-f]{40}\b/g) ?? [];
+  let guided;
+  for (const id of ids) { const x = (await api(APP, `/repos/${rid}/patches/${id}`)).body; if (x?.title === 'Guided merge patch') guided = x; }
+  if (guided) {
+    const r = guided.revisions[guided.revisions.length - 1];
+    await step('patch-merge', 'guided merge', b({ op: 'patch-merge', rid, id: guided.id, revision: r.id, oid: r.oid, branch: 'main' }));
+    await step('patch-merge', 'guided merge shows as merged', () => api(APP, `/repos/${rid}/patches/${guided.id}`), (x) => (x.body?.state?.status === 'merged' ? true : `state: ${JSON.stringify(x.body?.state)}`));
+  } else results.push({ feature: 'patch-merge', label: 'guided merge', ok: false, output: '', error: 'the second patch was not created' });
+
+  // Repository pages: a picture comes back as base64 text, which the image preview relies on.
+  await writeFile(join(WORKSPACE, dir, 'dot.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
+  await bridge(APP, { op: 'git-stage', dir, files: ['dot.png'] });
+  await bridge(APP, { op: 'git-commit', dir, message: 'Add a picture' });
+  await bridge(APP, { op: 'git-push', dir, remote: 'rad', branch: 'main' });
+  const tip = (await bridge(APP, { op: 'git-log', dir })).output.split('\x1f')[0];
+  await step('source-browse', 'GET a picture', () => api(APP, `/repos/${rid}/blob/${tip}/dot.png`), (x) => (x.body?.binary && x.body.content?.startsWith('iVBOR') ? true : `binary: ${x.body?.binary}, content starts: ${String(x.body?.content).slice(0, 20)}`));
 
   // Peer: seed, fetch, fork and clean the repository.
   if (PEER) {

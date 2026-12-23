@@ -65,7 +65,7 @@ export function gitArgs(op, dir) {
     case 'git-stash-push': return ['stash', 'push', '--include-untracked', ...(typeof op.message === 'string' && op.message.length < 500 ? ['-m', op.message] : [])];
     case 'git-stash-pop': return /^stash@\{\d{1,4}\}$/.test(op.ref ?? 'stash@{0}') ? ['stash', 'pop', op.ref ?? 'stash@{0}'] : null;
     case 'git-stash-drop': return /^stash@\{\d{1,4}\}$/.test(op.ref) ? ['stash', 'drop', op.ref] : null;
-    case 'git-tags': return ['tag', '--list', '--format=%(refname:short)%1f%(objectname)%1f%(subject)'];
+    case 'git-tags': return ['tag', '--list', '--format=%(refname:short)%1f%(objectname)%1f%(subject)%1f%(*objectname)'];
     case 'git-tag-create': return REF.test(op.name) ? ['tag', ...(op.message ? ['-a', op.name, '-m', String(op.message).slice(0, 2000)] : [op.name]), ...(op.oid && OID.test(op.oid) ? [op.oid] : [])] : null;
     case 'git-tag-delete': return REF.test(op.name) ? ['tag', '-d', op.name] : null;
     case 'git-cherry-pick': return OID.test(op.oid) ? ['cherry-pick', op.oid] : null;

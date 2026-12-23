@@ -113,7 +113,7 @@ function normaliseComment(c: any): Comment {
     id: String(c?.id ?? ''), author: author(c?.author), body: String(c?.body ?? ''), timestamp: ts(c?.timestamp),
     location: c?.location?.path ? { path: String(c.location.path), line: Number(c.location.new?.start ?? c.location.new?.line ?? c.location.old?.start ?? c.location.line ?? 0) || undefined } : undefined,
     replyTo: c?.replyTo ?? null, edits: Array.isArray(c?.edits) ? c.edits.length : Number(c?.edits ?? 0),
-    reactions: Array.isArray(c?.reactions) ? c.reactions.map((r: any) => ({ emoji: String(r.emoji ?? r[1] ?? ''), authors: (r.authors ?? []).map(String) })) : [],
+    reactions: Array.isArray(c?.reactions) ? c.reactions.map((r: any) => ({ emoji: String(r.emoji ?? r[1] ?? ''), authors: (r.authors ?? []).map((a: any) => String(a?.id ?? a)) })) : [],
   };
 }
 
@@ -149,10 +149,10 @@ export function normaliseDiffFiles(d: any): DiffFile[] {
   for (const f of files) {
     const diff = f.diff ?? {};
     out.push({
-      path: String(f.path ?? f.new?.path ?? f.old?.path ?? ''), state: String(f.state ?? 'modified'), binary: diff.type === 'binary',
+      path: String(f.path ?? f.newPath ?? f.new?.path ?? f.old?.path ?? ''), state: String(f.status ?? f.state ?? 'modified'), binary: diff.type === 'binary',
       hunks: (diff.hunks ?? []).map((h: any) => ({
-        header: String(h.header ?? ''),
-        lines: (h.lines ?? []).map((l: any) => ({ type: l.type === 'addition' ? 'addition' : l.type === 'deletion' ? 'deletion' : 'context', line: String(l.line ?? ''), old: l.lineNoOld ?? l.lineNo, new: l.lineNoNew ?? l.lineNo })),
+        header: String(h.header ?? '').trimEnd(),
+        lines: (h.lines ?? []).map((l: any) => ({ type: l.type === 'addition' ? 'addition' : l.type === 'deletion' ? 'deletion' : 'context', line: String(l.line ?? '').replace(/\r?\n$/, ''), old: l.type === 'addition' ? undefined : l.lineNoOld ?? l.lineNo, new: l.type === 'deletion' ? undefined : l.lineNoNew ?? l.lineNo })),
       })),
     });
   }
