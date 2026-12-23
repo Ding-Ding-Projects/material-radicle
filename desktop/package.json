@@ -24,13 +24,58 @@
     "appId": "dev.dingding.materialradicle",
     "productName": "Material Radicle",
     "artifactName": "Material-Radicle-${version}-${os}-${arch}.${ext}",
-    "directories": { "output": "release", "buildResources": "build" },
-    "files": ["src/**", "app-ui/**", "package.json"],
-    "extraResources": [{ "from": "../server/src/bridge.mjs", "to": "bridge.mjs" }],
-    "win": { "target": ["squirrel", "portable"], "icon": "build/icon.png", "signAndEditExecutable": false },
-    "squirrelWindows": { "name": "MaterialRadicle", "iconUrl": "https://raw.githubusercontent.com/Ding-Ding-Projects/material-radicle/main/desktop/build/icon.ico" },
-    "portable": { "artifactName": "Material-Radicle-${version}-portable.exe" },
-    "linux": { "target": ["AppImage", "deb"], "category": "Development", "icon": "build/icon.png", "maintainer": "Ding-Ding-Projects" },
-    "mac": { "target": ["zip"], "category": "public.app-category.developer-tools", "identity": null }
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**",
+      "app-ui/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../server/src/bridge.mjs",
+        "to": "bridge.mjs"
+      }
+    ],
+    "win": {
+      "target": [
+        "squirrel",
+        "portable"
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "squirrelWindows": {
+      "name": "MaterialRadicle",
+      "iconUrl": "https://raw.githubusercontent.com/Ding-Ding-Projects/material-radicle/main/desktop/build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Material-Radicle-${version}-portable.exe"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Development",
+      "icon": "build/icon.png",
+      "maintainer": "Ding-Ding-Projects"
+    },
+    "mac": {
+      "target": [
+        "zip"
+      ],
+      "category": "public.app-category.developer-tools",
+      "identity": null
+    },
+    "npmRebuild": false,
+    "nodeGypRebuild": false,
+    "buildDependenciesFromSource": false
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ding-Ding-Projects/material-radicle"
   }
 }
