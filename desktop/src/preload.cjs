@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     capabilities: invoke('bridge:capabilities'),
     run: invoke('bridge:run'),
   },
+  // Machine tools: virtual disks and virtual machines on this computer.
+  machines: { run: invoke('machines:run') },
   // Saved hosts. Passwords and sessions stay in the main process.
   hosts: {
     list: invoke('hosts:list'),

@@ -1292,7 +1292,7 @@
    "x": 0,
    "y": 1091,
    "w": 1440,
-   "h": 720,
+   "h": 790,
    "title": "How a big task ends",
    "page": "machine-tools",
    "expand": "fill",
@@ -1354,6 +1354,26 @@
    "w": 1440,
    "h": 860,
    "title": "Dev Drive and starting Windows from a disk",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Disk-Attach.dc.html": {
+   "x": 0,
+   "y": 3229,
+   "w": 1440,
+   "h": 860,
+   "title": "Attach and detach",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Disk-Partitions.dc.html": {
+   "x": 1940,
+   "y": 3229,
+   "w": 1440,
+   "h": 893,
+   "title": "Partitions",
    "page": "virtual-disks",
    "expand": "fill",
    "is_interactive": true
@@ -1487,9 +1507,39 @@
    "expand": "fill",
    "is_interactive": true
   },
-  "Site-Projects.dc.html": {
+  "Site-Actions.dc.html": {
    "x": 0,
    "y": 0,
+   "w": 1440,
+   "h": 965,
+   "title": "What the parts do",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Preview.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1058,
+   "title": "Look at a site",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Find.dc.html": {
+   "x": 0,
+   "y": 1218,
+   "w": 1440,
+   "h": 860,
+   "title": "Find and replace on every page",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Projects.dc.html": {
+   "x": 1940,
+   "y": 1218,
    "w": 1440,
    "h": 860,
    "title": "Container sites",
@@ -1498,8 +1548,8 @@
    "is_interactive": true
   },
   "Site-Studio.dc.html": {
-   "x": 1940,
-   "y": 0,
+   "x": 0,
+   "y": 2238,
    "w": 1440,
    "h": 860,
    "title": "Site editor",
@@ -1507,19 +1557,39 @@
    "expand": "fill",
    "is_interactive": true
   },
-  "Site-Menu.dc.html": {
-   "x": 0,
-   "y": 1020,
+  "Site-Parts.dc.html": {
+   "x": 1940,
+   "y": 2238,
    "w": 1440,
-   "h": 809,
+   "h": 1575,
+   "title": "Every part",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Look.dc.html": {
+   "x": 0,
+   "y": 3973,
+   "w": 1440,
+   "h": 893,
+   "title": "Pages and look of a site",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Menu.dc.html": {
+   "x": 1940,
+   "y": 3973,
+   "w": 1440,
+   "h": 1064,
    "title": "The editor menu",
    "page": "container-sites",
    "expand": "fill",
    "is_interactive": true
   },
   "Site-Data.dc.html": {
-   "x": 1940,
-   "y": 1020,
+   "x": 0,
+   "y": 5197,
    "w": 1440,
    "h": 874,
    "title": "Connect a site to data",
@@ -1528,8 +1598,8 @@
    "is_interactive": true
   },
   "Site-Compare.dc.html": {
-   "x": 0,
-   "y": 2054,
+   "x": 1940,
+   "y": 5197,
    "w": 1440,
    "h": 886,
    "title": "Versions of a site",
@@ -1538,8 +1608,8 @@
    "is_interactive": true
   },
   "Site-Deploy.dc.html": {
-   "x": 1940,
-   "y": 2054,
+   "x": 0,
+   "y": 6243,
    "w": 1440,
    "h": 860,
    "title": "Put a site online",
@@ -1548,8 +1618,8 @@
    "is_interactive": true
   },
   "Site-Editor-Phone.dc.html": {
-   "x": 0,
-   "y": 3100,
+   "x": 1940,
+   "y": 6243,
    "w": 360,
    "h": 780,
    "title": "Site editor on a small window",
@@ -1847,7 +1917,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 790,
+   "h": 927,
    "title": "Tools",
    "page": "tools",
    "expand": "fill",
@@ -2690,6 +2760,8 @@
   "Disk-Change.dc.html",
   "Disk-Chain.dc.html",
   "Disk-Boot.dc.html",
+  "Disk-Attach.dc.html",
+  "Disk-Partitions.dc.html",
   "Pack-Sign-In.dc.html",
   "Remote-Pack.dc.html",
   "Test-Machines.dc.html",
@@ -2703,8 +2775,13 @@
   "Installer-Flow.dc.html",
   "Installer-Convert.dc.html",
   "Installer-Build.dc.html",
+  "Site-Actions.dc.html",
+  "Site-Preview.dc.html",
+  "Site-Find.dc.html",
   "Site-Projects.dc.html",
   "Site-Studio.dc.html",
+  "Site-Parts.dc.html",
+  "Site-Look.dc.html",
   "Site-Menu.dc.html",
   "Site-Data.dc.html",
   "Site-Compare.dc.html",
@@ -3680,6 +3757,22 @@
    "fill": "blue",
    "text": "Dev Drive and starting Windows from a disk\n\nShows: Two special disks: a fast drive for code, and a disk this PC can start Windows from. Every documented limit is checked before anything runs.\n\nTry: Switch between the two, then choose \"Not possible yet\".\n\nStill unbuilt: All of it. The app never restarts the PC and never turns protection off by itself."
   },
+  "note-disk-attach": {
+   "x": 1480,
+   "y": 3229,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Attach and detach\n\nShows: Every way to attach one disk: read only or not, with a letter, a folder or neither, and for how long. Then what the app says when files are open, two disks share an identity or Windows cannot attach the file.\n\nTry: Choose A folder, then Every time I sign in. The script changes with each choice. Go through the other states.\n\nStill unbuilt: All of it. The task that attaches a disk at sign in is a normal Windows task, listed here and removable here."
+  },
+  "note-disk-partitions": {
+   "x": 3420,
+   "y": 3229,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Partitions\n\nShows: What is inside one attached virtual disk, and adding, formatting and deleting a partition. Only virtual disks you chose are here, never the disks of the PC.\n\nTry: Change the file system to ReFS or FAT32 to see what Windows allows. Then \"Delete one\".\n\nStill unbuilt: All of it. Every change asks Windows for permission and is written to the history."
+  },
   "note-pack-sign-in": {
    "x": 1480,
    "y": 0,
@@ -3784,57 +3877,97 @@
    "fill": "blue",
    "text": "Build and test\n\nShows: Building every chosen kind at once, then a real install test that puts it on, checks it, takes it off and compares.\n\nTry: Go through Building, One failed, Install test and \"Remote build lost\".\n\nStill unbuilt: All of it. A build on GitHub or in a test machine carries on when the app is closed."
   },
-  "note-site-projects": {
+  "note-site-actions": {
    "x": 1480,
    "y": 0,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "What the parts do\n\nShows: Every action of a site on the left, and the steps of the chosen one in order. Below are the answers visitors sent, kept on your own server.\n\nTry: Choose another action. Then \"Trying it\" and \"A step failed\".\n\nStill unbuilt: All of it. Trying an action uses made up answers and sends nothing."
+  },
+  "note-site-preview": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Look at a site\n\nShows: The page as visitors see it, at three sizes side by side, in light and dark. Links and forms work here. Forms keep nothing.\n\nTry: Switch to Dark, then show only the phone.\n\nStill unbuilt: All of it. In the app these are the real site running in a frame, not drawings."
+  },
+  "note-site-find": {
+   "x": 1480,
+   "y": 1218,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Find and replace on every page\n\nShows: One search over every page, header and footer of a site. Each match shows what it becomes before anything changes.\n\nTry: Type another word to replace with. Clear one tick and read the button. Then replace.\n\nStill unbuilt: All of it. The pattern button opens the same pattern builder as every other search."
+  },
+  "note-site-projects": {
+   "x": 3420,
+   "y": 1218,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
    "text": "Container sites\n\nShows: Every site you made, with a picture of its first page, unsaved changes and whether it is online. Each one is a Git repository.\n\nTry: Search, then sort by name. See Docker is off, and Delete one.\n\nStill unbuilt: All of it. The pictures are drawings here. In the app they are taken from the site itself."
   },
   "note-site-studio": {
-   "x": 3420,
-   "y": 0,
+   "x": 1480,
+   "y": 2238,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
    "text": "Site editor\n\nShows: The editor: parts and layers, the page itself, and settings for the chosen part. Marks show what differs from the desktop size.\n\nTry: Type a new heading. Switch to Phone: the size is marked as changed there. Turn on Code. See Dragging.\n\nStill unbuilt: All of it. Keyboard moves (Alt and arrows) do the same as dragging."
   },
-  "note-site-menu": {
-   "x": 1480,
-   "y": 1020,
+  "note-site-parts": {
+   "x": 3420,
+   "y": 2238,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
-   "text": "The editor menu\n\nShows: What opens on a right click or a long press: first what fits the chosen part, then one way to everything else in the app.\n\nTry: Type \"undo\": it finds it inside the second menu and says where it lives.\n\nStill unbuilt: All of it. Shift and F10 open it from the keyboard."
+   "text": "Every part\n\nShows: All the parts a page can be made of, in groups, with a search. The last two groups are parts this app adds and parts you saved.\n\nTry: Search \"price\", then \"map\". Choose a part to read what it does and what it needs.\n\nStill unbuilt: All of it. Each part has to work in the finished site, not only look right here."
+  },
+  "note-site-look": {
+   "x": 1480,
+   "y": 3973,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Pages and look of a site\n\nShows: Every page with its address and who may open it, and the few colours, sizes and corners that every part follows.\n\nTry: Choose another set of colours: the sample changes at once. See \"Hard to read\" and \"Address taken\".\n\nStill unbuilt: All of it. The first person who makes an account on the finished site owns it."
+  },
+  "note-site-menu": {
+   "x": 3420,
+   "y": 3973,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "The editor menu\n\nShows: What opens on a right click or a long press: first what fits the chosen part, then one way to everything else in the app.\n\nTry: Choose another thing to press: each has its own menu. Type \"undo\": it finds it inside the second menu and says where it lives.\n\nStill unbuilt: All of it. Shift and F10 open it from the keyboard."
   },
   "note-site-data": {
-   "x": 3420,
-   "y": 1020,
+   "x": 1480,
+   "y": 5197,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
    "text": "Connect a site to data\n\nShows: Where the page gets its data, a real answer to look at, and which part shows which value.\n\nTry: See \"Answer changed\": the connection that broke is named, with a way to point it somewhere else.\n\nStill unbuilt: All of it. Keys stay on the server side of the site. They are never put in the page."
   },
   "note-site-compare": {
-   "x": 1480,
-   "y": 2054,
+   "x": 3420,
+   "y": 5197,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
    "text": "Versions of a site\n\nShows: Two versions side by side as pages, with every changed part listed in words. Bringing one back makes a new version, so nothing is lost.\n\nTry: Point at a change to see it on both pages. Then \"Bring one back\".\n\nStill unbuilt: All of it. Each version is a Git commit, so other Git tools can read it too."
   },
   "note-site-deploy": {
-   "x": 3420,
-   "y": 2054,
+   "x": 1480,
+   "y": 6243,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
    "text": "Put a site online\n\nShows: Four places a site can run, what each needs, the log while it goes up, and one press back to the version before.\n\nTry: Choose AWS to see what costs money before anything is made. See Failed: the old version keeps running.\n\nStill unbuilt: All of it. No image was published, no server was touched and no AWS account was used."
   },
   "note-site-editor-phone": {
-   "x": 400,
-   "y": 3100,
+   "x": 2340,
+   "y": 6243,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
@@ -4078,7 +4211,7 @@
    "w": 340,
    "page": "tools",
    "fill": "blue",
-   "text": "Tools\n\nShows: The one page behind Tools in the main navigation. Each tool is a page inside it, and its code is fetched the first time it is opened.\n\nTry: Search for \"csv\". Then look at Opening and Did not load in the board switch.\n\nStill unbuilt: All of it. Other groups of tools add their own heading to this list; this board shows only the group that runs on the device."
+   "text": "Tools\n\nShows: The one page behind Tools in the main navigation. Each tool is a page inside it, and its code is fetched the first time it is opened.\n\nTry: Search for \"csv\". Then look at Opening and Did not load in the board switch.\n\nStill unbuilt: All of it. Other groups of tools add their own heading to this list; this board shows the group that runs on the device and the group that needs the desktop app."
   },
   "note-converter": {
    "x": 1480,

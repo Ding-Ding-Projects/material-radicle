@@ -3,6 +3,7 @@
 import { TemplateResult } from 'lit';
 import { LOCAL_TOOLS } from './feat-tools';
 import { FEAT_API } from './feat-api';
+import { FEAT_MACHINES } from './feat-machines';
 
 export interface Tool {
   id: string;
@@ -15,4 +16,4 @@ export interface Tool {
   load: () => Promise<{ view: (params: string[]) => TemplateResult }>;
 }
 
-export const TOOLS: Tool[] = [...LOCAL_TOOLS, ...FEAT_API];
+export const TOOLS: Tool[] = [...LOCAL_TOOLS, ...FEAT_API, ...FEAT_MACHINES];

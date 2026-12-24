@@ -198,9 +198,9 @@ describe('the Tools page', () => {
     for (let i = 0; i < 100 && !expected.test(root.textContent ?? ''); i++) await new Promise((r) => setTimeout(r, 50));
     expect(root.textContent).toMatch(expected);
   };
-  it('is a page of the app with four tools and palette entries', () => {
+  it('is a page of the app with its tools and palette entries', () => {
     expect(PAGES.map((p) => p.id)).toContain('tools');
-    expect(TOOLS.map((t) => t.id)).toEqual(['converter', 'base64', 'types', 'json', 'api', 'models']);
+    expect(TOOLS.map((t) => t.id)).toEqual(['converter', 'base64', 'types', 'json', 'api', 'models', 'machines']);
     const ids = buildCommands().map((c) => c.id);
     for (const t of TOOLS) expect(ids).toContain(`tool:${t.id}`);
   });

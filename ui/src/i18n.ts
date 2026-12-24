@@ -43,6 +43,7 @@ const S: Record<string, Entry> = {
   'tools.converter': { en: 'File converter', yue: '檔案轉換' },
   'tools.base64': { en: 'Base64', yue: 'Base64' },
   'tools.types': { en: 'Make types', yue: '整類型' },
+  'tools.machines': { en: 'Machine tools', yue: '機器工具' },
   'tools.json': { en: 'JSON editor', yue: 'JSON 編輯器' },
   // Host pages: account and connections.
   'nav.account': { en: 'Account', yue: '帳戶' },

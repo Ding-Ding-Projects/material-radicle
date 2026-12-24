@@ -73,9 +73,31 @@ chroot "$ROOT" apt-get clean
 rm "$ROOT/usr/sbin/policy-rc.d" "$ROOT/etc/resolv.conf"
 mv "$WORK/resolv.conf" "$ROOT/etc/resolv.conf"
 fstrim "$ROOT" || true
+# Another process may still hold these mounts, and then taking them down here writes nothing out.
+# Without this the files keep their names and lose their contents.
+sync -f "$ROOT/boot/firmware"
+sync -f "$ROOT"
 umount -R "$ROOT"
 losetup -d "$LOOP"
 LOOP=
+sync
+
+echo "==> Reading the finished disk back"
+cp --sparse=always "$WORK/disk.img" "$WORK/readback.img"
+LOOP=$(losetup -Pf --show "$WORK/readback.img")
+mount "${LOOP}p2" "$ROOT"
+mount "${LOOP}p1" "$ROOT/boot/firmware"
+cmp "$HERE/material-radicle.service" "$ROOT/etc/systemd/system/material-radicle.service"
+for f in opt/material-radicle/entrypoint.sh opt/material-radicle/server/src/server.mjs usr/local/bin/node usr/local/bin/rad usr/local/bin/radicle-node usr/local/bin/radicle-httpd boot/firmware/user-data boot/firmware/network-config; do
+  [ -s "$ROOT/$f" ] || { echo "::error::$f is missing or empty on the finished disk."; exit 1; }
+done
+(cd "$WORK/payload" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$WORK/payload.sha256"
+(cd "$ROOT" && sha256sum --quiet -c "$WORK/payload.sha256")
+echo "Every file of the app is on the disk as it was built."
+umount -R "$ROOT"
+losetup -d "$LOOP"
+LOOP=
+rm "$WORK/readback.img"
 
 echo "==> Writing the outputs"
 cp --sparse=always "$WORK/disk.img" "$OUT/check.img"

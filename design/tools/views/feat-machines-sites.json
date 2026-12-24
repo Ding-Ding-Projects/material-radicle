@@ -1,9 +1,14 @@
 {
- "Site-Projects": { "none": { "st": "none" }, "delete": { "st": "ask" } },
- "Site-Studio": { "phone-size": { "size": "small", "tab": "style", "left": "layers", "code": true }, "dragging": { "st": "drag" } },
- "Site-Menu": { "search": { "q": "undo" } },
- "Site-Data": { "changed": { "st": "bad" } },
- "Site-Compare": { "bring-back": { "st": "ask" } },
- "Site-Deploy": { "going": { "st": "run" }, "online": { "st": "live" }, "failed": { "st": "bad" }, "cost": { "st": "cost", "k1": true } },
- "Site-Editor-Phone": { "more": { "more": true } }
+ "Site-Projects": { "none":{ "st": "none" }, "delete":{ "st": "ask" } },
+ "Site-Studio": { "phone-size":{ "size": "small", "tab": "style", "left": "layers", "code":true }, "dragging":{ "st": "drag" } },
+ "Site-Parts": { "search":{ "q": "pric" } },
+ "Site-Look": { "address-taken":{ "st": "taken", "set": "sea", "round": "full" }, "hard-to-read":{ "st": "low" } },
+ "Site-Menu": { "search":{ "q": "undo" }, "page":{ "st": "page", "more":false }, "page-view":{ "st": "view" }, "place-it-runs":{ "st": "ship", "more":false } },
+ "Site-Data": { "changed":{ "st": "bad" } },
+ "Site-Compare": { "bring-back":{ "st": "ask" } },
+ "Site-Deploy": { "going":{ "st": "run" }, "online":{ "st": "live" }, "failed":{ "st": "bad" }, "cost":{ "st": "cost", "k1":true } },
+ "Site-Editor-Phone": { "more":{ "more":true } },
+ "Site-Actions": { "step-failed":{ "st": "bad" } },
+ "Site-Preview": { "dark-phone":{ "th": "dark", "show": "small" } },
+ "Site-Find": { "replaced":{ "done":true } }
 }
