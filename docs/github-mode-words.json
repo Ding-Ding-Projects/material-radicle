@@ -15,7 +15,7 @@
         "en": "A pull request here has an ID made of letters and digits instead of a number.",
         "zh": "這裏的拉取請求用字母和數字組成的 ID，不是編號。"
       },
-      "where": [ "api.ts:225", "changelog.ts:10", "i18n-modern.ts:22,58", "i18n-settings.ts:22", "i18n-shell.ts:144", "i18n.ts:35,54,55", "views/git.ts:69,70", "views/github/dashboard.ts:29", "views/github/pull.ts:197", "views/help.ts:12", "views/node/inbox.ts:64", "views/repo/lists.ts:95", "views/repo/other.ts:52,68,69", "views/repo/patch-merge.ts:27,28,29,58,62,73", "views/repo/patch.ts:109,125,172,178,196,201,204,214,215,216", "views/repos.ts:19,37" ]
+      "where": [ "api.ts:225", "changelog.ts:18", "i18n-copies.ts:109,111,142,188", "i18n-modern.ts:22,58", "i18n-records.ts:250", "i18n-settings.ts:22", "i18n-shell.ts:144", "i18n.ts:39,58,59", "views/git.ts:77,78", "views/github/dashboard.ts:29", "views/github/pull.ts:197", "views/node/inbox.ts:64", "views/repo/lists.ts:95", "views/repo/other.ts:52,68,69", "views/repo/patch-merge.ts:27,28,29,58,62,73", "views/repo/patch.ts:109,125,172,178,196,201,204,214,215,216", "views/repos.ts:22,42" ]
     },
     {
       "id": "open-patch",
@@ -25,7 +25,7 @@
         "zh": "建立拉取請求"
       },
       "truth": null,
-      "where": [ "views/git.ts:69", "views/repo/lists.ts:95" ]
+      "where": [ "views/git.ts:77", "views/repo/lists.ts:95" ]
     },
     {
       "id": "revision",
@@ -38,7 +38,7 @@
         "en": "Each push to a pull request is kept as its own update, so an older one can still be opened and reviewed.",
         "zh": "每次推送都會保留成獨立的更新，舊的仍可打開和審閱。"
       },
-      "where": [ "views/git.ts:70", "views/github/pull.ts:91,197", "views/node/identity-doc.ts:67,68,69,72,78,82,86,98,115", "views/repo/other.ts:68", "views/repo/patch-merge.ts:58,73,77", "views/repo/patch.ts:55,63,83,86,91,95,96,104,109,118,125,138,148,149,160,196,215" ]
+      "where": [ "views/git.ts:78", "views/github/pull.ts:91,197", "views/node/identity-doc.ts:67,68,69,72,78,82,86,98,115", "views/repo/other.ts:68", "views/repo/patch-merge.ts:58,73,77", "views/repo/patch.ts:55,63,83,86,91,95,96,104,109,118,125,138,148,149,160,196,215" ]
     },
     {
       "id": "identity-revision",
@@ -64,7 +64,7 @@
         "en": "An approval is advice. The network does not count approvals before a merge.",
         "zh": "批准只是意見。網絡不會在合併前計算批准數目。"
       },
-      "where": [ "views/git/branches.ts:93", "views/node/identity-doc.ts:67,72,83,85,113,114,135", "views/repo/lists.ts:101,102", "views/repo/other.ts:69", "views/repo/patch.ts:97,162" ]
+      "where": [ "views/git/branches.ts:97", "views/node/identity-doc.ts:67,72,83,85,113,114,135", "views/repo/lists.ts:101,102", "views/repo/other.ts:69", "views/repo/patch.ts:97,162" ]
     },
     {
       "id": "reject",
@@ -110,7 +110,7 @@
         "zh": "關閉；重新開啟"
       },
       "truth": null,
-      "where": [ "i18n.ts:84", "views/repo/patch-merge.ts:29", "views/repo/patch.ts:210" ]
+      "where": [ "i18n.ts:88", "views/repo/patch-merge.ts:29", "views/repo/patch.ts:210" ]
     },
     {
       "id": "back-to-draft",
@@ -130,7 +130,7 @@
         "zh": "以「已完成」關閉"
       },
       "truth": null,
-      "where": [ "views/repo/issue.ts:50,52", "views/repo/lists.ts:53,84" ]
+      "where": [ "personal/tickets.ts:21", "views/repo/issue.ts:52,54", "views/repo/lists.ts:53,84" ]
     },
     {
       "id": "delegate",
@@ -143,7 +143,7 @@
         "en": "Maintainers are listed in the repository itself and each one signs with their own key. No site or organisation stands above them.",
         "zh": "維護者名單寫在倉庫本身，每人用自己的金鑰簽署。沒有網站或機構凌駕其上。"
       },
-      "where": [ "views/github/profile.ts:32", "views/node/identity-doc.ts:39,46,50,67,113,117,121,135", "views/node/identity.ts:33", "views/node/policies.ts:14", "views/repo/index.ts:46", "views/repo/other.ts:40", "views/repo/patch-merge.ts:73", "views/user.ts:22,25" ]
+      "where": [ "i18n-copies.ts:117", "views/github/profile.ts:32", "views/node/identity-doc.ts:39,46,50,67,113,117,121,135", "views/node/identity.ts:33", "views/node/policies.ts:14", "views/repo/index.ts:48", "views/repo/other.ts:40", "views/repo/patch-merge.ts:73", "views/user.ts:22,25" ]
     },
     {
       "id": "threshold",
@@ -156,7 +156,7 @@
         "en": "This many maintainers must push the same commit before it is the default branch for everyone. It counts maintainers who push, not reviews.",
         "zh": "要有這麼多位維護者推送同一個提交，它才成為所有人的預設分支。計算的是推送的維護者，不是審閱。"
       },
-      "where": [ "views/github/code.ts:74", "views/github/pull.ts:173", "views/node/identity-doc.ts:34,39,46,117,122", "views/repo/index.ts:46", "views/repo/patch-merge.ts:73" ]
+      "where": [ "i18n-copies.ts:117", "views/github/code.ts:75", "views/github/pull.ts:173", "views/node/identity-doc.ts:34,39,46,117,122", "views/repo/index.ts:48", "views/repo/patch-merge.ts:73" ]
     },
     {
       "id": "seed",
@@ -170,26 +170,26 @@
         "zh": "你的伺服器會保留完整副本並分享給其他人。"
       },
       "where": [
+        "i18n-copies.ts:53,54,108,117,125,128",
         "i18n-modern.ts:44,48,59",
+        "i18n-records.ts:248,250,252",
         "i18n-shell.ts:13",
-        "i18n.ts:38,39,58,59",
-        "views/confusion.ts:28",
-        "views/git/share.ts:17",
-        "views/git.ts:46,47",
-        "views/github/code.ts:64",
+        "i18n.ts:42,43,62,63",
+        "views/git/share.ts:18",
+        "views/git.ts:53,54",
+        "views/github/code.ts:65",
         "views/github/dashboard.ts:29",
         "views/github/server.ts:58",
-        "views/help.ts:12,13,15",
-        "views/home.ts:32",
+        "views/home.ts:34",
         "views/node/identity.ts:65",
         "views/node/lookup.ts:18",
         "views/node/nodes.ts:33",
         "views/node/peers.ts:18,59,61,89",
         "views/node/policies.ts:31,37,43,44,45,55,61,80,84,87,88",
-        "views/repo/index.ts:46,48,52",
+        "views/repo/index.ts:48,50,54",
         "views/repo/other.ts:35,40,42,43,49,53",
         "views/repo/settings-page.ts:75",
-        "views/repos.ts:19,23,37"
+        "views/repos.ts:22,29,42"
       ]
     },
     {
@@ -203,7 +203,7 @@
         "en": "Other servers that mirror it are not affected.",
         "zh": "其他鏡像這個倉庫的伺服器不受影響。"
       },
-      "where": [ "i18n.ts:39", "views/node/policies.ts:43", "views/repo/index.ts:52", "views/repo/other.ts:43" ]
+      "where": [ "i18n.ts:43", "views/node/policies.ts:43", "views/repo/index.ts:54", "views/repo/other.ts:43" ]
     },
     {
       "id": "seed-count",
@@ -216,7 +216,7 @@
         "en": "This counts servers that hold a copy. It is not a count of stars or users.",
         "zh": "這是持有副本的伺服器數目，不是星星或用戶數目。"
       },
-      "where": [ "views/repo/index.ts:46" ]
+      "where": [ "views/repo/index.ts:48" ]
     },
     {
       "id": "seeding-policy",
@@ -229,7 +229,7 @@
         "en": "When this is on, your server copies every public repository it hears about, which can fill a disk.",
         "zh": "開啟後，伺服器會複製所有它得知的公開倉庫，可能佔滿磁碟。"
       },
-      "where": [ "views/home.ts:32", "views/node/identity.ts:65", "views/node/nodes.ts:16", "views/node/policies.ts:31,37,45,54,55,58,73,87,88", "views/repo/other.ts:42,53", "views/user.ts:16" ]
+      "where": [ "views/home.ts:34", "views/node/identity.ts:65", "views/node/nodes.ts:16", "views/node/policies.ts:31,37,45,54,55,58,73,87,88", "views/repo/other.ts:42,53", "views/user.ts:16" ]
     },
     {
       "id": "scope",
@@ -239,7 +239,7 @@
         "zh": "複製誰的分支：維護者和我追蹤的人，或所有人"
       },
       "truth": null,
-      "where": [ "views/node/policies.ts:14,58,62,64,74,80,83,89,90", "views/repo/other.ts:40,41" ]
+      "where": [ "personal/drumroll.ts:59", "views/node/policies.ts:14,58,62,64,74,80,83,89,90", "views/repo/other.ts:40,41" ]
     },
     {
       "id": "inbox",
@@ -252,7 +252,7 @@
         "en": "These come from your own server, for repositories it mirrors.",
         "zh": "通知來自你自己的伺服器，關於它鏡像的倉庫。"
       },
-      "where": [ "i18n.ts:18", "views/home.ts:19,20,46", "views/node/inbox.ts:34,35,47,49,51,68" ]
+      "where": [ "i18n.ts:22", "views/home.ts:20,21,49", "views/node/inbox.ts:34,35,47,49,51,68" ]
     },
     {
       "id": "device-notices",
@@ -265,7 +265,7 @@
         "en": "App activity stays on this device.",
         "zh": "程式動態只留在這部裝置。"
       },
-      "where": [ "i18n-shell.ts:4,92,104", "views/github/issue.ts:39", "views/node/inbox.ts:67,68" ]
+      "where": [ "i18n-records.ts:38,58,202", "i18n-shell.ts:4,92,104", "i18n-workspace.ts:129,132", "views/github/issue.ts:39", "views/node/inbox.ts:67,68" ]
     },
     {
       "id": "alias",
@@ -301,7 +301,7 @@
         "en": "A person and their server share one key, so both IDs contain the same letters after did:key:.",
         "zh": "一個人和他的伺服器用同一條金鑰，所以兩個 ID 在 did:key: 之後相同。"
       },
-      "where": [ "views/git/share.ts:23,24", "views/home.ts:32,35", "views/node/identity.ts:34,52", "views/node/lookup.ts:16,19", "views/node/peers.ts:37,51,61", "views/node/policies.ts:25,36,62,76,93", "views/user.ts:23" ]
+      "where": [ "views/git/share.ts:24,25", "views/home.ts:34,37", "views/node/identity.ts:34,52", "views/node/lookup.ts:16,19", "views/node/peers.ts:37,51,61", "views/node/policies.ts:25,36,62,76,93", "views/user.ts:23" ]
     },
     {
       "id": "identity",
@@ -314,7 +314,7 @@
         "en": "Your account is a key on your own device. No company can reset the passphrase for you.",
         "zh": "帳戶是你裝置上的一條金鑰，沒有公司可以替你重設密碼短語。"
       },
-      "where": [ "bridge.ts:76", "i18n.ts:23", "views/confusion.ts:28", "views/connect-docker.ts:58,77", "views/help.ts:15", "views/home.ts:50", "views/node/identity.ts:20,29,33,52,59,60,64", "views/node/lookup.ts:16" ]
+      "where": [ "bridge.ts:78", "i18n-copies.ts:133,134", "i18n-records.ts:246", "i18n.ts:27", "views/connect-docker.ts:58,77", "views/home.ts:53", "views/node/identity.ts:20,29,33,52,59,60,64", "views/node/lookup.ts:16" ]
     },
     {
       "id": "identity-document",
@@ -324,7 +324,7 @@
         "zh": "倉庫設定和維護者"
       },
       "truth": null,
-      "where": [ "views/node/identity-doc.ts:67,134", "views/repo/index.ts:39" ]
+      "where": [ "views/node/identity-doc.ts:67,134", "views/repo/index.ts:41" ]
     },
     {
       "id": "node",
@@ -338,25 +338,24 @@
         "zh": "你的伺服器是在你的電腦或主機上執行的 Radicle 程式，可以就是這部電腦。"
       },
       "where": [
-        "changelog.ts:10",
+        "changelog.ts:18",
+        "i18n-copies.ts:7,9,10,12,13,14,15,18,46,47,48,50,51,52,53,54,55,60,61,67,72,79,80,81,90,98,104,106,107,108,113,115,116,117,121,122,123,124,125,127,129,130,133,134,135,141,147,159,174",
         "i18n-modern.ts:23,44,47,48,49,61,83",
         "i18n-motion.ts:101,104",
+        "i18n-records.ts:155,206,218,243,244,248,250,252",
         "i18n-settings.ts:8,26,27,31",
         "i18n-shell.ts:13,144,146",
-        "i18n.ts:19,41,42,46,47,58,59,63,64",
-        "views/chart.ts:7",
-        "views/confusion.ts:28",
+        "i18n.ts:23,45,46,50,51,62,63,67,68",
         "views/connect.ts:23,70",
         "views/git/new.ts:80",
-        "views/git/share.ts:17,23,24",
-        "views/git.ts:46,47",
+        "views/git/share.ts:18,24,25",
+        "views/git.ts:53,54",
         "views/github/header.ts:65",
         "views/github/issue.ts:45",
         "views/github/profile.ts:32",
         "views/github/pull.ts:197",
         "views/github/server.ts:65",
-        "views/help.ts:12,13,15",
-        "views/home.ts:26,32,33,35,39,42,50",
+        "views/home.ts:27,34,35,37,42,45,53",
         "views/node/activity.ts:31,38",
         "views/node/config.ts:20,21,45,50,51",
         "views/node/identity.ts:34,43,44,46,52,59,65",
@@ -365,14 +364,14 @@
         "views/node/nodes.ts:15,33,35,36",
         "views/node/peers.ts:22,25,26,30,32,36,37,39,40,49,51,59,61,66,81,89,90,92",
         "views/node/policies.ts:25,36,37,45,62,74,76,80,86,88,90,91,93",
-        "views/notifications.ts:18",
-        "views/repo/index.ts:52",
-        "views/repo/issue.ts:57",
+        "views/notifications.ts:21",
+        "views/repo/index.ts:54",
+        "views/repo/issue.ts:59",
         "views/repo/other.ts:53",
         "views/repo/patch.ts:215",
         "views/repo/settings-page.ts:87",
-        "views/repos.ts:19,37",
-        "views/signin.ts:40",
+        "views/repos.ts:22,42",
+        "views/signin.ts:51",
         "views/user.ts:16,23,25"
       ]
     },
@@ -384,7 +383,7 @@
         "zh": "其他伺服器"
       },
       "truth": null,
-      "where": [ "changelog.ts:10", "i18n-modern.ts:61", "i18n.ts:36,61", "views/git/share.ts:21,22,24,25", "views/help.ts:12", "views/node/identity.ts:34", "views/node/nodes.ts:15", "views/node/peers.ts:25,48,49,73,81", "views/repo/index.ts:49", "views/repo/other.ts:21,50", "views/repo/source.ts:45,54" ]
+      "where": [ "changelog.ts:18", "i18n-modern.ts:61", "i18n-records.ts:250", "i18n.ts:40,65", "views/git/share.ts:22,23,25,26", "views/node/identity.ts:34", "views/node/nodes.ts:15", "views/node/peers.ts:25,48,49,73,81", "views/repo/index.ts:51", "views/repo/other.ts:21,50", "views/repo/source.ts:46,55" ]
     },
     {
       "id": "repo-peers",
@@ -397,7 +396,7 @@
         "en": "A fork here is your own set of branches inside the same repository, not a second repository.",
         "zh": "這裏的分叉是同一個倉庫內屬於你的一組分支，不是另一個倉庫。"
       },
-      "where": [ "views/repo/index.ts:49", "views/repo/other.ts:21,50", "views/repo/source.ts:45,54" ]
+      "where": [ "views/repo/index.ts:51", "views/repo/other.ts:21,50", "views/repo/source.ts:46,55" ]
     },
     {
       "id": "peer-remote",
@@ -407,7 +406,7 @@
         "zh": "貢獻者遠端"
       },
       "truth": null,
-      "where": [ "views/git/share.ts:21,22,24,25" ]
+      "where": [ "views/git/share.ts:22,23,25,26" ]
     },
     {
       "id": "follow",
@@ -420,7 +419,7 @@
         "en": "Following also makes your server copy that person's branches in repositories set to people you follow.",
         "zh": "追蹤也會令伺服器在設定為「我追蹤的人」的倉庫中複製該人的分支。"
       },
-      "where": [ "bridge.ts:25", "i18n-modern.ts:26,30", "views/github/profile.ts:37", "views/github/server.ts:19,54,74", "views/node/identity.ts:34,65", "views/node/inbox.ts:64", "views/node/nodes.ts:22,33", "views/node/policies.ts:14,18,19,26,37,43,44,45,55,61,64,74,78", "views/repo/other.ts:16,40,41", "views/repo/settings-page.ts:76", "views/user.ts:16,18" ]
+      "where": [ "bridge.ts:26", "i18n-copies.ts:53,117,192", "i18n-modern.ts:26,30", "views/github/profile.ts:37", "views/github/server.ts:19,54,74", "views/node/identity.ts:34,65", "views/node/inbox.ts:64", "views/node/nodes.ts:22,33", "views/node/policies.ts:14,18,19,26,37,43,44,45,55,61,64,74,78", "views/repo/other.ts:16,40,41", "views/repo/settings-page.ts:76", "views/settings-schedules.ts:33", "views/user.ts:16,18" ]
     },
     {
       "id": "block",
@@ -433,7 +432,7 @@
         "en": "Your server stops copying their work. They can still work on other servers.",
         "zh": "你的伺服器不再複製他的內容，但他仍可在其他伺服器活動。"
       },
-      "where": [ "i18n-modern.ts:78", "regex/runner.ts:7", "select-box.ts:11", "views/node/identity.ts:65", "views/node/nodes.ts:22", "views/node/policies.ts:37,38,44,55,61,65,74,80,87,91,94", "views/user.ts:16,20" ]
+      "where": [ "i18n-modern.ts:78", "personal/authenticator.ts:84", "personal/install.ts:18", "regex/runner.ts:7", "select-box.ts:11", "views/node/identity.ts:65", "views/node/nodes.ts:22", "views/node/policies.ts:37,38,44,55,61,65,74,80,87,91,94", "views/user.ts:16,20" ]
     },
     {
       "id": "sync",
@@ -443,7 +442,7 @@
         "zh": "同步，已是最新"
       },
       "truth": null,
-      "where": [ "views/repo/other.ts:35,36,49" ]
+      "where": [ "i18n-copies.ts:45,161,163,172,174,176,191", "views/repo/other.ts:35,36,49" ]
     },
     {
       "id": "announce",
@@ -466,7 +465,7 @@
         "zh": "取得更新；git 指令保留 Fetch"
       },
       "truth": null,
-      "where": [ "api.ts:69", "i18n-modern.ts:23", "i18n-shell.ts:14", "i18n.ts:61", "notifications.ts:39", "views/git/new.ts:90", "views/git/share.ts:19,21", "views/git.ts:65", "views/home.ts:43", "views/node/activity.ts:37", "views/node/peers.ts:25", "views/node/policies.ts:37,74,80,86", "views/repo/other.ts:35,37,40", "views/repo/patch-merge.ts:58,73", "views/user.ts:16" ]
+      "where": [ "api.ts:69", "i18n-copies.ts:53,63,108,116,131,169,186,191", "i18n-modern.ts:23", "i18n-records.ts:146,152", "i18n-shell.ts:14", "i18n.ts:65", "notifications.ts:39", "views/git/new.ts:90", "views/git/share.ts:20,22", "views/git.ts:73", "views/home.ts:46", "views/node/activity.ts:37", "views/node/peers.ts:25", "views/node/policies.ts:37,74,80,86", "views/repo/other.ts:35,37,40", "views/repo/patch-merge.ts:58,73", "views/user.ts:16" ]
     },
     {
       "id": "init",
@@ -479,7 +478,7 @@
         "en": "This turns a folder of yours into a repository and signs it with your key.",
         "zh": "這會把你的資料夾變成倉庫，並用你的金鑰簽署。"
       },
-      "where": [ "views/git/share.ts:17,20", "views/github/header.ts:73", "views/repo/index.ts:51" ]
+      "where": [ "views/git/share.ts:18,21", "views/github/header.ts:73", "views/repo/index.ts:53" ]
     },
     {
       "id": "publish",
@@ -492,7 +491,7 @@
         "en": "Once public, copies on other servers cannot be called back.",
         "zh": "公開後，其他伺服器上的副本無法收回。"
       },
-      "where": [ "views/git.ts:71", "views/github/header.ts:73", "views/node/identity.ts:32,36", "views/node/policies.ts:14,37,74", "views/repo/index.ts:51", "views/user.ts:16" ]
+      "where": [ "i18n-copies.ts:125,196", "i18n-records.ts:164,175,178,181,186,261", "views/git.ts:79", "views/github/header.ts:73", "views/node/identity.ts:32,36", "views/node/policies.ts:14,37,74", "views/repo/index.ts:53", "views/user.ts:16" ]
     },
     {
       "id": "allow-list",
@@ -502,7 +501,7 @@
         "zh": "有存取權的人"
       },
       "truth": null,
-      "where": [ "views/git/new.ts:90", "views/git/share.ts:19", "views/node/identity-doc.ts:50" ]
+      "where": [ "i18n-copies.ts:16", "views/git/new.ts:90", "views/git/share.ts:20", "views/node/identity-doc.ts:50" ]
     },
     {
       "id": "visibility",
@@ -522,7 +521,7 @@
         "zh": "預設分支"
       },
       "truth": null,
-      "where": [ "views/repo/source.ts:44" ]
+      "where": [ "views/repo/source.ts:45" ]
     },
     {
       "id": "push-radicle",
@@ -535,7 +534,7 @@
         "en": "A push goes to your own server first. Other servers copy it from there.",
         "zh": "推送先到你自己的伺服器，其他伺服器再從那裏複製。"
       },
-      "where": [ "views/git/branches.ts:74", "views/git.ts:41,68", "views/repo/patch-merge.ts:58,73" ]
+      "where": [ "i18n-records.ts:144", "views/git/branches.ts:76", "views/git.ts:48,76", "views/repo/patch-merge.ts:58,73" ]
     },
     {
       "id": "working-copy",
@@ -545,7 +544,7 @@
         "zh": "本機複本"
       },
       "truth": null,
-      "where": [ "views/git/branches.ts:75,90", "views/git/changes.ts:44", "views/git/recover.ts:17", "views/git/share.ts:25,32,36", "views/git.ts:41,53,64", "views/repo/other.ts:29", "views/repo/patch-merge.ts:73,79,80,81", "views/repo/source.ts:30" ]
+      "where": [ "i18n-copies.ts:75", "i18n-workspace.ts:139,162,217", "records/push.ts:17", "views/git/branches.ts:77,94", "views/git/changes.ts:48", "views/git/recover.ts:20", "views/git/share.ts:26,33,37", "views/git.ts:48,60,71", "views/repo/other.ts:29", "views/repo/patch-merge.ts:73,79,80,81", "views/repo/source.ts:31" ]
     },
     {
       "id": "rid",
@@ -558,7 +557,7 @@
         "en": "There is no web address made of owner and name. The ID is what always finds the repository.",
         "zh": "沒有由擁有者和名稱組成的網址，要靠 ID 才能找到倉庫。"
       },
-      "where": [ "views/node/policies.ts:36,93", "views/repos.ts:28" ]
+      "where": [ "views/node/policies.ts:36,93", "views/repos.ts:33" ]
     },
     {
       "id": "routing-table",
@@ -601,7 +600,7 @@
         "zh": "分支和標籤"
       },
       "truth": null,
-      "where": [ "views/git/folders.ts:26,29,33,36", "views/git/log.ts:96", "views/git/recover.ts:19", "views/repo/other.ts:35,44,45,46,49,50" ]
+      "where": [ "views/git/folders.ts:26,29,33,36", "views/git/log.ts:96", "views/git/recover.ts:22", "views/repo/other.ts:35,44,45,46,49,50" ]
     },
     {
       "id": "radicle-home",
@@ -621,7 +620,7 @@
         "zh": "伺服器地址；程式名稱 radicle-httpd 保留"
       },
       "truth": null,
-      "where": [ "i18n-modern.ts:22,47", "i18n-settings.ts:21,22", "views/help.ts:13" ]
+      "where": [ "i18n-modern.ts:22,47", "i18n-records.ts:218,244,252", "i18n-settings.ts:21,22" ]
     },
     {
       "id": "gossip",
@@ -631,7 +630,7 @@
         "zh": "已連線"
       },
       "truth": null,
-      "where": [ "i18n.ts:41,42" ]
+      "where": [ "i18n.ts:45,46" ]
     },
     {
       "id": "radicle",
@@ -645,30 +644,35 @@
         "zh": "這個程式背後沒有中央網站，倉庫存在於鏡像它們的伺服器上。"
       },
       "where": [
-        "bridge.ts:76,77,79",
-        "changelog.ts:3,4,10",
+        "bridge.ts:78,79,81",
+        "changelog.ts:6,11,12,18",
+        "i18n-copies.ts:55,63,121,125,135,171,193,196,203",
         "i18n-modern.ts:22,47",
+        "i18n-records.ts:144,218,244,246,249,250,252",
         "i18n-settings.ts:21,22",
         "i18n-shell.ts:5,6,7,13,143,144",
-        "i18n.ts:41,42",
-        "settings.ts:65",
-        "views/confusion.ts:28",
+        "i18n.ts:45,46",
+        "personal/authenticator.ts:122",
+        "personal/locks.ts:220",
+        "records/releases.ts:2",
+        "settings.ts:82",
         "views/connect-docker.ts:47,55,56,58,77",
         "views/connect.ts:23,70,71",
-        "views/git/branches.ts:74,91,93",
+        "views/git/branches.ts:76,95,97",
         "views/git/folders.ts:41",
-        "views/git/share.ts:17,20",
-        "views/git.ts:32,41,49,52,68",
+        "views/git/share.ts:18,21",
+        "views/git.ts:36,48,56,59,76",
         "views/github/header.ts:73",
         "views/github/pull.ts:185",
-        "views/help.ts:10,12,13,15",
-        "views/home.ts:50",
+        "views/help.ts:34",
+        "views/home.ts:53",
         "views/node/config.ts:44",
         "views/node/identity.ts:42,52,60",
         "views/node/peers.ts:92",
-        "views/repo/index.ts:51",
+        "views/repo/index.ts:53",
         "views/repo/patch-merge.ts:58,73",
-        "views/signin.ts:80",
+        "views/settings-schedules.ts:14",
+        "views/signin.ts:92",
         "views/user.ts:22"
       ]
     }
@@ -742,13 +746,13 @@
       "id": "ids",
       "pattern": "^(rad:|did:key:|z6Mk)|^[a-z]+\\.[a-zA-Z.]+$",
       "why": "An ID or a setting key stays exact.",
-      "where": [ "views/node/peers.ts:75" ]
+      "where": [ "i18n-copies.ts:54,170", "i18n-records.ts:63,146,147", "records/push.ts:26", "views/copies/view.ts:106", "views/node/peers.ts:75" ]
     },
     {
       "id": "colour",
       "pattern": "seed ?colou?r",
       "why": "This is a theme colour, not Radicle seeding. Write \"theme colour\" in both modes.",
-      "where": [ "i18n-modern.ts:27", "views/settings-items.ts:178" ]
+      "where": [ "history.ts:12", "i18n-modern.ts:27", "personal/pages.ts:54", "settings.ts:59", "views/settings-items.ts:200", "views/settings-schedules.ts:40" ]
     },
     {
       "id": "schedule",
@@ -758,21 +762,21 @@
     },
     {
       "id": "ordinary",
-      "pattern": "did not (work|go|happen)|did you clean|^not signed in|^signed (in|out)|signed in as|signed in to|sign(ing)? in|other browser|nothing to sign|as before|what you did",
+      "pattern": "did not (work|go|happen)|did you clean|^not signed in|^signed (in|out)|signed in as|signed in to|sign(ing)? in|other browser|nothing to sign|as before|what you did|encrypted archives",
       "why": "The match is an ordinary English word.",
-      "where": [ "i18n-shell.ts:6", "i18n.ts:87", "views/repo/issue.ts:72", "views/signin.ts:68" ]
+      "where": [ "i18n-records.ts:17,193", "i18n-shell.ts:6", "views/repo/issue.ts:76", "views/signin.ts:80" ]
     },
     {
       "id": "git-remote",
       "pattern": "\\bremotes?\\b(?!.*peer)",
       "why": "Remote is a git word that GitHub users already know.",
-      "where": [ "views/git/branches.ts:39,47,54,75,82,90,94", "views/git/share.ts:25" ]
+      "where": [ "changelog.ts:21", "i18n-records.ts:145,152", "records/push.ts:17", "views/git/branches.ts:41,49,56,77,86,94,98", "views/git/share.ts:26" ]
     },
     {
       "id": "git",
       "pattern": "not tracked|untracked|binary patch|# branch\\.|commit:|reflog",
       "why": "Git wording or git output.",
-      "where": [ "views/git/changes.ts:78", "views/git/recover.ts:24,31" ]
+      "where": [ "views/git/changes.ts:83", "views/git/recover.ts:27,34" ]
     }
   ],
   "phrases": [
@@ -1302,11 +1306,6 @@
       "zh": "推送"
     },
     {
-      "source": "Pushed to the Radicle network",
-      "en": "Pushed",
-      "zh": "已推送"
-    },
-    {
       "source": "not a Radicle repository yet",
       "en": "only on this computer",
       "zh": "只在這部電腦"
@@ -1350,16 +1349,6 @@
       "source": "Every page says it cannot reach the node.",
       "en": "Every page says it cannot reach your server.",
       "zh": "每一頁都說無法連接你的伺服器。"
-    },
-    {
-      "source": "Check the address below, the same one as in Settings, Connection. For a local node, start it with {code} and {code}.",
-      "en": "Check the address below, the same one as in Settings, Connection. If the server is this computer, start it with {code} and {code}.",
-      "zh": "請檢查下面的地址，即設定中「連線」那個。如果伺服器是這部電腦，用 {code} 和 {code} 啟動。"
-    },
-    {
-      "source": "Your node only shows what it seeds. Seed it with {code}.",
-      "en": "Your server only shows what it mirrors. Mirror it with {code}.",
-      "zh": "你的伺服器只顯示它鏡像的倉庫。用 {code} 鏡像它。"
     },
     {
       "source": "Where your node actions run: this computer, or another Material Radicle host.",
@@ -1432,7 +1421,7 @@
       "zh": "在拉取請求的分支上，你的提交會取代遠端分支的內容。如有其他人推送過，便會停止。"
     },
     {
-      "source": "Radicle is a peer-to-peer way to share Git repositories. There is no central server: nodes copy (seed) repositories from each other. Issues, patches and reviews are stored inside the repository as signed Git objects, so they travel with the code.",
+      "key": "help.what.body",
       "en": "Radicle is a way to share Git repositories without a central site. Servers mirror repositories from each other. Issues, pull requests and reviews are stored inside the repository and signed, so they travel with the code.",
       "zh": "Radicle 讓人不靠中央網站也能分享 Git 倉庫。伺服器互相鏡像倉庫。議題、拉取請求和審閱都經簽署並存在倉庫內，隨程式碼一起走。"
     },
@@ -1445,16 +1434,6 @@
       "source": "Makes a repository on your node.",
       "en": "Creates a repository on your server.",
       "zh": "在你的伺服器建立倉庫。"
-    },
-    {
-      "source": "Yes, in the desktop app and the Docker host, which have a Radicle identity. In a browser pointed at a public seed you can read only.",
-      "en": "Yes, in the desktop app and the Docker host, where you have an account. In a browser that reads a public server you can only look.",
-      "zh": "可以，桌面程式和 Docker 主機都有你的帳戶。若瀏覽器讀取公開伺服器，則只能瀏覽。"
-    },
-    {
-      "source": "Only to the Radicle node you connect to. Settings, history and personal wording stay on this device.",
-      "en": "Only to the server you connect to. Settings, history and personal wording stay on this device.",
-      "zh": "只會傳到你連接的伺服器。設定、記錄和個人用詞都留在這部裝置。"
     },
     {
       "source": "There are notifications. Open the inbox to read them.",
@@ -2315,6 +2294,51 @@
       "key": "quick.saved",
       "en": "Saved. Settings, Connect to a server, shows the same value.",
       "zh": "儲好咗，「設定、連接伺服器」顯示同一個值。"
+    },
+    {
+      "key": "chart.waiting",
+      "en": "Waiting for a few answers from your server to draw the chart.",
+      "zh": "等伺服器答多幾次先畫到圖。"
+    },
+    {
+      "key": "ob.check.node.ok",
+      "en": "Your server answered.",
+      "zh": "伺服器有回應。"
+    },
+    {
+      "key": "ob.check.node.bad",
+      "en": "Your server did not answer.",
+      "zh": "伺服器冇回應。"
+    },
+    {
+      "key": "guide.api.step1",
+      "en": "Start radicle-httpd on your server.",
+      "zh": "喺你部伺服器開 radicle-httpd。"
+    },
+    {
+      "key": "confusion.q.node",
+      "en": "Every page says it cannot reach your server.",
+      "zh": "每一頁都話連唔到伺服器。"
+    },
+    {
+      "key": "confusion.a.node",
+      "en": "Check the address below, the same one as in Settings, Connection. For a server on this computer, start it from the Server page.",
+      "zh": "睇下面個地址啱唔啱，即係設定嘅連線嗰個。呢部機嘅伺服器就喺「伺服器」頁開返佢。"
+    },
+    {
+      "key": "confusion.a.grey",
+      "en": "They need a profile on the server. The desktop app and the Docker host provide one.",
+      "zh": "伺服器要有個人檔案先得。桌面程式同 Docker 主機會提供。"
+    },
+    {
+      "key": "confusion.a.missing",
+      "en": "Your server only shows what it mirrors. Mirror it with",
+      "zh": "你部伺服器只顯示鏡像緊嘅嘢。鏡像用"
+    },
+    {
+      "key": "help.data.body",
+      "en": "This app reads from one server, through a program called radicle-httpd. It can be your own server, a public one, or the one the Docker host runs. Set it here, or in Settings, Connection.",
+      "zh": "程式透過 radicle-httpd 由一部伺服器讀資料。可以係你自己嘅伺服器、公開嗰啲，或者 Docker 主機行緊嗰個。喺呢度或者設定嘅連線入面改。"
     }
   ],
   "needsPhrase": []

@@ -7,7 +7,7 @@ main.dock-main { flex: 1; min-height: 0; padding: 0; position: relative; animati
 .dock-bar { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; padding: 2px 8px; background: var(--md-sys-color-surface-container); }
 .dock-bar .tab-new { margin: 0; min-width: 40px; min-height: 40px; width: auto; }
 .dock-page { height: 100%; overflow: auto; outline: none; }
-.dock-page > div { padding: 24px clamp(16px, 3vw, 40px) 64px; animation: page-in calc(.45s * var(--motion-scale, 1)) var(--ease) both; }
+.dock-page > div { padding: 24px clamp(16px, 3vw, 40px) 64px; animation: page-in calc(var(--m-page-dur) * 1.5 * var(--motion-scale, 1)) var(--m-page-ease) both; }
 .dock-page .settings-nav { top: 0; }
 
 .mr-dock {

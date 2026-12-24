@@ -1,5 +1,6 @@
 // Control factories. In the modern look they render Material 3 components; in the plain look they
 // render the browser's own stock controls, with the same labels, values and handlers.
+import { toggleGuide, Guide } from './records/guide';
 import { nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { t } from './i18n';
@@ -55,14 +56,19 @@ export function toggle(label: string, checked: boolean, onChange: (v: boolean) =
 
 export function textField(label: string, value: string, onInput: (v: string) => void, o: { type?: string; placeholder?: string; supporting?: string; id?: string; multiline?: boolean; rows?: number } = {}): TemplateResult {
   const handler = (e: Event) => onInput((e.target as HTMLInputElement).value);
+  const clear = value && !o.multiline ? html`<button type="button" class="clear-field" slot="trailing-icon" aria-label="${t('field.clear')}: ${label}" @click=${(e: Event) => {
+    const field = (e.currentTarget as HTMLElement).closest('.plain-field')?.querySelector('input') ?? (e.currentTarget as HTMLElement).closest<HTMLInputElement>('md-outlined-text-field');
+    if (field) { field.value = ''; field.focus(); }
+    onInput('');
+  }}>×</button>` : nothing;
   if (plain()) {
     return html`<label class="plain-field"><span>${label}</span>${o.multiline
       ? html`<textarea id=${o.id ?? nothing} rows=${o.rows ?? 4} placeholder=${o.placeholder ?? nothing} .value=${value} @input=${handler}></textarea>`
-      : html`<input id=${o.id ?? nothing} type=${o.type ?? 'text'} placeholder=${o.placeholder ?? nothing} .value=${value} @input=${handler}>`}${o.supporting ? html`<small>${o.supporting}</small>` : nothing}</label>`;
+      : html`<input id=${o.id ?? nothing} type=${o.type ?? 'text'} placeholder=${o.placeholder ?? nothing} .value=${value} @input=${handler}>`}${clear}${o.supporting ? html`<small>${o.supporting}</small>` : nothing}</label>`;
   }
   return o.multiline
     ? html`<md-outlined-text-field id=${o.id ?? nothing} type="textarea" rows=${o.rows ?? 4} label=${label} placeholder=${o.placeholder ?? nothing} supporting-text=${o.supporting ?? nothing} .value=${value} @input=${handler}></md-outlined-text-field>`
-    : html`<md-outlined-text-field id=${o.id ?? nothing} type=${o.type ?? 'text'} label=${label} placeholder=${o.placeholder ?? nothing} supporting-text=${o.supporting ?? nothing} .value=${value} @input=${handler}></md-outlined-text-field>`;
+    : html`<md-outlined-text-field id=${o.id ?? nothing} type=${o.type ?? 'text'} label=${label} placeholder=${o.placeholder ?? nothing} supporting-text=${o.supporting ?? nothing} .value=${value} @input=${handler}>${clear}</md-outlined-text-field>`;
 }
 
 export function select(label: string, value: string, options: [string, string][], onChange: (v: string) => void, id?: string): TemplateResult {
@@ -90,11 +96,11 @@ export function divider(): TemplateResult {
 }
 
 /** An info button beside a control that explains what it does. */
-export function info(text: string): TemplateResult {
+export function info(text: string, more: Omit<Guide, 'text'> = {}): TemplateResult {
   const show = (e: Event) => {
     e.stopPropagation();
-    import('./ui').then((m) => m.toast(text, { timeout: 8000 }));
+    toggleGuide(e.currentTarget as HTMLElement, { text, ...more });
   };
-  if (plain()) return html`<button class="plain-btn info" aria-label=${t('common.whatIsThis')} title=${text} @click=${show}>?</button>`;
-  return html`<md-icon-button class="info" aria-label=${t('common.whatIsThis')} title=${text} @click=${show}><md-icon>info</md-icon></md-icon-button>`;
+  if (plain()) return html`<button type="button" class="plain-btn info" aria-expanded="false" aria-label=${t('common.whatIsThis')} title=${text} @click=${show}>?</button>`;
+  return html`<md-icon-button class="info" aria-expanded="false" aria-label=${t('common.whatIsThis')} title=${text} @click=${show}><md-icon>info</md-icon></md-icon-button>`;
 }

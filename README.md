@@ -94,6 +94,72 @@ Point `RADICLE_API` at any `radicle-httpd`. With no node, turn on **Settings, Co
 | `site/`, `scripts/site/` | The website |
 | `.github/workflows/` | CI |
 
+<!-- faq:start -->
+## Questions and answers
+
+The same questions as the app's Questions page, from [docs/faq.md](docs/faq.md).
+
+<details><summary>How do I start?</summary>
+
+Open Settings, Connection, and type the address of your Radicle HTTP service, or turn on demo data to look around.
+
+</details>
+
+<details><summary>Why are the buttons to comment or open issues grey?</summary>
+
+They need a Radicle identity on the machine that runs the actions. The desktop app and the Docker host can have one. A browser pointed at a public seed can only read.
+
+</details>
+
+<details><summary>Why does every page say it cannot reach the node?</summary>
+
+The app reads from a radicle-httpd service. Check the address in Settings, Connection. For a local node, start both `rad node start` and `radicle-httpd`.
+
+</details>
+
+<details><summary>A repository is missing. Where is it?</summary>
+
+A node only shows what it seeds. Seed it with `rad seed <id>`, or use Seed on the repository page.
+
+</details>
+
+<details><summary>Who can see what I do here?</summary>
+
+Settings, history and personal wording stay on this device. Actions such as comments are signed with your Radicle identity and travel with the repository.
+
+</details>
+
+<details><summary>Where is my history kept, and can I undo a change?</summary>
+
+The History page keeps up to 2,000 lines on this device. Pick a setting change and choose Put the old value back.
+
+</details>
+
+<details><summary>Can the app update itself?</summary>
+
+The desktop app installed with Setup can. It only offers published releases and installs when you choose Restart to install. The portable app and the web app cannot replace themselves.
+
+</details>
+
+<details><summary>Is the installer signed?</summary>
+
+No. Windows may ask whether you trust it. The updater checks each download against the published SHA-256, which shows the file matches the release, not who made it.
+
+</details>
+
+<details><summary>Can I export 7z or encrypted archives?</summary>
+
+No. The app can export many file formats and pack them in a plain ZIP. It has no 7z or encryption engine.
+
+</details>
+
+<details><summary>Does the app send problem reports?</summary>
+
+Not unless you turn it on. The problem log starts off, and can only send to a private repository that you choose, from the desktop app.
+
+</details>
+<!-- faq:end -->
+
 ## Licence
 
 MIT, with additional terms (the Dim Sum clause and one clause per protected feature) at the end of the same [LICENSE](LICENSE) file. Radicle itself is a separate project under MIT and Apache 2.0.

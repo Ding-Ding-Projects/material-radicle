@@ -200,7 +200,7 @@ describe('the Tools page', () => {
   };
   it('is a page of the app with four tools and palette entries', () => {
     expect(PAGES.map((p) => p.id)).toContain('tools');
-    expect(TOOLS.map((t) => t.id)).toEqual(['converter', 'base64', 'types', 'json']);
+    expect(TOOLS.map((t) => t.id)).toEqual(['converter', 'base64', 'types', 'json', 'api', 'models']);
     const ids = buildCommands().map((c) => c.id);
     for (const t of TOOLS) expect(ids).toContain(`tool:${t.id}`);
   });

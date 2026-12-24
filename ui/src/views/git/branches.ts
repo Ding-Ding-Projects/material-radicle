@@ -36,7 +36,7 @@ async function remove(dir: string, name: string) {
 }
 
 function branchCard(dir: string, list: Branch[]) {
-  const row = (b: Branch) => html`<li class=${b.current ? 'current' : ''}>
+  const row = (b: Branch) => html`<li data-m="branch:${b.name}" class=${b.current ? 'current' : ''}>
     <div class="git-item-title">${icon('account_tree')}<strong>${b.name}</strong>${b.current ? html`<span class="git-ref git-ref-head">current</span>` : nothing}</div>
     <span class="muted">${b.upstream ? `tracks ${b.upstream}: ${b.gone ? 'gone on the remote' : `${b.ahead} ahead, ${b.behind} behind`}` : b.remote ? 'remote branch' : 'no upstream'} · ${b.subject}</span>
     <div class="row">

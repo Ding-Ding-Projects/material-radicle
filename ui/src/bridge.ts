@@ -1,6 +1,7 @@
 // Actions that change things (open an issue, comment, seed a repository, review a patch) need a
 // Radicle identity on the machine. The desktop app and the Docker host run the `rad` command line
 // tool for these. In a plain browser with no host, the controls say why they are unavailable.
+import { reported } from './motion/events';
 import { hostMessage } from './words';
 import { reportAnswer } from './personal/drumroll';
 import { jobs } from './jobs';
@@ -34,10 +35,11 @@ export type BridgeOp =
   // People pages: inbox, policies, configuration and repository identity.
   | { op: 'inbox-show' | 'inbox-clear' | 'seed-list' | 'follow-list' | 'seed-policy' | 'config-set' | 'id-show' | 'id-accept' | 'id-reject' | 'id-redact' | 'id-edit' | 'id-update'; [k: string]: unknown }
   | { op: `ext-${string}`; [k: string]: unknown }
+  | { op: `api-${string}` | `ollama-${string}`; [k: string]: unknown }
   | { op: `git-${string}` | `lfs-${string}`; dir?: string; [k: string]: unknown }
   | { op: 'issue-label' | 'issue-assign' | 'issue-edit' | 'issue-delete' | 'patch-archive' | 'patch-ready' | 'patch-label' | 'patch-checkout' | 'sync' | 'sync-status' | 'node-routing' | 'node-sessions' | 'node-logs' | 'node-inventory' | 'node-config' | 'inspect' | 'config' | 'path' | 'ls' | 'id-list' | 'block' | 'clean' | 'fork' | 'publish' | 'node-events' | 'cob-list' | 'patch-edit' | 'patch-redact' | 'patch-assign' | 'patch-delete' | 'issue-comment-edit' | 'clone' | 'auth' | 'watch' | 'seeding-default' | 'seeding-scope' | 'copies' | 'copies-retry' | 'copies-stop' | 'copies-auto' | 'copies-leave-out'; [k: string]: unknown };
 
-export interface BridgeResult { ok: boolean; output: string; error?: string }
+export interface BridgeResult { ok: boolean; output: string; error?: string; changed?: boolean }
 
 /** What the current host can do. Each tool is reported on its own: Git works without rad. */
 export interface Capabilities {
@@ -160,11 +162,14 @@ export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
     if (!r.ok && r.error) r = { ...r, error: hostMessage(r.error) };
     if (r.ok) { jobs.finish(job); offerNext(op); }
     else jobs.fail(job, r.error ?? r.output);
+    // The demo pretends that everything it is asked really happens.
+    reported(op.op, r.ok, isDemo() || r.changed);
     reportAnswer(r.ok, `${r.error ?? ''}\n${r.output ?? ''}`, op.op);
     return r;
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     jobs.fail(job, msg);
+    reported(op.op, false);
     return { ok: false, output: '', error: msg };
   }
 }

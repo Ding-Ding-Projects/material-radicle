@@ -173,7 +173,7 @@ export function stepRows(planned, job) {
     const live = job.steps.get(id);
     const status = live?.state ?? 'pending';
     const took = live?.startedAt ? duration((live.endedAt ?? Date.now()) - live.startedAt, state.settings.language === 'zh-HK' ? 'zh-HK' : 'en') : '';
-    return html`<li class=${status}>${icon(ICONS[status])}<span class="grow"><strong>${tx(plan?.title ?? live?.detail ?? id)}</strong><span class="muted block">${tx(live?.detail ?? plan?.detail ?? '')}</span>
+    return html`<li class=${status} data-m="step:${id}">${icon(ICONS[status])}<span class="grow"><strong>${tx(plan?.title ?? live?.detail ?? id)}</strong><span class="muted block">${tx(live?.detail ?? plan?.detail ?? '')}</span>
       ${status === 'running' && live?.progress !== undefined ? html`<span class="progress block" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(live.progress * 100)} aria-label=${tx(plan?.title ?? id)}><i style="width:${Math.round(live.progress * 100)}%"></i></span>` : nothing}</span>
       <span class="muted num">${took}</span><span class="muted word">${tr(status)}</span></li>`;
   })}</ol>`;
@@ -186,8 +186,8 @@ function progress(w, job) {
   const percent = Math.round((done / Math.max(1, planned.length)) * 100);
   return screen({
     top: html`${stepBar(3)}${head(tr('deploying', w.plan.data?.name ?? nameOf(w.id)), tr('keepsRunning'))}`,
-    body: html`<section><div class="row"><h2 class="grow">${running ? tx(running.title) : tr('working')}</h2><span class="muted">${tr('stepsDone', done, planned.length)}</span></div>
-        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${percent} aria-label=${tr('progress')}><i style="width:${percent}%"></i></div></section>
+    body: html`<section><div class="row"><h2 class="grow">${running ? tx(running.title) : tr('working')}</h2><span class="muted" data-n="done">${tr('stepsDone', done, planned.length)}</span></div>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${percent} aria-label=${tr('progress')}><i style="transform:scaleX(${percent / 100})"></i></div></section>
       ${stepRows(planned, job)}
       <section><div class="row"><h2 class="grow">${tr('output')}</h2>${button(tr('copyOutput'), { kind: 'text', icon: 'content_copy', off: !job.lines.length, on: () => copy(job.lines.join('\n')) })}</div>
         <pre class="log" tabindex="0" aria-label=${tr('output')}>${job.lines.join('\n')}</pre></section>`,

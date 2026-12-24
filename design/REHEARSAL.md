@@ -7,11 +7,11 @@ look again), but its examples are marketing scenes in React and these are workin
 they open, and it stops within about a second. Git-Graph also draws its lines. A running node and
 running work keep moving, and the main button has a light that passes over it.
 
-**Captured.** All 42 boards at full width, and all 39 page boards at 360px. The three phone boards are
+**Captured.** All 60 boards at full width, and all page boards at 360px. The phone boards are
 360 by 780. Entrance pictures at 0, 100, 250, 450 and 900 ms and a dark picture were saved for every
 board, and looked at for the ones named under Review.
 
-**Gate.** `node design/tools/render.mjs` ends with "No faults found" for all 42 boards. It checks
+**Gate.** `node design/tools/render.mjs` ends with "No faults found" for all 60 boards. It checks
 sideways scroll, content past the edge, cut text, contrast in light and dark, type under 11px, names
 on controls, touch targets of 44px or more at 360px, one page heading, one filled button, faded
 panels, motion off, reduced motion, every button pressed once, and script errors.
@@ -54,3 +54,26 @@ and no match states. Fixed on the way: the running-work spinner turned while not
 was still shown when the host was gone, the private state had a question mark, the first message covered
 the phone bar, and one repository had two different states on the same page. Not checked: the real
 canvas runtime, a screen reader, 200% text, and a second person's opinion.
+
+## The Motion page
+
+**Filmed.** Replay was run at one eighth speed on each of the 11 Motion boards and photographed 30, 90,
+160, 240, 340 and 600 ms into every step, and later where a step goes on longer. The sheets were
+looked at and are not kept here; `--play-dir` makes them again.
+
+Found and fixed:
+
+- The screen was almost empty 90 ms into opening a page. The old page now leaves while the new one comes.
+- On Back the moving row was hidden inside a block that was still fading in.
+- Words of a dialog showed outside its surface while it was still travelling, and came back for a
+  moment while it closed.
+- Rows let the text of other rows through while they crossed. They are solid now.
+- Whole rows with their buttons flew across the Commit button. They draw together to the path first.
+- Several files going back to the unstaged list passed through each other and over the page heading. They now move together, in step with the
+  panel they land in.
+- The graph lines disappeared behind the rows after an undo.
+- The ring around a finished picture came back after it had faded.
+- The cross on the failed push hung under the line. It closes the gap now.
+
+**Not checked.** The canvas runtime itself. The View Transitions API, which the boards do not use.
+Lists longer than seven rows. Firefox, Safari, a screen reader and a slow computer.

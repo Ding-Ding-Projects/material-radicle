@@ -2,26 +2,32 @@
 import { TemplateResult } from 'lit';
 import { progress, btn } from './c';
 import { t } from './i18n';
+import { carriedTitle } from './motion/screens';
 import { quickAddress } from './views/quick';
 import { ApiError } from './api';
 import { html, say } from './words';
 
-type Entry<T> = { state: 'loading' } | { state: 'ok'; value: T } | { state: 'error'; error: Error };
+type Entry<T> = { state: 'loading' } | { state: 'ok'; value: T; stale?: boolean } | { state: 'error'; error: Error };
 const cache = new Map<string, Entry<unknown>>();
 let rerender: () => void = () => {};
 
 export function setRerender(fn: () => void): void { rerender = fn; }
 /** Draws the page again without dropping what was loaded. */
 export const redraw = (): void => rerender();
-export function refresh(prefix = ''): void {
-  for (const k of [...cache.keys()]) if (k.startsWith(prefix)) cache.delete(k);
+/** With keep, the old answer stays on screen until the new one arrives, so changed rows can move. */
+export function refresh(prefix = '', keep = false): void {
+  for (const [k, e] of [...cache]) {
+    if (!k.startsWith(prefix)) continue;
+    if (keep && e.state === 'ok') cache.set(k, { ...e, stale: true });
+    else cache.delete(k);
+  }
   rerender();
 }
 
 export function load<T>(key: string, fetcher: () => Promise<T>, view: (v: T) => TemplateResult, loadingView?: () => TemplateResult): TemplateResult {
   let e = cache.get(key) as Entry<T> | undefined;
-  if (!e) {
-    e = { state: 'loading' };
+  if (!e || (e.state === 'ok' && e.stale)) {
+    e = e?.state === 'ok' ? { state: 'ok', value: e.value } : { state: 'loading' };
     cache.set(key, e);
     // Start after this render: a fetcher may announce a job, and a render inside a render breaks lit.
     Promise.resolve().then(fetcher).then(
@@ -29,7 +35,7 @@ export function load<T>(key: string, fetcher: () => Promise<T>, view: (v: T) => 
       (error) => { cache.set(key, { state: 'error', error }); rerender(); },
     );
   }
-  if (e.state === 'loading') return loadingView ? loadingView() : html`<div class="loading" aria-busy="true">${progress()}<p>${t('loading')}…</p></div>`;
+  if (e.state === 'loading') return loadingView ? loadingView() : html`<div class="loading" aria-busy="true" data-loading>${carriedTitle() ? html`<h2 class="carried" data-hero data-user-text>${carriedTitle()}</h2>` : ''}${progress()}<p>${t('loading')}…</p><div class="outlines" aria-hidden="true"><i></i><i></i><i></i></div></div>`;
   if (e.state === 'error') return errorView(e.error, () => { cache.delete(key); rerender(); });
   return view(e.value);
 }

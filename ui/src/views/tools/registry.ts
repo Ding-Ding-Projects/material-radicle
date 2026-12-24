@@ -2,6 +2,7 @@
 // a tool's code is fetched only when it is first opened.
 import { TemplateResult } from 'lit';
 import { LOCAL_TOOLS } from './feat-tools';
+import { FEAT_API } from './feat-api';
 
 export interface Tool {
   id: string;
@@ -9,7 +10,9 @@ export interface Tool {
   titleKey: string;
   about: [string, string];
   words: string;
+  /** Works through the host, not only on this device. */
+  host?: boolean;
   load: () => Promise<{ view: (params: string[]) => TemplateResult }>;
 }
 
-export const TOOLS: Tool[] = [...LOCAL_TOOLS];
+export const TOOLS: Tool[] = [...LOCAL_TOOLS, ...FEAT_API];

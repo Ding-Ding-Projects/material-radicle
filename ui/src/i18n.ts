@@ -4,6 +4,7 @@ import { settings } from './settings';
 import { applyVocabulary } from './vocab';
 import { SHELL } from './i18n-shell';
 import { SETTINGS_COPY } from './i18n-settings';
+import { RECORDS_COPY } from './i18n-records';
 import { WORKSPACE_COPY } from './i18n-workspace';
 import { WORDS_COPY } from './i18n-words';
 import { keyed, toGitHub, wordsMode } from './words';
@@ -11,6 +12,7 @@ import { MODERN_COPY } from './i18n-modern';
 import { MOTION_COPY } from './i18n-motion';
 import { PERSONAL_COPY } from './i18n-personal';
 import { COPIES_COPY, COPIES_HUB } from './i18n-copies';
+import { API_COPY } from './i18n-api';
 
 type Variants = string | string[];
 interface Entry { en: Variants; yue: Variants }
@@ -91,14 +93,9 @@ const S: Record<string, Entry> = {
   'state.merged': { en: 'Merged', yue: '已合併' },
   'state.archived': { en: 'Archived', yue: '已封存' },
   'confusion.title': { en: 'What the app is doing right now', yue: '程式而家做緊乜' },
-  'clean.reminder': {
-    en: ['Reminder: tidy up finished work.', 'Reminder: tidy up finished work.', 'Did you clean the mess yet?', 'Did you clean the mess yet?', 'Did you clean the mess yet? Three hours have passed!'],
-    yue: ['提提你：執好做完嘅嘢。', '提提你：執好做完嘅嘢。', '你執咗啲嘢未呀？', '你執咗啲嘢未呀？', '三個鐘喇！你執咗啲嘢未呀？'],
-  },
-  'update.soon': { en: 'Update coming soon', yue: '更新即將推出' },
 };
 
-for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...MODERN_COPY, ...MOTION_COPY, ...WORDS_COPY, ...WORKSPACE_COPY, ...PERSONAL_COPY, ...COPIES_COPY })) S[key] = { en, yue };
+for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...MODERN_COPY, ...MOTION_COPY, ...WORDS_COPY, ...RECORDS_COPY, ...WORKSPACE_COPY, ...PERSONAL_COPY, ...COPIES_COPY, ...API_COPY })) S[key] = { en, yue };
 
 export function level(lang: 'en' | 'yue'): number {
   const s = settings.effective();

@@ -1,6 +1,8 @@
 # Design handoff
 
 59 boards on 17 pages. They are drawings to build from. Nothing on them is evidence that a feature
+
+60 boards on 17 pages. They are drawings to build from. Nothing on them is evidence that a feature
 works in the app.
 
 ## State
@@ -223,6 +225,51 @@ Boards: `tools/boards/phone.mjs`. Build in: ui/src/shell.ts, ui/src/styles.
 | Phone-Navigation | Today all 11 pages sit in a bottom bar that scrolls sideways, and the tab strip stays at the top. The More sheet with the tabs in it is new. |
 | Phone-Patch | Patches work on a narrow screen today, with side panels below. Wrapped diff lines, comments on a line and the review sheet are new. Pressing a line does nothing on this board. |
 | Phone-Git | All Git actions are reachable on a phone today, further down one long page. This order and the fixed commit bar are new. |
+
+### Motion
+
+Boards: `tools/boards/motion.mjs`, `tools/boards/motion-live.mjs`, with the shared movement code in
+`tools/motion-parts.mjs`. Build in: ui/src/motion-model.ts (kinds, labels, previews), a new
+ui/src/motion.ts for the movement itself, ui/src/router.ts, tabs.ts and shell.ts for opening pages and
+tabs, and the views named on each board.
+
+The strip under each board is the specification: when a movement starts, its kind, length, delay,
+curve and what changes. The two phone boards hold it behind Timings.
+
+| Board | Still unbuilt |
+| --- | --- |
+| Motion-Open | The pressed row becoming the heading of its page, and Back doing the reverse. |
+| Motion-Tabs | Pages that slide in the direction of travel and markers that glide. |
+| Motion-Staging | A file moving between lists, files becoming a commit, undo bringing a file back. |
+| Motion-Lists | Rows gliding when a list is sorted, filtered, added to or shortened. |
+| Motion-Grow | Dialogs, menus and sheets that grow from their control and go back into it. |
+| Motion-Graph | Lines that follow their commits, two lines joining, labels that move. |
+| Motion-Network | The map and every movement on it. It needs one event for each peer from `rad sync`. |
+| Motion-Loading | Outlines, the smooth bar and rolling numbers. |
+| Motion-Moments | Published, online, first account, merged and failed. Uses the existing Results kind. |
+| Motion-Phone-Open, Motion-Phone-Sheet | The phone versions. Following a finger is not drawn. |
+
+Six kinds are new in the animation editor. Each needs its label in both languages and a preview.
+
+| Kind | English | Cantonese | Length | Curve |
+| --- | --- | --- | --- | --- |
+| `open` | Opening a page | 打開一頁 | 320 ms, Back 280 ms | Emphasized |
+| `glide` | Rows finding their place | 項目移位 | 260 ms, 320 ms between lists | Standard, Emphasized between lists |
+| `counts` | Numbers | 數字轉動 | 200 ms | Standard |
+| `graph` | Commit graph | 提交圖線 | 520 ms | Standard |
+| `travel` | Between nodes | 節點之間傳送 | 520 ms | Emphasized |
+| `reveal` | Outline to content | 載入完成 | 200 ms | Standard |
+
+Notes for building:
+
+- Opening a page should use the View Transitions API, with names set only on the pressed row and the
+  new heading. The boards measure and move elements themselves instead. Without the API, change the
+  page at once and fade it in.
+- Every movement starts from where the thing is drawn now, so a second press in the middle never
+  jumps. The state changes first; the movement never holds back a press.
+- Move only rows on the screen. Rows outside it change place at once.
+- Only position, size and opacity move. Graph lines are the one exception, drawn by dash offset.
+- With motion off, reduced motion or Low stimulation, skip the movement and set the end state.
 
 ### Website
 

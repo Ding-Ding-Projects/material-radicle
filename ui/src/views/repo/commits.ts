@@ -15,7 +15,7 @@ import { html } from '../../words';
 const PER_PAGE = 30;
 
 export function commitList(rid: string, list: Commit[]): TemplateResult {
-  return html`<ul class="commit-list">${list.map((c) => html`<li><a href=${ridPath(rid, 'commit', c.id)}><strong>${c.summary}</strong></a><span class="muted">${c.author.name} · ${when(c.committer.time)}</span><button class="sha" aria-label="Copy commit id ${c.id}" title="Copy ${c.id}" @click=${() => copy(c.id, 'Commit id')}>${c.id.slice(0, 7)}</button><a class="browse" href="${ridPath(rid, 'tree')}?at=${c.id}" aria-label="Browse files at ${c.id.slice(0, 7)}">${icon('folder_open')}</a></li>`)}</ul>`;
+  return html`<ul class="commit-list">${list.map((c) => html`<li data-m="commits:${c.id}"><a href=${ridPath(rid, 'commit', c.id)}><strong>${c.summary}</strong></a><span class="muted">${c.author.name} · ${when(c.committer.time)}</span><button class="sha" aria-label="Copy commit id ${c.id}" title="Copy ${c.id}" @click=${() => copy(c.id, 'Commit id')}>${c.id.slice(0, 7)}</button><a class="browse" href="${ridPath(rid, 'tree')}?at=${c.id}" aria-label="Browse files at ${c.id.slice(0, 7)}">${icon('folder_open')}</a></li>`)}</ul>`;
 }
 
 export function commitsView(repo: RepoSummary, update: () => void): TemplateResult {

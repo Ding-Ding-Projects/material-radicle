@@ -26,7 +26,7 @@ const ROWS = [
   'api', 'test', 'demo', 'look', 'theme', 'colour', 'layoutStart', 'editor', 'extensions', 'density', 'textSize', 'motion', 'motionSpeed', 'motionEach', 'shine',
   'language', 'funnyEn', 'funnyYue', 'dialogEmoji', 'documentLabel', 'wording',
   'aid-focus', 'aid-lowStimulation', 'aid-timeAwareness', 'aid-oneThing', 'aid-momentum', 'contrast', 'ring', 'targets', 'accessBtn',
-  'copies-retry', 'sounds', 'narration', 'voiceEn', 'voiceYue', 'rate', 'pitch', 'zone', 'clock', 'schedules', 'school', 'appName', 'dimSum', 'backup', 'resetAll', 'words',
+  'copies-retry', 'sounds', 'narration', 'voiceEn', 'voiceYue', 'rate', 'pitch', 'zone', 'clock', 'schedules', 'school', 'appName', 'autoUpdate', 'tidy', 'tidyHours', 'tidyQuiet', 'tour', 'dimSum', 'backup', 'resetAll', 'words',
 ];
 
 const source = (path: string) => readFileSync(join(__dirname, '..', 'src', path), 'utf8');
@@ -104,7 +104,7 @@ describe('quick entries beside a pointer to Settings', () => {
     walk(join(__dirname, '..', 'src', 'views'));
     files.push(join(__dirname, '..', 'src', 'load.ts'));
     const pointing = files.filter((f) => /(in|to) Settings[,.]/.test(readFileSync(f, 'utf8'))).map((f) => f.split(/[\\/]/).pop()).sort();
-    expect(pointing.filter((f) => f !== 'quick.ts')).toEqual(['confusion.ts', 'help.ts']);
+    expect(pointing.filter((f) => f !== 'quick.ts')).toEqual([]);
   });
 
   it('writes the same stored value as the Settings row and refuses a bad one', () => {
@@ -119,7 +119,7 @@ describe('quick entries beside a pointer to Settings', () => {
 
 describe('motion', () => {
   it('lists every kind, each tied to a rule in the stylesheet that switches it off', () => {
-    expect([...KINDS]).toEqual(['page', 'list', 'cards', 'dialogs', 'menus', 'sheets', 'tooltips', 'toasts', 'switches', 'tabs', 'charts', 'progress', 'pulses', 'hover', 'shine', 'result']);
+    expect([...KINDS]).toEqual(['page', 'list', 'cards', 'dialogs', 'menus', 'sheets', 'tooltips', 'toasts', 'switches', 'tabs', 'charts', 'progress', 'pulses', 'hover', 'shine', 'result', 'open', 'glide', 'counts', 'graph', 'travel', 'reveal']);
     const css = source('styles/modern.css');
     for (const k of KINDS) {
       expect(css, k).toContain(`[data-m-off~="${k}"]`);
@@ -164,7 +164,7 @@ describe('motion', () => {
 describe('important button shine', () => {
   // One main action per view. A new entry here is a decision, not an accident.
   const MAIN: Record<string, number> = {
-    'onboarding.ts': 1, 'setup.ts': 1, 'views/repos.ts': 1, 'views/tools/converter.ts': 1, 'views/git/new.ts': 1, 'views/account-forms.ts': 2, 'views/connect-docker.ts': 2, 'views/host-result.ts': 2, 'views/home.ts': 1,
+    'onboarding.ts': 1, 'setup.ts': 1, 'views/repos.ts': 1, 'views/updates.ts': 1, 'views/tools/converter.ts': 1, 'views/git/new.ts': 1, 'views/account-forms.ts': 2, 'views/connect-docker.ts': 2, 'views/host-result.ts': 2, 'views/home.ts': 1,
     'views/node/lookup.ts': 1, 'views/git/changes.ts': 1, 'views/git/conflicts.ts': 1, 'views/git/share.ts': 1, 'views/git.ts': 2,
     'views/repo/issue.ts': 1, 'views/repo/lists.ts': 1, 'views/repo/other.ts': 3, 'views/repo/patch-merge.ts': 1,
     'views/github/dashboard.ts': 1, 'views/github/pull.ts': 1, 'views/repo/settings-page.ts': 1,
@@ -181,7 +181,7 @@ describe('important button shine', () => {
   });
   it('breathes, sheens and stops for reduced motion and on a disabled button', () => {
     const css = source('styles/modern.css');
-    expect(css).toContain('animation: glow calc(2.6s');
+    expect(css).toContain('animation: glow calc(var(--m-shine-dur) * .72');
     expect(css).toContain('var(--m-shine-dur, 3600ms)');
     expect(css).toContain('.shine[disabled] { animation: none; }');
     expect(css).toContain(':root[data-motion="reduced"] .shine, :root[data-motion="reduced"] .shine::after { animation: none !important; }');

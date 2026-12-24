@@ -51,12 +51,28 @@
    "name": "Radicle network"
   },
   {
+   "id": "identity",
+   "name": "Identity and people"
+  },
+  {
    "id": "copies",
    "name": "Who holds a copy"
   },
   {
-   "id": "identity",
-   "name": "Identity and people"
+   "id": "records",
+   "name": "History and records"
+  },
+  {
+   "id": "work",
+   "name": "Work in progress"
+  },
+  {
+   "id": "updates",
+   "name": "Updates"
+  },
+  {
+   "id": "help",
+   "name": "Help and guidance"
   },
   {
    "id": "settings",
@@ -69,6 +85,38 @@
   {
    "id": "look",
    "name": "Shared look"
+  },
+  {
+   "id": "api-requests",
+   "name": "API client: requests"
+  },
+  {
+   "id": "api-collections",
+   "name": "API client: collections"
+  },
+  {
+   "id": "api-safety",
+   "name": "API client: sign in and safety"
+  },
+  {
+   "id": "api-runs",
+   "name": "API client: scripts and runs"
+  },
+  {
+   "id": "api-live",
+   "name": "API client: live and special"
+  },
+  {
+   "id": "api-share",
+   "name": "API client: share"
+  },
+  {
+   "id": "ollama-models",
+   "name": "Local models: get one"
+  },
+  {
+   "id": "ollama-use",
+   "name": "Local models: use one"
   },
   {
    "id": "tools",
@@ -153,6 +201,10 @@
   {
    "id": "website",
    "name": "Website"
+  },
+  {
+   "id": "motion",
+   "name": "Motion"
   }
  ],
  "boards": {
@@ -496,6 +548,36 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Identity.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Your identity",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "People.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "People",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Identity-Tools.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 943,
+   "title": "Keys and identity documents",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Eating-Bar.dc.html": {
    "x": 0,
    "y": 0,
@@ -594,33 +676,183 @@
    "page": "copies",
    "is_interactive": true
   },
-  "Identity.dc.html": {
+  "History.dc.html": {
    "x": 0,
    "y": 0,
    "w": 1440,
    "h": 860,
-   "title": "Your identity",
-   "page": "identity",
+   "title": "History",
+   "page": "records",
    "expand": "fill",
    "is_interactive": true
   },
-  "People.dc.html": {
+  "Export.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 864,
+   "title": "Export",
+   "page": "records",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Bulk-Actions.dc.html": {
+   "x": 0,
+   "y": 1024,
+   "w": 1440,
+   "h": 860,
+   "title": "Bulk actions",
+   "page": "records",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Data-Folder.dc.html": {
+   "x": 1940,
+   "y": 1024,
+   "w": 1440,
+   "h": 860,
+   "title": "Folders",
+   "page": "records",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Problem-Log.dc.html": {
+   "x": 0,
+   "y": 2044,
+   "w": 1440,
+   "h": 860,
+   "title": "Private problem log",
+   "page": "records",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Work-Queue.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Waiting work",
+   "page": "work",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Progress-Recovery.dc.html": {
    "x": 1940,
    "y": 0,
    "w": 1440,
    "h": 860,
-   "title": "People",
-   "page": "identity",
+   "title": "Push",
+   "page": "work",
    "expand": "fill",
    "is_interactive": true
   },
-  "Identity-Tools.dc.html": {
+  "Live-Chart.dc.html": {
    "x": 0,
    "y": 1020,
    "w": 1440,
-   "h": 943,
-   "title": "Keys and identity documents",
-   "page": "identity",
+   "h": 860,
+   "title": "Live chart",
+   "page": "work",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Updates.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 920,
+   "title": "Updates",
+   "page": "updates",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Update-Coming-Soon.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 914,
+   "title": "Update coming soon",
+   "page": "updates",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Changelog.dc.html": {
+   "x": 0,
+   "y": 1080,
+   "w": 1440,
+   "h": 911,
+   "title": "Changelog",
+   "page": "updates",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Help.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Help",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Questions.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Questions",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Rendered-Text.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Text from other people",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Guided-Form.dc.html": {
+   "x": 1940,
+   "y": 1020,
+   "w": 1440,
+   "h": 935,
+   "title": "New repository",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Context-Menu.dc.html": {
+   "x": 0,
+   "y": 2115,
+   "w": 1440,
+   "h": 860,
+   "title": "Issues",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Setup-And-Tour.dc.html": {
+   "x": 1940,
+   "y": 2115,
+   "w": 1440,
+   "h": 860,
+   "title": "First run",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Tidy-Reminder.dc.html": {
+   "x": 0,
+   "y": 3135,
+   "w": 1440,
+   "h": 860,
+   "title": "Tidy reminder",
+   "page": "help",
    "expand": "fill",
    "is_interactive": true
   },
@@ -684,6 +916,286 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Api-Start.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "API client, first open",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Request.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1044,
+   "title": "Send a request",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Body.dc.html": {
+   "x": 0,
+   "y": 1204,
+   "w": 1440,
+   "h": 1082,
+   "title": "Body and request settings",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Answer.dc.html": {
+   "x": 1940,
+   "y": 1204,
+   "w": 1440,
+   "h": 1116,
+   "title": "Read an answer",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-History.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 1440,
+   "h": 860,
+   "title": "History",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Collections.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 980,
+   "title": "Organise a collection",
+   "page": "api-collections",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Variables.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 941,
+   "title": "Variables and environments",
+   "page": "api-collections",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Auth.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 924,
+   "title": "Sign in to an API",
+   "page": "api-safety",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Allowed.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 970,
+   "title": "Allowed addresses",
+   "page": "api-safety",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Scripts.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1044,
+   "title": "Scripts and tests",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Runner.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1262,
+   "title": "Run a collection",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Compare.dc.html": {
+   "x": 0,
+   "y": 1422,
+   "w": 1440,
+   "h": 860,
+   "title": "Compare two runs",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Elsewhere.dc.html": {
+   "x": 1940,
+   "y": 1422,
+   "w": 1440,
+   "h": 907,
+   "title": "Run somewhere else",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Live.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Live connections",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Calls.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "GraphQL and gRPC",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Capture.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Record requests",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Browser.dc.html": {
+   "x": 1940,
+   "y": 1020,
+   "w": 1440,
+   "h": 1117,
+   "title": "In the browser demo",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Code.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Make code from a request",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Import.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 993,
+   "title": "Import",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Export.dc.html": {
+   "x": 0,
+   "y": 1153,
+   "w": 1440,
+   "h": 905,
+   "title": "Export and share",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Mocks.dc.html": {
+   "x": 1940,
+   "y": 1153,
+   "w": 1440,
+   "h": 898,
+   "title": "Mock server",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Docs.dc.html": {
+   "x": 0,
+   "y": 2218,
+   "w": 1440,
+   "h": 869,
+   "title": "Documentation",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Runtime.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 948,
+   "title": "The Ollama runtime",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Find.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 877,
+   "title": "Find a model",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Model.dc.html": {
+   "x": 0,
+   "y": 1108,
+   "w": 1440,
+   "h": 981,
+   "title": "One model",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Downloads.dc.html": {
+   "x": 1940,
+   "y": 1108,
+   "w": 1440,
+   "h": 860,
+   "title": "Model downloads",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Chat.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Chat with a local model",
+   "page": "ollama-use",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Launch.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 934,
+   "title": "Start a program with a local model",
+   "page": "ollama-use",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Tools-Home.dc.html": {
    "x": 0,
    "y": 0,
@@ -698,7 +1210,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 902,
    "title": "File converter",
    "page": "file-converter",
    "expand": "fill",
@@ -708,7 +1220,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 962,
    "title": "File converter: formats",
    "page": "file-converter",
    "expand": "fill",
@@ -716,9 +1228,9 @@
   },
   "Converter-PDF.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1122,
    "w": 1440,
-   "h": 900,
+   "h": 867,
    "title": "File converter: PDF pages",
    "page": "file-converter",
    "expand": "fill",
@@ -726,7 +1238,7 @@
   },
   "Phone-Converter.dc.html": {
    "x": 0,
-   "y": 2120,
+   "y": 2149,
    "w": 360,
    "h": 780,
    "title": "Phone: file converter",
@@ -861,9 +1373,117 @@
    "expand": "fill",
    "is_interactive": true
   },
-  "Motion-Editor.dc.html": {
+  "Motion-Graph.dc.html": {
    "x": 0,
    "y": 0,
+   "w": 1440,
+   "h": 1270,
+   "title": "The commit graph draws, and a merge joins two lines",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Network.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1202,
+   "title": "A change travels to the peers that take it",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Loading.dc.html": {
+   "x": 0,
+   "y": 1430,
+   "w": 1440,
+   "h": 1251,
+   "title": "Outlines become the content",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Moments.dc.html": {
+   "x": 1940,
+   "y": 1430,
+   "w": 1440,
+   "h": 1322,
+   "title": "A few big moments",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Phone-Open.dc.html": {
+   "x": 3880,
+   "y": 1430,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: a row becomes the page",
+   "page": "motion",
+   "is_interactive": true
+  },
+  "Motion-Phone-Sheet.dc.html": {
+   "x": 4740,
+   "y": 1430,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: staging and the commit sheet",
+   "page": "motion",
+   "is_interactive": true
+  },
+  "Motion-Open.dc.html": {
+   "x": 0,
+   "y": 2912,
+   "w": 1440,
+   "h": 1151,
+   "title": "A row becomes the page it opens",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Tabs.dc.html": {
+   "x": 1940,
+   "y": 2912,
+   "w": 1440,
+   "h": 1148,
+   "title": "Moving between tabs",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Staging.dc.html": {
+   "x": 0,
+   "y": 4223,
+   "w": 1440,
+   "h": 1183,
+   "title": "Staging, committing and undo",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Lists.dc.html": {
+   "x": 1940,
+   "y": 4223,
+   "w": 1440,
+   "h": 1202,
+   "title": "Filtering, sorting and changing a list",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Grow.dc.html": {
+   "x": 0,
+   "y": 5585,
+   "w": 1440,
+   "h": 1270,
+   "title": "Dialogs, menus and sheets grow from their control",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Editor.dc.html": {
+   "x": 1940,
+   "y": 5585,
    "w": 1440,
    "h": 972,
    "title": "Animation editor",
@@ -875,7 +1495,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Panels you can move and resize",
    "page": "panels",
    "expand": "fill",
@@ -885,7 +1505,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Filters and statistics that fold away",
    "page": "panels",
    "expand": "fill",
@@ -915,7 +1535,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Lock one thing, for fun",
    "page": "locks",
    "expand": "fill",
@@ -923,9 +1543,9 @@
   },
   "Locks.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1020,
    "w": 1440,
-   "h": 900,
+   "h": 866,
    "title": "All the locks",
    "page": "locks",
    "expand": "fill",
@@ -933,7 +1553,7 @@
   },
   "Unlock-Ladder.dc.html": {
    "x": 1940,
-   "y": 1060,
+   "y": 1020,
    "w": 1440,
    "h": 860,
    "title": "Play instead of waiting",
@@ -943,7 +1563,7 @@
   },
   "Support-Tickets.dc.html": {
    "x": 0,
-   "y": 2120,
+   "y": 2046,
    "w": 1440,
    "h": 974,
    "title": "Support tickets",
@@ -965,7 +1585,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Pair an authenticator",
    "page": "codes",
    "expand": "fill",
@@ -975,7 +1595,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Focus aids",
    "page": "aids",
    "expand": "fill",
@@ -995,7 +1615,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Why a button is off",
    "page": "blocked",
    "expand": "fill",
@@ -1160,9 +1780,36 @@
    "page": "workspace",
    "is_interactive": true
   },
-  "Phone-Navigation.dc.html": {
+  "Phone-Api-Request.dc.html": {
    "x": 0,
    "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Send a request on a phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Api-Run.dc.html": {
+   "x": 860,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Check a run on a phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Ollama-Chat.dc.html": {
+   "x": 1720,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Chat on a phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Navigation.dc.html": {
+   "x": 0,
+   "y": 940,
    "w": 360,
    "h": 780,
    "title": "Phone: navigation",
@@ -1171,7 +1818,7 @@
   },
   "Phone-Patch.dc.html": {
    "x": 860,
-   "y": 0,
+   "y": 940,
    "w": 360,
    "h": 780,
    "title": "Phone: a patch",
@@ -1180,7 +1827,7 @@
   },
   "Phone-Git.dc.html": {
    "x": 1720,
-   "y": 0,
+   "y": 940,
    "w": 360,
    "h": 780,
    "title": "Phone: Git",
@@ -1189,7 +1836,7 @@
   },
   "Phone-Settings.dc.html": {
    "x": 0,
-   "y": 940,
+   "y": 1880,
    "w": 360,
    "h": 780,
    "title": "Phone: settings",
@@ -1252,6 +1899,9 @@
   "Network.dc.html",
   "Seeding-Policies.dc.html",
   "Node-Tools.dc.html",
+  "Identity.dc.html",
+  "People.dc.html",
+  "Identity-Tools.dc.html",
   "Eating-Bar.dc.html",
   "Repository-Copies.dc.html",
   "Eating-Live.dc.html",
@@ -1262,15 +1912,58 @@
   "Copies-Unreachable.dc.html",
   "Phone-Copies.dc.html",
   "Phone-Questions.dc.html",
-  "Identity.dc.html",
-  "People.dc.html",
-  "Identity-Tools.dc.html",
+  "History.dc.html",
+  "Export.dc.html",
+  "Bulk-Actions.dc.html",
+  "Data-Folder.dc.html",
+  "Problem-Log.dc.html",
+  "Work-Queue.dc.html",
+  "Progress-Recovery.dc.html",
+  "Live-Chart.dc.html",
+  "Updates.dc.html",
+  "Update-Coming-Soon.dc.html",
+  "Changelog.dc.html",
+  "Help.dc.html",
+  "Questions.dc.html",
+  "Rendered-Text.dc.html",
+  "Guided-Form.dc.html",
+  "Context-Menu.dc.html",
+  "Setup-And-Tour.dc.html",
+  "Tidy-Reminder.dc.html",
   "Settings.dc.html",
   "Settings-Quick-Add.dc.html",
   "Accessibility-Tools.dc.html",
   "Motion.dc.html",
   "Install-Result.dc.html",
   "Shared-Look.dc.html",
+  "Api-Start.dc.html",
+  "Api-Request.dc.html",
+  "Api-Body.dc.html",
+  "Api-Answer.dc.html",
+  "Api-History.dc.html",
+  "Api-Collections.dc.html",
+  "Api-Variables.dc.html",
+  "Api-Auth.dc.html",
+  "Api-Allowed.dc.html",
+  "Api-Scripts.dc.html",
+  "Api-Runner.dc.html",
+  "Api-Compare.dc.html",
+  "Api-Elsewhere.dc.html",
+  "Api-Live.dc.html",
+  "Api-Calls.dc.html",
+  "Api-Capture.dc.html",
+  "Api-Browser.dc.html",
+  "Api-Code.dc.html",
+  "Api-Import.dc.html",
+  "Api-Export.dc.html",
+  "Api-Mocks.dc.html",
+  "Api-Docs.dc.html",
+  "Ollama-Runtime.dc.html",
+  "Ollama-Find.dc.html",
+  "Ollama-Model.dc.html",
+  "Ollama-Downloads.dc.html",
+  "Ollama-Chat.dc.html",
+  "Ollama-Launch.dc.html",
   "Tools-Home.dc.html",
   "Converter.dc.html",
   "Converter-Formats.dc.html",
@@ -1289,6 +1982,17 @@
   "Colour-Picker.dc.html",
   "App-Logo.dc.html",
   "Plain-Look-Compare.dc.html",
+  "Motion-Graph.dc.html",
+  "Motion-Network.dc.html",
+  "Motion-Loading.dc.html",
+  "Motion-Moments.dc.html",
+  "Motion-Phone-Open.dc.html",
+  "Motion-Phone-Sheet.dc.html",
+  "Motion-Open.dc.html",
+  "Motion-Tabs.dc.html",
+  "Motion-Staging.dc.html",
+  "Motion-Lists.dc.html",
+  "Motion-Grow.dc.html",
   "Motion-Editor.dc.html",
   "Floating-Panels.dc.html",
   "Folded-Filters.dc.html",
@@ -1319,6 +2023,9 @@
   "Workspace-Layout.dc.html",
   "Workspace-Saved-Layouts.dc.html",
   "Workspace-Phone.dc.html",
+  "Phone-Api-Request.dc.html",
+  "Phone-Api-Run.dc.html",
+  "Phone-Ollama-Chat.dc.html",
   "Phone-Navigation.dc.html",
   "Phone-Patch.dc.html",
   "Phone-Git.dc.html",
@@ -1599,6 +2306,30 @@
    "fill": "blue",
    "text": "Node commands and logs\n\nShows: The read-only node commands, one at a time, with their real output, a copy button and a live log.\n\nTry: Choose a command. Events shows the state when nothing arrives in time.\n\nStill unbuilt: Each command exists as its own panel. One list with one output area, filtering the log and Follow are new."
   },
+  "note-identity": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "Your identity\n\nShows: Who you are on Radicle: name, id, key and fingerprint, what you may decide, and what you did lately.\n\nTry: Copy the id. Read the key warning.\n\nStill unbuilt: The facts exist as command output. Repositories where you are a delegate and your recent work are new. How to rename an identity that already exists has not been checked against the installed Radicle version."
+  },
+  "note-people": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "People\n\nShows: Finding a person by id, following them with your own name for them, and what they share.\n\nTry: Choose a person in the list. Change your name for them.\n\nStill unbuilt: Look up, follow, unfollow and block exist. The list with details beside it and private notes are new."
+  },
+  "note-identity-tools": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "Keys and identity documents\n\nShows: The document that says who decides in a repository, proposed changes to it, and voting on them.\n\nTry: Accept the proposal and see the count change.\n\nStill unbuilt: The document and its history are shown as command output. Proposing, accepting and rejecting a change from a form is new."
+  },
   "note-eating-bar": {
    "x": 1480,
    "y": 0,
@@ -1679,29 +2410,149 @@
    "fill": "blue",
    "text": "Phone: questions, in Cantonese\n\nShows: The live questions on a phone, in written Hong Kong Cantonese. The short answer is always visible; the explanation opens under it.\n\nTry: Check that the Cantonese lines fit: they are shorter than the English but break in other places.\n\nStill unbuilt: All of it. The words are in the hand-off table."
   },
-  "note-identity": {
+  "note-history": {
    "x": 1480,
    "y": 0,
    "w": 340,
-   "page": "identity",
+   "page": "records",
    "fill": "blue",
-   "text": "Your identity\n\nShows: Who you are on Radicle: name, id, key and fingerprint, what you may decide, and what you did lately.\n\nTry: Copy the id. Read the key warning.\n\nStill unbuilt: The facts exist as command output. Repositories where you are a delegate and your recent work are new. How to rename an identity that already exists has not been checked against the installed Radicle version."
+   "text": "History\n\nShows: Everything you changed in the app, by day. Filter by date, by kind and by text together, see before and after, and put an old value back.\n\nTry: Press a kind, type \"colour\", or type a date such as 2026-12-40. Pick a row, then restore it: that adds a new line at the top. Tick a few rows for the bulk bar.\n\nStill unbuilt: Today this is a plain list of up to 300 lines. Filters, before and after, restoring, labels and bulk actions are new."
   },
-  "note-people": {
+  "note-export": {
    "x": 3420,
    "y": 0,
    "w": 340,
-   "page": "identity",
+   "page": "records",
    "fill": "blue",
-   "text": "People\n\nShows: Finding a person by id, following them with your own name for them, and what they share.\n\nTry: Choose a person in the list. Change your name for them.\n\nStill unbuilt: Look up, follow, unfollow and block exist. The list with details beside it and private notes are new."
+   "text": "Export\n\nShows: One export dialog for every list. It says what a format leaves out before you press Export, and shows the first lines.\n\nTry: Choose CSV and read what it leaves out. Turn on Pack as ZIP. Use the strip on the board to see it running and failing.\n\nStill unbuilt: JSON, CSV, Markdown and HTML exist for repositories, commits, issues and patches. The other formats, the loss line, the preview, ZIP and the choice of rows are new. 7z and encrypted archives need a library the app does not have."
   },
-  "note-identity-tools": {
+  "note-bulk-actions": {
+   "x": 1480,
+   "y": 1024,
+   "w": 340,
+   "page": "records",
+   "fill": "blue",
+   "text": "Bulk actions\n\nShows: Selecting many rows, saying exactly how many will change and why some will not, and an honest result.\n\nTry: Tick the box at the top, then \"Select all 42\". Press Close issues, read what is skipped, and confirm. Then stop it and undo.\n\nStill unbuilt: Only untracked files in Git can be selected in bulk today. Rows, the selection bar, the preview and the result are new for issues, patches, repositories, notifications and history."
+  },
+  "note-data-folder": {
+   "x": 3420,
+   "y": 1024,
+   "w": 340,
+   "page": "records",
+   "fill": "blue",
+   "text": "Folders\n\nShows: Where the app keeps its data and your saved files, and moving them without losing anything.\n\nTry: Press Browse on the first row, choose what happens to the old data, then move. The strip shows a refused folder, a move that failed half way and the Docker host, where the place is fixed.\n\nStill unbuilt: All of it. The desktop app uses the system default folder and has no setting for it. Keeping the folder in Git and the optional copy to a private repository are new too."
+  },
+  "note-problem-log": {
+   "x": 1480,
+   "y": 2044,
+   "w": 340,
+   "page": "records",
+   "fill": "blue",
+   "text": "Private problem log\n\nShows: An optional, private record of what goes wrong, sent at most once an hour to a repository only you can read. You see the exact text first.\n\nTry: Walk through Off, Sign in and On. Then Paused: the repository became public, so sending stopped by itself.\n\nStill unbuilt: All of it. Problems are only kept in memory today and are gone after a restart."
+  },
+  "note-work-queue": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "work",
+   "fill": "blue",
+   "text": "Waiting work\n\nShows: Pressing a busy action puts it in line at once, and the same button takes it out again. Every waiting job says what it waits for.\n\nTry: Press Push: it becomes \"Take out of line\" and joins the list. Move it up, cancel it, or switch to A job failed and choose what the waiting ones do. The last state is the calm page when nothing is happening.\n\nStill unbuilt: The app can store a waiting job but nothing ever makes one. The buttons, the order, starting by itself and the choices after a failure are new. The Confusion page has the first three lists already, without a bar, a cancel or a link to the log."
+  },
+  "note-progress-recovery": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "work",
+   "fill": "blue",
+   "text": "Push\n\nShows: A push that shows its own progress in its own dialog, names the slow optional part, and offers the way out right where it failed.\n\nTry: Step through the strip. \"Someone was faster\" offers to bring their commits in first. It never offers a force push.\n\nStill unbuilt: A push shows only a spinner and a message at the bottom. The bar, the phases, stopping after sending, and the recovery choices beside the error are new. Git recovery has a page of its own already."
+  },
+  "note-live-chart": {
    "x": 1480,
    "y": 1020,
    "w": 340,
-   "page": "identity",
+   "page": "work",
    "fill": "blue",
-   "text": "Keys and identity documents\n\nShows: The document that says who decides in a repository, proposed changes to it, and voting on them.\n\nTry: Accept the proposal and see the count change.\n\nStill unbuilt: The document and its history are shown as command output. Proposing, accepting and rejecting a change from a form is new."
+   "text": "Live chart\n\nShows: One smooth line for anything that changes by itself: connected peers, transfer speed, build time. Point at it, or use the arrow keys, to read any moment.\n\nTry: Move the pointer over the line, or focus it and press Left. Change the time range. Pause it. The strip shows loading, empty and an old reading.\n\nStill unbuilt: A chart exists with straight lines and a waiting text. The smooth line, reading a point, the change badge, time ranges, pause and the old-reading state are new."
+  },
+  "note-updates": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "updates",
+   "fill": "blue",
+   "text": "Updates\n\nShows: The updater in every state. It finds and prepares updates by itself, and installs only when you press Restart.\n\nTry: Step through the strip. Ready also shows the bar that stays at the bottom of every page. Later closes it. Unsaved text asks first.\n\nStill unbuilt: All of it. The app is installed by Squirrel but never asks for updates. Every build is still numbered 0.1.0, so the updater would find nothing until each release gets its own version number."
+  },
+  "note-update-coming-soon": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "updates",
+   "fill": "blue",
+   "text": "Update coming soon\n\nShows: A newer build that is still being made: each stage, each step, how long it has run, and what will be in it. It installs nothing.\n\nTry: Step through the strip. Failed opens the problem and marks the line. Pause the console, then follow it again.\n\nStill unbuilt: All of it. Stages and steps can be read from GitHub without an account, 60 times an hour. Console text needs a GitHub sign-in and comes in when a step ends, so the live view is only as fast as that."
+  },
+  "note-changelog": {
+   "x": 1480,
+   "y": 1080,
+   "w": 340,
+   "page": "updates",
+   "fill": "blue",
+   "text": "Changelog\n\nShows: What changed in every version, with the commit behind each line. Search, kind and dates work together, and the export holds what you see.\n\nTry: Type \"image\", or press Security. Set From to 2026-12-01. Versions with nothing recorded say so.\n\nStill unbuilt: One version with three lines and no commit links exists. Kinds, commit links checked at build time, search, dates and the export are new. The versions here are sample data."
+  },
+  "note-help": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Help\n\nShows: Guides you read inside the app, without a network. Search looks in the titles and the text. Links between guides stay in the app.\n\nTry: Search for \"volume\": the word is only in the text of one guide. Follow a link under Related. Search for \"zebra\" to see nothing found.\n\nStill unbuilt: Help has four fixed cards today. The guides, their search, their own addresses and the links are new. The texts here are short samples."
+  },
+  "note-questions": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Questions\n\nShows: Short answers to what people ask, each with its own address and a link to the full guide.\n\nTry: Open a question. Search for \"key\". Turn on Regex and type \"server|host\". A broken pattern such as \"(\" says so and keeps the list.\n\nStill unbuilt: Three questions on a card exist. Search, patterns, addresses to share and the links to guides are new."
+  },
+  "note-rendered-text": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Text from other people\n\nShows: Everything written by someone else (issues, comments, README files, release notes, commit messages) drawn the same safe way.\n\nTry: Switch between what was typed and what you see. Step through the strip: nothing written, and a text that tried to run code.\n\nStill unbuilt: One safe renderer exists and is used for issues, patches and README files. Commit messages and release notes, emoji names, links inside a repository, pictures that wait for a press and the note about removed parts are new."
+  },
+  "note-guided-form": {
+   "x": 3420,
+   "y": 1020,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "New repository\n\nShows: A form that helps while you fill it in: pickers with real choices, a clear button, checks as you type, and an info button right above the thing it explains.\n\nTry: Press the info button at Who can see it, then use the try-it box there. Clear the name, or type \"my garden!\". Move the experience choice: it only changes how much is explained.\n\nStill unbuilt: Creating a repository has plain fields. The info button exists but shows one line at the bottom of the screen, in five places. The panel, the steps, the example, the try-it box and the experience choice are new."
+  },
+  "note-context-menu": {
+   "x": 1480,
+   "y": 2115,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Issues\n\nShows: The right-click menu of one issue: type to find an entry, change a setting without leaving the menu, and see the shortcut that works.\n\nTry: Type \"copy\" or \"zebra\". Turn on the pattern button and type \"lock|link\". Use Down, Enter and Escape. Change the row height in the menu. \"Close as solved\" is off for a reason it gives.\n\nStill unbuilt: Menus exist for links, selected text and tabs, with shortcuts typed by hand. The search, the switches inside the menu, the entries for each kind of thing, reading shortcuts from the list of commands, and focus going back are new."
+  },
+  "note-setup-and-tour": {
+   "x": 3420,
+   "y": 2115,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "First run\n\nShows: What setup is missing: a real check of the host, carrying on after the app was closed, and a short tour of the finished app.\n\nTry: Go through the strip. In the tour press Next to the end, or skip it. A failed check keeps what you typed and says what to do.\n\nStill unbuilt: Setup has four steps with Back, Next and Skip, drawn on the First run board. The host check with results, saving where you were, and the tour are new."
+  },
+  "note-tidy-reminder": {
+   "x": 1480,
+   "y": 3135,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Tidy reminder\n\nShows: A small, friendly nudge to tidy up. It never blocks anything, and its settings say when it may come.\n\nTry: Press each of the three buttons. Shorten the time to under 3 hours: it will not go. Turn on quiet hours.\n\nStill unbuilt: All of it. Notifications and quiet hours exist, so this uses both."
   },
   "note-settings": {
    "x": 1480,
@@ -1751,6 +2602,230 @@
    "fill": "blue",
    "text": "Shared parts\n\nShows: The parts every page is made of: the tab strip when it is full, the sample data line, a list in its four states, a form, and unsaved text that was thrown away.\n\nTry: Press the arrow at the end of the tabs to see all fourteen. Choose one that is off the screen: the strip moves to it. Switch the list between its states. Discard the text, then bring it back.\n\nStill unbuilt: The look. Today titles are 48 px, cards have a border and a shadow with 28 px corners, the tab strip has a visible scrollbar, and an empty list is one grey line with nothing to press."
   },
+  "note-api-start": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "API client, first open\n\nShows: The first time someone opens the API client. The example collection is already there and covers every address this app itself uses.\n\nTry: Send the first request. Open what the example needs before it can work.\n\nStill unbuilt: All of it. The example is built from the project’s own Postman collection, which has to be written first."
+  },
+  "note-api-request": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "Send a request\n\nShows: The main screen: the collection on the left, the request in the middle and its answer beside it. The address and the parameter table are the same thing shown twice.\n\nTry: Change show or perPage and watch the address. Press Send. Use the dashed row to see a slow, a failed and a refused request.\n\nStill unbuilt: All of it. Requests go through the host or the desktop app, never straight from the page, so the host needs a new guarded route."
+  },
+  "note-api-body": {
+   "x": 1480,
+   "y": 1204,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "Body and request settings\n\nShows: What a request can carry, and the settings for one request. The sample is the app’s own action address.\n\nTry: Switch the kind of body. Turn certificate checking off and read what changes.\n\nStill unbuilt: All of it. HTTP/2 and client certificates only work in the desktop app and on the host."
+  },
+  "note-api-answer": {
+   "x": 3420,
+   "y": 1204,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "Read an answer\n\nShows: One answer on the full page: the body with a search, the headers, the cookies, what the tests said and where the time went.\n\nTry: Search with a path. Switch to a picture, to web page text and to something too large.\n\nStill unbuilt: All of it. Web pages from an answer are shown in a sealed frame with scripts off."
+  },
+  "note-api-history": {
+   "x": 1480,
+   "y": 2480,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "History\n\nShows: Every request that was sent, newest first. Secrets are not kept, only the names of the variables that held them.\n\nTry: Filter by result. Search. Select a few and see the actions change.\n\nStill unbuilt: All of it. The app’s own history keeps app actions only."
+  },
+  "note-api-collections": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-collections",
+   "fill": "blue",
+   "text": "Organise a collection\n\nShows: One collection as a table: order, folders, what each request inherits, saved examples and earlier versions.\n\nTry: Select requests. Open the menu on a row. Look at an earlier version.\n\nStill unbuilt: All of it. Dragging to reorder also needs Move up and Move down for the keyboard."
+  },
+  "note-api-variables": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-collections",
+   "fill": "blue",
+   "text": "Variables and environments\n\nShows: The values requests use, which one wins when the same name is set twice, and secrets that stay on this device.\n\nTry: Switch environment. Show the secret for a moment. Delete the value of base and see the warning.\n\nStill unbuilt: All of it. Secrets use the system’s protected storage in the desktop app and the encrypted store on the host."
+  },
+  "note-api-auth": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-safety",
+   "fill": "blue",
+   "text": "Sign in to an API\n\nShows: Every way to sign in to an API, with only the boxes that way needs, and the tokens it has now.\n\nTry: Pick API key, Basic and OAuth 2.0. Get a token and watch the steps.\n\nStill unbuilt: All of it. The build starts with none, API key, Bearer, Basic and OAuth 2.0. The rest stay listed with a plain \"Not ready yet\"."
+  },
+  "note-api-allowed": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-safety",
+   "fill": "blue",
+   "text": "Allowed addresses\n\nShows: The guard on the host. It sends requests for you, so it only goes to addresses the owner allowed. Private networks need a separate yes and some addresses are never reached.\n\nTry: Press Ask to see the question a new address brings up. Type 192.168.1.1 and id.example.com in the box.\n\nStill unbuilt: All of it, and it has to exist before the first request can be sent from a host. The rules run on the host, not in the page."
+  },
+  "note-api-scripts": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Scripts and tests\n\nShows: A script that runs before or after a request, what it printed, and what its tests said. Scripts can change variables and send allowed requests. They cannot reach files or programs.\n\nTry: Switch between before and after. Press Run. Look at the script that tried to open a file.\n\nStill unbuilt: All of it. Names follow Postman (pm.test, pm.expect), so imported scripts keep working."
+  },
+  "note-api-runner": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Run a collection\n\nShows: Running every request of a collection for each row of a data file, with results as they arrive.\n\nTry: Press Start the run. Stop it half way. Then look at the finished and the failed run.\n\nStill unbuilt: All of it, and the same engine as a command for build servers, so a run gives the same result in both places."
+  },
+  "note-api-compare": {
+   "x": 1480,
+   "y": 1422,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Compare two runs\n\nShows: Two runs side by side: what broke, what was fixed and what became slower.\n\nTry: Show only what changed. Pick another earlier run.\n\nStill unbuilt: All of it."
+  },
+  "note-api-elsewhere": {
+   "x": 3420,
+   "y": 1422,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Run somewhere else\n\nShows: Running a collection in a throwaway container, here or on another computer over SSH. Making, running and removing are three separate steps with one log.\n\nTry: Go through the places. Run it and watch the steps. Then remove what was made.\n\nStill unbuilt: All of it. It needs the command line runner first. Only what the run made is removed, never other containers."
+  },
+  "note-api-live": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "Live connections\n\nShows: A connection that stays open: WebSocket, server-sent events, Socket.IO or MQTT, with every message in order.\n\nTry: Send a message. Disconnect and connect again. Switch to server-sent events, which only listen.\n\nStill unbuilt: All of it. MQTT needs the host or the desktop app, because a browser cannot open that kind of connection."
+  },
+  "note-api-calls": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "GraphQL and gRPC\n\nShows: Two kinds of API that describe themselves. The list on the left comes from the server, and picking a name writes the request.\n\nTry: Switch to gRPC. Pick another call. Look at the state where the server does not describe itself.\n\nStill unbuilt: All of it. gRPC needs the host or the desktop app."
+  },
+  "note-api-capture": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "Record requests\n\nShows: Recording what a program on this computer sends, so it can become a request. It is off until a person starts it, and stops with one press.\n\nTry: Start and stop it. Read what it can and cannot see.\n\nStill unbuilt: All of it. The app never changes the system proxy or installs a certificate by itself."
+  },
+  "note-api-browser": {
+   "x": 3420,
+   "y": 1020,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "In the browser demo\n\nShows: The API client on the project’s website, where a browser decides what a page may read. It says what happened and never makes up an answer.\n\nTry: Send to a server that allows this page, then to one that does not.\n\nStill unbuilt: All of it."
+  },
+  "note-api-code": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Make code from a request\n\nShows: The current request as code in thirteen languages. A secret always stays a name, whatever is chosen.\n\nTry: Pick a language. Keep the variables as names. Turn the comments on.\n\nStill unbuilt: All of it. Each language has to be proved by running its code against a test server."
+  },
+  "note-api-import": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Import\n\nShows: Bringing in someone else’s collection: what was found, what could not be read, and scripts held back until they are trusted.\n\nTry: Look at a clean file, one with gaps and one that is not readable.\n\nStill unbuilt: All of it. Nothing may be dropped in silence: every part that is not understood is listed by name."
+  },
+  "note-api-export": {
+   "x": 1480,
+   "y": 1153,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Export and share\n\nShows: Saving a collection as a file, with a check that no secret is inside before anything is written.\n\nTry: Change the format. Look at the state where a secret was typed straight into a header.\n\nStill unbuilt: All of it. The secret check also runs for logs, history and run results."
+  },
+  "note-api-mocks": {
+   "x": 3420,
+   "y": 1153,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Mock server\n\nShows: A small server on this computer that answers with the saved examples, so work can go on while the real one is down.\n\nTry: Start and stop it. Choose which answer a request gets. See the state where the port is taken.\n\nStill unbuilt: All of it. It listens on this computer only."
+  },
+  "note-api-docs": {
+   "x": 1480,
+   "y": 2218,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Documentation\n\nShows: Pages written from a collection: what each request is for, its parameters and a real answer. This one describes the app’s own API.\n\nTry: Switch the example between languages. See what is still missing a description.\n\nStill unbuilt: All of it. The same pages can go on the project’s website."
+  },
+  "note-ollama-runtime": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "The Ollama runtime\n\nShows: Whether Ollama is here and healthy, and one plain next step when it is not.\n\nTry: Go through the states. In Not installed, press Install and watch the steps. In Not answering, run the checks.\n\nStill unbuilt: All of it. The app never starts Ollama or installs it without a press."
+  },
+  "note-ollama-find": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "Find a model\n\nShows: Every model in the public library, how it should run on this computer, and a list of what to download.\n\nTry: Tick models and watch the size add up. Search. Look at the old list and the offline state.\n\nStill unbuilt: All of it. The library has no official list to read, so the app has to say how complete its own copy is."
+  },
+  "note-ollama-model": {
+   "x": 1480,
+   "y": 1108,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "One model\n\nShows: Every size of one model, and the numbers behind Runs well or Unlikely.\n\nTry: Pick another size. Change how much of the conversation it should remember.\n\nStill unbuilt: All of it. The estimate has to be checked against real measurements."
+  },
+  "note-ollama-downloads": {
+   "x": 3420,
+   "y": 1108,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "Model downloads\n\nShows: Several models coming in together. One can fail without stopping the others.\n\nTry: Pause and go on. Try the failed one again. Cancel one.\n\nStill unbuilt: All of it. Ollama checks each part it receives, and the app shows that result."
+  },
+  "note-ollama-chat": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-use",
+   "fill": "blue",
+   "text": "Chat with a local model\n\nShows: A conversation with a model on this computer. Conversations stay here and can be searched, renamed, exported and deleted.\n\nTry: Send a message, stop the answer half way, ask again. Look at the empty and the stopped state.\n\nStill unbuilt: All of it. Pictures can be attached only when the model can see."
+  },
+  "note-ollama-launch": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-use",
+   "fill": "blue",
+   "text": "Start a program with a local model\n\nShows: Starting a coding tool that is already installed, set up to use a local model, with a way back to its old settings.\n\nTry: Press Start and watch the checks. See what happens when the start fails: the old settings return by themselves.\n\nStill unbuilt: All of it. Only programs on a fixed list can be started, and never a line of text as a command."
+  },
   "note-tools-home": {
    "x": 1480,
    "y": 0,
@@ -1777,7 +2852,7 @@
   },
   "note-converter-pdf": {
    "x": 1480,
-   "y": 1060,
+   "y": 1122,
    "w": 340,
    "page": "file-converter",
    "fill": "blue",
@@ -1785,7 +2860,7 @@
   },
   "note-phone-converter": {
    "x": 400,
-   "y": 2120,
+   "y": 2149,
    "w": 340,
    "page": "file-converter",
    "fill": "blue",
@@ -1895,9 +2970,97 @@
    "fill": "blue",
    "text": "Modern and plain, side by side\n\nShows: The same list in both looks, what the plain look switches off, and the memory each one uses as measured on this computer.\n\nTry: Switch the look. Measure again. Press a button on either side: both do the same thing.\n\nStill unbuilt: The plain look, its switch in Settings, the first run step, the palette action and the schedule exist. Measuring memory and this comparison are new."
   },
-  "note-motion-editor": {
+  "note-motion-graph": {
    "x": 1480,
    "y": 0,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "The commit graph draws, and a merge joins two lines\n\nShows: The history of a repository. The graph draws along its lines when the page opens, new commits push the rest down, and a merge draws one line into the other.\n\nTry: Press Replay, or Draw again and then Merge into main. Press Undo to take the merge back before it is pushed.\n\nStill unbuilt: The graph draws once today, every lane at the same time. Lines that start from their parent, the joining of two lines and labels that move to the new commit are new."
+  },
+  "note-motion-network": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "A change travels to the peers that take it\n\nShows: Who has the newest version of a repository. When a peer really takes the commit, a small mark goes along the line to it. A peer that does not answer stops it halfway.\n\nTry: Press Replay. Then press Announce, and Fetch from demo-bo to see a change come the other way. Nothing moves while nothing happens.\n\nStill unbuilt: The map and all movement on it are new. Today the page shows the output of the sync command. The marks need one event per peer from rad sync, which has not been tried with more than two nodes."
+  },
+  "note-motion-loading": {
+   "x": 1480,
+   "y": 1430,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Outlines become the content\n\nShows: Opening the source of a repository that is still being fetched. Outlines stand exactly where the words will be and turn into them row by row. The bar moves smoothly between reports.\n\nTry: Press Replay. Then choose Fast answer and Load again: no outline is shown at all. Choose Fails.\n\nStill unbuilt: Today there is one round spinner in the middle and the page jumps when the list arrives. Outlines, the smooth bar and rolling numbers are new."
+  },
+  "note-motion-moments": {
+   "x": 3420,
+   "y": 1430,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "A few big moments\n\nShows: Four events that get the whole window, each with a picture made of what happened, and one failure that looks different on purpose: nothing springs, nothing opens, the line stops short.\n\nTry: Press each button. Press the first answer at once, before the picture ends: it works. Press Replay to see all five.\n\nStill unbuilt: All five pictures. Starting a host already has a full window result; these use the same setting, Results. Each event shows its picture only the first time, except failures, which always do. Closing with a key or a press outside is not on this board."
+  },
+  "note-motion-phone-open": {
+   "x": 4280,
+   "y": 1430,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Phone: a row becomes the page\n\nShows: On a phone a patch opens from its row and Back returns it. The bottom bar moves the page in the direction of the tab.\n\nTry: Press Replay. Then open a patch and press the back arrow. Go from Repositories to Git and back.\n\nStill unbuilt: All of it. Swiping from the left edge should drive the same movement with the finger; that is not on this board."
+  },
+  "note-motion-phone-sheet": {
+   "x": 5140,
+   "y": 1430,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Phone: staging and the commit sheet\n\nShows: Staging on a phone, and a sheet that grows out of the Commit button. Closing it puts it back. Committing sends the files into the message that says so.\n\nTry: Press Replay. Then stage a file, press Commit, and close the sheet while it is still rising.\n\nStill unbuilt: All of the movement. Dragging the sheet down with a finger is not on this board; it should follow the finger and use the same closing curve when it is let go."
+  },
+  "note-motion-open": {
+   "x": 1480,
+   "y": 2912,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "A row becomes the page it opens\n\nShows: Repositories, one repository, and one patch, issue or commit. The name you press travels into the page heading, the other rows step aside, and Back returns it to the same row.\n\nTry: Press Replay. Then open demo-garden, open a commit, and press Back twice. Press Back while the page is still opening: it turns round from where it is. Slow plays everything 4 times slower.\n\nStill unbuilt: All of it. Today a page fades in 8px and Back does the same thing. The app should use the View Transitions API with one name per shared part, and a plain change where it is missing; this board moves the parts itself so it also runs here."
+  },
+  "note-motion-tabs": {
+   "x": 3420,
+   "y": 2912,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Moving between tabs\n\nShows: Window tabs, the sections of a repository and the rail. The page follows the direction you travel in, and one marker glides from the old tab to the new one.\n\nTry: Press Replay. Then go from Source to Peers and back: the page comes from the right, then from the left. Close a tab and see the others close the gap. Press two tabs quickly.\n\nStill unbuilt: All of it. Today the marker jumps and every page rises the same way whichever way you went."
+  },
+  "note-motion-staging": {
+   "x": 1480,
+   "y": 4223,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Staging, committing and undo\n\nShows: The Git changes page. A staged file moves to the staged list, a commit gathers its files into the new commit, and undo sends each thing back to where it was.\n\nTry: Press Replay. Then stage one file and unstage it before it lands. Press Stage all, Commit and Undo. Discard a file and undo that.\n\nStill unbuilt: All of it. Today the row disappears from one list and is simply there in the other. Undo of a commit before it is pushed is new too."
+  },
+  "note-motion-lists": {
+   "x": 3420,
+   "y": 4223,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Filtering, sorting and changing a list\n\nShows: The repository list. Rows that stay glide to their new line, rows that no longer match fade where they are, and a new or removed row says where it came from or went.\n\nTry: Press Replay. Then type rad in the search, change the order while rows are still moving, and remove a repository and undo it.\n\nStill unbuilt: All of it. Today the list is drawn again and every row fades in, so you cannot follow one of them."
+  },
+  "note-motion-grow": {
+   "x": 1480,
+   "y": 5585,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Dialogs, menus and sheets grow from their control\n\nShows: A dialog, a row menu, a question that comes from a menu item, a side sheet and the notification panel. Each grows out of the control that was pressed and goes back into it.\n\nTry: Press Replay. Then open the menu of the last row, choose Archive and answer the question. Open Filters and close it while it is still opening.\n\nStill unbuilt: Dialogs, menus and the notification panel exist and appear in the middle or beside their control with a short fade. Growing from the control and going back into it is new."
+  },
+  "note-motion-editor": {
+   "x": 3420,
+   "y": 5585,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -1945,7 +3108,7 @@
   },
   "note-locks": {
    "x": 1480,
-   "y": 1060,
+   "y": 1020,
    "w": 340,
    "page": "locks",
    "fill": "blue",
@@ -1953,7 +3116,7 @@
   },
   "note-unlock-ladder": {
    "x": 3420,
-   "y": 1060,
+   "y": 1020,
    "w": 340,
    "page": "locks",
    "fill": "blue",
@@ -1961,7 +3124,7 @@
   },
   "note-support-tickets": {
    "x": 1480,
-   "y": 2120,
+   "y": 2046,
    "w": 340,
    "page": "locks",
    "fill": "blue",
@@ -2135,9 +3298,33 @@
    "fill": "blue",
    "text": "Workspace on a phone\n\nShows: The same workspace at 360px: one group, with every tab one press away.\n\nTry: Open the tab button to see all tabs by where they sit on a wide window, then pick one.\n\nStill unbuilt: Today the tab strip scrolls sideways on a phone and there is no list of tabs."
   },
-  "note-phone-navigation": {
+  "note-phone-api-request": {
    "x": 400,
    "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Send a request on a phone\n\nShows: The request and its answer on one small screen. The address stays readable and Send stays at the bottom, near the thumb.\n\nTry: Press Send. Switch between the parts of the request.\n\nStill unbuilt: All of it. The collection list opens from Back."
+  },
+  "note-phone-api-run": {
+   "x": 1260,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Check a run on a phone\n\nShows: The result of the morning run, with the one failure first.\n\nTry: Run it again and watch it fill.\n\nStill unbuilt: All of it. Setting up a run is easier on a wide screen, but every control is there too."
+  },
+  "note-phone-ollama-chat": {
+   "x": 2120,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Chat on a phone\n\nShows: A local model answering on a small screen. The phone shows it, the host computer does the work.\n\nTry: Press Send, then Stop half way.\n\nStill unbuilt: All of it. The answer comes from the host, so the note under the box says where the words go."
+  },
+  "note-phone-navigation": {
+   "x": 400,
+   "y": 940,
    "w": 340,
    "page": "phone",
    "fill": "blue",
@@ -2145,7 +3332,7 @@
   },
   "note-phone-patch": {
    "x": 1260,
-   "y": 0,
+   "y": 940,
    "w": 340,
    "page": "phone",
    "fill": "blue",
@@ -2153,7 +3340,7 @@
   },
   "note-phone-git": {
    "x": 2120,
-   "y": 0,
+   "y": 940,
    "w": 340,
    "page": "phone",
    "fill": "blue",
@@ -2161,7 +3348,7 @@
   },
   "note-phone-settings": {
    "x": 400,
-   "y": 940,
+   "y": 1880,
    "w": 340,
    "page": "phone",
    "fill": "blue",

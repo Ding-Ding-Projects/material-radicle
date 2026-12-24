@@ -56,6 +56,8 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 let camera: MediaStream | null = null;
 let pair: { secret: string; code: string; reveal: boolean; note: string } | null = null;
 
+/** Whether the page is showing, in the front panel or beside it. */
+export const onScreen = () => !!document.querySelector('.dock-page[data-route="authenticator"]') || document.documentElement.dataset.page === 'authenticator';
 export function stopCamera(): void {
   camera?.getTracks().forEach((t) => t.stop());
   camera = null;
@@ -135,7 +137,7 @@ export function authenticatorView(update: () => void): TemplateResult {
   const found = filterBy(search, all, (a) => `${a.issuer} ${a.account} ${a.group}`, update);
   void refreshCodes(all, update);
   clearTimeout(timer);
-  timer = setTimeout(() => { if (document.documentElement.dataset.page === 'authenticator') update(); else stopCamera(); }, 1000);
+  timer = setTimeout(() => { if (onScreen()) update(); else stopCamera(); }, 1000);
   const move = (id: string, by: number) => { accounts.update((list) => { const i = list.findIndex((a) => a.id === id), j = i + by; if (j < 0 || j >= list.length) return list; const next = [...list]; [next[i], next[j]] = [next[j], next[i]]; return next; }); update(); };
   const groups = [...new Set(found.items.map((a) => a.group))];
   const input = (label: string, key: 'issuer' | 'account' | 'secret' | 'group' | 'uri', type = 'text') => html`<label class="plain-field">${label}<input type=${type} autocomplete="off" spellcheck="false" .value=${form[key]} @input=${(e: Event) => { form[key] = (e.target as HTMLInputElement).value; }}></label>`;
