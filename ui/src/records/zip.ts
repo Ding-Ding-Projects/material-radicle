@@ -13,7 +13,7 @@ export function crc32(bytes: Uint8Array): number {
 
 /** A name that stays inside the folder it is unpacked into. */
 export function safeEntryName(name: string): string {
-  return name.replace(/\\/g, '/').split('/').filter((p) => p && p !== '.' && p !== '..').join('/').replace(/^[A-Za-z]:/, '') || 'file';
+  return name.replace(/\\/g, '/').split('/').map((p) => p.replace(/^[A-Za-z]:/, '')).filter((p) => p && p !== '.' && p !== '..').join('/') || 'file';
 }
 
 export function zip(files: { name: string; text: string }[]): Uint8Array {

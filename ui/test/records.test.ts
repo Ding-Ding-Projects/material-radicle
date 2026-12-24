@@ -22,7 +22,7 @@ import { smoothPath, inWindow } from '../src/records/chart-math';
 import { due } from '../src/records/tidy';
 import { TOUR } from '../src/records/tour';
 import { SHORTCUTS, pressed, shortcut } from '../src/records/shortcuts';
-import { contextMenu } from '../src/ui';
+import { contextMenu, record } from '../src/ui';
 import { info } from '../src/c';
 import { diagnosticsFrom } from '../src/records/problem-state';
 import { checkRid, checkFolder } from '../src/records/validate';
@@ -101,6 +101,43 @@ describe('history', () => {
     expect(parseDay('3 December 2026')).toBe('2026-12-03');
     expect(parseDay('2026-02-30')).toBeNull();
     expect(inRange('2026-12-03', { from: '2026-12-01', to: 'nonsense' })).toBe(true);
+  });
+});
+
+describe('history lines', () => {
+  it('writes one line for a setting the page also records, and one for a slider drag', async () => {
+    trackSettings();
+    await Promise.resolve();
+    settings.set({ density: settings.get().density === 'compact' ? 'comfortable' : 'compact' });
+    record('setting', 'density');
+    expect(history.all()).toHaveLength(1);
+    await Promise.resolve();
+    history.clear();
+    for (const fontScale of [1.1, 1.2, 1.3]) settings.set({ fontScale });
+    expect(history.all()).toHaveLength(1);
+    expect(history.all()[0]).toMatchObject({ before: 1, after: 1.3 });
+  });
+  it('names every setting and every kind of line in words', () => {
+    const skipped = ['version', 'openTabs', 'pinnedTabs', 'closedTabs', 'everOffered', 'recentCommands', 'lastCleanReminder', 'tidySince', 'tourStep', 'setupStep', 'onboarded', 'tourDone', 'locks', 'schoolMode', 'workspace'];
+    for (const key of Object.keys(settings.get()).filter((k) => !skipped.includes(k))) expect(hasKey(`history.key.${key}`), key).toBe(true);
+    for (const kind of ['setting', 'restore', 'export', 'git', 'action', 'layout', 'drawing', 'extension', 'preset', 'draft', 'editor', 'wording', 'update']) expect(hasKey(`history.kind.${kind}`), kind).toBe(true);
+  });
+});
+
+describe('nothing private leaves in a file', () => {
+  it('takes passwords and tokens out of addresses and messages', () => {
+    const out = JSON.stringify(redact([{ detail: 'fatal: https://ghp_abcdefghijklmnopqrstuvwx@github.com/a.git', url: 'ssh://me:p@ss@host/x', api: 'https://h/x?token=abc123&page=2' }]));
+    for (const secret of ['ghp_', 'p@ss', 'ss@host', 'abc123']) expect(out).not.toContain(secret);
+    expect(out).toContain('page=2');
+    expect(redact('ssh://git@github.com/a and me@example.org')).toBe('ssh://git@github.com/a and me@example.org');
+  });
+  it('keeps formulas, markup and broken addresses harmless', () => {
+    expect(formatRows('csv', 'x', [{ '=cmd': '\t=1' }])).toBe("'=cmd\n'\t=1\n");
+    expect(formatRows('md', 'x', [{ a: '<img src=x onerror=1>' }])).not.toContain('<img');
+    const c = cleanMarkdown('<div class="scrim">x</div> [a](//[)', { base: 'https://example.org/' });
+    expect(c.html).not.toContain('scrim');
+    expect(c.html).not.toContain('href');
+    expect(safeEntryName('C:/x/..\\y')).toBe('x/y');
   });
 });
 

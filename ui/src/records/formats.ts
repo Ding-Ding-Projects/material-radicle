@@ -34,21 +34,21 @@ function table(rows: unknown[]): { cols: string[]; flat: Record<string, string>[
 }
 
 // A spreadsheet runs a cell that starts with one of these as a formula, so it is marked as text.
-const guard = (v: string) => (/^[=+\-@]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v) ? `'${v}` : v);
+const guard = (v: string) => (/^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v) ? `'${v}` : v);
 const csvCell = (v: string) => (/[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 
 export function toCsv(rows: unknown[]): string {
   const { cols, flat } = table(rows);
-  return [cols.map(csvCell).join(','), ...flat.map((r) => cols.map((c) => csvCell(guard(r[c] ?? ''))).join(','))].join('\n');
+  return [cols.map((c) => csvCell(guard(c))).join(','), ...flat.map((r) => cols.map((c) => csvCell(guard(r[c] ?? ''))).join(','))].join('\n');
 }
 export function toTsv(rows: unknown[]): string {
   const { cols, flat } = table(rows);
   const clean = (v: string) => guard(v).replace(/[\t\r\n]+/g, ' ');
-  return [cols.map(clean).join('\t'), ...flat.map((r) => cols.map((c) => clean(r[c] ?? '')).join('\t'))].join('\n');
+  return [cols.map((c) => clean(c)).join('\t'), ...flat.map((r) => cols.map((c) => clean(r[c] ?? '')).join('\t'))].join('\n');
 }
 export function toMarkdown(rows: unknown[]): string {
   const { cols, flat } = table(rows);
-  const esc = (v: string) => v.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  const esc = (v: string) => v.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/</g, '&lt;').replace(/\r?\n/g, ' ');
   return [`| ${cols.map(esc).join(' | ')} |`, `| ${cols.map(() => '---').join(' | ')} |`, ...flat.map((r) => `| ${cols.map((c) => esc(r[c] ?? '')).join(' | ')} |`)].join('\n');
 }
 const xmlEscape = (s: string) => s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -132,5 +132,5 @@ export function parseRows(id: FormatId, text: string): unknown[] | null {
   }
   lines[lines.length - 1].push(field);
   const [cols, ...rest] = lines;
-  return rest.map((l) => Object.fromEntries(cols.map((c, i) => [c, (l[i] ?? '').replace(/^'(?=[=+\-@])/, '')])));
+  return rest.map((l) => Object.fromEntries(cols.map((c, i) => [c, (l[i] ?? '').replace(/^'(?=[=+\-@\t\r])/, '')])));
 }

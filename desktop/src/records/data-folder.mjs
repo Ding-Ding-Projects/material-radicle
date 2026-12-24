@@ -1,6 +1,6 @@
 // The profile and save folders. A new profile folder is filled at the next start, while nothing is
 // writing to the old one, and the old folder is never deleted.
-import { accessSync, constants, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { accessSync, constants, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 const MARKER = '.material-radicle-profile';
@@ -37,6 +37,11 @@ export function copyVerified(from, to) {
   if (bad.length) throw new Error(`${bad.length} files did not copy completely.`);
 }
 
+/** Data already in the destination is moved beside it, never mixed with the copy or deleted. */
+export function setAside(dir, now = Date.now()) {
+  if (existsSync(dir) && readdirSync(dir).some((n) => n !== MARKER)) renameSync(dir, `${dir}.previous-${now}`);
+}
+
 export function createDataFolders({ pointer, defaults, forbidden }) {
   const read = () => { try { return JSON.parse(readFileSync(pointer, 'utf8')); } catch { return {}; } };
   const write = (v) => { mkdirSync(dirname(pointer), { recursive: true }); writeFileSync(pointer, JSON.stringify(v, null, 2)); };
@@ -51,8 +56,10 @@ export function createDataFolders({ pointer, defaults, forbidden }) {
       if (v.pending) {
         const to = v.pending.to ?? defaults.profile;
         try {
-          if (v.pending.mode === 'copy') copyVerified(active, to);
-          else mkdirSync(to, { recursive: true });
+          if (v.pending.mode === 'copy') {
+            // A database copied over an older one can bring old entries back.
+            if (to !== active) { setAside(to); copyVerified(active, to); }
+          } else mkdirSync(to, { recursive: true });
           writeFileSync(join(to, MARKER), '');
           active = to;
           v.profile = to === defaults.profile ? undefined : to;

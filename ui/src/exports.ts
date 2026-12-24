@@ -8,6 +8,7 @@ import { select, toggle, btn } from './c';
 import { openModal } from './modal';
 import { FORMATS, FormatId, formatRows, toMarkdown } from './records/formats';
 import { zip } from './records/zip';
+import { redact } from './records/redact';
 
 export { toCsv, toMarkdown, toHtml } from './records/formats';
 
@@ -20,7 +21,9 @@ export function download(filename: string, data: string | Uint8Array, type: stri
 }
 
 /** Asks for a format, shows what it cannot carry and a preview, then saves the file. */
-export function exportData(name: string, rows: unknown[]): void {
+export function exportData(name: string, items: unknown[]): void {
+  // A file leaves the app, so passwords and tokens inside addresses or messages do not go with it.
+  const rows = redact(items);
   let format: FormatId = 'json';
   let packed = false;
   const stamp = new Date().toISOString().slice(0, 10);

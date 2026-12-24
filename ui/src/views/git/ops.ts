@@ -11,9 +11,9 @@ export type Op = Record<string, unknown> & { op: string };
 export const send = (o: Op): Promise<BridgeResult> => runBridge(o as any);
 
 /** Runs a changing action, reports the result and reloads every git view. */
-export async function act(o: Op, done: string): Promise<boolean> {
+export async function act(o: Op, done: string, name = done): Promise<boolean> {
   const dir = typeof o.dir === 'string' ? o.dir : '';
-  return dir ? queue.hold(dir, done, () => change(o, done)) : change(o, done);
+  return dir ? queue.hold(dir, name, () => change(o, done)) : change(o, done);
 }
 queue.setRunner((o, title) => change(o, title));
 

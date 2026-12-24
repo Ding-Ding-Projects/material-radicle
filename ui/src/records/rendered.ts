@@ -16,7 +16,7 @@ export interface CleanText { html: string; removed: number }
 /** Sanitised HTML of a Markdown text. `base` turns relative links into real ones. */
 export function cleanMarkdown(src: string, o: { base?: string; link?: (href: string) => string | null } = {}): CleanText {
   const raw = marked.parse(src, { async: false, gfm: true }) as string;
-  const clean = DOMPurify.sanitize(raw, { FORBID_TAGS: ['style', 'iframe', 'form', 'input'], FORBID_ATTR: ['style'] });
+  const clean = DOMPurify.sanitize(raw, { FORBID_TAGS: ['style', 'iframe', 'form', 'input', 'button', 'select', 'textarea'], FORBID_ATTR: ['style', 'class'] });
   // Attributes DOMPurify drops on harmless input are not worth a warning, so only elements count.
   const removed = DOMPurify.removed.filter((r: any) => r.element && r.element.nodeName !== 'BODY' && r.element.nodeName !== '#comment').length
     + DOMPurify.removed.filter((r: any) => /^on/i.test(r.attribute?.name ?? '')).length;
@@ -36,7 +36,8 @@ export function cleanMarkdown(src: string, o: { base?: string; link?: (href: str
     if (href.startsWith('#')) continue;
     if (!/^[a-z][a-z0-9+.-]*:/i.test(href)) {
       if (!o.base) { a.removeAttribute('href'); continue; }
-      a.setAttribute('href', new URL(href, o.base).toString());
+      // An address too broken to resolve loses its link; it must not stop the whole page drawing.
+      try { a.setAttribute('href', new URL(href, o.base).toString()); } catch { a.removeAttribute('href'); continue; }
     }
     a.setAttribute('target', '_blank');
     a.setAttribute('rel', 'noreferrer noopener');

@@ -70,9 +70,9 @@ export function gitView(params: string[], update: () => void): TemplateResult {
   const off = { disabled: !canGit(), why: WHY_NO_GIT };
   return html`<div class="git-page">${pageHeader(dir, 'Working copy on the host', canGit() ? html`
       ${btn(t('editor.open'), () => void openInEditor(dir), { kind: 'outlined', icon: 'open_in_new', disabled: !!whyNoEditor(), title: whyNoEditor() || undefined })}
-      ${queueButton({ dir, title: 'Fetch', op: () => ({ op: 'git-fetch', dir }), run: () => act({ op: 'git-fetch', dir }, 'Fetched'), kind: 'tonal', icon: 'sync' })}
-      ${queueButton({ dir, title: 'Pull', op: () => ({ op: 'git-pull', dir }), run: () => act({ op: 'git-pull', dir }, 'Pulled'), kind: 'tonal', icon: 'download', hint: 'Only moves forward; stops if both sides have new commits' })}
-      ${queueButton({ dir, title: 'Pull and rebase', op: () => ({ op: 'git-pull', dir, mode: 'rebase' }), run: () => act({ op: 'git-pull', dir, mode: 'rebase' }, 'Pulled and rebased'), kind: 'text' })}
+      ${queueButton({ dir, title: 'Fetch', op: () => ({ op: 'git-fetch', dir }), run: () => act({ op: 'git-fetch', dir }, 'Fetched', 'Fetch'), kind: 'tonal', icon: 'sync' })}
+      ${queueButton({ dir, title: 'Pull', op: () => ({ op: 'git-pull', dir }), run: () => act({ op: 'git-pull', dir }, 'Pulled', 'Pull'), kind: 'tonal', icon: 'download', hint: 'Only moves forward; stops if both sides have new commits' })}
+      ${queueButton({ dir, title: 'Pull and rebase', op: () => ({ op: 'git-pull', dir, mode: 'rebase' }), run: () => act({ op: 'git-pull', dir, mode: 'rebase' }, 'Pulled and rebased', 'Pull and rebase'), kind: 'text' })}
       ${queueButton({ dir, title: say('Push to Radicle'), op: () => ({ op: 'git-push', dir, remote: 'rad' }), run: () => pushDialog(dir), icon: 'upload', important: true })}
       ${btn(say('Open a patch'), () => act({ op: 'git-push-patch', dir }, say('Patch opened')), { kind: 'outlined', icon: 'merge' })}
       ${btn(say('Update patch'), async () => { if (await confirm(say('Push a new revision?'), say('On a patch branch, your commits replace what is on the remote branch. It stops if someone else pushed there.'), 'Push')) act({ op: 'git-push-current', dir, force: true }, say('New patch revision pushed')); }, { kind: 'outlined', icon: 'published_with_changes' })}` : undefined)}

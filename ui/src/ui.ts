@@ -226,5 +226,6 @@ export function relTime(seconds: number): string {
 }
 
 export function record(kind: string, detail: string): void {
+  if (kind === 'setting' && history.justTracked()) return;
   history.add(kind, detail);
 }

@@ -8,6 +8,10 @@ export interface HistoryEntry {
 const KEY = 'material-radicle.history.v1';
 export const MAX_HISTORY = 2000;
 const listeners = new Set<() => void>();
+// Sliders, pickers and text boxes report every step. Steps this close together are one change.
+const CONTINUOUS = new Set(['seedColor', 'fontScale', 'funnyEn', 'funnyYue', 'narrationRate', 'narrationPitch', 'motionSpeed', 'displayName', 'schoolModeName', 'apiBase']);
+const SAME_CHANGE_MS = 2000;
+let tracked = false;
 
 function read(): HistoryEntry[] {
   try {
@@ -26,8 +30,20 @@ function write(list: HistoryEntry[]): void {
 export const history = {
   add(kind: string, detail: string, extra: Pick<HistoryEntry, 'key' | 'before' | 'after'> = {}) {
     const at = Date.now();
-    write([...read(), { id: `${at}-${Math.random().toString(36).slice(2, 8)}`, at, kind, detail: detail.slice(0, 500), ...extra }]);
+    const list = read();
+    if (extra.key) {
+      tracked = true;
+      queueMicrotask(() => { tracked = false; });
+      const last = list[list.length - 1];
+      if (kind === 'setting' && CONTINUOUS.has(extra.key) && last?.kind === kind && last.key === extra.key && !last.label && at - last.at < SAME_CHANGE_MS) {
+        list[list.length - 1] = { ...last, at, after: extra.after };
+        return write(list);
+      }
+    }
+    write([...list, { id: `${at}-${Math.random().toString(36).slice(2, 8)}`, at, kind, detail: detail.slice(0, 500), ...extra }]);
   },
+  /** True straight after a tracked setting change, so the caller does not write a second line for it. */
+  justTracked(): boolean { return tracked; },
   all(): HistoryEntry[] { return read().reverse(); },
   setLabel(id: string, label: string) { write(read().map((e) => (e.id === id ? { ...e, label: label.slice(0, 80) || undefined } : e))); },
   /** Removes lines and gives them back, so the caller can offer Undo. */

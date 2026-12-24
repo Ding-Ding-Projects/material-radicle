@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -103,4 +103,23 @@ test('the history is committed to a repository that holds nothing else', async (
   const files = await run('git', ['-C', dir, 'ls-files']);
   assert.deepEqual(files.output.trim().split('\n').sort(), ['.gitignore', 'history/history.json']);
   await rm(dir, { recursive: true, force: true });
+});
+
+test('copying a profile back does not mix it with the data already there', async () => {
+  const root = await temp();
+  const home = join(root, 'home');
+  const away = join(root, 'away');
+  await mkdir(home);
+  await writeFile(join(home, 'stale.log'), 'old');
+  const pointer = join(root, 'pointer.json');
+  await mkdir(away);
+  await writeFile(join(away, 'current.txt'), 'new');
+  await writeFile(pointer, JSON.stringify({ profile: away, pending: { mode: 'copy' } }));
+  const folders = createDataFolders({ pointer, defaults: { profile: home, saves: root }, forbidden: [] });
+  assert.equal(folders.start(), home);
+  assert.equal(await readFile(join(home, 'current.txt'), 'utf8'), 'new');
+  await assert.rejects(readFile(join(home, 'stale.log'), 'utf8'));
+  const kept = (await readdir(root)).find((n) => n.startsWith('home.previous-'));
+  assert.equal(await readFile(join(root, kept, 'stale.log'), 'utf8'), 'old');
+  await rm(root, { recursive: true, force: true });
 });

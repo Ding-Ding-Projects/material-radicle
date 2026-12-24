@@ -1,12 +1,12 @@
 // Writes one history line for every setting the person changes, with the value before and after.
 import { settings, Settings } from '../settings';
 import { history, HistoryEntry } from '../history';
+import { redact } from './redact';
 
 // Window bookkeeping, not choices.
 const SKIP = new Set(['version', 'openTabs', 'pinnedTabs', 'closedTabs', 'everOffered', 'recentCommands', 'lastCleanReminder', 'tidySince', 'tourStep', 'setupStep', 'onboarded', 'tourDone', 'locks', 'schoolMode', 'workspace']);
 
-/** A name or password typed inside an address is never written to the history. */
-export const redact = (v: unknown): unknown => (typeof v === 'string' ? v.replace(/(\/\/)[^/@\s]+@/, '$1***@') : v);
+export { redact };
 
 let restoring = false;
 let started = false;
@@ -29,7 +29,7 @@ export function trackSettings(): void {
   });
 }
 
-export const canRestore = (e: HistoryEntry): boolean => !!e.key && e.key in settings.get() && !SKIP.has(e.key) && !String(e.before).includes('***');
+export const canRestore = (e: HistoryEntry): boolean => !!e.key && e.key in settings.get() && !SKIP.has(e.key) && !(JSON.stringify(e.before) ?? '').includes('***');
 
 /** Puts the old value back. This is itself a new history line, so it can be undone too. */
 export function restore(e: HistoryEntry): boolean {
