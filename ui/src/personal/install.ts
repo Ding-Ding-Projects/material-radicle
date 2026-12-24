@@ -16,8 +16,8 @@ import { startScheduleSources } from './schedule-sources';
 
 // The floating panels and cards must stay usable in the plain look, which removes the app styles.
 const STRUCTURE = `.float-panel{position:fixed;z-index:60;display:flex;flex-direction:column;background:Canvas;color:CanvasText;border:1px solid;}
-.float-panel .panel-body{overflow:auto;padding:12px;flex:1;min-height:0}.panel-head{display:flex;gap:8px;align-items:center;padding:4px 8px;cursor:move;touch-action:none}
-.panel-head h2{flex:1;min-width:0;margin:0;font-size:1rem}.panel-edge{display:none}
+.float-panel .panel-body{overflow:auto;padding:12px;flex:1;min-height:0}.float-panel .panel-head{display:flex;gap:8px;align-items:center;padding:4px 8px;cursor:move;touch-action:none}
+.float-panel .panel-head h2{flex:1;min-width:0;margin:0;font-size:1rem}.panel-edge{display:none}
 .explainer{position:fixed;z-index:70;max-width:min(300px,94vw);background:Canvas;color:CanvasText;border:1px solid;padding:8px 12px}
 .qr{width:180px;height:180px}.colour-field{position:relative;height:150px;touch-action:none;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(calc(var(--hue)*1deg) 100% 50%))}
 .colour-dot{position:absolute;width:14px;height:14px;margin:-7px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000;pointer-events:none}

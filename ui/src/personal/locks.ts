@@ -237,7 +237,7 @@ export function openLockWizard(target: Target, anchor: Element | null, done?: ()
       <p class="help">${tp('Each lock has its own secret. Opening one never opens another.', '每把鎖有自己嘅秘密，開一把唔會開到另一把。')}</p>`;
     else if (step === 2) body = html`<fieldset><legend>${tp('Stays open for', '開咗幾耐')}</legend>${(['surface', 5, 30, 'close'] as Duration[]).map((d) => html`<label class="radio-row"><input type="radio" name="duration" .checked=${d === duration} @change=${() => { duration = d; }}> ${durationName(d)}</label>`)}</fieldset>`;
     else body = html`<p>${tp('Locked. It also locks again every time the app starts.', '鎖好喇。每次開 app 都會再鎖。')}</p>`;
-    return html`<ol class="steps">${steps.map((name, i) => html`<li aria-current=${i === step ? 'step' : nothing}>${name}</li>`)}</ol>
+    return html`<ol class="wizard-steps">${steps.map((name, i) => html`<li aria-current=${i === step ? 'step' : nothing}>${name}</li>`)}</ol>
       <p class="toy-note">${TOY_NOTE()} <a href="#/locks">${tp('All locks', '全部鎖')}</a></p>${body}
       <p class="regex-error" role="alert">${note}</p>
       <div class="row">${step > 0 && step < 3 ? html`<button class="plain-btn" @click=${() => { step -= 1; note = ''; panel.redraw(); }}>${tp('Back', '返回')}</button>` : nothing}

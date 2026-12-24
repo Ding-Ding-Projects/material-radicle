@@ -8,6 +8,7 @@ import { totp, parseOtpauth, base32Decode, secondsLeft, cleanParams, checkTotp, 
 import { qrPath } from './qr';
 import { newSearch, searchBox, filterBy } from '../regex/search-box';
 import { tp } from '../i18n';
+import { select } from '../c';
 import { copy, record, superConfirm, formatTime } from '../ui';
 import { download } from '../exports';
 import { pageHeader, card, empty } from '../views/parts';
@@ -167,9 +168,9 @@ export function authenticatorView(update: () => void): TemplateResult {
       ${camera ? html`<video class="scan" muted playsinline></video>` : nothing}
       <details><summary>${tp('Type the secret', '自己打秘密')}</summary>
         ${input(tp('Service', '服務'), 'issuer')}${input(tp('Account', '帳戶'), 'account')}${input(tp('Secret (base32)', '秘密（base32）'), 'secret', 'password')}${input(tp('Group', '分組'), 'group')}
-        <div class="row"><label>${tp('Algorithm', '算法')}<select @change=${(e: Event) => { form.algorithm = (e.target as HTMLSelectElement).value as Algorithm; }}>${['SHA1', 'SHA256', 'SHA512'].map((x) => html`<option ?selected=${x === form.algorithm}>${x}</option>`)}</select></label>
-          <label>${tp('Digits', '位數')}<select @change=${(e: Event) => { form.digits = +(e.target as HTMLSelectElement).value; }}>${[6, 7, 8].map((x) => html`<option ?selected=${x === form.digits}>${x}</option>`)}</select></label>
-          <label>${tp('Seconds', '秒數')}<input type="number" min="5" max="300" .value=${String(form.period)} @change=${(e: Event) => { form.period = +(e.target as HTMLInputElement).value; }}></label></div>
+        <div class="row">${select(tp('Algorithm', '算法'), form.algorithm, ['SHA1', 'SHA256', 'SHA512'].map((x) => [x, x] as [string, string]), (v) => { form.algorithm = v as Algorithm; })}
+          ${select(tp('Digits', '位數'), String(form.digits), ['6', '7', '8'].map((x) => [x, x] as [string, string]), (v) => { form.digits = +v; })}
+          <label class="plain-field">${tp('Seconds', '秒數')}<input type="number" min="5" max="300" .value=${String(form.period)} @change=${(e: Event) => { form.period = +(e.target as HTMLInputElement).value; }}></label></div>
         <button class="plain-btn" @click=${() => { const secret = form.secret.replace(/[\s-]/g, '').toUpperCase(); void register(base32Decode(secret) && (form.issuer || form.account) ? { issuer: form.issuer, account: form.account, secret, ...cleanParams(form) } : null, update, tp('Give a service or account name and a base32 secret (letters A to Z and digits 2 to 7).', '要有服務或帳戶名，同 base32 秘密（A 至 Z 同 2 至 7）。')); }}>${tp('Add', '加')}</button></details>
       <details ?open=${!!pair}><summary>${tp('Pair a phone with a new secret', '用新秘密配對手機')}</summary>${pairing(update)}</details>`)}`;
 }

@@ -3,6 +3,7 @@ import { html, nothing, TemplateResult } from 'lit';
 import { openPanel } from './panel';
 import { appearance, cleanRule, cleanStyle, selectorFor, nameOf, PROPERTIES, STATES, State, Style, Rule, UNSUPPORTED, BLENDS, Layer, Property } from './appearance';
 import { openPicker } from './picker';
+import { select } from '../c';
 import { parseColor, contrast } from './color';
 import { lockedAppearance, openLockWizard, promptUnlock } from './locks';
 import { download } from '../exports';
@@ -59,10 +60,10 @@ export function editRule(selector: string, page: string, name: string, anchor: E
     const lock = html`<button class="panel-btn" aria-label=${`${tp('Lock this value', '鎖住呢個值')}: ${label}`} @click=${(e: Event) => openLockWizard({ selector: lockKey, page, name: `${name}: ${label}`, kind: 'appearance' }, e.currentTarget as HTMLElement, () => panel.redraw())}>🔓</button>`;
     const reset = value ? html`<button class="panel-btn" aria-label=${`${tp('Reset', '還原')}: ${label}`} @click=${() => setValue(p.id, '')}>↺</button>` : nothing;
     const field = p.kind === 'flag' ? html`<input type="checkbox" aria-label=${label} .checked=${value === 'on'} @change=${(e: Event) => setValue(p.id, (e.target as HTMLInputElement).checked ? 'on' : '')}>`
-      : p.kind === 'choice' ? html`<select aria-label=${label} @change=${(e: Event) => setValue(p.id, (e.target as HTMLSelectElement).value)}><option value="" ?selected=${!value}>${tp('Unchanged', '唔改')}</option>${p.options!.map((o) => html`<option value=${o} ?selected=${o === value}>${o.replace('mr-el-', '').replace(/"/g, '')}</option>`)}</select>`
+      : p.kind === 'choice' ? select(label, value, [['', tp('Unchanged', '唔改')], ...p.options!.map((o) => [o, o.replace('mr-el-', '').replace(/"/g, '')] as [string, string])], (v) => setValue(p.id, v))
       : p.kind === 'colour' ? html`<button class="plain-btn" @click=${(e: Event) => openPicker({ title: `${label}: ${name}`, value: value || '#5b5bd6', alpha: true, onPick: (v) => setValue(p.id, v), onReset: () => setValue(p.id, ''), anchor: e.currentTarget as Element })}><span class="colour-chip" style=${`background:${value || 'transparent'}`}></span> ${value || tp('Choose', '揀色')}</button>`
       : html`<input type="number" aria-label=${label} min=${p.min!} max=${p.max!} step=${p.step!} .value=${value} @change=${(e: Event) => setValue(p.id, (e.target as HTMLInputElement).value)}>`;
-    return html`<div class="prop-row"><span>${label}</span>${field}${reset}${lock}</div>`;
+    return html`<div class="prop-row">${p.kind === 'choice' ? nothing : html`<span>${label}</span>`}${field}${reset}${lock}</div>`;
   };
 
   const warning = (set: Record<string, string>) => {
@@ -95,7 +96,7 @@ export function editRule(selector: string, page: string, name: string, anchor: E
         <input type="color" aria-label=${tp('To colour', '結束色')} .value=${l.to.slice(0, 7)} @change=${(e: Event) => layer(i, { to: (e.target as HTMLInputElement).value })}>
         <label>${tp('Angle', '角度')}<input type="number" min="0" max="360" .value=${String(l.angle)} @change=${(e: Event) => layer(i, { angle: +(e.target as HTMLInputElement).value })}></label>
         <label>${tp('Opacity', '不透明度')}<input type="number" min="0" max="100" .value=${String(l.opacity)} @change=${(e: Event) => layer(i, { opacity: +(e.target as HTMLInputElement).value })}></label>
-        <select aria-label=${tp('Blend', '混合模式')} @change=${(e: Event) => layer(i, { blend: (e.target as HTMLSelectElement).value as Layer['blend'] })}>${BLENDS.map((b) => html`<option ?selected=${b === l.blend}>${b}</option>`)}</select>
+        ${select(tp('Blend', '混合模式'), l.blend, BLENDS.map((b) => [b, b] as [string, string]), (v) => layer(i, { blend: v as Layer['blend'] }))}
         <button class="panel-btn" ?disabled=${i === 0} aria-label=${tp('Move layer up', '圖層上移')} @click=${() => change((r) => { [r.layers[i - 1], r.layers[i]] = [r.layers[i], r.layers[i - 1]]; return r; }, 'reorder')}>↑</button>
         <button class="panel-btn" aria-label=${tp('Delete layer', '刪除圖層')} @click=${() => change((r) => ({ ...r, layers: r.layers.filter((_, j) => j !== i) }), 'delete layer')}>×</button></div>`)}
         <button class="plain-btn" ?disabled=${rule.layers.length >= 8} @click=${() => change((r) => ({ ...r, layers: [{ on: true, from: '#5b5bd6', to: '#00a0a0', angle: 135, opacity: 40, blend: 'normal' }, ...r.layers] }), 'add layer')}>${tp('Add a gradient layer', '加漸變圖層')}</button></details>

@@ -6,6 +6,7 @@ import { createStore, obj, text, num, newId } from './store';
 import { locks } from './locks';
 import { newSearch, searchBox, filterBy } from '../regex/search-box';
 import { tp } from '../i18n';
+import { select } from '../c';
 import { copy, formatTime, record, toast, confirm } from '../ui';
 import { exportData } from '../exports';
 import { pageHeader, card, empty } from '../views/parts';
@@ -61,8 +62,8 @@ export function ticketsView(params: string[], update: () => void): TemplateResul
     ${card(html`<p class="toy-note">${NOTHING_SENT()}</p>
       <form @submit=${(e: Event) => { e.preventDefault(); createTicket(category, severity, body, lock); body = ''; toast(tp('Ticket opened on this computer', '已經喺呢部機開單')); update(); }}>
         ${lock ? html`<p>${tp('About the lock on', '關於呢把鎖')}: <strong>${lock}</strong></p>` : nothing}
-        <label class="plain-field">${tp('Category', '類別')}<select @change=${(e: Event) => { category = (e.target as HTMLSelectElement).value as Ticket['category']; }}>${(['password', 'pin', 'code', 'other'] as const).map((c) => html`<option value=${c} ?selected=${c === category}>${categoryName(c)}</option>`)}</select></label>
-        <label class="plain-field">${tp('How bad is it', '有幾大件事')}<select @change=${(e: Event) => { severity = Number((e.target as HTMLSelectElement).value) as Ticket['severity']; }}>${[1, 2, 3].map((n) => html`<option value=${n} ?selected=${n === severity}>P${n}</option>`)}</select></label>
+        ${select(tp('Category', '類別'), category, (['password', 'pin', 'code', 'other'] as const).map((c) => [c, categoryName(c)] as [string, string]), (v) => { category = v as Ticket['category']; update(); })}
+        ${select(tp('How bad is it', '有幾大件事'), String(severity), ['1', '2', '3'].map((n) => [n, `P${n}`] as [string, string]), (v) => { severity = Number(v) as Ticket['severity']; update(); })}
         <label class="plain-field">${tp('What happened', '發生咩事')}<textarea rows="3" maxlength="1000" .value=${body} @input=${(e: Event) => { body = (e.target as HTMLTextAreaElement).value; }}></textarea></label>
         <button class="plain-btn primary" type="submit">${tp('Open ticket', '開單')}</button></form>`)}
     ${card(html`${searchBox({ label: tp('Search tickets', '搜尋支援單'), state: search, onChange: update })}
