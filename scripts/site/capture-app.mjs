@@ -40,7 +40,8 @@ try {
     if (only.length && !only.includes(name)) continue;
     const p = await browser.page();
     const settings = { version: 1, demo: !opts.host, onboarded: true, tourDone: true, sounds: false, reducedMotion: 'on', funnyEn: 1, lastCleanReminder: 4102444800000, openTabs: KEEP, everOffered: PAGES, closedTabs: PAGES.filter((x) => !KEEP.includes(x)), ...look };
-    await p.before(`localStorage.setItem('material-radicle.settings.v1', ${JSON.stringify(JSON.stringify(settings))});`);
+    // No random dim sum surprise in the pictures.
+    await p.before(`Math.random = () => 0.5; localStorage.setItem('material-radicle.settings.v1', ${JSON.stringify(JSON.stringify(settings))});`);
     await p.size(w, h, 2, w < 600);
     await p.go(`${(opts.host ? host : site).url}/${hash}`);
     if (opts.host) {
