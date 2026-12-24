@@ -9,3 +9,18 @@
 .host-warning { color: var(--md-sys-color-on-error-container); background: var(--md-sys-color-error-container); padding: 8px 12px; border-radius: 8px; }
 .host-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 /* Host pages: account and connections (end) */
+
+/* Setting up Radicle on this computer, and the new repository form. */
+.setup-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 8px 24px; padding: 8px 16px; border-radius: var(--r-m); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.setup-banner p { flex: 1 1 280px; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.setup-banner .setup-bar { flex: 1 0 100%; }
+.setup-banner.failed { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
+.onboarding .setup-banner { margin: 0 0 16px; }
+.choice { display: flex; gap: 12px; align-items: flex-start; min-height: 48px; padding: 10px 14px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--r-s); cursor: pointer; }
+.choice.on { border-color: var(--md-sys-color-primary); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.choice input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--md-sys-color-primary); }
+.choice span { min-width: 0; overflow-wrap: anywhere; }
+.choice small { display: block; }
+.choices { display: grid; gap: 8px; border: 0; margin: 0; padding: 0; }
+.choices legend { margin-bottom: 8px; font-weight: 500; }
+@media (max-width: 700px) { .setup-banner { margin: 8px 12px; } }

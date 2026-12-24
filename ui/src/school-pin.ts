@@ -1,9 +1,10 @@
 // The School mode PIN. Only a salted, slow hash is stored. It is a convenience lock, not a security
 // boundary: clearing the browser data removes it.
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
 import { openModal } from './modal';
 import { t } from './i18n';
 import { btn } from './c';
+import { html } from './words';
 
 export const PIN_KEY = 'material-radicle.school-pin';
 export const pinSupported = () => typeof crypto !== 'undefined' && !!crypto.subtle;

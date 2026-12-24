@@ -3,10 +3,10 @@
 import { html, nothing } from 'lit';
 import { createStore, obj, text, num } from './store';
 import { openModal } from '../modal';
+import { kindPrefs } from '../motion-model';
 import { settings } from '../settings';
 import { reducedMotion } from '../theme';
 import { notifications } from '../notifications';
-import { motionStore } from './motion';
 import { tp } from '../i18n';
 import { copy, record, formatTime, sound } from '../ui';
 
@@ -15,7 +15,7 @@ export interface Disabled { account: string; scope: Scope; message: string; stat
 
 export const drumStore = createStore<{ on: boolean; seen: Disabled[] }>('material-radicle.drumroll.v1', (raw) => ({
   on: obj(raw).on !== false,
-  seen: (Array.isArray(obj(raw).seen) ? obj(raw).seen : []).slice(0, 20).map(obj).map((d) => ({ account: text(d.account, '', 200), scope: (['user', 'organization', 'repository'].includes(d.scope) ? d.scope : 'user') as Scope, message: text(d.message, '', 400), status: typeof d.status === 'number' ? d.status : null, doing: text(d.doing, '', 200), at: num(d.at, 0, 1e15, 0) })),
+  seen: (Array.isArray(obj(raw).seen) ? obj(raw).seen : []).slice(0, 20).map(obj).map((d: Record<string, any>) => ({ account: text(d.account, '', 200), scope: (['user', 'organization', 'repository'].includes(d.scope) ? d.scope : 'user') as Scope, message: text(d.message, '', 400), status: typeof d.status === 'number' ? d.status : null, doing: text(d.doing, '', 200), at: num(d.at, 0, 1e15, 0) })),
 }));
 
 const SENTENCE = /(github )?actions (has been|is|are) (currently )?disabled for (this )?(user|organi[sz]ation|repository|repo)\b[^\n\r]*/i;
@@ -35,7 +35,7 @@ export function detectDisabled(answer: string, doing = '', now = Date.now()): Di
 
 export const accountName = (d: Disabled) => d.account || tp('Account unverified', '帳戶未核實');
 const scopeName = (s: Scope) => ({ user: tp('user', '用戶'), organization: tp('organization', '組織'), repository: tp('repository', '倉庫') })[s];
-const still = () => { const s = settings.effective(); return reducedMotion(s) || !motionStore.get().on || !motionStore.get().kinds.drumroll.on || s.look === 'plain'; };
+const still = () => { const s = settings.effective(); return reducedMotion(s) || !kindPrefs(s.motion, 'result').on || s.look === 'plain'; };
 
 function roll(): void {
   const s = settings.effective();

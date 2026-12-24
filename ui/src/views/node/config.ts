@@ -1,11 +1,12 @@
 // Viewing and editing the Radicle configuration through `rad config set`.
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
 import { btn, textField, disabledWhy } from '../../c';
 import { canAct } from '../../bridge';
 import { toast, confirm } from '../../ui';
 import { newSearch, searchBox, matcher } from '../search';
 import { flattenConfig, configValue, CONFIG_KEY, ConfigEntry } from '../../parse/config';
 import { act, hostData, panel, redraw, whyNoHost } from './shared';
+import { html, say } from '../../words';
 
 const search = newSearch();
 let editing: { key: string; text: string } | null = null;
@@ -16,8 +17,8 @@ const show = (v: unknown) => (typeof v === 'string' ? v : JSON.stringify(v));
 async function save(key: string, typed: string, current: unknown): Promise<void> {
   const v = configValue(typed, current);
   if ('error' in v) { toast(v.error, { tone: 'error' }); return; }
-  if (!(await confirm(`Change ${key}?`, `The value becomes ${v.json}. The running node picks it up after a restart.`, 'Change'))) return;
-  if (await act({ op: 'config-set', key, value: v.json }, 'Saved. Restart the node to apply it.', 'config', 'node-config')) { editing = null; redraw(); }
+  if (!(await confirm(`Change ${key}?`, say`The value becomes ${v.json}. The running node picks it up after a restart.`, 'Change'))) return;
+  if (await act({ op: 'config-set', key, value: v.json }, say('Saved. Restart the node to apply it.'), 'config', 'node-config')) { editing = null; redraw(); }
 }
 
 function row(e: ConfigEntry) {
@@ -47,5 +48,5 @@ export function configSection() {
         ${textField('JSON value', other.value, (v) => (other.value = v))}
         ${btn('Set', () => save(other.key, other.value, null), { kind: 'tonal', icon: 'save', disabled: !canAct() || badKey || !other.key })}</form>
       ${badKey ? disabledWhy('A key is words separated by dots, like node.alias.') : nothing}${whyNoHost()}`)}
-    ${panel('Running node configuration', 'What the node is using now (rad node config). It differs from the file until a restart.', hostData('node-config', { op: 'node-config' }, () => html`<p>Read from the running node. Open the original text to see it.</p>`), 'node-config')}`;
+    ${panel(say('Running node configuration'), say('What the node is using now (rad node config). It differs from the file until a restart.'), hostData('node-config', { op: 'node-config' }, (o) => { const n = flattenConfig(o); return n ? html`<dl class="facts people-facts">${n.map((e) => html`<dt><code>${e.key}</code></dt><dd><code>${show(e.value) || '(empty)'}</code></dd>`)}</dl>` : html`<p class="help">See the original text.</p>`; }), 'node-config')}`;
 }

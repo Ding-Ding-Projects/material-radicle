@@ -1,4 +1,5 @@
 // One place that turns an app action into work, shared by the web host and the desktop app.
+import { configSet } from './rad-config.mjs';
 import { readFile, stat, mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -58,6 +59,7 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
   if (op.op === 'patch-checkout') return patchCheckout(op);
   if (op.op === 'clone') return clone(op);
   if (op.op === 'auth') return auth(op);
+  if (op.op === 'config-set') return configSet(op, rad);
   if (op.op === 'patch-merge') return mergePatch(op);
   const args = buildArgs(op);
   if (!args) return { ok: false, output: '', error: 'That action is not allowed.' };

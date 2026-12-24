@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the Material Radicle appliance: an Ubuntu 24.04 cloud image with the Radicle node,
+# Builds the Material Radicle appliance: an Ubuntu 26.04 cloud image with the Radicle node,
 # radicle-httpd and Material Radicle installed as a systemd service that starts on boot.
 #   sudo appliance/build-image.sh <docker image> <output folder>
 set -eu
@@ -10,8 +10,8 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$OUT"
 
-BASE=https://cloud-images.ubuntu.com/noble/current
-NAME=noble-server-cloudimg-amd64.img
+BASE=https://cloud-images.ubuntu.com/resolute/current
+NAME=resolute-server-cloudimg-amd64.img
 echo "==> Downloading $NAME"
 curl -fsSL "$BASE/SHA256SUMS" -o "$WORK/SHA256SUMS"
 curl -fsSL "$BASE/$NAME" -o "$WORK/$NAME"

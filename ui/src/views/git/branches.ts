@@ -1,11 +1,13 @@
 // Branches, tags and remotes.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { btn, icon, select, textField } from '../../c';
 import { card } from '../parts';
-import { confirm, superConfirm, toast } from '../../ui';
+import { confirm, record, superConfirm, toast } from '../../ui';
+import { refresh } from '../../load';
 import { Branch, parseBranches, parseRemotes, Remote } from './parse';
 import { act, ask, read, send } from './ops';
 import { stateBanner, withState } from './conflicts';
+import { html, say } from '../../words';
 
 let newBranch = '';
 let from = '';
@@ -26,7 +28,7 @@ export function branches(dir: string, update: () => void): TemplateResult {
 async function remove(dir: string, name: string) {
   if (!(await confirm(`Delete branch ${name}?`, 'Its commits stay if another branch has them.', 'Delete'))) return;
   const r = await send({ op: 'git-branch-delete', dir, name });
-  if (r.ok) { toast(`Branch ${name} deleted`); await act({ op: 'git-remotes', dir }, 'Branches reloaded'); return; }
+  if (r.ok) { toast(`Branch ${name} deleted`); record('git', 'git-branch-delete'); refresh('git:'); return; }
   if (!/not fully merged/i.test(r.error ?? '')) { toast(`Git said: ${r.error}`, { tone: 'error', timeout: 12000 }); return; }
   if (await superConfirm('commits that only this branch has, in branch', name, 'Delete')) await act({ op: 'git-branch-delete', dir, name, force: true }, `Branch ${name} deleted`);
 }
@@ -69,7 +71,7 @@ function tagCard(dir: string, tags: string[][], update: () => void) {
     ${tags.length ? html`<ul class="git-items">${tags.map(([n, oid, subject, target]) => html`<li>
       <div class="git-item-title">${icon('sell')}<strong>${n}</strong><a href="#/git/${encodeURIComponent(dir)}/history/${target || oid}"><code>${(target || oid).slice(0, 7)}</code></a></div>
       <span class="muted">${subject}</span>
-      <div class="row">${btn('Push to Radicle', () => act({ op: 'git-push', dir, remote: 'rad', tag: n }, `Tag ${n} pushed`), { kind: 'text' })}
+      <div class="row">${btn(say('Push to Radicle'), () => act({ op: 'git-push', dir, remote: 'rad', tag: n }, `Tag ${n} pushed`), { kind: 'text' })}
         ${btn('Delete', async () => { if (await confirm(`Delete tag ${n}?`, 'The tag is removed from this working copy. A pushed copy stays on the remote.', 'Delete')) act({ op: 'git-tag-delete', dir, name: n }, 'Tag deleted'); }, { kind: 'text' })}</div></li>`)}</ul>` : html`<p>No tags.</p>`}
     ${textField('New tag', tagName, (v) => { tagName = v.trim(); update(); }, { placeholder: 'v1.0.0' })}
     ${textField('Note (makes an annotated tag)', tagNote, (v) => (tagNote = v))}

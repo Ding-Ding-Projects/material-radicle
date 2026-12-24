@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     signOut: invoke('hosts:sign-out'),
     changePassword: invoke('hosts:change-password'),
     setRequireSignIn: invoke('hosts:set-require-sign-in'),
+    copySignIn: invoke('hosts:copy-sign-in'),
     api: invoke('hosts:api'),
   },
   // Lock and one-time code secrets, encrypted by the operating system.
@@ -38,6 +39,16 @@ contextBridge.exposeInMainWorld('materialRadicle', {
   },
   schedule: { fetch: invoke('schedule:fetch') },
   accessibility: { screenReader: invoke('accessibility:screen-reader') },
+  // "Set up now": makes a working Radicle host on this computer.
+  setup: {
+    run: invoke('setup:run'),
+    onProgress: (fn) => {
+      const listener = (_event, line) => fn(String(line));
+      ipcRenderer.on('setup:progress', listener);
+      return () => ipcRenderer.removeListener('setup:progress', listener);
+    },
+  },
+  deploy: { open: invoke('deploy:open') },
   docker: {
     status: invoke('docker:status'),
     start: invoke('docker:start'),

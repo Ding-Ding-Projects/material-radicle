@@ -18,13 +18,13 @@ One web app, shipped four ways: a Docker host, a bootable appliance image, a des
 | Part | State |
 | --- | --- |
 | Web app (`ui/`) | Works: node home, repositories, source with a branch and peer switcher, files, README, commits with diffs, issues, patches with revisions, reviews and inline review notes, peers, people, activity, watch. CI builds and tests it on every push. |
-| Actions (issues, patches, seeding, sync, follow, block, node tools) | Run the `rad` tool on the host through an allow-list (`server/src/bridge.mjs`). Checked by tests; exercised against a real node only for `rad --version` so far. |
+| Actions (issues, patches, seeding, sync, follow, block, node tools) | Run the `rad` tool on the host through an allow-list (`server/src/bridge.mjs`). Checked by tests and by a live test with two real Radicle nodes on an isolated network. |
 | Git in the GUI | Status, staging, commit, branches, graph, merge, rebase, stash, tags, cherry-pick, revert, blame, compare, worktrees, submodules, push to Radicle, rad init and peer remotes. Tested against real Git. |
 | Cheap LFS | Pins large files into a store on the host and leaves a `desktop-material/cheap-lfs/v1` pointer; restores only after the SHA-256 matches. Tested. |
 | [Docker host](#run-the-docker-host) | Works. CI starts the image and waits until the real Radicle node answers through the app before pushing `ghcr.io/ding-ding-projects/material-radicle`. |
 | Appliance image | Works. CI boots the qcow2 under KVM, waits until the real Radicle node answers through the app (about a minute), then publishes the qcow2 and a raw `.img.zst` for USB sticks. |
 | Desktop app | Squirrel.Windows installer and portable exe published by CI on every push to `main`, built with `build-installer.bat`. Not yet installed and opened on a real Windows PC. Radicle has no Windows node, so on Windows point it at a node such as the Docker host. |
-| Landing page (`site/`) | Written; goes live once GitHub Pages is turned on for the repository. |
+| Website (`site/`, `scripts/site/`) | Live at [ding-ding-projects.github.io/material-radicle](https://ding-ding-projects.github.io/material-radicle/), with the documentation, the wiki pages and the demo app. |
 | Feature checklist | [docs/FEATURES.md](docs/FEATURES.md): every upstream Radicle feature with app and design state. |
 
 ## Run the Docker host
@@ -49,13 +49,19 @@ The web app listens on your network, so actions need an account. **The first acc
 
 The desktop app can use this computer or any such host (the Hosts page), and can start one here with Docker. It keeps sessions in memory only, so you sign in again after restarting it.
 
+On Windows with Docker Desktop, `host.bat` does the same with `docker/docker-compose.yml`: it pulls the published image, starts it, waits until the node answers and prints the network link. `host.bat --detached` returns after the check, `host.bat --logs` follows the logs and leaves the containers running, and a double click shows a key menu.
+
+## Deploy with one click
+
+**Material Radicle Deploy** ([deployer/](deployer/README.md)) is a separate Windows app. Choose a target, review what will be created, and get back a link that was checked. Docker on this computer, Docker on another machine over your own `ssh`, VMware and VirtualBox are built; the USB, Raspberry Pi and AWS targets say "Not built yet" until they are. Everything is tested with stand-in tools, and no real deployment has been made with it yet.
+
 ## Build on Windows
 
 ```bat
 .\build.bat --run
 ```
 
-`build.bat` fetches a pinned, checksum-verified Node into your user folder, installs packages, runs the tests, builds the app and starts it after a good build. `build-installer.bat` builds the Squirrel.Windows installer and the portable exe and prints their SHA-256; with `--no-publish` it stops there, otherwise it makes a GitHub release from a clean, pushed checkout. Both accept `/s` for a silent run.
+`build.bat` fetches a pinned, checksum-verified Node into your user folder, installs packages, runs the tests, builds both desktop apps and, with `--run`, starts the client after a good build. `build-installer.bat` builds the Squirrel.Windows installer and the portable exe of each app and prints their SHA-256; with `--no-publish` it stops there, otherwise it makes a GitHub release from a clean, pushed checkout. Both accept `/s` for a silent run.
 
 ## What it does
 
@@ -82,9 +88,10 @@ Point `RADICLE_API` at any `radicle-httpd`. With no node, turn on **Settings, Co
 | `ui/` | The web app (TypeScript, Lit, Material Web components) |
 | `server/` | The host server: serves the app, forwards `/api` to `radicle-httpd`, runs allow-listed `rad` and Git actions and Cheap LFS |
 | `desktop/` | The Electron desktop app |
+| `deployer/` | Material Radicle Deploy, the one-click deploy app |
 | `docker/` | The Docker host image |
 | `appliance/` | The bootable appliance image |
-| `site/` | The landing page |
+| `site/`, `scripts/site/` | The website |
 | `.github/workflows/` | CI |
 
 ## Licence

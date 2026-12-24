@@ -1,10 +1,11 @@
 // One accessible modal: labelled dialog, focus kept inside, Escape and a click outside close it,
 // and focus returns to where it was. The page behind is inert while it is open.
-import { html, render, TemplateResult } from 'lit';
+import { render, TemplateResult } from 'lit';
+import { html } from './words';
 
 export interface Modal { redraw(): void; close(): void }
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), md-filled-button, md-filled-tonal-button, md-outlined-button, md-text-button, md-icon-button, md-outlined-text-field, md-outlined-select, md-switch, md-filter-chip';
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), md-filled-button, md-filled-tonal-button, md-outlined-button, md-text-button, md-icon-button, md-outlined-text-field, md-outlined-select, mr-select, md-switch, md-filter-chip';
 let openCount = 0;
 
 export function openModal(view: (m: Modal) => TemplateResult, o: { label: string; className?: string; alert?: boolean; onClose?: () => void }): Modal {

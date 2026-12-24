@@ -74,6 +74,22 @@ export function lanes(log: LogEntry[]): Row[] {
   });
 }
 
+/** Resolves every conflict block by keeping our lines followed by their lines. Null if a block is incomplete. */
+export function keepBoth(text: string): string | null {
+  const out: string[] = [];
+  let part: 'none' | 'ours' | 'base' | 'theirs' = 'none';
+  let found = false;
+  for (const line of text.split('\n')) {
+    const mark = line.replace(/\r$/, '');
+    if (part === 'none' && /^<{7}( |$)/.test(mark)) { part = 'ours'; found = true; }
+    else if (part === 'ours' && /^\|{7}( |$)/.test(mark)) part = 'base';
+    else if ((part === 'ours' || part === 'base') && mark === '=======') part = 'theirs';
+    else if (part === 'theirs' && /^>{7}( |$)/.test(mark)) part = 'none';
+    else if (part !== 'base') out.push(line);
+  }
+  return found && part === 'none' ? out.join('\n') : null;
+}
+
 export interface BlameRow { oid: string; author: string; line: string }
 export function parseBlame(out: string): BlameRow[] {
   const rows: BlameRow[] = [];

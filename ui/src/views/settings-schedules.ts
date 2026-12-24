@@ -1,4 +1,5 @@
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
+import { html } from '../words';
 import { settings, Settings, ScheduleRule, RULE_KEYS } from '../settings';
 import { btn, toggle, select } from '../c';
 import { t, tf, tp } from '../i18n';

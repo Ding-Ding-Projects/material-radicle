@@ -1,11 +1,12 @@
 // A repository's identity document: what it says, how it changed, and proposing changes to it.
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
 import { btn, textField, select } from '../../c';
 import { canAct } from '../../bridge';
 import { confirm, toast } from '../../ui';
 import { empty } from '../parts';
 import { parseIdentityDoc, parseHistory, parseProposals, IdentityDoc, Proposal } from '../../parse/identity';
 import { act, copyValue, hostData, panel, redraw, whyNoHost } from './shared';
+import { html, say } from '../../words';
 
 const DID = /^did:key:z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}$/;
 
@@ -25,17 +26,17 @@ export function updateOp(rid: string, d: Draft): { op: Record<string, unknown> &
   for (const field of ['delegate', 'rescind', 'allow', 'disallow'] as const) {
     const list = dids(d[field]);
     const bad = list.find((x) => !DID.test(x));
-    if (bad) return { error: `${bad} is not a DID. A DID starts with did:key:z6Mk.` };
+    if (bad) return { error: say`${bad} is not a DID. A DID starts with did:key:z6Mk.` };
     if (list.length) { op[field] = list; changes++; }
   }
   if (d.threshold.trim()) {
     const n = Number(d.threshold);
-    if (!Number.isInteger(n) || n < 1 || n > 100) return { error: 'The threshold is a whole number of 1 or more.' };
+    if (!Number.isInteger(n) || n < 1 || n > 100) return { error: say('The threshold is a whole number of 1 or more.') };
     op.threshold = n; changes++;
   }
   if (d.visibility) { op.visibility = d.visibility; changes++; }
   for (const field of ['name', 'projectDescription', 'defaultBranch'] as const) if (d[field].trim()) { op[field] = d[field].trim(); changes++; }
-  return changes ? { op } : { error: 'Change at least one thing: delegates, threshold, visibility or project details.' };
+  return changes ? { op } : { error: say('Change at least one thing: delegates, threshold, visibility or project details.') };
 }
 
 const keys = (rid: string) => [`id-doc:${rid}`, `id-history:${rid}`, `id-list:${rid}`];
@@ -46,10 +47,10 @@ function document(doc: IdentityDoc | null) {
     ${doc.name ? html`<dt>Name</dt><dd>${doc.name}</dd>` : nothing}
     ${doc.description ? html`<dt>Description</dt><dd>${doc.description}</dd>` : nothing}
     ${doc.defaultBranch ? html`<dt>Default branch</dt><dd><code>${doc.defaultBranch}</code></dd>` : nothing}
-    <dt>Visibility</dt><dd>${doc.visibility}<span class="help">${doc.visibility === 'private' ? 'Only delegates and the people allowed below can get it.' : 'Anyone on the network can get it.'}</span></dd>
-    ${doc.allow.length ? html`<dt>Allowed</dt><dd>${doc.allow.map((d) => copyValue(d, 'DID'))}</dd>` : nothing}
-    <dt>Threshold</dt><dd>${doc.threshold} of ${doc.delegates.length}<span class="help">How many delegates must accept a change.</span></dd>
-    <dt>Delegates</dt><dd>${doc.delegates.map((d) => copyValue(d, 'DID'))}<span class="help">The people who can change this repository.</span></dd>
+    <dt>Visibility</dt><dd>${doc.visibility}<span class="help">${doc.visibility === 'private' ? say('Only delegates and the people allowed below can get it.') : 'Anyone on the network can get it.'}</span></dd>
+    ${doc.allow.length ? html`<dt>Allowed</dt><dd>${doc.allow.map((d) => copyValue(d, say('DID')))}</dd>` : nothing}
+    <dt>Threshold</dt><dd>${doc.threshold} of ${doc.delegates.length}<span class="help">How many delegates must push the same commit before it becomes the default branch. Changing this document needs more than half of the delegates.</span></dd>
+    <dt>Delegates</dt><dd>${doc.delegates.map((d) => copyValue(d, say('DID')))}<span class="help">The people who can change this repository.</span></dd>
     ${doc.otherPayloads.length ? html`<dt>Other data</dt><dd>${doc.otherPayloads.join(', ')}</dd>` : nothing}
   </dl>`;
 }
@@ -63,22 +64,22 @@ function history(output: string) {
 
 async function decide(rid: string, p: Proposal, verb: 'accept' | 'reject' | 'redact') {
   const text = {
-    accept: ['Accept this revision?', `Your signature is added to revision ${p.id}. Once enough delegates accept, it becomes the identity of the repository.`, 'Accept'],
-    reject: ['Reject this revision?', `Revision ${p.id} gets your rejection. It cannot be taken back.`, 'Reject'],
-    redact: ['Redact this revision?', `Revision ${p.id} is withdrawn and its content is removed from the proposal list. It cannot be restored.`, 'Redact'],
+    accept: [say('Accept this revision?'), say`Your signature is added to revision ${p.id}. Once more than half of the delegates accept it, it becomes the identity of the repository.`, 'Accept'],
+    reject: [say('Reject this revision?'), say`Revision ${p.id} gets your rejection. It cannot be taken back.`, 'Reject'],
+    redact: [say('Redact this revision?'), say`Revision ${p.id} is withdrawn and its content is removed from the proposal list. It cannot be restored.`, 'Redact'],
   }[verb];
   if (!(await confirm(text[0], text[1], text[2]))) return;
-  await act({ op: `id-${verb}`, rid, rev: p.id }, `Revision ${verb === 'redact' ? 'redacted' : `${verb}ed`}`, ...keys(rid));
+  await act({ op: `id-${verb}`, rid, rev: p.id }, say(verb === 'redact' ? 'Revision redacted' : verb === 'accept' ? 'Revision accepted' : 'Revision rejected'), ...keys(rid));
 }
 
 function proposals(rid: string) {
   return (output: string) => {
     const list = parseProposals(output);
-    if (!list.length) return output.trim() ? html`<p class="help" role="note">No revisions could be read into a list. See the original text.</p>` : empty('No revisions proposed.', 'difference');
+    if (!list.length) return output.trim() ? html`<p class="help" role="note">No revisions could be read into a list. See the original text.</p>` : empty(say('No revisions proposed.'), 'difference');
     return html`<ul class="rows">${list.map((p) => {
       const open = p.status === 'active';
       return html`<li><div class="row-text"><span class="badge ${open ? 'state-open' : ''}">${p.status}</span> <strong>${p.summary}</strong><br><code>${p.id}</code> <span class="muted">${p.detail}</span></div>
-        <div class="row">${btn('View', () => { viewing = { rid, rev: p.id }; redraw(); }, { kind: 'tonal', icon: 'visibility', title: `View revision ${p.id}` })}
+        <div class="row">${btn('View', () => { viewing = { rid, rev: p.id }; redraw(); }, { kind: 'tonal', icon: 'visibility', title: say`View revision ${p.id}` })}
           ${open ? html`${btn('Accept', () => decide(rid, p, 'accept'), { kind: 'text', icon: 'check' })}${btn('Reject', () => decide(rid, p, 'reject'), { kind: 'text', icon: 'close' })}
             ${btn('Edit', () => { editing = { rid, rev: p.id, title: '', description: '' }; redraw(); }, { kind: 'text', icon: 'edit' })}` : nothing}
           ${p.status !== 'redacted' && p.status !== 'accepted' ? btn('Redact', () => decide(rid, p, 'redact'), { kind: 'text', icon: 'delete' }) : nothing}</div>
@@ -94,7 +95,7 @@ function editForm(rid: string) {
   const e = editing!;
   const save = async () => {
     if (!e.title.trim() || !e.description.trim()) { toast('Give a title and a description.', { tone: 'error' }); return; }
-    if (await act({ op: 'id-edit', rid, rev: e.rev, title: e.title.trim(), description: e.description.trim() }, 'Revision edited', ...keys(rid))) { editing = null; redraw(); }
+    if (await act({ op: 'id-edit', rid, rev: e.rev, title: e.title.trim(), description: e.description.trim() }, say('Revision edited'), ...keys(rid))) { editing = null; redraw(); }
   };
   return html`<form class="stack-form" @submit=${(ev: Event) => { ev.preventDefault(); void save(); }}>
     ${textField('New title', e.title, (v) => (e.title = v))}
@@ -109,19 +110,19 @@ function proposeForm(rid: string) {
   const propose = async () => {
     const built = updateOp(rid, d);
     if ('error' in built) { toast(built.error, { tone: 'error', timeout: 10000 }); return; }
-    if (dids(d.rescind).length && !(await confirm('Remove delegates?', `The proposal removes ${dids(d.rescind).length} delegate(s). Once accepted they can no longer change the repository.`, 'Propose'))) return;
+    if (dids(d.rescind).length && !(await confirm(say('Remove delegates?'), say`The proposal removes ${dids(d.rescind).length} delegate(s). Once accepted they can no longer change the repository.`, 'Propose'))) return;
     if (d.visibility === 'public' && !(await confirm('Make the repository public?', 'Once accepted, anyone on the network can copy it. Copies cannot be taken back.', 'Propose'))) return;
-    if (await act(built.op, 'Revision proposed', ...keys(rid))) { drafts.set(rid, blank()); redraw(); }
+    if (await act(built.op, say('Revision proposed'), ...keys(rid))) { drafts.set(rid, blank()); redraw(); }
   };
   return html`<form class="stack-form" @submit=${(e: Event) => { e.preventDefault(); void propose(); }}>
     ${field('Title', 'title')}
     ${textField('Why this change', d.description, (v) => (d.description = v), { multiline: true, rows: 3 })}
     <details><summary>Delegates and threshold</summary>
-      ${field('Add delegates', 'delegate', 'DIDs separated by spaces or commas.')}${field('Remove delegates', 'rescind', 'DIDs separated by spaces or commas.')}
-      ${textField('New threshold', d.threshold, (v) => (d.threshold = v), { type: 'number' })}</details>
+      ${field(say('Add delegates'), 'delegate', say('DIDs separated by spaces or commas.'))}${field(say('Remove delegates'), 'rescind', say('DIDs separated by spaces or commas.'))}
+      ${textField(say('New threshold'), d.threshold, (v) => (d.threshold = v), { type: 'number' })}</details>
     <details><summary>Visibility</summary>
       ${select('Visibility', d.visibility, [['', 'Leave as it is'], ['public', 'Public'], ['private', 'Private']], (v) => (d.visibility = v))}
-      ${field('Allow (private only)', 'allow', 'DIDs that may get a private repository.')}${field('Stop allowing', 'disallow')}</details>
+      ${field('Allow (private only)', 'allow', say('DIDs that may get a private repository.'))}${field('Stop allowing', 'disallow')}</details>
     <details><summary>Project details</summary>${field('New name', 'name')}${field('New description', 'projectDescription')}${field('New default branch', 'defaultBranch')}</details>
     <div class="row">${btn('Propose change', () => propose(), { icon: 'send', disabled: !canAct() })}</div>
     ${whyNoHost()}</form>`;
@@ -130,8 +131,8 @@ function proposeForm(rid: string) {
 /** The identity of one repository. The repository page places this wherever it shows the network. */
 export function identityPanel(rid: string) {
   return html`<div class="identity-doc">
-    ${panel('Identity document', 'The signed document that says who can change this repository and who can see it.', hostData(`id-doc:${rid}`, { op: 'inspect', rid, what: 'identity' }, (o) => document(parseIdentityDoc(o))), `id-doc:${rid}`)}
-    ${panel('Proposed changes', 'A change takes effect when enough delegates accept it.', hostData(`id-list:${rid}`, { op: 'id-list', rid }, proposals(rid)), `id-list:${rid}`)}
+    ${panel('Identity document', say('The signed document that says who can change this repository and who can see it.'), hostData(`id-doc:${rid}`, { op: 'inspect', rid, what: 'identity' }, (o) => document(parseIdentityDoc(o))), `id-doc:${rid}`)}
+    ${panel('Proposed changes', say('A change takes effect when more than half of the delegates accept it.'), hostData(`id-list:${rid}`, { op: 'id-list', rid }, proposals(rid)), `id-list:${rid}`)}
     ${panel('Propose a change', '', proposeForm(rid))}
     ${panel('History', 'Every version of the document.', hostData(`id-history:${rid}`, { op: 'inspect', rid, what: 'history' }, history), `id-history:${rid}`)}
   </div>`;
