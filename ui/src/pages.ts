@@ -21,6 +21,10 @@ export const PAGES: Page[] = [
   { id: 'confusion', key: 'confusion.title', icon: 'help', emojiOnly: '🐤' },
   { id: 'history', key: 'nav.history', icon: 'history' },
   { id: 'changelog', key: 'nav.changelog', icon: 'update' },
+  { id: 'updates', key: 'nav.updates', icon: 'system_update_alt' },
+  { id: 'questions', key: 'nav.questions', icon: 'quiz' },
+  { id: 'problems', key: 'nav.problems', icon: 'bug_report' },
+  { id: 'data', key: 'nav.data', icon: 'folder_managed' },
   { id: 'help', key: 'nav.help', icon: 'menu_book' },
   { id: 'settings', key: 'nav.settings', icon: 'settings' },
 ];

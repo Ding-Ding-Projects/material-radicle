@@ -26,6 +26,18 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     copySignIn: invoke('hosts:copy-sign-in'),
     api: invoke('hosts:api'),
   },
+  updates: {
+    status: invoke('updates:status'), download: invoke('updates:download'),
+    cancel: invoke('updates:cancel'), restart: invoke('updates:restart'),
+  },
+  records: { history: invoke('records:history') },
+  // The GitHub sign-in is held by the GitHub CLI; no token passes through the page.
+  problems: {
+    status: invoke('problems:status'), signIn: invoke('problems:sign-in'), cancelSignIn: invoke('problems:cancel-sign-in'),
+    setRepo: invoke('problems:set-repo'), setEnabled: invoke('problems:set-enabled'),
+    add: invoke('problems:add'), send: invoke('problems:send'), clear: invoke('problems:clear'),
+  },
+  data: { get: invoke('data:get'), choose: invoke('data:choose'), apply: invoke('data:apply'), restart: invoke('data:restart') },
   // Code editors and dropped paths on this computer.
   editor: {
     list: invoke('editor:list'),

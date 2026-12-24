@@ -9,7 +9,7 @@ import { t, tf, tp } from '../i18n';
 import { drumStore } from '../personal/drumroll';
 import { say, voiceStatus } from '../personal/narrator';
 import { choose, copies } from '../copies';
-import { btn, toggle, textField, plain } from '../c';
+import { btn, toggle, textField, plain, info } from '../c';
 import { kindPrefs, shipped } from '../motion-model';
 import { saveVocabulary, clearVocabulary, loadVocabulary, LIMITS } from '../vocab';
 import { toast, sound, voices, record, superConfirm, confirm, formatTime } from '../ui';
@@ -22,14 +22,15 @@ import { celebrate } from '../celebrate';
 import { exportSettings, parseSettingsImport } from '../settings-io';
 import { askPin, pinSupported } from '../school-pin';
 import { schedules } from './settings-schedules';
+import { startTour } from '../records/tour';
 import { wordsSetting } from './words-setting';
 import { html } from '../words';
 import { setAccessButton } from '../a11y';
 
-export const SECTIONS = ['connection', 'appearance', 'language', 'wording', 'access', 'sound', 'time', 'schedules', 'school', 'name', 'surprise', 'data'] as const;
+export const SECTIONS = ['connection', 'appearance', 'language', 'wording', 'access', 'sound', 'time', 'schedules', 'school', 'name', 'surprise', 'help', 'data'] as const;
 export type SectionId = (typeof SECTIONS)[number];
 export const sectionTitle = (id: SectionId) => t(`settings.section.${id}`);
-export const SECTION_ICONS: Record<SectionId, string> = { connection: 'link', appearance: 'palette', language: 'translate', wording: 'edit_note', access: 'accessibility_new', sound: 'volume_up', time: 'schedule', schedules: 'event_repeat', school: 'school', name: 'badge', surprise: 'redeem', data: 'database' };
+export const SECTION_ICONS: Record<SectionId, string> = { connection: 'link', appearance: 'palette', language: 'translate', wording: 'edit_note', access: 'accessibility_new', sound: 'volume_up', time: 'schedule', schedules: 'event_repeat', school: 'school', name: 'badge', surprise: 'redeem', help: 'help', data: 'database' };
 
 export interface SettingItem {
   id: string;
@@ -79,7 +80,7 @@ export function resetItem(item: SettingItem): void {
   item.after?.();
 }
 
-type BoolKey = 'dialogEmoji' | 'documentLabel' | 'demo' | 'sounds' | 'narration' | 'contrast' | 'strongFocus' | 'largeTargets' | 'accessButton';
+type BoolKey = 'dialogEmoji' | 'documentLabel' | 'demo' | 'sounds' | 'narration' | 'contrast' | 'strongFocus' | 'largeTargets' | 'accessButton' | 'tidy' | 'tidyQuiet' | 'autoUpdate';
 
 // Said on the rows the plain look has no custom style to change.
 const plainNote = () => (plain() ? html`<p class="help">${t('set.plainNote')}</p>` : html``);
@@ -164,6 +165,17 @@ export async function importSettingsFile(file: File, update: () => void): Promis
 }
 
 export const ITEMS: SettingItem[] = [
+  onOff('tidy', 'help', 'tidy'),
+  {
+    id: 'tidyHours', section: 'help', label: 'set.tidyHours', help: 'set.tidyHours.help', keys: ['tidyHours'], show: (v) => tf('set.tidyHours.value', { hours: Number(v) }),
+    control: (s) => pickOne(t('set.tidyHours'), String(s.tidyHours), [3, 6, 12, 24].map((h) => [String(h), tf('set.tidyHours.value', { hours: h })] as [string, string]), (v) => set({ tidyHours: Number(v) }, 'tidy interval'), 'set-tidyHours'),
+  },
+  onOff('tidyQuiet', 'help', 'tidyQuiet'),
+  onOff('autoUpdate', 'help', 'autoUpdate'),
+  {
+    id: 'tour', section: 'help', label: 'set.tour', help: 'set.tour.help',
+    control: () => btn(t('tour.take'), () => startTour(0), { kind: 'tonal', icon: 'tour' }),
+  },
   {
     id: 'api', section: 'connection', label: 'set.api', help: 'set.api.help', keys: ['apiBase'], show: (v) => (v ? String(v) : t('value.empty')),
     control: (s) => textBox(t('set.api'), s.apiBase, (v) => set({ apiBase: v.trim() }, 'api address'), 'mono'),
@@ -174,7 +186,7 @@ export const ITEMS: SettingItem[] = [
     control: () => html`<span class="row">${btn(t('set.api.test'), async () => {
         try { await api.root(); toast(t('set.api.ok')); }
         catch (e) { toast(e instanceof Error && e.message ? e.message : t('set.api.none'), { tone: 'error' }); }
-      }, { kind: 'tonal', icon: 'network_check' })}${btn(t('set.api.reload'), () => { resetBridgeCache(); refresh(); }, { kind: 'text', icon: 'refresh' })}</span>`,
+      }, { kind: 'tonal', icon: 'network_check' })}${btn(t('set.api.reload'), () => { resetBridgeCache(); refresh(); }, { kind: 'text', icon: 'refresh' })}${info(t('set.api.help'), { steps: [t('guide.api.step1'), t('guide.api.step2')], example: 'http://127.0.0.1:8080', tryOut: { label: t('set.api'), check: (v) => (validAddress(v) ? t('guide.ok') : t('set.api.bad')) } })}</span>`,
   },
   {
     id: 'copies-retry', section: 'connection', label: 'set.copies-retry', help: 'set.copies-retry.help',

@@ -17,6 +17,7 @@ import { createEditors } from './editors.mjs';
 import { pathInfo } from './paths.mjs';
 import { createVault } from './vault.mjs';
 import { openSignInWindow } from './sign-in-window.mjs';
+import { setUpDataFolders, registerRecords } from './records/register.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const roots = { ui: join(here, '..', 'app-ui'), prompt: join(here, 'prompt') };
@@ -24,6 +25,9 @@ const serverDir = app.isPackaged ? join(process.resourcesPath, 'server') : join(
 const actionsPath = join(serverDir, 'actions.mjs');
 
 const step = setupStep(process.argv);
+
+// Before the app is ready, so the chosen profile folder is the one that is opened.
+const folders = setUpDataFolders();
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
@@ -106,6 +110,7 @@ async function start() {
     vault: { vault: createVault({ file: join(app.getPath('userData'), 'vault.json'), safeStorage }), dataDir: app.getPath('userData'), shell },
     signInWindow,
   });
+  registerRecords(folders);
   ipcMain.on('window', (e, what) => {
     const w = BrowserWindow.fromWebContents(e.sender);
     if (!w) return;

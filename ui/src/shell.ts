@@ -26,7 +26,20 @@ import { nodesView, identityView, inboxView } from './views/node';
 import { settingsView } from './views/settings';
 import { accessButton, openAccess } from './a11y';
 import { confusionView } from './views/confusion';
-import { helpView, changelogView, historyView } from './views/help';
+import { updatesView, updateBanner } from './views/updates';
+import { questionsView } from './views/questions';
+import { problemsView } from './views/problems';
+import { dataFolderView } from './views/data-folder';
+import { changelogView } from './views/changelog';
+import { historyView } from './views/history';
+import { helpView } from './views/help';
+import { pressed, shortcut } from './records/shortcuts';
+import { trackSettings } from './records/track';
+import { startTidy } from './records/tidy';
+import { startUpdates } from './records/update-state';
+import { startProblemLog } from './records/problem-state';
+import { history } from './history';
+import { ITEMS } from './views/settings-items';
 import { notificationsView } from './views/notifications';
 import { gitView } from './views/git';
 import { userView } from './views/user';
@@ -74,9 +87,13 @@ function content(l: Location): TemplateResult {
     case 'tickets': return ticketsView(l.params, draw);
     case 'authenticator': return authenticatorView(draw);
     case 'confusion': return confusionView();
+    case 'updates': return updatesView();
+    case 'questions': return questionsView(current.params, draw);
+    case 'problems': return problemsView();
+    case 'data': return dataFolderView();
     case 'history': return historyView(draw);
-    case 'changelog': return changelogView();
-    case 'help': return helpView(draw, l.params[0]);
+    case 'changelog': return changelogView(draw);
+    case 'help': return helpView(current.params, draw);
     case 'settings': return settingsView(l.params, draw);
     default: return html`<p>${t('shell.notFound')} <a href="#/home">${t('shell.goHome')}</a></p>`;
   }
@@ -152,6 +169,7 @@ function drawNow(): void {
     <div class="body">
       ${narrow ? nothing : rail()}
       <div class="main">
+        ${updateBanner()}
         ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span class="demo-long" title=${t('demo.banner')}>${t('demo.banner')}</span><span class="demo-short" title=${t('demo.banner')}>${t('shell.demo')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
         ${setupBanner()}
         ${dockBar()}
@@ -175,12 +193,18 @@ export function startShell(el: HTMLElement): void {
   root = el;
   useAppMotion();
   setRerender(draw);
+  addEventListener('records-redraw', draw);
+  trackSettings();
+  startTidy();
+  startUpdates();
+  startProblemLog();
   onAvailability(draw);
   void bridgeAvailable();
   drafts.start(root);
   feedFromJobs();
   notifications.subscribe(draw);
   jobs.subscribe(() => { if (current.name === 'confusion' || current.name === 'home') draw(); else drawBusyOnly(); });
+  history.subscribe(() => { if (current.name === 'history') draw(); });
   settings.subscribe(() => draw());
   narrowQuery?.addEventListener('change', draw);
   watchPresses();
@@ -210,13 +234,10 @@ export function startShell(el: HTMLElement): void {
   }
   addEventListener('vocabulary-changed', () => draw());
   addEventListener('keydown', (e) => {
-    const key = e.key.toLowerCase();
-    if (e.ctrlKey && e.shiftKey && key === 'f') { e.preventDefault(); openPalette(); }
+    const run = { palette: openPalette, access: openAccess, closeTab: () => closeTab(tabKey(current)), reopenTab }[pressed(e) ?? ''];
+    if (run) { e.preventDefault(); run(); }
     // Not with Alt: AltGr arrives as Ctrl+Alt and types characters on many keyboards.
-    if (e.ctrlKey && !e.shiftKey && !e.altKey && key === 'e') { e.preventDefault(); const here = tabKey(current); void openInEditor(here.startsWith('git/') ? here.slice(4) : ''); }
-    if (e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyA') { e.preventDefault(); openAccess(); }
-    if (e.ctrlKey && !e.shiftKey && key === 'w') { e.preventDefault(); closeTab(tabKey(current)); }
-    if (e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyT') { e.preventDefault(); reopenTab(); }
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'e') { e.preventDefault(); const here = tabKey(current); void openInEditor(here.startsWith('git/') ? here.slice(4) : ''); }
   });
   addEventListener('contextmenu', (e) => {
     const target = e.target as HTMLElement;
@@ -229,13 +250,17 @@ export function startShell(el: HTMLElement): void {
     if (tab) { contextMenu(x, y, dockMenu(tab.dataset.key!)); return; }
     const link = target.closest('a') as HTMLAnchorElement | null;
     const sel = getSelection()?.toString();
+    const commit = target.closest('li')?.querySelector<HTMLAnchorElement>('a[href*="/commit/"]');
+    const setting = target.closest<HTMLElement>('.setting-item')?.id.replace('setting-', '');
     contextMenu(x, y, [
+      ...(commit ? [{ label: t('menu.copyCommit'), run: () => copy(commit.getAttribute('href')!.split('/commit/')[1], 'Commit id') }] : []),
+      ...(setting ? [{ label: t('menu.settingLink'), run: () => copy(`${location.href.split('#')[0]}#/settings/${ITEMS.find((i) => i.id === setting)?.section}/${setting}`, 'Link') }] : []),
       ...(sel ? [{ label: t('menu.copySelection'), shortcut: 'Ctrl+C', run: () => copy(sel, 'Selection') }] : []),
       ...(link ? [{ label: t('action.open'), run: () => link.click() }, { label: t('menu.copyLink'), run: () => copy(link.href, 'Link') }] : []),
       ...elementMenu(target),
-      { label: t('palette.placeholder'), shortcut: 'Ctrl+Shift+F', run: openPalette },
+      { label: t('palette.placeholder'), shortcut: shortcut('palette'), run: openPalette },
       { label: t('tabs.new'), run: openCatalog },
-      { label: t('tabs.close'), shortcut: 'Ctrl+W', run: () => closeTab(tabKey(current)) },
+      { label: t('tabs.close'), shortcut: shortcut('closeTab'), run: () => closeTab(tabKey(current)) },
       { label: t('action.openEveryTab'), run: openEveryTab },
       { label: t('command.reload'), shortcut: 'F5', run: () => location.reload() },
       { label: t('nav.settings'), run: () => (location.hash = '#/settings') },

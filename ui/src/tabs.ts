@@ -1,6 +1,7 @@
 // Browser-style tabs: which are open, pinned and recently closed. dock.ts shows them.
 // The state functions are pure so they can be tested; pinned tabs always sit first.
 import { nothing, TemplateResult } from 'lit';
+import { shortcut } from './records/shortcuts';
 import { settings } from './settings';
 import { t, tf } from './i18n';
 import { icon, plain } from './c';
@@ -144,9 +145,9 @@ export function tabMenu(key: string, beside?: (d: -1 | 1) => string | undefined)
     { label: pinned ? t('tabs.unpin') : t('tabs.pin'), run: () => pinTab(key) },
     { label: t('tabs.moveLeft'), shortcut: 'Alt+Shift+Left', run: () => apply(moved(state(), -1)), disabled: cannotMove(-1) },
     { label: t('tabs.moveRight'), shortcut: 'Alt+Shift+Right', run: () => apply(moved(state(), 1)), disabled: cannotMove(1) },
-    { label: t('tabs.close'), shortcut: 'Ctrl+W', run: () => closeTab(key), disabled: pinned ? t('tabs.pinned.keep') : at < 0 ? t('tabs.edge') : undefined },
+    { label: t('tabs.close'), shortcut: shortcut('closeTab'), run: () => closeTab(key), disabled: pinned ? t('tabs.pinned.keep') : at < 0 ? t('tabs.edge') : undefined },
     { label: t('tabs.closeOthers'), run: () => closeOtherTabs(key), disabled: closeKeys(s, s.openTabs.filter((k) => k !== key && !settings.get().workspace.locked.includes(k))).openTabs.length === s.openTabs.length ? t('tabs.noOthers') : undefined },
-    { label: t('tabs.reopen'), shortcut: 'Alt+Shift+T', run: reopenTab, disabled: s.closedTabs.length ? undefined : t('tabs.nothingClosed') },
+    { label: t('tabs.reopen'), shortcut: shortcut('reopenTab'), run: reopenTab, disabled: s.closedTabs.length ? undefined : t('tabs.nothingClosed') },
     { label: t('action.openEveryTab'), run: openEveryTab },
   ];
 }

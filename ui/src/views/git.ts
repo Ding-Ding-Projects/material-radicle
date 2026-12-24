@@ -17,6 +17,9 @@ import { recover } from './git/recover';
 import { radicle, lfs } from './git/share';
 import { newRepoView } from './git/new';
 import './git/demo';
+import { checkRid, checkFolder } from '../records/validate';
+import { queueButton } from '../records/queue-view';
+import { pushDialog } from '../records/push';
 import { html, say } from '../words';
 import { bi, hub } from './github/l';
 
@@ -34,6 +37,9 @@ const SECTIONS: [string, string, string, Page][] = [
   ['lfs', 'Cheap LFS', 'cloud_upload', (d, _a, u) => lfs(d, u)],
 ];
 
+/** The wording for what is wrong with a typed value, if anything. */
+const problem = (key: string) => (key ? t(key) : undefined);
+
 let checkoutRid = '';
 let cloneRid = '';
 let cloneSeed = '';
@@ -42,10 +48,10 @@ export function gitHome(update: () => void): TemplateResult {
   return html`${pageHeader('Git', say('Working copies on the host. Change files, commit, branch and push to the Radicle network, all from here.'))}
   ${canGit() ? nothing : card(html`${disabledWhy(WHY_NO_GIT)}`)}
   <div class="git-start">${card(html`<h2 class="md-typescale-title-large">Check out a repository</h2><form class="row" @submit=${(e: Event) => e.preventDefault()}>
-    ${textField('Repository id', checkoutRid, (v) => { checkoutRid = v.trim(); update(); }, { placeholder: 'rad:z…' })}
+    ${textField('Repository id', checkoutRid, (v) => { checkoutRid = v.trim(); update(); }, { placeholder: 'rad:z…', supporting: problem(checkRid(checkoutRid)) })}
     ${btn('Check out', () => act({ op: 'git-checkout-rid', rid: checkoutRid }, 'Checked out'), { icon: 'download', important: true, disabled: !canGit() || !checkoutRid.startsWith('rad:z'), why: canGit() ? 'Paste a repository id that starts with rad:z.' : WHY_NO_GIT })}</form>`)}
   ${card(html`<h2 class="md-typescale-title-large">Clone a repository</h2><p class="help">Find seeds through your node and clone into the workspace (rad clone).</p><form class="row" @submit=${(e: Event) => e.preventDefault()}>
-    ${textField('Repository id', cloneRid, (v) => { cloneRid = v.trim(); update(); }, { placeholder: 'rad:z…' })}${textField(say('Seed node (optional)'), cloneSeed, (v) => (cloneSeed = v.trim()), { placeholder: 'z6Mk…' })}
+    ${textField('Repository id', cloneRid, (v) => { cloneRid = v.trim(); update(); }, { placeholder: 'rad:z…', supporting: problem(checkRid(cloneRid)) })}${textField(say('Seed node (optional)'), cloneSeed, (v) => (cloneSeed = v.trim()), { placeholder: 'z6Mk…' })}
     ${btn('Clone', () => act({ op: 'clone', rid: cloneRid, seeds: cloneSeed ? [cloneSeed] : [] }, 'Cloned'), { icon: 'download', disabled: !canAct() || !cloneRid.startsWith('rad:z'), why: canAct() ? 'Paste a repository id that starts with rad:z.' : WHY_NO_BRIDGE })}</form>`)}
   ${card(html`<h2 class="md-typescale-title-large">Start a new repository</h2><p class="help">Makes the folder, a README and a first commit, then shares it with Radicle.</p>
     <div class="row">${btn(t('repos.new'), () => (location.hash = '#/git/new'), { icon: 'create_new_folder' })}</div>`)}</div>
@@ -64,10 +70,10 @@ export function gitView(params: string[], update: () => void): TemplateResult {
   const off = { disabled: !canGit(), why: WHY_NO_GIT };
   return html`<div class="git-page">${pageHeader(dir, 'Working copy on the host', canGit() ? html`
       ${btn(t('editor.open'), () => void openInEditor(dir), { kind: 'outlined', icon: 'open_in_new', disabled: !!whyNoEditor(), title: whyNoEditor() || undefined })}
-      ${btn('Fetch', () => act({ op: 'git-fetch', dir }, 'Fetched'), { kind: 'tonal', icon: 'sync', ...off })}
-      ${btn('Pull', () => act({ op: 'git-pull', dir }, 'Pulled'), { kind: 'tonal', icon: 'download', title: 'Only moves forward; stops if both sides have new commits' })}
-      ${btn('Pull and rebase', () => act({ op: 'git-pull', dir, mode: 'rebase' }, 'Pulled and rebased'), { kind: 'text' })}
-      ${btn(say('Push to Radicle'), () => act({ op: 'git-push', dir, remote: 'rad' }, say('Pushed to the Radicle network')), { icon: 'upload', important: true })}
+      ${queueButton({ dir, title: 'Fetch', op: () => ({ op: 'git-fetch', dir }), run: () => act({ op: 'git-fetch', dir }, 'Fetched', 'Fetch'), kind: 'tonal', icon: 'sync' })}
+      ${queueButton({ dir, title: 'Pull', op: () => ({ op: 'git-pull', dir }), run: () => act({ op: 'git-pull', dir }, 'Pulled', 'Pull'), kind: 'tonal', icon: 'download', hint: 'Only moves forward; stops if both sides have new commits' })}
+      ${queueButton({ dir, title: 'Pull and rebase', op: () => ({ op: 'git-pull', dir, mode: 'rebase' }), run: () => act({ op: 'git-pull', dir, mode: 'rebase' }, 'Pulled and rebased', 'Pull and rebase'), kind: 'text' })}
+      ${queueButton({ dir, title: say('Push to Radicle'), op: () => ({ op: 'git-push', dir, remote: 'rad' }), run: () => pushDialog(dir), icon: 'upload', important: true })}
       ${btn(say('Open a patch'), () => act({ op: 'git-push-patch', dir }, say('Patch opened')), { kind: 'outlined', icon: 'merge' })}
       ${btn(say('Update patch'), async () => { if (await confirm(say('Push a new revision?'), say('On a patch branch, your commits replace what is on the remote branch. It stops if someone else pushed there.'), 'Push')) act({ op: 'git-push-current', dir, force: true }, say('New patch revision pushed')); }, { kind: 'outlined', icon: 'published_with_changes' })}` : undefined)}
     <nav class="sub-tabs" aria-label="Git sections">${SECTIONS.map(([id, label, ic]) => html`<a href="${base}/${id}" class=${current[0] === id ? 'active' : ''} aria-current=${current[0] === id ? 'page' : 'false'}>${icon(ic)}${id === 'radicle' && hub() ? bi('Publish', '發佈') : label}</a> `)}</nav>

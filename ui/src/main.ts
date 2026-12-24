@@ -8,6 +8,7 @@ import peopleCss from './styles/people.css?inline';
 import reviewCss from './styles/review.css?inline';
 import gitCss from './styles/git.css?inline';
 import shellCss from './styles/shell.css?inline';
+import recordsCss from './styles/records.css?inline';
 import wordsCss from './styles/words.css?inline';
 import githubCss from './styles/github.css?inline';
 import personalCss from './styles/personal.css?inline';
@@ -29,7 +30,7 @@ import copiesCss from './styles/copies.css?inline';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
-modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss].join('\n');
+modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, recordsCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss].join('\n');
 document.head.append(modern);
 applyTheme();
 watchSystem();
@@ -48,12 +49,6 @@ addEventListener('drop', async (e) => {
   if (r.ok) celebrate(r.vocabulary.name);
   else { sound('invalid'); toast(`The dropped file was not used: ${r.error}`, { tone: 'error' }); }
 });
-
-// A gentle reminder every three hours to tidy up finished work.
-setInterval(() => {
-  const s = settings.get();
-  if (Date.now() - s.lastCleanReminder > 3 * 3600_000) { settings.set({ lastCleanReminder: Date.now() }); toast(t('clean.reminder'), { timeout: 10000 }); }
-}, 60_000);
 
 startWatching();
 startCopies();
