@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { settings } from '../src/settings';
 import { lockStore, createLock, tryUnlock, waitFor, lockable, installLockGuard, MAX_WAIT_MS } from '../src/personal/locks';
-import { selectorFor, pageOf, scoped } from '../src/personal/appearance';
+import { selectorFor, pageOf, withoutPage, SAFE_SELECTOR } from '../src/personal/appearance';
 import { elementMenu } from '../src/personal/install';
 import { setVault, Vault } from '../src/personal/vault';
 import { saveToken, tokenFor } from '../src/personal/schedule-sources';
@@ -45,29 +45,36 @@ describe('locks cannot shut the owner out', () => {
   });
 });
 
-describe('docked panels', () => {
-  it('names a thing by its page and place in the panel, wherever the panel is', () => {
-    document.body.innerHTML = '<div id="app"><main><div class="dv-a"><div class="dock-page" data-route="repos/x"><div><button>Go</button></div></div></div></main></div>';
-    const button = document.querySelector('button')!;
-    expect(pageOf(button)).toBe('repos');
-    const selector = selectorFor(button);
-    expect(selector).toBe('.dock-page > div > button');
-    expect(document.querySelector(scoped(selector, 'repos'))).toBe(button);
-    expect(lockable(document.querySelector('main')!)).toBe(false);
-    expect(lockable(document.querySelector('.dv-a')!)).toBe(false);
-  });
-});
+describe('pages side by side', () => {
+  const panels = (order: string[]) => {
+    document.body.innerHTML = `<div id="app"><main id="content">${order.map((p) => `<div><div class="dock-page" data-page="${p}"><div><button>${p}</button><i id="setting-x">${p}</i></div></div></div>`).join('')}</main></div>`;
+    document.documentElement.dataset.page = 'home';
+  };
+  const button = (page: string) => document.querySelector<HTMLElement>(`.dock-page[data-page="${page}"] button`)!;
 
-describe('a lock in one panel', () => {
-  it('stays shut while a support page is in front beside it', async () => {
-    document.body.innerHTML = '<div id="app"><main><div class="dock-page" data-route="home"><div><button>Go</button></div></div><div class="dock-page" data-route="tickets"></div></main></div>';
-    await createLock({ selector: '.dock-page > div > button', page: 'home', name: 'go', kind: 'element' }, 'pin', { pin: '1234' }, 'close');
+  it('finds the same element after its panel was moved', () => {
+    panels(['home', 'git']);
+    for (const target of [button('git'), document.querySelector('.dock-page[data-page="git"] #setting-x')!]) {
+      const selector = selectorFor(target);
+      expect(SAFE_SELECTOR.test(selector)).toBe(true);
+      panels(['git', 'home']);
+      expect(document.querySelectorAll(selector).length).toBe(1);
+      expect(pageOf(document.querySelector(selector)!)).toBe('git');
+      panels(['home', 'git']);
+    }
+    expect(withoutPage(selectorFor(document.querySelector('.dock-page[data-page="git"] #setting-x')!))).toBe('#setting-x');
+  });
+
+  it('keeps a lock in a panel that is not in front, and the way out open beside it', async () => {
+    panels(['home', 'git', 'locks']);
+    await createLock({ selector: selectorFor(button('git')), page: 'git', name: 'git', kind: 'element' }, 'pin', { pin: '1234' }, 'close');
     const stop = installLockGuard();
-    const pressed = vi.fn();
-    document.querySelector('button')!.addEventListener('click', pressed);
-    document.documentElement.dataset.page = 'tickets';
-    document.querySelector('button')!.click();
-    expect(pressed).not.toHaveBeenCalled();
+    const pressed: string[] = [];
+    document.addEventListener('click', (e) => pressed.push((e.target as Element).textContent!));
+    for (const p of ['home', 'git', 'locks']) button(p).click();
+    expect(pressed).toEqual(['home', 'locks']);
+    expect(lockable(button('locks'))).toBe(false);
+    expect(lockable(document.querySelector('main')!)).toBe(false);
     stop();
     document.querySelectorAll('.float-panel').forEach((p) => p.remove());
   });

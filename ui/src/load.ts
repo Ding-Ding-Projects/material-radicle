@@ -11,6 +11,8 @@ const cache = new Map<string, Entry<unknown>>();
 let rerender: () => void = () => {};
 
 export function setRerender(fn: () => void): void { rerender = fn; }
+/** Draws the page again without dropping what was loaded. */
+export const redraw = (): void => rerender();
 export function refresh(prefix = ''): void {
   for (const k of [...cache.keys()]) if (k.startsWith(prefix)) cache.delete(k);
   rerender();

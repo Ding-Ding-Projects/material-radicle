@@ -65,8 +65,9 @@ function activity(): TemplateResult {
 }
 
 /** `server` is everything the other home page shows about the node, so nothing is lost. */
-export function dashboard(server: TemplateResult, update: () => void): TemplateResult {
+export function dashboard(server: TemplateResult, update: () => void, safe: TemplateResult | typeof nothing = nothing): TemplateResult {
   return html`${pageHeader(bi('Home', '主頁'), undefined, html`${btn(bi('New repository', '開新倉庫'), () => (location.hash = '#/git/new'), { icon: 'add', important: true })}`)}
+    ${safe}
     ${load('home:pinned', () => api.repos('pinned').catch(() => api.repos('all')), (repos) => html`<div class="hub-columns reverse">
       <aside class="hub-side">${mine(repos, update)}
         ${card(html`<h2>${bi('Your server', '你部伺服器')}</h2><p>${bi('It keeps your repositories and shares them with other servers.', '佢保存你嘅倉庫，同其他伺服器分享。')}</p>

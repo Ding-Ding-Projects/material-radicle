@@ -1,7 +1,7 @@
 // The panel that opens beside the thing being restyled.
 import { html, nothing, TemplateResult } from 'lit';
 import { openPanel } from './panel';
-import { appearance, cleanRule, cleanStyle, selectorFor, nameOf, PROPERTIES, pageOf, STATES, State, Style, Rule, UNSUPPORTED, BLENDS, Layer, Property } from './appearance';
+import { appearance, cleanRule, cleanStyle, selectorFor, pageOf, nameOf, PROPERTIES, STATES, State, Style, Rule, UNSUPPORTED, BLENDS, Layer, Property } from './appearance';
 import { openPicker } from './picker';
 import { select } from '../c';
 import { parseColor, contrast } from './color';

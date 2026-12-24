@@ -13,9 +13,9 @@ import { createCredentials } from './credentials.mjs';
 import { createSetup } from './setup.mjs';
 import { runSetupStep, setupStep } from './squirrel.mjs';
 import { registerHandlers } from './ipc.mjs';
-import { createVault } from './vault.mjs';
 import { createEditors } from './editors.mjs';
 import { pathInfo } from './paths.mjs';
+import { createVault } from './vault.mjs';
 import { openSignInWindow } from './sign-in-window.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));

@@ -1,8 +1,8 @@
 // Toy locks: any one thing can be locked from its menu with its own secret. It is for fun, not
 // security: whoever can delete the app's data can remove every lock, and the app says so.
 import { html, nothing, TemplateResult } from 'lit';
+import { pageOf, withoutPage } from './appearance';
 import { createStore, obj, text, num, newId } from './store';
-import { pageOf, scoped } from './appearance';
 import { openPanel } from './panel';
 import { vault, vaultKind } from './vault';
 import { newSecret, checkTotp, otpauthUri, grouped, DEFAULTS } from './totp';
@@ -110,36 +110,31 @@ export async function removeLock(id: string): Promise<boolean> {
 }
 
 export const lockedAppearance = (key: string) => locks().find((l) => l.kind === 'appearance' && l.selector === key && !isUnlocked(l.id));
-export const lockedSetting = (itemId: string) => locks().find((l) => l.kind === 'element' && (l.selector === `#setting-${itemId}` || l.selector.startsWith(`#setting-${itemId} `)) && !isUnlocked(l.id));
+export const lockedSetting = (itemId: string) => locks().find((l) => l.kind === 'element' && (withoutPage(l.selector) === `#setting-${itemId}` || withoutPage(l.selector).startsWith(`#setting-${itemId} `)) && !isUnlocked(l.id));
 export const lockedRoute = (hash: string) => locks().find((l) => l.href && (hash === l.href || hash.startsWith(`${l.href}/`)) && !isUnlocked(l.id));
 
 // ---- Enforcement ----
 /** The pages that lead back in are never locked: without them a forgotten secret would be a dead end. */
 export const ESCAPE_PAGES = ['tickets', 'locks'];
-const onEscapePage = (path: EventTarget[]) => path.some((n) => n instanceof Element && (n.hasAttribute('data-route') || (n.tagName === 'MAIN' && !n.querySelector('.dock-page'))) && ESCAPE_PAGES.includes(pageOf(n)));
+const onEscapePage = (path: EventTarget[]) => { const at = path.find((n): n is Element => n instanceof Element); return !!at?.closest('main') && ESCAPE_PAGES.includes(pageOf(at)); };
 /** A lock on the whole window, or anything on a way-out page, is refused. */
 export function lockable(el: Element): boolean {
   if (el === document.body || el === document.documentElement || el.id === 'app') return false;
-  // Nothing that holds the content area or a docked panel: that would cover the way back too.
-  if (el.querySelector('main, .dock-page')) return false;
-  return !ESCAPE_PAGES.includes(pageOf(el));
+  if ((el.tagName !== 'MAIN' && el.querySelector('main')) || el.querySelector('.dock-page')) return false;
+  return !(ESCAPE_PAGES.includes(pageOf(el)) && el.closest('main'));
 }
-/** Every element a lock covers: its page may be on screen in more than one panel. */
-const findAll = (l: Lock): Element[] => {
-  if (l.kind !== 'element') return [];
-  try { return [...document.querySelectorAll(scoped(l.selector, l.page))].filter(lockable); } catch { return []; }
+const find = (l: Lock): Element | null => {
+  if (l.kind !== 'element') return null;
+  // The same page can be on screen in more than one panel, so every match counts.
+  try { return [...document.querySelectorAll(l.selector)].find((el) => (l.page === '*' || pageOf(el) === l.page) && lockable(el)) ?? null; } catch { return null; }
 };
-const lockedElement = (path: EventTarget[]): Lock | undefined => locks().find((l) => !isUnlocked(l.id) && findAll(l).some((el) => path.includes(el)));
+const lockedElement = (path: EventTarget[]): Lock | undefined => locks().find((l) => !isUnlocked(l.id) && (() => { const el = find(l); return !!el && path.includes(el); })());
 
-let marked = false;
 /** Shows locked things as disabled. */
 export function mark(): void {
   if (typeof document === 'undefined') return;
-  // This runs after every change to the page, so with no locks it must cost next to nothing.
-  if (!locks().length && !marked) return;
-  const wanted = new Set(locks().filter((l) => !isUnlocked(l.id)).flatMap(findAll));
+  const wanted = new Set(locks().filter((l) => !isUnlocked(l.id)).map(find).filter(Boolean) as Element[]);
   for (const el of document.querySelectorAll('[data-locked]')) if (!wanted.has(el)) { el.removeAttribute('data-locked'); el.removeAttribute('aria-disabled'); }
-  marked = wanted.size > 0;
   for (const el of wanted) if (!el.hasAttribute('data-locked')) { el.setAttribute('data-locked', ''); el.setAttribute('aria-disabled', 'true'); }
 }
 
@@ -156,7 +151,7 @@ function guard(e: Event) {
   e.preventDefault();
   e.stopImmediatePropagation();
   const activate = e.type === 'click' || (e.type === 'keydown' && ['Enter', ' '].includes((e as KeyboardEvent).key));
-  if (activate) promptUnlock(lock, findAll(lock).find((el) => path.includes(el)) ?? null);
+  if (activate) promptUnlock(lock, find(lock) as HTMLElement);
 }
 
 let lastHash = '';

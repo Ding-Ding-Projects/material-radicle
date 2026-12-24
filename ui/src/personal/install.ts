@@ -4,7 +4,7 @@ import { settings } from '../settings';
 import { reducedMotion, applyTheme, schemeFor, prefersDark } from '../theme';
 import { tp } from '../i18n';
 import { MenuItem } from '../ui';
-import { appearance, appearanceCss, selectorFor, nameOf, pageOf } from './appearance';
+import { appearance, appearanceCss, selectorFor, pageOf, nameOf } from './appearance';
 import { openAppearanceEditor } from './appearance-editor';
 import { rainbowStore, RAINBOW_SECONDS } from './picker';
 import { applyLogo } from './logo';
@@ -45,9 +45,7 @@ export function applyAppearance(): void {
   let el = document.getElementById('user-look') as HTMLStyleElement | null;
   if (!el) { el = document.createElement('style'); el.id = 'user-look'; document.head.append(el); }
   const s = settings.effective();
-  const css = s.look === 'plain' ? '' : appearanceCss(appearance.get(), reducedMotion(s));
-  // Writing the same text again would still make the browser work out every style afresh.
-  if (el.textContent !== css) el.textContent = css;
+  el.textContent = s.look === 'plain' ? '' : appearanceCss(appearance.get(), reducedMotion(s));
 }
 
 /** The right-click entries for whatever was clicked. */
@@ -71,7 +69,7 @@ export function installPersonal(redraw: () => void): void {
   document.head.append(structure);
   applyAppearance();
   appearance.subscribe(applyAppearance);
-  settings.subscribe(() => { applyAppearance(); if (rainbowStore.get().on) rainbow(); });
+  settings.subscribe(() => { applyAppearance(); rainbow(); });
   rainbowStore.subscribe(rainbow);
   if (rainbowStore.get().on) rainbow();
   applyLogo();

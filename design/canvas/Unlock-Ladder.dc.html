@@ -65,7 +65,7 @@ body{margin:0}
 <button type="button" role="switch" aria-checked="{{ school }}" onClick="{{ flipSchool }}" style="width:100%;min-height:48px;padding:6px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:14px;text-align:left;display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><span style="font-weight:500">On this board only: school mode is on</span><span style="display:block;font-size:12.5px;line-height:1.4;color:var(--md-sys-color-on-surface-variant)">The first game is then not offered at all.</span></span><span class="sw" aria-hidden="true"></span></button></div></main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4d4fc5","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4d4fc5","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":860}}'>
 class Component extends DCLogic {
   state = { v: 'dish', tries: 0, dish: 0, sum: 0, ans: '', up: 4, hits: 0, end: 0, used: 1, school: false, msg: '' };
   rootRef = (el) => { this.root = el; this.paint(); };

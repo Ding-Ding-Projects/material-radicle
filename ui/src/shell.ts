@@ -37,7 +37,7 @@ import { connectView } from './views/connect';
 import { html } from './words';
 import { appearanceView, locksView } from './personal/pages';
 import { ticketsView } from './personal/tickets';
-import { authenticatorView, stopCamera, onScreen as authenticatorOnScreen } from './personal/authenticator';
+import { authenticatorView, stopCamera } from './personal/authenticator';
 import { installPersonal, elementMenu } from './personal/install';
 import { aidStrip } from './personal/aids';
 import { logoSrc } from './personal/logo';
@@ -73,7 +73,7 @@ function content(l: Location): TemplateResult {
     case 'confusion': return confusionView();
     case 'history': return historyView(draw);
     case 'changelog': return changelogView();
-    case 'help': return helpView();
+    case 'help': return helpView(draw, l.params[0]);
     case 'settings': return settingsView(l.params, draw);
     default: return html`<p>${t('shell.notFound')} <a href="#/home">${t('shell.goHome')}</a></p>`;
   }
@@ -143,8 +143,8 @@ export function draw(): void {
       <div class="main">
         ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span class="demo-long" title=${t('demo.banner')}>${t('demo.banner')}</span><span class="demo-short" title=${t('demo.banner')}>${t('shell.demo')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
         ${setupBanner()}
-        ${aidStrip(draw)}
         ${dockBar()}
+        ${aidStrip(draw)}
         <main id="content" class="dock-main" tabindex="-1"><div class="dock-host"></div></main>
       </div>
       ${narrow ? bottomBar() : nothing}
@@ -174,8 +174,8 @@ export function startShell(el: HTMLElement): void {
   addEventListener('hashchange', () => {
     const left = current.raw;
     arrive();
+    if (current.name !== 'authenticator') stopCamera();
     draw();
-    if (!authenticatorOnScreen()) stopCamera();
     // Nothing to say while the page with the unsent text is still on screen in another panel.
     const onScreen = [...root.querySelectorAll<HTMLElement>('.dock-page')].some((p) => p.dataset.route === left);
     if (left !== current.raw && !onScreen && drafts.has(`${left}::`)) toast(t('draft.kept'));

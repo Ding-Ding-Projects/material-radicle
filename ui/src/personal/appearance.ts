@@ -80,6 +80,12 @@ export function cleanStyle(raw: unknown): Style {
   return { values, layers };
 }
 
+const IN_PAGE = '.dock-page[data-page="';
+/** The page an element belongs to: that of its own panel, as several pages can be on screen. '*' is the app frame. */
+export const pageOf = (el: Element): string => el.closest<HTMLElement>('.dock-page')?.dataset.page || (el.closest('main') ? document.documentElement.dataset.page : '') || '*';
+/** The selector without the page it is tied to. */
+export const withoutPage = (selector: string) => selector.replace(/^\.dock-page\[data-page="[a-z-]*"\] (> )?/, '');
+
 // A selector is only ever built by selectorFor; anything that could end the rule early is refused.
 export const SAFE_SELECTOR = /^[A-Za-z0-9 #.>:_()[\]="'\/-]{1,500}$/;
 export function cleanRule(raw: unknown): Rule | null {
@@ -93,17 +99,7 @@ export const appearance = createStore<Appearance>('material-radicle.appearance.v
   presets: (Array.isArray(obj(raw).presets) ? obj(raw).presets : []).slice(0, 40).map((p: unknown) => ({ name: text(obj(p).name, 'preset', 60), style: cleanStyle(obj(p).style) })),
 }));
 
-/** Which page an element is on. Docked panels show several pages at once, so each names its own. */
-export const pageOf = (el: Element): string => el.closest<HTMLElement>('[data-route]')?.dataset.route?.split('/')[0] || (el.closest('main') && document.documentElement.dataset.page) || '*';
-
-/** The style sheet selector of a rule, which also finds its elements in every panel showing its page. */
-export const scoped = (selector: string, page: string, suffix = '') => {
-  if (selector === '.dock-page' || selector.startsWith('.dock-page ')) {
-    const panel = page === '*' ? '.dock-page' : `.dock-page:is([data-route="${page}"], [data-route^="${page}/"])`;
-    return `${panel}${selector.slice('.dock-page'.length)}${suffix}`;
-  }
-  return `${page === '*' ? '' : `html[data-page="${page}"] `}${selector}${suffix}`;
-};
+const scoped = (r: Rule, suffix: string) => `${r.page === '*' || r.selector.startsWith(IN_PAGE) ? '' : `html[data-page="${r.page}"] `}${r.selector}${suffix}`;
 const hexAlpha = (hex: string, opacity: number) => `${hex.slice(0, 7)}${Math.round(opacity * 2.55).toString(16).padStart(2, '0')}`;
 
 export function appearanceCss(a: Appearance, reduced: boolean): string {
@@ -116,25 +112,26 @@ export function appearanceCss(a: Appearance, reduced: boolean): string {
       // The first layer in the list is the top one, as in an image editor.
       if (layers.length) lines.push(`background-image: ${layers.map((l) => `linear-gradient(${l.angle}deg, ${hexAlpha(l.from, l.opacity)}, ${hexAlpha(l.to, l.opacity)})`).join(', ')} !important;`, `background-blend-mode: ${layers.map((l) => l.blend).join(', ')} !important;`);
     }
-    return lines.length ? `${scoped(r.selector, r.page, PSEUDO[state])} { ${lines.join(' ')} }` : '';
+    return lines.length ? `${scoped(r, PSEUDO[state])} { ${lines.join(' ')} }` : '';
   }).filter(Boolean).join('\n')).filter(Boolean).join('\n');
   return rules ? `${frames}\n${rules}` : '';
 }
 
-/** A stable description of where an element is, without ids that change on every draw. */
+/** A stable description of where an element is, without ids that change on every draw. Inside a page it starts at that page, so moving the panel changes nothing. */
 export function selectorFor(el: Element): string {
   const parts: string[] = [];
+  const page = el.closest<HTMLElement>('.dock-page[data-page]');
+  const start = page ? `${IN_PAGE}${page.dataset.page}"]` : '';
   let at: Element | null = el;
-  while (at && at !== document.body && at.id !== 'app') {
-    // Inside a docked panel the path starts at the panel, so moving or splitting tabs keeps it.
-    if (at.classList.contains('dock-page')) { parts.unshift('.dock-page'); return parts.join(' > '); }
-    if (at.id && /^[A-Za-z][A-Za-z0-9_-]*$/.test(at.id) && !/^(cmd|notice)-/.test(at.id)) { parts.unshift(`#${at.id}`); return parts.join(' > '); }
+  while (at && at !== page && at !== document.body && at.id !== 'app') {
+    if (at.id && /^[A-Za-z][A-Za-z0-9_-]*$/.test(at.id) && !/^(cmd|notice)-/.test(at.id)) { parts.unshift(`#${at.id}`); return (start ? `${start} ` : '') + parts.join(' > '); }
     const tag = at.tagName.toLowerCase();
     const same = at.parentElement ? [...at.parentElement.children].filter((x) => x.tagName === at!.tagName) : [];
     parts.unshift(same.length > 1 ? `${tag}:nth-of-type(${same.indexOf(at) + 1})` : tag);
     at = at.parentElement;
   }
-  if (at?.id === 'app') parts.unshift('#app');
+  if (page) parts.unshift(start);
+  else if (at?.id === 'app') parts.unshift('#app');
   return parts.join(' > ');
 }
 
