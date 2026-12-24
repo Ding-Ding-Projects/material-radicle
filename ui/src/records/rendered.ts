@@ -2,7 +2,8 @@
 // emoji names, resolves relative links, says when something was removed and when there is nothing.
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import { html, TemplateResult } from 'lit';
+import { TemplateResult } from 'lit';
+import { html } from '../words';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { t } from '../i18n';
 

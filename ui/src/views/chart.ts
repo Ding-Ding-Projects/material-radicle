@@ -1,5 +1,6 @@
 // A small live line chart: smooth line, soft fill, time windows, pause, and a readable point.
-import { html, svg, nothing } from 'lit';
+import { svg, nothing } from 'lit';
+import { html } from '../words';
 import { Point, WINDOWS, inWindow, smoothPath } from '../records/chart-math';
 import { redraw } from '../records/redraw';
 import { chip, btn } from '../c';

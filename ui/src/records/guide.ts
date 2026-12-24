@@ -1,6 +1,7 @@
 // The small information button. It opens a panel beside its control with an explanation, steps,
 // an example and, where useful, a box to try things in that changes nothing real.
-import { html, render, nothing } from 'lit';
+import { render, nothing } from 'lit';
+import { html } from '../words';
 import { t } from '../i18n';
 
 export interface Guide { text: string; steps?: string[]; example?: string; tryOut?: { label: string; check: (value: string) => string } }

@@ -1,5 +1,6 @@
 // The private problem log: off until the person turns it on.
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
+import { html } from '../words';
 import { jobs } from '../jobs';
 import { problems, desktopProblems, refreshProblems, diagnosticsFrom } from '../records/problem-state';
 import { redraw } from '../records/redraw';

@@ -1,5 +1,6 @@
 // The history page: search, filter by action and date, put a value back, label, export and tidy up.
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
+import { html } from '../words';
 import { history, HistoryEntry, MAX_HISTORY } from '../history';
 import { restore, canRestore } from '../records/track';
 import { Selection, bulkBar, rowCheck, BulkAction } from '../records/selection';
@@ -67,7 +68,7 @@ export function historyView(update: () => void) {
         <div class="chip-row" role="group" aria-label=${t('history.actions')}>${[...counts].map(([k, n]) => chip(`${kindName(k)} ${n}`, kinds.has(k), () => { kinds.has(k) ? kinds.delete(k) : kinds.add(k); update(); }))}</div>`)}
       ${card(html`<h2 class="md-typescale-title-large">${t('history.changes')} <span class="muted">${tf('history.of', { shown: found.items.length, all: all.length })}</span></h2>
         ${page.length ? html`${bulkBar({ sel, page, matches: found.items, idOf: (e) => e.id, title: (e) => `${formatTime(e.at, { zone: false })} ${lineText(e)}`, actions, update })}
-        <ol class="history">${page.map((e) => {
+        <ol class="history" data-user-text>${page.map((e) => {
           const d = day(e.at);
           const head = d !== lastDay ? html`<li class="history-day">${d}</li>` : nothing;
           lastDay = d;

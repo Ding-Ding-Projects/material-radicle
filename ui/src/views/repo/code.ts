@@ -1,10 +1,11 @@
 // A source file with line numbers. Selecting a number (Shift for a range) puts it in the address,
 // so the link can be shared.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { highlightLines, escapeCode, textLines } from '../../highlight';
 import { load } from '../../load';
 import { btn } from '../../c';
+import { html } from '../../words';
 
 export interface Range { from: number; to: number }
 const PIECE = 3000;
@@ -23,6 +24,15 @@ export function parseSuffix(hash: string): { at?: string; range?: Range; suffix:
     if (a > 0 && b > 0) range = { from: Math.min(a, b), to: Math.max(a, b) };
   }
   return { at: /^[0-9a-f]{7,64}$/.test(at) ? at : undefined, range, suffix: m[0] };
+}
+
+/**
+ * The path in a route, without the "?at=...&L=..." an address may carry. The route is read when the
+ * address changes, but selecting a line rewrites the address without reading it again, so the path
+ * must not be cut by looking at the current address.
+ */
+export function pathOf(fromRoute: string): string {
+  return fromRoute.replace(/\?(?=at=|L=)(?:at=[0-9a-f]{7,64})?(?:&?L=\d{1,7}(?:-\d{1,7})?)?$/, '');
 }
 
 /** The address with a new line range, keeping the commit it was made on. */

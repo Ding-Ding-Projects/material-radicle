@@ -1,5 +1,5 @@
 // Export any list the app shows. Files are made on this device.
-import { html } from 'lit';
+import { html } from './words';
 import { record } from './ui';
 import { t, tf } from './i18n';
 import { select, toggle, btn } from './c';

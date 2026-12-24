@@ -1,5 +1,5 @@
 // The app frame: title bar, navigation rail or bottom bar, tabs, content and keyboard shortcuts.
-import { html, render, nothing, TemplateResult } from 'lit';
+import { render, nothing, TemplateResult } from 'lit';
 import { settings, SHIPPED_NAME } from './settings';
 import { t, tf, tParts } from './i18n';
 import { parse, Location } from './router';
@@ -20,6 +20,7 @@ import { reposView } from './views/repos';
 import { repoView } from './views/repo';
 import { nodesView, identityView, inboxView } from './views/node';
 import { settingsView } from './views/settings';
+import { accessButton, openAccess } from './a11y';
 import { confusionView } from './views/confusion';
 import { updatesView, updateBanner } from './views/updates';
 import { questionsView } from './views/questions';
@@ -38,9 +39,11 @@ import { ITEMS } from './views/settings-items';
 import { notificationsView } from './views/notifications';
 import { gitView } from './views/git';
 import { userView } from './views/user';
+import { setupBanner } from './setup';
 // Host pages: account and connections.
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
+import { html } from './words';
 
 export { PAGES, type Page } from './pages';
 export { initTabs, closeTab, openEveryTab } from './tabs';
@@ -52,15 +55,15 @@ const narrowQuery = typeof matchMedia === 'function' ? matchMedia('(max-width: 7
 
 function content(l: Location): TemplateResult {
   switch (l.name) {
-    case 'home': return homeView();
+    case 'home': return homeView(draw);
     case 'repos': return reposView(draw);
     case 'repo': return repoView(l.params, draw);
     case 'inbox': return inboxView();
     case 'notifications': return notificationsView(draw);
     case 'git': return gitView(l.params, draw);
-    case 'user': return userView(l.params);
+    case 'user': return userView(l.params, draw);
     case 'nodes': return nodesView(draw);
-    case 'identity': return identityView();
+    case 'identity': return identityView(draw);
     // Host pages: account and connections.
     case 'signin': return accountView(draw);
     case 'connect': return connectView(draw);
@@ -111,6 +114,7 @@ function titleBar(): TemplateResult {
     ${s.adhd.timeAwareness ? html`<span class="clock">${formatTime(Date.now(), { date: false })}</span>` : nothing}
     <button class="palette-btn" style="-webkit-app-region: no-drag" @click=${openPalette} title="${t('palette.placeholder')} (Ctrl+Shift+F)" aria-label=${t('palette.placeholder')}>${icon('search')}<span>${t('palette.placeholder')}</span><kbd>Ctrl+Shift+F</kbd></button>
     <span class="busy" aria-live="polite"></span>
+    ${accessButton()}
     <a class="bell" style="-webkit-app-region: no-drag" href="#/notifications" aria-label="${t('nav.notifications')}, ${tf('notices.unreadCount', { count: unread })}" title=${t('nav.notifications')}>${plain() ? html`${t('nav.notifications')} (${unread})` : html`${icon('notifications')}${unread ? html`<span class="nav-count" aria-hidden="true">${unread > 99 ? '99+' : unread}</span>` : nothing}`}</a>
     ${desktop ? html`<span class="window-controls" style="-webkit-app-region: no-drag">
       <button aria-label=${t('window.minimise')} @click=${() => desktop.minimize()}>${icon('remove')}</button>
@@ -118,6 +122,8 @@ function titleBar(): TemplateResult {
       <button aria-label=${t('action.close')} class="close" @click=${() => desktop.close()}>${icon('close')}</button></span>` : nothing}
   </header>`;
 }
+
+let bannerClosed = false;
 
 export function draw(): void {
   const s = settings.effective();
@@ -131,14 +137,15 @@ export function draw(): void {
       <div class="main">
         ${tabStrip(tabKey(current), openCatalog)}
         ${updateBanner()}
-        ${isDemo() ? html`<div class="demo-banner" role="note">${t('demo.banner')}</div>` : nothing}
+        ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span class="demo-long" title=${t('demo.banner')}>${t('demo.banner')}</span><span class="demo-short" title=${t('demo.banner')}>${t('shell.demo')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
+        ${setupBanner()}
         <main id="content" tabindex="-1">${content(current)}</main>
       </div>
       ${narrow ? bottomBar() : nothing}
     </div>
   </div>`, root);
   drawBusyOnly();
-  queueMicrotask(() => drafts.sync(root));
+  queueMicrotask(() => { drafts.sync(root); root.querySelector('.tab.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); });
 }
 
 function arrive(): void {
@@ -174,7 +181,7 @@ export function startShell(el: HTMLElement): void {
   addEventListener('vocabulary-changed', () => draw());
   addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
-    const run = { palette: openPalette, closeTab: () => closeTab(tabKey(current)), reopenTab }[pressed(e) ?? ''];
+    const run = { palette: openPalette, access: openAccess, closeTab: () => closeTab(tabKey(current)), reopenTab }[pressed(e) ?? ''];
     if (run) { e.preventDefault(); run(); }
   });
   addEventListener('contextmenu', (e) => {

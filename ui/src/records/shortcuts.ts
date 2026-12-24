@@ -5,6 +5,7 @@ const key = (e: KeyboardEvent) => e.key.toLowerCase();
 
 export const SHORTCUTS: Shortcut[] = [
   { id: 'palette', shown: 'Ctrl+Shift+F', aria: 'Control+Shift+F', label: 'palette.placeholder', match: (e) => e.ctrlKey && e.shiftKey && key(e) === 'f' },
+  { id: 'access', shown: 'Alt+Shift+A', aria: 'Alt+Shift+A', label: 'help.access', match: (e) => e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyA' },
   { id: 'closeTab', shown: 'Ctrl+W', aria: 'Control+W', label: 'tabs.close', match: (e) => e.ctrlKey && !e.shiftKey && key(e) === 'w' },
   { id: 'reopenTab', shown: 'Alt+Shift+T', aria: 'Alt+Shift+T', label: 'tabs.reopen', match: (e) => e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyT' },
 ];

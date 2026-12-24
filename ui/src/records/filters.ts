@@ -1,5 +1,5 @@
 // Date ranges typed or picked, shared by the history and the changelog.
-import { html } from 'lit';
+import { html } from '../words';
 import { t } from '../i18n';
 import { btn, textField } from '../c';
 

@@ -1,5 +1,6 @@
 // "Did you clean the mess yet?" A small note after some hours of use. It never takes focus.
-import { html, render } from 'lit';
+import { render } from 'lit';
+import { html } from '../words';
 import { settings, Settings } from '../settings';
 import { notifications } from '../notifications';
 import { t } from '../i18n';

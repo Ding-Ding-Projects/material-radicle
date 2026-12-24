@@ -1,10 +1,11 @@
 // Running git actions from the page: one way to change things, one way to read and show them.
-import { html, TemplateResult } from 'lit';
+import { TemplateResult } from 'lit';
 import { load, refresh } from '../../load';
 import { btn, textField } from '../../c';
 import { runBridge, BridgeResult } from '../../bridge';
 import { queue } from '../../records/queue';
 import { dialog, record, sound, toast } from '../../ui';
+import { html } from '../../words';
 
 export type Op = Record<string, unknown> & { op: string };
 export const send = (o: Op): Promise<BridgeResult> => runBridge(o as any);
@@ -28,6 +29,8 @@ async function change(o: Op, done: string): Promise<boolean> {
 /** Loads the answer of a reading action, with its own failure panel carrying git's words. */
 export function read<T>(key: string, o: Op, parse: (out: string) => T, view: (v: T) => TemplateResult): TemplateResult {
   return load(`git:${key}`, async () => {
+    // Starting a job redraws the app, so wait until the drawing that asked for this has finished.
+    await Promise.resolve();
     const r = await send(o);
     if (!r.ok) return { error: r.error ?? r.output ?? 'No answer.' };
     try { return { value: parse(r.output) }; } catch { return { error: 'The answer could not be read.' }; }

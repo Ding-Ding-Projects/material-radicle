@@ -1,5 +1,6 @@
 // Where the app keeps its data and saves exports. Only the desktop app can change it.
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
+import { html } from '../words';
 import { redraw } from '../records/redraw';
 import { pageHeader, card } from './parts';
 import { btn, progress } from '../c';

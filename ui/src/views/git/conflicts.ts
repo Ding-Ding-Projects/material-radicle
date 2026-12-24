@@ -1,9 +1,11 @@
 // A half-finished merge, rebase, cherry-pick or revert: what is stuck and how to get out.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { btn, icon, textField } from '../../c';
 import { card } from '../parts';
 import { confirm } from '../../ui';
 import { act, read } from './ops';
+import { keepBoth } from './parse';
+import { html } from '../../words';
 
 export interface RepoState { operation: string | null; conflicts: string[]; detached: boolean; branch: string; lastMessage: string; preparedMessage: string }
 interface Sides { file: string; base: string | null; ours: string | null; theirs: string | null; working: string | null; binary: boolean; link: boolean; editable: boolean }
@@ -52,6 +54,7 @@ function resolver(dir: string, file: string, s: RepoState, update: () => void): 
         : c.link ? html`<p>This path is a link, so it can only be taken whole from one side.</p>`
         : html`<div class="git-sides">${side('Ours', c.ours)}${side('Before both changes', c.base)}${side('Theirs', c.theirs)}</div>`}
       <div class="row">
+        ${c.editable && keepBoth(text) !== null ? btn('Keep both (ours, then theirs)', () => { edits.set(key, keepBoth(text) as string); update(); }, { kind: 'tonal', title: 'Fills the result box; check it, then save' }) : nothing}
         ${btn(c.ours === null ? 'Use ours (delete the file)' : 'Use ours', () => choose('ours', 'Kept our side'), { kind: 'tonal' })}
         ${btn(c.theirs === null ? 'Use theirs (delete the file)' : 'Use theirs', () => choose('theirs', 'Took their side'), { kind: 'tonal' })}
         ${btn('Mark resolved as it is on disk', marked, { kind: 'text' })}

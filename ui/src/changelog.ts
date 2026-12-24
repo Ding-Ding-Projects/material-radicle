@@ -7,6 +7,13 @@ export const REPOSITORY = 'https://github.com/Ding-Ding-Projects/material-radicl
 
 export const CHANGELOG: Release[] = [
   // Entries for the work after 0.1.0 are added here as each commit lands.
+  { version: '0.1.1', date: '2026-12-23', items: [
+    { kind: 'added', text: 'New repository button: makes the folder, a README and a first commit, and shares it with Radicle.', sha: 'd904a7f0ab61234e3a43ff625e696901fd0e77af' },
+    { kind: 'added', text: 'Set up now: one click installs what is missing, starts a Radicle host and signs you in.', sha: 'd904a7f0ab61234e3a43ff625e696901fd0e77af' },
+    { kind: 'changed', text: 'Update now replaces an older host and keeps its data.', sha: 'd904a7f0ab61234e3a43ff625e696901fd0e77af' },
+    { kind: 'fixed', text: 'The Windows installer now uses the app name and icon, and the app opens when setup ends.', sha: 'd904a7f0ab61234e3a43ff625e696901fd0e77af' },
+    { kind: 'added', text: 'The Repositories, New repository and Hosts pages say whether this computer has to stay on for repositories to work.', sha: 'b1168f4d80490f0608075f12e14f6ee21d9dac24' },
+  ] },
   { version: '0.1.0', date: '2026-12-23', items: [
     { kind: 'added', text: 'Browse a Radicle node, its repositories, source, commits, issues, patches and peers.', sha: 'b34c15e61216457f47893ab7860cd2e42687e8ca' },
     { kind: 'added', text: 'Tabs, notifications, command palette, settings search and regex search.', sha: 'd7f194dac500e97ad993f74eb59fe1ced1c48a86' },

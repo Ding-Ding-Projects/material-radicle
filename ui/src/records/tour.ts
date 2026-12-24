@@ -1,5 +1,6 @@
 // The tour: a small coach card beside the real control, one step at a time.
-import { html, render, nothing } from 'lit';
+import { render, nothing } from 'lit';
+import { html } from '../words';
 import { settings } from '../settings';
 import { t, tf } from '../i18n';
 

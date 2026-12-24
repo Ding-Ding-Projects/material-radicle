@@ -1,5 +1,5 @@
 // The button that turns into Queue while its working copy is busy, and the list of what waits.
-import { html } from 'lit';
+import { html } from '../words';
 import { btn } from '../c';
 import { t, tf } from '../i18n';
 import { queue, Queued } from './queue';

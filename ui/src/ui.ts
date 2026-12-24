@@ -1,11 +1,12 @@
 // Shared feedback: snackbars, dialogs, sounds, narration, clipboard and context menus.
-import { html, render, nothing, TemplateResult } from 'lit';
+import { render, nothing, TemplateResult } from 'lit';
 import { newSearch, searchBox, filterBy } from './regex/search-box';
 import { settings } from './settings';
 import { plain } from './c';
 import { history } from './history';
 import { t, tf } from './i18n';
 import { openModal } from './modal';
+import { html } from './words';
 
 let toastHost: HTMLElement | null = null;
 
@@ -42,7 +43,7 @@ export function dialog(title: string, body: TemplateResult | string, actions: { 
       <div slot="headline">${emoji}${title}</div>
       <form slot="content" id="dlg-form" method="dialog">${body}</form>
       <div slot="actions">${actions.map((a) => a.primary
-        ? html`<md-filled-button form="dlg-form" value=${a.value}>${a.label}</md-filled-button>`
+        ? html`<md-filled-button class=${kind === 'info' ? 'shine' : ''} form="dlg-form" value=${a.value}>${a.label}</md-filled-button>`
         : html`<md-text-button form="dlg-form" value=${a.value}>${a.label}</md-text-button>`)}</div>
     </md-dialog>`, host);
   });

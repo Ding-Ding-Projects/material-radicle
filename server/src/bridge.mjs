@@ -13,8 +13,6 @@ const labelList = (list) => (Array.isArray(list) ? list.filter((l) => text(l, 50
 
 // People pages: values used by the cases near the end of buildArgs.
 const NOTE = /^\d{1,9}$/;
-const CONFIG_KEY = /^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z][A-Za-z0-9]*)*$/;
-const isJson = (v) => { try { JSON.parse(v); return true; } catch { return false; } };
 
 /** A new identity revision. Every listed value must be valid; one bad value refuses the whole change. */
 function identityUpdate(op) {
@@ -171,11 +169,10 @@ export function buildArgs(op) {
     // People pages: inbox, policies, configuration and repository identity.
     case 'inbox-show': return NOTE.test(op.id ?? '') ? ['inbox', 'show', op.id] : null;
     // Clearing everything needs all: true, so a missing id can never empty the inbox.
-    case 'inbox-clear': return NOTE.test(op.id ?? '') ? ['inbox', 'clear', op.id] : op.all === true && op.id === undefined ? ['inbox', 'clear'] : null;
+    case 'inbox-clear': return NOTE.test(op.id ?? '') ? ['inbox', 'clear', op.id] : op.all === true && op.id === undefined ? ['inbox', 'clear', '--all'] : null;
     case 'seed-list': return ['seed'];
     case 'follow-list': return ['follow'];
     case 'seed-policy': return RID.test(op.rid) && ['all', 'followed'].includes(op.scope) ? ['seed', op.rid, '--scope', op.scope, '--no-fetch'] : null;
-    case 'config-set': return CONFIG_KEY.test(op.key ?? '') && text(op.value, 10_000) && !op.value.startsWith('-') && isJson(op.value) ? ['config', 'set', op.key, op.value] : null;
     case 'id-show': return RID.test(op.rid) && OID.test(op.rev ?? '') ? ['id', 'show', op.rev, '--repo', op.rid] : null;
     case 'id-accept': case 'id-reject': case 'id-redact':
       return RID.test(op.rid) && OID.test(op.rev ?? '') ? ['id', op.op.slice(3), op.rev, '--repo', op.rid, '--no-confirm'] : null;

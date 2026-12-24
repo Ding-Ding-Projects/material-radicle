@@ -1,4 +1,4 @@
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
 import { notifications, filterNotices, Notice, NoticeFilter } from '../notifications';
 import { watches } from '../watch';
 import { isDemo } from '../api';
@@ -9,6 +9,8 @@ import { newSearch, searchBox, filterBy } from '../regex/search-box';
 import { pageHeader, card, empty } from './parts';
 import { Selection, bulkBar, rowCheck, BulkAction } from '../records/selection';
 import { exportData } from '../exports';
+import { html, say } from '../words';
+import { noticeTabs } from './github/notice-tabs';
 
 let filter: NoticeFilter = 'all';
 const search = newSearch();
@@ -16,7 +18,7 @@ const sel = new Selection();
 
 const samples = (): Notice[] => [
   { id: 'sample-1', at: Date.now() - 120_000, source: 'watch', tone: 'info', title: 'demo-garden: alice/main changed', href: '#/repos', read: false },
-  { id: 'sample-2', at: Date.now() - 3_600_000, source: 'fetch', tone: 'error', title: 'Could not load /repos', detail: 'The node did not answer.', href: '#/confusion', read: true },
+  { id: 'sample-2', at: Date.now() - 3_600_000, source: 'fetch', tone: 'error', title: 'Could not load /repos', detail: say('The node did not answer.'), href: '#/confusion', read: true },
 ];
 
 export function notificationsView(update: () => void) {
@@ -34,6 +36,7 @@ export function notificationsView(update: () => void) {
   ];
   const order = found.items.map((n) => n.id);
   return html`${pageHeader(t('nav.notifications'), t('notices.about'))}
+    ${noticeTabs('notifications')}
     ${card(html`
       <p class="muted">${tf('notices.summary', { unread: filterNotices(all, 'unread').length, watched: count })}${sample ? html` <strong>${t('notices.sample')}</strong>` : nothing}</p>
       <div class="chip-row" role="group" aria-label=${t('notices.filter')}>${filters.map((f) => chip(t(`notices.filter.${f}`), filter === f, () => { filter = f; update(); }))}</div>
@@ -48,6 +51,8 @@ export function notificationsView(update: () => void) {
           <span class="help">${t(`notices.source.${n.source}`)} · ${formatTime(n.at)}</span></div>
           <span class="row"><a class="notice-link" href=${n.href} @click=${() => notifications.markRead(n.id)}>${t('notices.open')}</a>
           ${sample ? nothing : btn(t('notices.dismiss'), () => { notifications.remove(n.id); update(); }, { kind: 'text' })}</span></li>`)}</ul>`
-        : empty(all.length ? t('notices.noMatch') : t('notices.empty'), 'notifications')}
+        : empty(all.length ? t('notices.noMatch') : t('notices.empty'), 'notifications', all.length
+          ? btn(t('empty.clearFilters'), () => { filter = 'all'; search.text = ''; update(); }, { kind: 'tonal', icon: 'filter_alt_off' })
+          : btn(t('empty.browse'), () => { location.hash = '#/repos'; }, { kind: 'tonal', icon: 'folder_open' }))}
     `)}`;
 }

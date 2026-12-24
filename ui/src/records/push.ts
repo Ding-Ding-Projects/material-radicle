@@ -1,5 +1,6 @@
 // Pushing with its progress in the dialog, and ways back beside the failure.
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
+import { html } from '../words';
 import { openModal } from '../modal';
 import { btn, progress, toggle } from '../c';
 import { t, tf } from '../i18n';

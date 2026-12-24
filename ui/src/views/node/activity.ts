@@ -1,10 +1,11 @@
 // What the node has been doing: recent events and its log.
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
 import { select } from '../../c';
 import { empty } from '../parts';
 import { newSearch, searchBox, matcher } from '../search';
 import { parseEvents, parseLogs, filterLogs, LEVELS, Level } from '../../parse/activity';
 import { hostData, panel, redraw } from './shared';
+import { html, say } from '../../words';
 
 let level: Level | 'all' = 'all';
 const search = newSearch();
@@ -27,12 +28,12 @@ function logs(output: string) {
     </div>
     ${searchBox('Search the log', search, redraw)}
     <p class="help" role="status">${list.length} of ${all.length} lines, newest last.</p>
-    ${list.length ? html`<ol class="rows log" tabindex="0" aria-label="Node log">${list.map((e) => html`<li class="log-${e.level.toLowerCase()}">
+    ${list.length ? html`<ol class="rows log" tabindex="0" aria-label="Node log">${list.map((e) => html`<li class="log-${e.level.toLowerCase()}" data-user-text>
       ${e.level ? html`<span class="log-level">${e.level}</span> <time datetime=${e.time}>${e.time.slice(11, 19)}</time> <span class="muted">${e.target}</span>` : nothing}
       <span class="log-message">${e.message}</span></li>`)}</ol>` : html`<p>No line matches.</p>`}`;
 }
 
 export function activitySection() {
   return html`${panel('Live events', 'Listens for five seconds: connections, fetches and announcements.', hostData('events', { op: 'node-events', seconds: 5 }, events), 'events')}
-    ${panel('Node log', 'The newest lines your node wrote.', hostData('logs', { op: 'node-logs' }, logs), 'logs')}`;
+    ${panel(say('Node log'), say('The newest lines your node wrote.'), hostData('logs', { op: 'node-logs' }, logs), 'logs')}`;
 }

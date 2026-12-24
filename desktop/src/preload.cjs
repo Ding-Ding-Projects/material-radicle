@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     signOut: invoke('hosts:sign-out'),
     changePassword: invoke('hosts:change-password'),
     setRequireSignIn: invoke('hosts:set-require-sign-in'),
+    copySignIn: invoke('hosts:copy-sign-in'),
     api: invoke('hosts:api'),
   },
   updates: {
@@ -37,6 +38,16 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     add: invoke('problems:add'), send: invoke('problems:send'), clear: invoke('problems:clear'),
   },
   data: { get: invoke('data:get'), choose: invoke('data:choose'), apply: invoke('data:apply'), restart: invoke('data:restart') },
+  // "Set up now": makes a working Radicle host on this computer.
+  setup: {
+    run: invoke('setup:run'),
+    onProgress: (fn) => {
+      const listener = (_event, line) => fn(String(line));
+      ipcRenderer.on('setup:progress', listener);
+      return () => ipcRenderer.removeListener('setup:progress', listener);
+    },
+  },
+  deploy: { open: invoke('deploy:open') },
   docker: {
     status: invoke('docker:status'),
     start: invoke('docker:start'),

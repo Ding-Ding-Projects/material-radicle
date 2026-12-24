@@ -1,5 +1,6 @@
 // The questions people ask, each with its own address.
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
+import { html } from '../words';
 import { QUESTIONS } from '../records/faq';
 import { rendered } from '../records/rendered';
 import { newSearch, searchBox, filterBy } from '../regex/search-box';
@@ -18,7 +19,7 @@ export function questionsView(params: string[], update: () => void) {
   const found = filterBy(search, QUESTIONS, (q) => `${q.q}\n${q.a}`, update);
   return html`${pageHeader(t('nav.questions'), t('questions.about'))}
     ${card(searchBox({ label: t('questions.search'), state: search, onChange: update }))}
-    ${found.items.length ? card(html`${found.items.map((q) => html`<details class="question" id="q-${q.id}" ?open=${q.id === want}>
+    ${found.items.length ? card(html`${found.items.map((q) => html`<details data-user-text class="question" id="q-${q.id}" ?open=${q.id === want}>
         <summary>${q.q}</summary>${rendered(q.a, { label: q.q })}
         ${btn(t('questions.link'), () => void copy(`${location.href.split('#')[0]}#/questions/${q.id}`, t('questions.link')), { kind: 'text', icon: 'link' })}</details>`)}`)
       : found.pending ? nothing : card(empty(t('questions.none'), 'quiz'))}`;

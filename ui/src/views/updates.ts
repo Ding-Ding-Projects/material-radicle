@@ -1,5 +1,6 @@
 // Updates, and the build that is on its way.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
+import { html } from '../words';
 import { updates, checkForUpdates, downloadUpdate, restartToInstall, desktopUpdates } from '../records/update-state';
 import { Build } from '../records/releases';
 import { rendered } from '../records/rendered';

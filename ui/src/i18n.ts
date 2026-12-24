@@ -5,6 +5,10 @@ import { applyVocabulary } from './vocab';
 import { SHELL } from './i18n-shell';
 import { SETTINGS_COPY } from './i18n-settings';
 import { RECORDS_COPY } from './i18n-records';
+import { WORDS_COPY } from './i18n-words';
+import { keyed, toGitHub, wordsMode } from './words';
+import { MODERN_COPY } from './i18n-modern';
+import { MOTION_COPY } from './i18n-motion';
 
 type Variants = string | string[];
 interface Entry { en: Variants; yue: Variants }
@@ -82,7 +86,7 @@ const S: Record<string, Entry> = {
   'confusion.title': { en: 'What the app is doing right now', yue: '程式而家做緊乜' },
 };
 
-for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...RECORDS_COPY })) S[key] = { en, yue };
+for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...MODERN_COPY, ...MOTION_COPY, ...WORDS_COPY, ...RECORDS_COPY })) S[key] = { en, yue };
 
 export function level(lang: 'en' | 'yue'): number {
   const s = settings.effective();
@@ -97,7 +101,12 @@ function pickVariant(v: Variants, lvl: number): string {
 export function tr(key: string, lang: 'en' | 'yue'): string {
   const e = S[key];
   if (!e) return key;
-  return pickVariant(e[lang], level(lang));
+  // The words.* sentences name both sets of words on purpose.
+  if (wordsMode() !== 'github' || key.startsWith('words.')) return pickVariant(e[lang], level(lang));
+  const own = keyed[key];
+  if (own) return pickVariant(lang === 'en' ? own.en : own.zh, level(lang));
+  const text = pickVariant(e[lang], level(lang));
+  return lang === 'en' ? toGitHub(text) : text;
 }
 
 /** The text to show for a key in the current language mode. */

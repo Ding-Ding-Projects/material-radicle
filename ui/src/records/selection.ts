@@ -1,5 +1,6 @@
 // Selecting many rows at once, and doing one thing to all of them with a preview first.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
+import { html } from '../words';
 import { btn, progress } from '../c';
 import { t, tf } from '../i18n';
 import { openModal } from '../modal';

@@ -29,3 +29,27 @@ body { margin: 8px; font-family: system-ui, sans-serif; }
 .live-chart path { fill: none; stroke: currentColor; }
 .live-chart path.fill { stroke: none; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sheet, .result-screen { background: Canvas; color: CanvasText; border: 1px solid; padding: 12px; }
+.sheet { width: min(520px, 94vw); box-sizing: border-box; }
+.result-screen { width: min(520px, 94vw); box-sizing: border-box; overflow-wrap: anywhere; }
+.spick { display: none; }
+.settings-nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0; }
+.setting-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid GrayText; }
+.setting-row > :first-child { flex: 1 1 240px; }
+.explain, .setting-extra { flex-basis: 100%; }
+.motion-edit, .motion-kinds { display: block; }
+.motion-kinds button { display: inline-block; margin: 2px; }
+.sheet { max-width: min(520px, 94vw); max-height: 90vh; overflow: auto; }
+@media (max-width: 699px) { .spick { display: block; } .settings-nav { display: none; } }
+.demo-banner { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.demo-banner .demo-short { display: none; }
+.swatch { width: 28px; height: 28px; border: 1px solid; cursor: pointer; background: var(--swatch); }
+.swatch[aria-pressed="true"] { border: 3px solid CanvasText; }
+.row-text { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.git-start { display: block; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+
+/* The shared dropdown has light fallbacks; point it at the system colours so dark stays dark. */
+:root { --md-sys-color-on-surface: CanvasText; --md-sys-color-on-surface-variant: CanvasText; --md-sys-color-outline: GrayText; --md-sys-color-outline-variant: GrayText;
+  --md-sys-color-surface-container-lowest: Field; --md-sys-color-surface-container-low: ButtonFace; --md-sys-color-surface-container: Canvas; --md-sys-color-primary: Highlight; --md-sys-color-on-primary: HighlightText; }
