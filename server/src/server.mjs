@@ -7,7 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import { join, normalize, extname, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
-import { runAction, startCopies, startGithubSync, startStorage, lockStorage } from './actions.mjs';
+import { runAction, startCopies, startGithubSync, startStorage, lockStorage, startGameSchedules } from './actions.mjs';
 import { receivePiece, MAX_PIECE } from './uploads.mjs';
 import { takeTicket } from './storage-actions.mjs';
 import { run as runTool } from './git.mjs';
@@ -197,4 +197,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (BRIDGE) startGithubSync();
   // Storage disks sync when idle; uploads cut off by a restart continue from their journals.
   if (BRIDGE) startStorage();
+  if (BRIDGE) startGameSchedules();
 }

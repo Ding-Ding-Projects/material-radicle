@@ -31,7 +31,7 @@ async function fingerprint(root) {
   return out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
 }
 
-export async function make(files, backups, now = new Date()) {
+export async function make(files, backups, now = new Date(), why) {
   const name = now.toISOString().replace(/[-:]/g, '').replace('T', '-').replace('.', '-').slice(0, 19);
   const at = join(backups, name);
   await mkdir(backups, { recursive: true });
@@ -41,7 +41,7 @@ export async function make(files, backups, now = new Date()) {
     await cp(files, join(at, 'files'), { recursive: true, filter: keep(files), errorOnExist: true, force: false });
     const [from, to] = [await fingerprint(files), await fingerprint(join(at, 'files'))];
     if (JSON.stringify(from) !== JSON.stringify(to)) refuse('The copy did not match the server files, so it was thrown away.', '副本同伺服器檔案對唔上，已經掉咗。');
-    const info = { name, at: now.toISOString(), files: to.length, bytes: to.reduce((n, f) => n + f[2], 0) };
+    const info = { name, at: now.toISOString(), why, files: to.length, bytes: to.reduce((n, f) => n + f[2], 0) };
     await writeFile(join(at, 'backup.json'), JSON.stringify(info));
     return info;
   } catch (e) {
@@ -57,6 +57,12 @@ export async function list(backups) {
     try { out.push(JSON.parse(await readFile(join(backups, name, 'backup.json'), 'utf8'))); } catch { /* a copy that never finished */ }
   }
   return out.sort((a, b) => (a.name < b.name ? 1 : -1));
+}
+
+/** Removes all but the newest `keep` backups the schedule made. Others are never touched. */
+export async function prune(backups, keep) {
+  const made = (await list(backups)).filter((b) => b.why === 'schedule');
+  for (const old of made.slice(keep)) if (NAME.test(old.name)) await rm(join(backups, old.name), { recursive: true, force: true });
 }
 
 /** Puts a backup back. The files of now are backed up first, so this can be undone. */

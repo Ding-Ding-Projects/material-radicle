@@ -10,6 +10,7 @@ import * as catalogue from './catalogue.mjs';
 import * as backup from './backup.mjs';
 import * as worlds from './worlds.mjs';
 import * as addons from './addons.mjs';
+import * as schedule from './schedule.mjs';
 import { KNOWN, parse, change, worldInside } from './settings.mjs';
 import { Refusal, refuse } from './say.mjs';
 
@@ -239,13 +240,13 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     send(id, `${PLAYER_ACTIONS[action]} ${name}`);
   }
 
-  const backupNow = (id) => only(id, 'backup', async () => {
+  const backupNow = (id, why) => only(id, 'backup', async () => {
     await meta(id);
     const level = parse((await properties(id)).text)['level-name'];
     if (level && !worldInside(level)) refuse('The world folder named in the settings is not inside what a backup copies, so no backup was made.', '設定入面個世界資料夾唔喺備份會抄嘅範圍，所以冇做備份。');
     const s = await state(id);
     if (s !== 'stopped' && s !== 'running') refuse('Back up when the server is fully running or stopped.', '伺服器行定或者停咗先好備份。');
-    if (s === 'stopped') return backup.make(at(id, 'files'), at(id, 'backups'));
+    if (s === 'stopped') return backup.make(at(id, 'files'), at(id, 'backups'), new Date(), why);
     const r = live(id);
     const saved = new Promise((done) => {
       const w = { match: SAVED, done };
@@ -256,7 +257,7 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
       send(id, 'save-off');
       send(id, 'save-all flush');
       if (!(await saved)) refuse('The server did not say the game was saved, so no backup was made.', '伺服器冇話儲存好，所以冇做備份。');
-      return await backup.make(at(id, 'files'), at(id, 'backups'));
+      return await backup.make(at(id, 'files'), at(id, 'backups'), new Date(), why);
     } finally { if (running.get(id) === r) send(id, 'save-on'); }
   });
 
@@ -354,6 +355,49 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     return { url: `/bridge/minecraft-download/${token}`, name: `${name}.zip`, path };
   });
 
+  async function scheduleView(id) {
+    await meta(id);
+    const { restartAt, backupAt, keep, last } = await schedule.read(at(id));
+    return { restartAt, backupAt, keep, last, zone: Intl.DateTimeFormat().resolvedOptions().timeZone };
+  }
+  const setSchedule = (id, choice) => only(id, 'schedule', async () => {
+    await meta(id);
+    await schedule.write(at(id), schedule.chosen(await schedule.read(at(id)), choice, new Date()));
+  });
+
+  const JOB = {
+    // A server that is off stays off: the schedule restarts, it does not start.
+    restart: async (id) => { if (running.get(id)?.state !== 'running') return false; await restart(id); },
+    backup: async (id) => {
+      await backupNow(id, 'schedule');
+      await backup.prune(at(id, 'backups'), (await schedule.read(at(id))).keep);
+    },
+  };
+
+  let ticking = false;
+  /** Does what is due. A server that is busy is tried again at the next tick. */
+  async function tick(now = new Date()) {
+    if (ticking) return;
+    ticking = true;
+    try {
+      for (const id of await readdir(root()).catch(() => [])) {
+        if (!ID.test(id)) continue;
+        // Backup first, so a restart at the same time does not get in its way.
+        for (const job of ['backup', 'restart']) {
+          if (busy.has(id) || !schedule.due(await schedule.read(at(id)), job, now)) continue;
+          let result;
+          try { result = (await JOB[job](id)) === false ? { ok: true, skipped: true } : { ok: true }; }
+          catch (e) { result = { ok: false, error: e.message, errorZh: e.zh }; }
+          const s = await schedule.read(at(id));
+          schedule.mark(s, job, now);
+          s.last[job] = { at: now.toISOString(), ...result };
+          await schedule.write(at(id), s);
+        }
+      }
+    } finally { ticking = false; }
+  }
+  let timer;
+
   async function run(op) {
     switch (op.op) {
       case 'mc-status': return { java: await javaVersion(), folder: root() };
@@ -382,6 +426,8 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
       case 'mc-addon-install': return changeAddons(op.id, (m) => addons.plan(m, at(m.id), op.project, fetcher));
       case 'mc-addon-turn': return changeAddons(op.id, (m) => addons.turn(m, at(m.id), op.file, op.on === true));
       case 'mc-addon-remove': return changeAddons(op.id, (m) => addons.remove(m, at(m.id), op.file));
+      case 'mc-schedule': return scheduleView(op.id);
+      case 'mc-schedule-set': return setSchedule(op.id, op);
       case 'mc-backups': await meta(op.id); return backup.list(at(op.id, 'backups'));
       case 'mc-backup': return backupNow(op.id);
       case 'mc-restore': return restore(op.id, op.backup);
@@ -398,6 +444,11 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
       }
     },
     running: () => running.size,
+    tick,
+    startSchedules(every = 30_000) {
+      timer ??= setInterval(() => void tick().catch((e) => console.error(`Scheduled server jobs: ${e.message}`)), every);
+      timer.unref();
+    },
     piece: (id, offset, data) => receive(id, offset, data),
     /** Takes a download ticket (once), or null. */
     takeDownload(token) {
@@ -407,6 +458,8 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     },
     /** When the host closes, ask every server to save and stop, and wait a while for them. */
     async shutdown() {
+      clearInterval(timer);
+      timer = undefined;
       const all_ = [...running.entries()];
       for (const [id] of all_) await stop(id).catch(() => {});
       await Promise.race([Promise.all(all_.map(([, r]) => r.gone)), new Promise((d) => setTimeout(d, 30_000).unref())]);

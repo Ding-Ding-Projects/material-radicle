@@ -305,8 +305,30 @@ function addonsPage(s: Live): TemplateResult {
         : html`<p class="t-pad muted">${tp('Nothing fits that name.', '冇嘢啱呢個名。')}</p>`) : nothing}`)}`;
 }
 
+/* Schedule */
+
+interface Ran { at: string; ok: boolean; skipped?: boolean; error?: string; errorZh?: string }
+interface Plan { restartAt: string; backupAt: string; keep: number; zone: string; last: { restart?: Ran; backup?: Ran } }
+let plan: { id: string; restartAt: string; backupAt: string; keep: string } | undefined;
+
+function schedulePage(s: Live): TemplateResult {
+  return load<Plan>(`mc:schedule:${s.id}`, () => ask('mc-schedule', { id: s.id }), (now) => {
+    if (plan?.id !== s.id) plan = { id: s.id, restartAt: now.restartAt, backupAt: now.backupAt, keep: String(now.keep) };
+    const p = plan;
+    const changed = p.restartAt !== now.restartAt || p.backupAt !== now.backupAt || p.keep !== String(now.keep);
+    const ran = (title: string, r?: Ran) => html`<p class="muted">${title}: ${!r ? tp('not yet', '仲未') : `${when(r.at)}, ${r.skipped ? tp('left alone, the server was off', '伺服器熄咗，冇郁') : r.ok ? tp('done', '做好') : tp(r.error ?? '', r.errorZh ?? r.error ?? '')}`}</p>`;
+    return panel(tp('Every day', '每日'), html`<div class="t-pad t-stack mc-form">
+      <p class="muted">${tp(`Times are by the host's clock (${now.zone}). Empty means off. It runs while the host or the desktop app is running.`, `時間跟主機個鐘（${now.zone}）。留空即係熄。主機或者桌面版開住先會做。`)}</p>
+      ${textField(tp('Restart at', '重開時間'), p.restartAt, (v) => { p.restartAt = v; redraw(); }, { placeholder: '04:00' })}
+      ${textField(tp('Back up at', '備份時間'), p.backupAt, (v) => { p.backupAt = v; redraw(); }, { placeholder: '03:30' })}
+      ${textField(tp('Scheduled backups to keep', '排程備份留幾多份'), p.keep, (v) => { p.keep = v; redraw(); }, { type: 'number', supporting: tp('1 - 60. Backups you make yourself are never removed.', '1 至 60。自己做嘅備份唔會刪。') })}
+      <div class="row">${btn(tp('Save', '儲存'), () => void act(tp('Saving', '儲存緊'), 'mc-schedule-set', { id: s.id, restartAt: p.restartAt.trim(), backupAt: p.backupAt.trim(), keep: Number(p.keep) }, () => { plan = undefined; return tp('Saved.', '儲存咗。'); }), { icon: 'save', disabled: !!busy || !changed })}</div>
+      ${ran(tp('Last restart', '上次重開'), now.last.restart)}${ran(tp('Last backup', '上次備份'), now.last.backup)}</div>`);
+  });
+}
+
 const PAGES: [string, string, string, (s: Live) => TemplateResult][] = [
-  ['', 'Overview', '概覽', overview], ['console', 'Console', '主控台', consolePage], ['settings', 'Settings', '設定', settingsPage], ['players', 'Players', '玩家', playersPage], ['worlds', 'Worlds', '世界', worldsPage], ['addons', 'Add-ons', '附加元件', addonsPage], ['backups', 'Backups', '備份', backupsPage],
+  ['', 'Overview', '概覽', overview], ['console', 'Console', '主控台', consolePage], ['settings', 'Settings', '設定', settingsPage], ['players', 'Players', '玩家', playersPage], ['worlds', 'Worlds', '世界', worldsPage], ['addons', 'Add-ons', '附加元件', addonsPage], ['backups', 'Backups', '備份', backupsPage], ['schedule', 'Schedule', '排程', schedulePage],
 ];
 
 function one(id: string, sub: string): TemplateResult {
@@ -326,7 +348,7 @@ export function view(params: string[], draw: () => void): TemplateResult {
   const now = `${id}/${sub}`;
   // What was typed or said belongs to the page it was on.
   if (now !== page) {
-    if (id !== page.split('/')[0]) { edits = {}; agreed = false; command = ''; playerName = ''; worldName = ''; renamed = undefined; addonQuery = ''; asked = undefined; }
+    if (id !== page.split('/')[0]) { edits = {}; agreed = false; command = ''; playerName = ''; worldName = ''; renamed = undefined; addonQuery = ''; asked = undefined; plan = undefined; }
     page = now; said = undefined;
     queueMicrotask(() => { refresh('mc:'); draw(); });
   }

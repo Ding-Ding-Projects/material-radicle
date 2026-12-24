@@ -289,3 +289,40 @@ test('add-ons are installed with what they require, checked, turned off and remo
     assert.equal((await ask('mc-backups', { id })).length, 4);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+test('the schedule backs up and restarts once a day and keeps only as many of its own backups as asked', async () => {
+  const { dir, m, ask } = await setup();
+  try {
+    const { id } = await ask('mc-create', { name: 'Clock', version: '1.21.4' });
+    await ask('mc-download', { id });
+    await ask('mc-accept', { id, accept: true });
+    const byHand = await ask('mc-backup', { id });
+    assert.equal((await ask('mc-schedule-set', { id, restartAt: '25:00', backupAt: '', keep: 2 })).ok, false);
+    assert.equal((await ask('mc-schedule-set', { id, restartAt: '', backupAt: '04:00', keep: 0 })).ok, false);
+    await ask('mc-schedule-set', { id, restartAt: '04:00', backupAt: '04:00', keep: 2 });
+    const year = new Date().getFullYear() + 1;
+    await m.tick(new Date(year, 0, 1, 3, 59));
+    assert.equal((await ask('mc-backups', { id })).length, 1);
+    for (let d = 1; d <= 3; d++) {
+      await m.tick(new Date(year, 0, d, 4, 0));
+      await m.tick(new Date(year, 0, d, 4, 1));
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    const kept = await ask('mc-backups', { id });
+    assert.deepEqual(kept.map((b) => b.why), ['schedule', 'schedule', undefined]);
+    assert.equal(kept.at(-1).name, byHand.name);
+    const { last } = await ask('mc-schedule', { id });
+    assert.equal(last.backup.ok, true);
+    assert.equal(last.restart.skipped, true);
+    assert.equal((await ask('mc-view', { id })).state, 'stopped');
+    await ask('mc-start', { id });
+    await until(async () => (await ask('mc-view', { id })).state === 'running');
+    const { since } = await ask('mc-view', { id });
+    await m.tick(new Date(year, 0, 9, 4, 0));
+    await until(async () => (await ask('mc-view', { id })).state === 'running');
+    assert.notEqual((await ask('mc-view', { id })).since, since);
+    assert.equal((await ask('mc-schedule', { id })).last.restart.skipped, undefined);
+    await ask('mc-stop', { id });
+    await until(async () => (await ask('mc-view', { id })).state === 'stopped');
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
