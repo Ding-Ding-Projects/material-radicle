@@ -1,6 +1,6 @@
 # Design handoff
 
-42 boards on 14 pages. They are drawings to build from. Nothing on them is evidence that a feature
+59 boards on 17 pages. They are drawings to build from. Nothing on them is evidence that a feature
 works in the app.
 
 ## State
@@ -137,6 +137,68 @@ Boards: `tools/boards/people.mjs`. Build in: ui/src/views/user.ts, ui/src/views/
 | Identity | The facts exist as command output. Repositories where you are a delegate and your recent work are new. How to rename an identity that already exists has not been checked against the installed Radicle version. |
 | People | Look up, follow, unfollow and block exist. The list with details beside it and private notes are new. |
 | Identity-Tools | The document and its history are shown as command output. Proposing, accepting and rejecting a change from a form is new. |
+
+### Who holds a copy
+
+Boards: `tools/boards/copies.mjs`, parts in `tools/eating-parts.mjs`. Build in: ui/src/views/home.ts,
+ui/src/views/repos.ts, ui/src/views/repo/other.ts, the Help page, server/src/bridge.mjs.
+
+| Board | Still unbuilt |
+| --- | --- |
+| Eating-Bar | All of it. The bytes sent come from the upload events of the node and need to be passed on by the host. |
+| Repository-Copies | All six states and the table. Today the Network section shows the plain output of the sync command. |
+| Eating-Live | All of it. The app must take each step from the events of the node, never from a timer as this board does. |
+| Repositories-Copies | The copy column. The list exists today without it. |
+| Home-Safe-Off | The answer, the list of your repositories with their copies, and the line on the host card. |
+| Home-Not-Yet | All of it. Leaving a private repository out of the answer is a new choice that the person makes per repository. |
+| Copies-Questions | All of it. The search here compares words; the app uses its own search. A changed answer is announced once to screen readers. |
+| Copies-Unreachable | All of it. The page keeps the last facts it got and their time. |
+| Phone-Copies | All of it. |
+| Phone-Questions | All of it. The words are in the hand-off table. |
+
+Rules for building it:
+
+- **Where the numbers come from.** The node of Radicle 1.11 sends upload events
+  (`crates/radicle/src/node/events/upload_pack.rs` in its source): the repository, the other node and
+  the bytes transmitted so far. There is no total for the receiver's side, so a segment shows
+  "3.1 MB sent so far" and never a percentage or a time left. These events were read in the source and
+  have not been seen from a running node yet. Bytes sent, or an upload that ended, do not mean the node
+  has the version.
+- **Eaten** is written only when the sync status of that node is in sync with this host. "Out of
+  sync" is an older version. No status is "Not known" and is never counted.
+- **A percentage** is allowed only when this host downloads, from the object counts Git reports.
+- **Switch off** says Yes only when every repository the person owns has its newest version on
+  another node that is online now, and no job runs. Waiting to try a node again is not a running job.
+  A private repository counts too, until the person leaves it out; the answer keeps saying so.
+- **Trying again** is done by the host: 10 s, 30 s, 1, 2 and 5 minutes, then every 15 minutes, at once
+  when the node or the network returns, and from the start after a push. A refusal is not retried.
+- The switch-off panel goes above Needs you on Home. The other Home panels stay; the boards leave
+  them out to keep the picture short.
+- Private repositories: the text follows the Radicle notice of 23 September 2026 and the 1.11.0 release
+  notes, which do not fix it. Read both again before release.
+- Each page explains "eating" once. Accessible names say "saved a full copy". GitHub mode says
+  "syncing" and "synced".
+
+| English | Cantonese |
+| --- | --- |
+| Eating means that node is saving its own full copy. | 「食」即係嗰個節點儲緊自己嗰份完整副本。 |
+| iris is eating demo-garden | iris 食緊 demo-garden |
+| 2 of 3 nodes have eaten it | 3 個節點有 2 個食晒 |
+| Waiting | 等緊 |
+| Eating now, 3.1 MB sent so far | 食緊，暫時送咗 3.1 MB |
+| Eaten, confirmed 21:04:12 | 食晒，21:04:12 確認 |
+| Offline. Trying again in 0:24, try 3 | 離線。0:24 後再試，第 3 次 |
+| Try now / Stop retrying | 即刻試 / 唔再試 |
+| Refuses it | 唔肯食 |
+| Safe on 3 nodes | 喺 3 個節點度好安全 |
+| Only on this host | 淨係喺呢部主機度 |
+| Other nodes have an older version | 其他節點得舊版本 |
+| Private: only the people you allow | 私人：淨係你批准嘅人先睇到 |
+| Not known | 唔知 |
+| Yes, everything is eaten | 可以，全部食晒 |
+| Not yet, 4 things are in the way | 未得，仲有 4 樣嘢阻住 |
+| Other nodes make no promise to keep a copy. | 其他節點冇應承過會一直留住副本。 |
+| No question here matches | 呢度冇問題夾到 |
 
 ### Settings
 
