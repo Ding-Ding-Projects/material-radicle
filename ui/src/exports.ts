@@ -28,7 +28,8 @@ export function exportData(name: string, items: unknown[]): void {
   let packed = false;
   const stamp = new Date().toISOString().slice(0, 10);
   // The file keeps the plain name; the dialog says it in the person's language where it has one.
-  const title = () => tf('export.title', { name: hasKey(`nav.${name}`) ? t(`nav.${name}`) : name });
+  const nav = name === 'repositories' ? 'nav.repos' : `nav.${name}`;
+  const title = () => tf('export.title', { name: hasKey(nav) ? t(nav) : name });
   openModal((m) => {
     const f = FORMATS.find((x) => x.id === format)!;
     const text = formatRows(format, name, rows);

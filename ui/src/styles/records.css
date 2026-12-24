@@ -2,6 +2,8 @@
 .records-layout, .help-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
 .help-layout { grid-template-columns: minmax(220px, 1fr) minmax(0, 3fr); }
 @media (max-width: 900px) { .records-layout, .help-layout { grid-template-columns: minmax(0, 1fr); } }
+/* A docked panel is often narrower than the window. */
+@container (max-width: 700px) { .records-layout, .help-layout { grid-template-columns: minmax(0, 1fr); } }
 .records-layout > *, .help-layout > * { min-width: 0; }
 .history, .changes, .queue-list, .stages, .article-list, .bulk-preview { list-style: none; margin: 0; padding: 0; }
 .history li, .changes li, .queue-list li, .stages li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 48px; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
@@ -20,6 +22,7 @@
 :root[data-theme="dark"] .date-field input[type="date"] { color-scheme: dark; }
 .changes li > span:nth-child(2) { flex: 1 1 200px; }
 .queue-list li > div:first-child { flex: 1 1 200px; }
+.queue-list li { padding: 8px 0; }
 .stages li > span:first-child { flex: 1 1 140px; overflow-wrap: anywhere; }
 .article-list a, .question summary { display: block; min-height: 44px; padding: 10px 4px; }
 .question { border-bottom: 1px solid var(--md-sys-color-outline-variant); }
