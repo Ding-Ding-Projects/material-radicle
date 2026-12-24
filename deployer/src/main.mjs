@@ -5,6 +5,7 @@ import { join, dirname, basename, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { existsSync } from 'node:fs';
 import { targets } from './targets/index.mjs';
+import { closeTunnels } from './targets/aws-appliance/ssh.mjs';
 import { createEngine } from './core/engine.mjs';
 import { createRegistry } from './core/registry.mjs';
 import { createSettings } from './core/settings.mjs';
@@ -141,6 +142,8 @@ function start() {
     });
     win.loadURL('app://ui/index.html');
   });
+  // SSH tunnels to AWS servers must not outlive the app.
+  app.on('will-quit', closeTunnels);
   app.on('window-all-closed', () => app.quit());
 }
 

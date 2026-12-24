@@ -287,4 +287,8 @@ export const STRINGS = {
   unknown: ["Unknown", "唔知"],
   online: ["Same source, online", "網上嘅同一份原始碼"],
   openRepo: ["Open on GitHub", "喺 GitHub 開啟"],
+  terminal: ['Open terminal', '開終端機'],
+  workflow: ['GitHub workflow', 'GitHub 工作流程'],
+  findAddress: ['Find address', '搵地址'],
+  waitingAddress: ['Address not found yet', '未搵到地址'],
 };

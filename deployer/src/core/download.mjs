@@ -5,6 +5,7 @@ import { mkdir, open, rename, rm, stat } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { StepError, throwIfCancelled, CancelledError } from './errors.mjs';
 import { L } from './text.mjs';
+import { exclusive } from './lock.mjs';
 
 export async function sha256File(file) {
   const hash = createHash('sha256');
@@ -12,10 +13,14 @@ export async function sha256File(file) {
   return hash.digest('hex');
 }
 
-export async function download(url, { dest, folder, sha256, resume = true, signal, onProgress, fetchImpl = fetch } = {}) {
+export async function download(url, options = {}) {
   const address = new URL(url);
   if (address.protocol !== 'https:') throw new StepError(L('Only https downloads are allowed.', '只准用 https 下載。'));
-  const file = dest ?? join(folder, basename(address.pathname));
+  const file = options.dest ?? join(options.folder, basename(address.pathname));
+  return exclusive(file, () => fetchFile(url, address, file, options), options.signal);
+}
+
+async function fetchFile(url, address, file, { sha256, resume = true, signal, onProgress, fetchImpl = fetch }) {
   await mkdir(dirname(file), { recursive: true });
   if (sha256 && (await stat(file).catch(() => null)) && (await sha256File(file)) === sha256.toLowerCase()) return file;
   const part = `${file}.part`;

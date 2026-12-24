@@ -6,9 +6,9 @@ import 'material-symbols/rounded.css';
 import './styles.css';
 import '../../ui/src/select-box.ts';
 import { applyTheme } from './theme.mjs';
-import { api, state, app, tr, tx, icon, button, toast, safely, focusHeading, titleOf, open, errorText } from './common.mjs';
+import { api, state, app, tr, tx, icon, button, toast, safely, focusHeading, titleOf, open, errorText, copy } from './common.mjs';
 import { targetScreen, missingScreen, detect, provenance } from './views/target.mjs';
-import { wizardScreen, startWizard, setValue, jobOf, linkBox, sshBox, failureDetail, resultFacts } from './views/wizard.mjs';
+import { wizardScreen, startWizard, setValue, jobOf, linkBox, sshBox, failureDetail, resultFacts, cancelJob } from './views/wizard.mjs';
 import { instancesScreen, detailScreen, removeScreen, loadInstances, checkHealth, openRemoval, loadLogs } from './views/instances.mjs';
 import { settingsScreen, sourceScreen, confusionScreen } from './views/pages.mjs';
 
@@ -105,6 +105,7 @@ api.onEvent((event) => {
   job.end = event;
   job.ended = Date.now();
   state.ask = null;
+  if (state.stop?.jobId === event.jobId) state.stop = null;
   if (event.job === 'deploy') {
     if (state.wizard?.jobId === event.jobId) state.wizard.stage = 'result';
     ended(event);
@@ -112,12 +113,13 @@ api.onEvent((event) => {
   } else {
     if (event.type === 'failure') state.moment = { ...event, action: true };
     else if (event.action === 'logs') state.logs[event.instanceId] = event.result.text;
+    else if (event.result?.text) state.sheet = { title: event.action, text: event.result.text };
     else if (event.action === 'duplicate' && event.result.values) {
       const item = state.instances.find((i) => i.id === event.instanceId);
       if (item) startWizard(item.target, event.result.values);
     } else if (event.type === 'result') toast(tx(event.result.detail) || tr('done'));
     else toast(tr('cancelledTitle'));
-    if (event.action !== 'logs') loadInstances();
+    if (event.action !== 'logs' && event.action !== 'workflow') loadInstances();
   }
   draw();
 });
@@ -127,10 +129,11 @@ function ended(event) {
   if (event.type === 'cancelled') return;
   const ok = event.type === 'result';
   sound(ok);
-  state.announce = ok ? tr('succeeded') : tr('failedTitle');
+  const done = ok && event.result.title ? tx(event.result.title) : tr('succeeded');
+  state.announce = ok ? done : tr('failedTitle');
   // The first person to register owns the new host, so open it right away.
   if (ok && event.result.url && !event.result.record?.account && state.settings.openOwner) open(event.result.url);
-  if (state.settings.moments === 'notification') return toast(ok ? `${tr('succeeded')} ${event.result.url ?? ''}` : `${tr('failedTitle')}: ${tx(event.failure.message)}`);
+  if (state.settings.moments === 'notification') return toast(ok ? `${done} ${event.result.url ?? ''}` : `${tr('failedTitle')}: ${tx(event.failure.message)}`);
   state.moment = event;
   clearTimeout(momentTimer);
   if (ok) momentTimer = setTimeout(closeMoment, 8000);
@@ -146,6 +149,11 @@ function closeMoment() {
 }
 
 /* ---------- overlays ---------- */
+function closeSheet() {
+  state.sheet = null;
+  draw();
+}
+
 function answer(yes) {
   api.answer(state.ask.id, yes);
   state.ask = null;
@@ -155,21 +163,32 @@ function answer(yes) {
 function overlays() {
   const m = state.moment;
   const q = state.ask;
+  const flashed = m?.type === 'result' && panels[`./targets/${m.target}.mjs`]?.after;
   return html`
     ${m && m.type === 'result' ? html`<div class="moment success" role="dialog" aria-modal="true" aria-labelledby="moment-title" tabindex="-1" @click=${closeMoment}>
       <span class="ring"></span>
-      <div>${icon('rocket_launch', 96)}<h1 id="moment-title">${tr('succeeded')}</h1>
+      <div>${icon('rocket_launch', 96)}<h1 id="moment-title">${m.result.title ? tx(m.result.title) : tr('succeeded')}</h1>
         <p>${m.result.record.name} · ${titleOf(m.target)}</p>
         ${m.result.url ? linkBox(m.result.url) : nothing}${m.result.ssh ? sshBox(m.result.ssh) : nothing}
-        <p>${m.result.record.account ? tr('signInAs', m.result.record.account) : tr('firstOwns')}</p>
+        ${flashed ? nothing : html`<p>${m.result.record.account ? tr('signInAs', m.result.record.account) : tr('firstOwns')}</p>`}
         <p class="muted">${tr('clickToContinue')}</p>${button(tr('close'), { kind: 'filled', on: closeMoment })}</div></div>` : nothing}
     ${m && m.type === 'failure' ? html`<div class="moment failure" role="alertdialog" aria-modal="true" aria-labelledby="moment-title" tabindex="-1">
       <div>${icon('heart_broken', 96)}<h1 id="moment-title">${tr('failedTitle')}</h1>
         <p><strong>${tx(m.failure.message)}</strong></p>${failureDetail(m.failure, m.left, m.action ? [] : state.wizard?.plan?.steps ?? [], !m.action)}
         ${button(tr('dismiss'), { kind: 'filled', on: closeMoment })}</div></div>` : nothing}
+    ${state.sheet ? html`<div class="scrim"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <h2 id="sheet-title">${tr(state.sheet.title)}</h2><pre tabindex="0">${state.sheet.text}</pre>
+      <div class="row end">${button(tr('copy'), { kind: 'outlined', on: () => copy(state.sheet.text) })}${button(tr('close'), { kind: 'filled', id: 'sheet-close', on: closeSheet })}</div></div></div>` : nothing}
+    ${state.find ? html`<div class="scrim"><div class="dialog wide-dialog" role="dialog" aria-modal="true" aria-label="${tr('findAddress')}: ${state.find.name}">
+      <div class="after" data-record=${state.find.id}></div>
+      <div class="row end">${button(tr('close'), { kind: 'outlined', id: 'find-close', on: closeFind })}</div></div></div>` : nothing}
+    ${state.stop ? html`<div class="scrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="stop-title">
+      <h2 id="stop-title">${tx(state.stop.title)}</h2><p>${tx(state.stop.body)}</p><ul>${state.stop.facts.map((x) => html`<li>${tx(x)}</li>`)}</ul>
+      <div class="row end">${button(tx(state.stop.keepLabel), { kind: 'outlined', id: 'stop-no', on: () => { state.stop = null; draw(); } })}${button(tx(state.stop.confirmLabel), { kind: 'danger', on: () => stopRun(state.stop.jobId) })}</div></div></div>` : nothing}
     ${q ? html`<div class="scrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">
       <h2 id="ask-title">${tx(q.title)}</h2><p>${tx(q.body)}</p>
-      ${q.facts?.length ? html`<pre tabindex="0">${q.facts.map(tx).join('\n')}</pre>` : nothing}
+      ${!q.facts?.length ? nothing : q.facts.every((x) => typeof x === 'string') ? html`<pre tabindex="0">${q.facts.join('\n')}</pre>`
+        : html`<ul class="asked" tabindex="0">${q.facts.map((x) => html`<li>${tx(x)}</li>`)}</ul>`}
       <div class="row end">${button(tr('cancel'), { kind: 'outlined', id: 'ask-no', on: () => answer(false) })}${button(tx(q.confirmLabel), { kind: 'filled', on: () => answer(true) })}</div></div></div>` : nothing}
     ${state.toast ? html`<div class="toast" role="status">${state.toast}</div>` : nothing}
     <div class="sr" aria-live="polite">${state.announce}</div>`;
@@ -202,7 +221,7 @@ function navigate(event, to) {
 function draw() {
   const [name] = route();
   const current = NAV.some(([p]) => p === name) ? name : PAGE_OF[name] ?? 'home';
-  const modal = !!(state.moment || state.ask);
+  const modal = !!(state.moment || state.ask || state.sheet || state.find || state.stop);
   const log = document.querySelector('pre.log');
   const follow = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   const commit = state.info.source?.commit;
@@ -219,8 +238,34 @@ function draw() {
   const after = document.querySelector('pre.log');
   if (after && follow) after.scrollTop = after.scrollHeight;
   mountPanel();
+  mountAfter();
 }
 app.draw = draw;
+
+// What a target shows after its run, or from Instances while its address is still unknown.
+function mountAfter() {
+  for (const holder of document.querySelectorAll('div.after')) {
+    const id = holder.dataset.record;
+    if (holder.dataset.mounted === id) continue;
+    const job = [...state.jobs.values()].find((j) => j.end?.result?.record?.id === id);
+    const record = state.instances.find((i) => i.id === id) ?? job?.end.result.record;
+    const panel = record && panels[`./targets/${record.target}.mjs`];
+    if (!panel?.after) continue;
+    holder.dataset.mounted = id;
+    panel.after(holder, { record, t: tx, call: (name, args) => api.call(record.target, name, args), open, copy, changed: loadInstances });
+  }
+}
+
+function closeFind() {
+  state.find = null;
+  draw();
+  loadInstances();
+}
+
+function stopRun(jobId) {
+  state.stop = null;
+  cancelJob(jobId);
+}
 
 function mountPanel() {
   const holder = document.querySelector('#panel');
@@ -248,6 +293,9 @@ addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (state.ask) return answer(false);
   if (state.moment) return closeMoment();
+  if (state.stop) { state.stop = null; return draw(); }
+  if (state.find) return closeFind();
+  if (state.sheet) return closeSheet();
   if (state.menu) { const id = state.menu; state.menu = null; draw(); document.querySelector(`.menu-wrap > button[aria-label$=": ${state.instances.find((i) => i.id === id)?.name}"]`)?.focus(); }
 });
 addEventListener('pointerdown', (e) => { if (state.menu && !e.target.closest('.menu-wrap')) { state.menu = null; draw(); } });
