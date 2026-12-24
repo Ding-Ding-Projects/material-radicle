@@ -8,7 +8,8 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [x] New repository from the Repositories page, one-click setup in Docker and host update, tried in the packaged Windows app
 - [ ] One-click setup on a computer without Docker: covered by tests with a stand-in installer only
 - [x] GitHub mode: every page in GitHub words and layout
-- [ ] GitHub mode: independent audit, and Your server against a real node
+- [x] GitHub mode: independent audit
+- [ ] GitHub mode: Your server against a real node
 - [x] Workspace: docked and split tabs, saved layouts, drawing, extensions, path drop targets, start points, settings inside search
 - [ ] Workspace: opening files in an editor and dropping files, tried in the installed Windows app
 - [ ] Download hand-off, publishing to other Git hosts and a rich text editor (licence needs an owner decision): not built

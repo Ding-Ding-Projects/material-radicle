@@ -7,7 +7,7 @@ import { btn, chip } from '../c';
 import { confirm, formatTime } from '../ui';
 import { newSearch, searchBox, filterBy } from '../regex/search-box';
 import { pageHeader, card, empty } from './parts';
-import { html, say } from '../words';
+import { html, say, jobName } from '../words';
 import { noticeTabs } from './github/notice-tabs';
 
 let filter: NoticeFilter = 'all';
@@ -36,7 +36,7 @@ export function notificationsView(update: () => void) {
         ${btn(t('notices.clear'), async () => { if (await confirm(t('notices.clear'), t('notices.clear.lost'), t('notices.clear'))) { notifications.clear(); update(); } }, { kind: 'text', disabled: !stored.length, why: t('notices.nothing') })}
       </div>
       ${found.pending ? html`<p aria-busy="true">${t('regex.running')}</p>` : found.items.length ? html`<ul class="notices">${found.items.map((n) => html`<li class="notice ${n.tone} ${n.read ? '' : 'unread'}">
-          <div><strong>${n.read ? nothing : html`<span class="badge">${t('notices.new')}</span> `}${n.title}</strong>
+          <div><strong>${n.read ? nothing : html`<span class="badge">${t('notices.new')}</span> `}${jobName(n.title)}</strong>
           ${n.detail ? html`<span class="help">${n.detail}</span>` : nothing}
           <span class="help">${t(`notices.source.${n.source}`)} · ${formatTime(n.at)}</span></div>
           <span class="row"><a class="notice-link" href=${n.href} @click=${() => notifications.markRead(n.id)}>${t('notices.open')}</a>

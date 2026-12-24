@@ -19,6 +19,8 @@ import data from '../src/words.json';
 const FORBIDDEN = new RegExp(data.forbidden);
 const FORBIDDEN_DATA = FORBIDDEN;
 const CHINESE = /補丁|節點|做種|同伴|收件匣|身份/;
+/** "identity" is only Radicle's word in these places; GitHub says account and repository settings. */
+const IDENTITY = /(an|your|Radicle|Create) identity|identity (document|page)/i;
 /** Exact text, text a person wrote, and the one choice that shows both sets of words. */
 // md-icon holds an icon name, not a word anyone reads.
 const SKIP = 'code, pre, kbd, script, style, md-icon, .icon, [data-user-text], [data-both-words]';
@@ -48,7 +50,7 @@ function drawn(): string[] {
   return out;
 }
 
-const bad = (where: string) => drawn().filter((t) => FORBIDDEN.test(exact(written(t))) || CHINESE.test(written(t))).map((t) => `${where}: ${t.replace(/\s+/g, ' ').trim()}`);
+const bad = (where: string) => drawn().filter((t) => FORBIDDEN.test(exact(written(t))) || CHINESE.test(written(t)) || IDENTITY.test(written(t))).map((t) => `${where}: ${t.replace(/\s+/g, ' ').trim()}`);
 
 async function show(hash: string): Promise<string[]> {
   location.hash = hash;
