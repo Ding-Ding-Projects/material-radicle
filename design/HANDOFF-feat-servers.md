@@ -1,6 +1,8 @@
 # Minecraft servers: from board to code
 
-Nothing in this suite is built. The boards show the plan. Every name, version, size and time on them is
+A first part is built: steps 1 to 3 and 5 for Java from the publisher on the host itself, and backup and
+restore from step 4. Worlds, the schedule, game rules, add-ons, version changes, Docker and SSH, finding
+existing servers, the world generator and whitelist approval are not built. The boards show the plan. Every name, version, size and time on them is
 sample data. The sources are in `tools/boards/feat-servers/`, one file for each part.
 
 ## Order of work

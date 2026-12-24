@@ -98,6 +98,7 @@
 :root[data-m-off~="glide"] .sheet-pic { transition: none; }
 
 /* Game servers */
+.mc-live > .t-panel { margin-bottom: 16px; }
 .mc-path { overflow-wrap: anywhere; font-family: var(--mono); }
 .mc-form { max-width: 560px; }
 .mc-said:empty { display: none; }
