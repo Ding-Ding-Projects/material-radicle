@@ -116,7 +116,7 @@ export const lockedRoute = (hash: string) => locks().find((l) => l.href && (hash
 // ---- Enforcement ----
 /** The pages that lead back in are never locked: without them a forgotten secret would be a dead end. */
 export const ESCAPE_PAGES = ['tickets', 'locks'];
-const onEscapePage = (path: EventTarget[]) => path.some((n) => n instanceof Element && (n.tagName === 'MAIN' || n.hasAttribute('data-route')) && ESCAPE_PAGES.includes(pageOf(n)));
+const onEscapePage = (path: EventTarget[]) => path.some((n) => n instanceof Element && (n.hasAttribute('data-route') || (n.tagName === 'MAIN' && !n.querySelector('.dock-page'))) && ESCAPE_PAGES.includes(pageOf(n)));
 /** A lock on the whole window, or anything on a way-out page, is refused. */
 export function lockable(el: Element): boolean {
   if (el === document.body || el === document.documentElement || el.id === 'app') return false;

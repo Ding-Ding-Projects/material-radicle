@@ -58,6 +58,21 @@ describe('docked panels', () => {
   });
 });
 
+describe('a lock in one panel', () => {
+  it('stays shut while a support page is in front beside it', async () => {
+    document.body.innerHTML = '<div id="app"><main><div class="dock-page" data-route="home"><div><button>Go</button></div></div><div class="dock-page" data-route="tickets"></div></main></div>';
+    await createLock({ selector: '.dock-page > div > button', page: 'home', name: 'go', kind: 'element' }, 'pin', { pin: '1234' }, 'close');
+    const stop = installLockGuard();
+    const pressed = vi.fn();
+    document.querySelector('button')!.addEventListener('click', pressed);
+    document.documentElement.dataset.page = 'tickets';
+    document.querySelector('button')!.click();
+    expect(pressed).not.toHaveBeenCalled();
+    stop();
+    document.querySelectorAll('.float-panel').forEach((p) => p.remove());
+  });
+});
+
 describe('secrets', () => {
   it('sends a saved token only to the address it was typed for', async () => {
     const kept = new Map<string, string>();
