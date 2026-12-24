@@ -8,6 +8,20 @@ import { dirname } from 'node:path';
 export const JOURNAL_VERSION = 1;
 const LOG_LINES = 200;
 
+/**
+ * On Windows a rename over a file that another program has open (a virus scanner, the search
+ * indexer, or a reader of the queue) fails for a moment. It is tried again for up to 3 seconds.
+ */
+export async function renameRetrying(from, to) {
+  for (let i = 0; ; i++) {
+    try { await rename(from, to); return; }
+    catch (e) {
+      if (i >= 30 || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) throw e;
+      await new Promise((r) => setTimeout(r, 20 + i * 5));
+    }
+  }
+}
+
 /** Writes `text` to `file` so that a crash leaves the old file or the new one. */
 export async function writeAtomic(file, text) {
   await mkdir(dirname(file), { recursive: true, mode: 0o700 });
@@ -19,7 +33,7 @@ export async function writeAtomic(file, text) {
   } finally {
     await handle.close();
   }
-  await rename(temp, file);
+  await renameRetrying(temp, file);
   // The rename itself is kept only once the folder is flushed too. Windows cannot open a folder
   // for this; there the rename is already written through.
   try {

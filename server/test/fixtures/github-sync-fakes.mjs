@@ -42,8 +42,18 @@ export function newWorld(file, repos) {
   for (const r of repos) github[r.clone_url] = { 'refs/heads/main': oid(r.id), 'refs/tags/v1': oid(r.id + 1000) };
   writeFileSync(file, JSON.stringify({ github, local: {}, rad: {}, counts: { fetch: 0, init: 0, push: 0, announce: 0, allow: 0 }, slowPush: 0, slowAt: 0, headers: [], argv: [] }));
 }
-export const readWorld = (file) => JSON.parse(readFileSync(file, 'utf8'));
-function writeWorld(file, w) { writeFileSync(`${file}.new`, JSON.stringify(w)); renameSync(`${file}.new`, file); }
+// Windows refuses a rename or a read for a moment while the other process has the file open.
+function retrying(work) {
+  for (let i = 0; ; i++) {
+    try { return work(); }
+    catch (e) {
+      if (i >= 100 || !['EPERM', 'EACCES', 'EBUSY', 'ENOENT'].includes(e.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10);
+    }
+  }
+}
+export const readWorld = (file) => retrying(() => JSON.parse(readFileSync(file, 'utf8')));
+function writeWorld(file, w) { const temp = `${file}.${process.pid}.new`; writeFileSync(temp, JSON.stringify(w)); retrying(() => renameSync(temp, file)); }
 
 /** exec(cmd, args, { cwd, config }) for git and rad, acting on the world file. */
 export function fakeExec(file) {
