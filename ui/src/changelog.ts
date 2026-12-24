@@ -13,6 +13,8 @@ export const CHANGELOG: Release[] = [
     { kind: 'changed', text: 'Update now replaces an older host and keeps its data.', sha: 'd904a7f0ab61234e3a43ff625e696901fd0e77af' },
     { kind: 'fixed', text: 'The Windows installer now uses the app name and icon, and the app opens when setup ends.', sha: 'd904a7f0ab61234e3a43ff625e696901fd0e77af' },
     { kind: 'added', text: 'The Repositories, New repository and Hosts pages say whether this computer has to stay on for repositories to work.', sha: 'b1168f4d80490f0608075f12e14f6ee21d9dac24' },
+    { kind: 'added', text: 'Tools page: an API client that sends through your host to addresses you allow, and local Ollama models.', sha: '466a4ac34fb6104581d052f3dce50668f2ea7ad4' },
+    { kind: 'security', text: 'Saved secrets stay hidden when a server echoes them back encoded, and exports check more places for typed-in secrets.', sha: '81a53ece5e3eeddc742131f6f20b4427496cea05' },
   ] },
   { version: '0.1.0', date: '2026-12-23', items: [
     { kind: 'added', text: 'Browse a Radicle node, its repositories, source, commits, issues, patches and peers.', sha: 'b34c15e61216457f47893ab7860cd2e42687e8ca' },
