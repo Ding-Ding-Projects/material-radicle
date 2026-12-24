@@ -1,6 +1,16 @@
 // Every word the app itself shows: [English, Traditional Chinese as used in Hong Kong].
 export const STRINGS = {
   updated: ['updated', '更新於'],
+  billCost: ['What it costs', '使費'],
+  billCaption: ['Estimated monthly charges', '每月收費估計'],
+  billAccount: ['Account', '帳戶'],
+  billRegion: ['Region', '區域'],
+  billItem: ['Billed item', '收費項目'],
+  billMonth: ['About a month', '每月大約'],
+  billSee: ['See AWS prices', '睇 AWS 價錢'],
+  billUnknown: ['Not known', '未知'],
+  billTotal: ['Total of the known amounts', '已知金額合計'],
+  billNote: ['AWS list prices in US dollars, read on {0}, for 730 hours a month. Not known means it depends on use and is not in the total. Traffic and tax are extra. AWS may have changed a price since.', 'AWS 牌價（美元），喺 {0} 讀取，按每月 730 個鐘計。「未知」即係視乎用量，冇計入合計。流量同稅另計。之後 AWS 可能改咗價。'],
   updatedUnknown: ['update time unavailable in this build', '呢個版本冇更新時間'],
   whatThisDoes: ['What this does', '呢個做乜'],
   fromFile: ['Set by you, saved in the settings file.', '你自己設定，存咗喺設定檔。'],

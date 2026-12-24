@@ -8,6 +8,7 @@ import '../../ui/src/select-box.ts';
 import { applyTheme } from './theme.mjs';
 import { movingScreen } from './motion.mjs';
 import { api, state, app, tr, tx, icon, button, toast, safely, focusHeading, titleOf, open, errorText, copy } from './common.mjs';
+import { billTable } from './bill.mjs';
 import { targetScreen, missingScreen, detect, provenance } from './views/target.mjs';
 import { wizardScreen, startWizard, setValue, jobOf, linkBox, sshBox, failureDetail, resultFacts, cancelJob } from './views/wizard.mjs';
 import { instancesScreen, detailScreen, removeScreen, loadInstances, checkHealth, openRemoval, loadLogs } from './views/instances.mjs';
@@ -186,8 +187,8 @@ function overlays() {
     ${state.stop ? html`<div class="scrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="stop-title">
       <h2 id="stop-title">${tx(state.stop.title)}</h2><p>${tx(state.stop.body)}</p><ul>${state.stop.facts.map((x) => html`<li>${tx(x)}</li>`)}</ul>
       <div class="row end">${button(tx(state.stop.keepLabel), { kind: 'outlined', id: 'stop-no', on: () => { state.stop = null; draw(); } })}${button(tx(state.stop.confirmLabel), { kind: 'danger', on: () => stopRun(state.stop.jobId) })}</div></div></div>` : nothing}
-    ${q ? html`<div class="scrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">
-      <h2 id="ask-title">${tx(q.title)}</h2><p>${tx(q.body)}</p>
+    ${q ? html`<div class="scrim"><div class="dialog ${q.bill ? 'wide-dialog' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">
+      <h2 id="ask-title">${tx(q.title)}</h2><p>${tx(q.body)}</p>${billTable(q.bill)}
       ${!q.facts?.length ? nothing : q.facts.every((x) => typeof x === 'string') ? html`<pre tabindex="0">${q.facts.join('\n')}</pre>`
         : html`<ul class="asked" tabindex="0">${q.facts.map((x) => html`<li>${tx(x)}</li>`)}</ul>`}
       <div class="row end">${button(tr('cancel'), { kind: 'outlined', id: 'ask-no', on: () => answer(false) })}${button(tx(q.confirmLabel), { kind: 'filled', on: () => answer(true) })}</div></div></div>` : nothing}

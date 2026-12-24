@@ -169,6 +169,7 @@
   ["Pi-First-Boot","Raspberry Pi first start and address help"],
   ["AWS-Sign-In","AWS sign-in and identity check"],
   ["AWS-Plan","AWS plan with price and exposure"],
+  ["AWS-Question","AWS payment question"],
   ["AWS-Result","AWS result with link and SSH"],
   ["Settings","Settings"],
   ["Included-Source","Included source"],

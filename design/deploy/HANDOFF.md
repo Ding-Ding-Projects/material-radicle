@@ -22,6 +22,7 @@ One shape repeats: the route. It lists what a deployment is made of, from top to
 | | `Write-Progress` | Tweak `phase`: write, verify |
 | Amazon Web Services | `AWS-Sign-In` | Tweak `session`: active, expired |
 | | `AWS-Plan`, `AWS-Result` | Price and exposure, then link and SSH |
+| | `AWS-Question` | The question before paying: `ui/bill.mjs`, figures from `src/targets/aws-bill.mjs` |
 | Settings and source | `Settings`, `Included-Source` | |
 | Empty, offline and missing tools | `Empty`, `Offline`, `Tool-Missing` | Tweak `problem`: stopped, not installed, too old |
 | Small window, 900 x 640 | `Small-Target`, `Small-Options`, `Small-Plan`, `Small-Instances` | The same bodies in the smallest window |
