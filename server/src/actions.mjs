@@ -10,6 +10,7 @@ import { createCopies } from './copies.mjs';
 import { runExtensions } from './extensions.mjs';
 import { runApi } from './api-send.mjs';
 import { runOllama } from './ollama.mjs';
+import { hostCi } from './ci.mjs';
 
 const RAD = process.env.RAD_BIN ?? 'rad';
 const RAD_HOME = process.env.RAD_HOME ?? join(homedir(), '.radicle');
@@ -92,6 +93,8 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
   // The API client and local models change no repository, so the copy watcher is not told.
   if (op.op.startsWith('api-')) return runApi(op);
   if (op.op.startsWith('ollama-')) return runOllama(op);
+  // Radicle CI keeps its own broker process and settings; it changes no repository itself.
+  if (op.op.startsWith('ci-')) return hostCi().action(op);
   if (!MOVES.has(op.op)) {
     try { return await perform(op, rad); } finally { copies?.changed(); }
   }

@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process';
 import { runAction, startCopies } from './actions.mjs';
 import { run as runTool } from './git.mjs';
 import { createAuth } from './auth.mjs';
+import { hostCi } from './ci.mjs';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const HOST = process.env.HOST ?? '0.0.0.0';
@@ -94,6 +95,15 @@ export function createServer(options = {}) {
       try { allowed = await auth.mayRead(req); } catch (e) { console.error(e.message); }
       return allowed ? proxy(req, res, url) : send(res, 401, { error: 'Sign in to read from this host.', code: 401 });
     }
+    // Run logs of the native CI adapter, at the address the broker writes into job records.
+    const ciLog = /^\/ci-logs\/([A-Za-z0-9-]{1,80})\/log\.html$/.exec(url.pathname);
+    if (ciLog) {
+      let allowed = false;
+      try { allowed = await auth.mayRead(req); } catch (e) { console.error(e.message); }
+      if (!allowed) return send(res, 401, { error: 'Sign in to read from this host.', code: 401 });
+      const page = await hostCi().logFile(ciLog[1]);
+      return page ? send(res, 200, page, TYPES['.html'], { 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'" }) : send(res, 404, 'Not found', 'text/plain');
+    }
     if (url.pathname === '/bridge/status') {
       if (!BRIDGE) return send(res, 404, { ok: false });
       if (req.method !== 'GET') return send(res, 405, { ok: false });
@@ -123,4 +133,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const server = createServer().listen(PORT, HOST, () => console.log(`Material Radicle on http://${HOST}:${server.address().port} (radicle-httpd at ${HTTPD})`));
   // Copies are watched and retried by the host, also when nobody has the app open.
   if (BRIDGE) startCopies();
+  // Radicle CI starts again when it was on before the host stopped.
+  if (BRIDGE) hostCi().resume().catch((e) => console.error(`Radicle CI did not start: ${e.message}`));
+  const quit = () => hostCi().stop().finally(() => process.exit(0));
+  process.once('SIGTERM', quit);
+  process.once('SIGINT', quit);
 }
