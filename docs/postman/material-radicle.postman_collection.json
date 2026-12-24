@@ -1,0 +1,746 @@
+{
+  "info": {
+    "name": "Material Radicle",
+    "_postman_id": "material-radicle-host-api",
+    "description": "The web API of a Material Radicle host. Reading goes through to radicle-httpd. Sign in first to use the /bridge addresses; POST requests from a signed-in session also need the x-csrf-token header.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "This host",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/healthz",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "healthz"
+              ]
+            },
+            "description": "Says the host is up."
+          }
+        },
+        {
+          "name": "What the host can do",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/bridge/status",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "bridge",
+                "status"
+              ]
+            },
+            "description": "Which of rad and Git work on this host. Needs a signed-in session."
+          }
+        },
+        {
+          "name": "Run an action",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/bridge/run",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "bridge",
+                "run"
+              ]
+            },
+            "description": "Runs one allow-listed action. Needs a signed-in session and the CSRF token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"op\": \"node-config\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in",
+      "item": [
+        {
+          "name": "Sign-in status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/auth/status",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "status"
+              ]
+            },
+            "description": "Whether the host has an owner and whether this session is signed in."
+          }
+        },
+        {
+          "name": "Create the owner account",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/auth/register",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Only works while the host has no owner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{name}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sign in",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/auth/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Starts a session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{name}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sign out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/auth/logout",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "Ends this session.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Change the password",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/auth/password",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "password"
+              ]
+            },
+            "description": "Signs every other device out.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current\": \"{{password}}\",\n  \"next\": \"{{newPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Who may read",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/auth/settings",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "settings"
+              ]
+            },
+            "description": "Turns sign-in for reading on or off.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"requireSignInToRead\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Play instead of waiting",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/auth/game",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auth",
+                "game"
+              ]
+            },
+            "description": "A small game after too many wrong passwords.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Node",
+      "item": [
+        {
+          "name": "API root",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1"
+              ]
+            },
+            "description": "What radicle-httpd says about itself."
+          }
+        },
+        {
+          "name": "Node information",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/node",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "node"
+              ]
+            },
+            "description": "The node this host runs."
+          }
+        },
+        {
+          "name": "Totals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/stats",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stats"
+              ]
+            },
+            "description": "Counts for the whole node."
+          }
+        },
+        {
+          "name": "One node",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/nodes/{{nid}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "nodes",
+                "{{nid}}"
+              ]
+            },
+            "description": "Another node by its id."
+          }
+        },
+        {
+          "name": "What a node holds",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/nodes/{{nid}}/inventory",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "nodes",
+                "{{nid}}",
+                "inventory"
+              ]
+            },
+            "description": "Repository ids a node keeps."
+          }
+        },
+        {
+          "name": "Repositories of a person",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/delegates/{{did}}/repos?show=all",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "delegates",
+                "{{did}}",
+                "repos"
+              ],
+              "query": [
+                {
+                  "key": "show",
+                  "value": "all"
+                }
+              ]
+            },
+            "description": "Repositories where this id is a delegate."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Repositories",
+      "item": [
+        {
+          "name": "List repositories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos?show=pinned&page=0&perPage=10",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos"
+              ],
+              "query": [
+                {
+                  "key": "show",
+                  "value": "pinned"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "perPage",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "show is pinned or all."
+          }
+        },
+        {
+          "name": "One repository",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}"
+              ]
+            },
+            "description": "Name, delegates and counts."
+          }
+        },
+        {
+          "name": "Commits",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}/commits?page=0&perPage=30",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}",
+                "commits"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "perPage",
+                  "value": "30"
+                }
+              ]
+            },
+            "description": "Newest first."
+          }
+        },
+        {
+          "name": "One commit",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}/commits/{{sha}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}",
+                "commits",
+                "{{sha}}"
+              ]
+            },
+            "description": "A commit with its changes."
+          }
+        },
+        {
+          "name": "Differences",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}/diff/{{base_sha}}/{{sha}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}",
+                "diff",
+                "{{base_sha}}",
+                "{{sha}}"
+              ]
+            },
+            "description": "Changes between two commits."
+          }
+        },
+        {
+          "name": "A folder",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}/tree/{{sha}}/",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}",
+                "tree",
+                "{{sha}}"
+              ]
+            },
+            "description": "Files at a commit."
+          }
+        },
+        {
+          "name": "A file",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}/blob/{{sha}}/README.md",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}",
+                "blob",
+                "{{sha}}",
+                "README.md"
+              ]
+            },
+            "description": "One file at a commit."
+          }
+        },
+        {
+          "name": "Read me",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}/readme/{{sha}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}",
+                "readme",
+                "{{sha}}"
+              ]
+            },
+            "description": "The read me at a commit."
+          }
+        },
+        {
+          "name": "Copies by person",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}/remotes",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}",
+                "remotes"
+              ]
+            },
+            "description": "Branches each person keeps."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Issues and patches",
+      "item": [
+        {
+          "name": "List issues",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}/issues?state=open&page=0&perPage=30",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}",
+                "issues"
+              ],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "open"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "perPage",
+                  "value": "30"
+                }
+              ]
+            },
+            "description": "state is open or closed."
+          }
+        },
+        {
+          "name": "One issue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}/issues/{{id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}",
+                "issues",
+                "{{id}}"
+              ]
+            },
+            "description": "With its discussion."
+          }
+        },
+        {
+          "name": "List patches",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}/patches?state=open&page=0&perPage=30",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}",
+                "patches"
+              ],
+              "query": [
+                {
+                  "key": "state",
+                  "value": "open"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "perPage",
+                  "value": "30"
+                }
+              ]
+            },
+            "description": "state is open, draft, archived or merged."
+          }
+        },
+        {
+          "name": "One patch",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/v1/repos/{{rid}}/patches/{{id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "repos",
+                "{{rid}}",
+                "patches",
+                "{{id}}"
+              ]
+            },
+            "description": "With revisions and reviews."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8080"
+    },
+    {
+      "key": "rid",
+      "value": ""
+    },
+    {
+      "key": "sha",
+      "value": ""
+    }
+  ]
+}
