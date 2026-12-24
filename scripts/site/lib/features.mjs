@@ -10,4 +10,4 @@ export function readFeatures(file) {
   return { features, areas: [...new Set(features.map((f) => f.area))], done: features.filter((f) => f.state === 'done').length };
 }
 
-export const AREA_YUE = { Identity: '身分', Repositories: '倉庫', Network: '網絡', Issues: '議題', Patches: '補丁', Collaboration: '協作', Browse: '瀏覽', Git: 'Git', Hosts: '主機' };
+export const AREA_YUE = { Identity: '身分', Repositories: '倉庫', Network: '網絡', Issues: '議題', Patches: '補丁', Collaboration: '協作', Browse: '瀏覽', Git: 'Git', Hosts: '主機', Tools: '工具', 'GitHub sync': 'GitHub 同步', Storage: '儲存' };
