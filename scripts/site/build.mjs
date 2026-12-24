@@ -63,7 +63,7 @@ const articles = readArticles(root);
 const wiki = readWiki(root);
 const releases = await readReleases();
 const boards = readBoards(root);
-copyBoards(boards, join(OUT, 'assets'));
+copyBoards(boards, join(OUT, 'assets'), root);
 put('assets/search-index.json', JSON.stringify(searchIndex(articles, wiki, data)));
 const built = new Set(Object.keys(PAGE_PATHS));
 const pages = [];
@@ -76,7 +76,7 @@ add('docs', { title: named('Documentation'), description: 'Guides grouped by tas
 add('features', { title: named('Features'), description: `All ${data.features.length} features and whether each works.`, current: 'features' }, featuresPage);
 add('host', { title: named('Host it yourself'), description: 'Run a Radicle node and the app with Docker.', current: 'host' }, host);
 add('download', { title: named('Download'), description: 'The Windows apps, the appliance images and how to check them.', current: 'download' }, download(releases));
-add('canvas', { title: named('Design canvas'), description: 'Pictures of every design board.', current: '' }, canvasPage(boards));
+add('canvas', { title: named('Design canvas'), description: 'Every design board, live: the real designs, run on this site.', current: '' }, canvasPage(boards, root));
 add('settings', { title: named('Site settings'), description: 'Language, text size, theme, colour and motion for this website.', current: '' }, settingsPage());
 articles.forEach((a, i) => add(`a-${a.slug}`, { title: named(a.title), description: a.summary, current: 'docs' }, article(a, articles[i - 1], articles[i + 1]), `docs/${a.slug}.html`));
 wiki.forEach((w, i) => add(`w-${w.slug}`, { title: named(`Wiki: ${w.title}`), description: `Wiki page: ${w.title}.`, current: 'docs' }, wikiPage(w, wiki[i - 1], wiki[i + 1]), `docs/wiki/${w.slug}.html`));
