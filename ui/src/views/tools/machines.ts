@@ -8,6 +8,7 @@ import { confirm } from '../../ui';
 import { load, redraw, refresh } from '../../load';
 import { pathField } from '../../pathfield';
 import { newSearch, searchBox, filterBy } from '../../regex/search-box';
+import { newTestMachine } from './new-test-machine';
 import { quickPack } from './quick-pack';
 import { head, note, panel, seg, tabs } from './parts';
 
@@ -56,7 +57,7 @@ function overview(): TemplateResult {
   return html`<div class="t-split">
     ${panel(tp('Tools', '工具'), html`<ul class="t-list">
       <li><a href="#/tools/machines/disks">${icon('hard_drive')}<span class="t-grow"><strong>${tp('Virtual disks', '虛擬磁碟')}</strong><span class="muted">${tp('See VHD, VHDX and ISO files, make a new VHD, attach and detach', '睇 VHD、VHDX 同 ISO 檔，整個新 VHD，掛載同卸載')}</span></span>${icon('chevron_right')}</a></li>
-      <li><a href="#/tools/machines/vms">${icon('desktop_windows')}<span class="t-grow"><strong>${tp('Test machines', '測試機')}</strong><span class="muted">${tp('Start, stop and snapshot the VMware machines on this computer', '開、熄同影快照：呢部機嘅 VMware 虛擬機')}</span></span>${icon('chevron_right')}</a></li>
+      <li><a href="#/tools/machines/vms">${icon('desktop_windows')}<span class="t-grow"><strong>${tp('Test machines', '測試機')}</strong><span class="muted">${tp('Make a new Windows one, and start, stop and snapshot the VMware machines on this computer', '整部新嘅 Windows 機，同埋開、熄、影快照：呢部機嘅 VMware 虛擬機')}</span></span>${icon('chevron_right')}</a></li>
       <li><a href="#/tools/machines/pack">${icon('inventory_2')}<span class="t-grow"><strong>${tp('Quick pack', '快速打包')}</strong><span class="muted">${tp('Turn a folder into one zip or exe, with secrets left out', '將一個資料夾變做一個 zip 或者 exe，秘密唔放入去')}</span></span>${icon('chevron_right')}</a></li>
     </ul>`)}
     ${load<Host>('machines:check', () => ask({ op: 'check' }), (h) => panel(tp('This computer', '呢部機'), !h.supported ? html`<p class="t-pad">${tp('These tools work on Windows only.', '呢啲工具淨係 Windows 用得。')}</p>` : html`<ul class="t-list">
@@ -211,6 +212,7 @@ function machineRow(m: Machine): TemplateResult {
       <span class="m-badge ${m.running ? 'on' : ''}">${m.running ? tp('Running', '行緊') : tp('Off', '熄咗')}</span></div>
     <div class="row">
       ${m.running ? btn(tp('Shut down', '熄機'), () => go('vm-stop'), { kind: 'outlined', icon: 'power_settings_new', disabled: !!busy }) : btn(tp('Start', '開機'), () => go('vm-start'), { kind: 'tonal', icon: 'play_arrow', disabled: !!busy })}
+      ${m.running ? nothing : btn(tp('Open its screen', '開機睇畫面'), () => void act(tp(`Opening ${m.name}`, `開緊 ${m.name}`), { op: 'vm-open', path: m.path }, () => tp(`${m.name} is started in a VMware window.`, `${m.name} 喺 VMware 視窗開咗。`)), { kind: 'text', icon: 'desktop_windows', disabled: !!busy })}
       ${btn(tp('Snapshots', '快照'), () => { snaps = snaps === m.path ? '' : m.path; snapName = ''; redraw(); }, { kind: 'text', icon: 'photo_camera' })}
     </div>
     ${snaps === m.path ? html`<div class="m-snaps">
@@ -223,7 +225,7 @@ function machineRow(m: Machine): TemplateResult {
 }
 
 function machines(): TemplateResult {
-  return html`${state()}
+  return html`${state()}<div class="t-col">
     ${load<Machine[]>('machines:vms', () => ask({ op: 'vm-list' }), (list) => {
       const { items } = filterBy(vmSearch, list, (m) => `${m.name} ${m.system}`, redraw);
       return panel(tp('Test machines', '測試機'), !list.length ? html`<p class="t-pad">${tp('VMware Workstation has no machines on this computer yet. Make one there and it shows here.', 'VMware Workstation 喺呢部機未有虛擬機。喺嗰邊整一部，呢度就會見到。')}</p>` : html`
@@ -231,7 +233,8 @@ function machines(): TemplateResult {
         <ul class="t-list m-machines">${items.map(machineRow)}</ul>
         ${!items.length ? html`<p class="t-pad muted">${tp('No machine matches that.', '冇機啱呢個字。')}</p>` : nothing}`,
         btn(tp('Refresh', '重新整理'), () => refresh('machines:vms', true), { kind: 'text', icon: 'refresh' }));
-    })}`;
+    })}
+    ${newTestMachine(act, !!busy)}</div>`;
 }
 
 export function view(params: string[]): TemplateResult {

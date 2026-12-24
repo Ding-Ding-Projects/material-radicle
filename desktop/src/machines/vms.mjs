@@ -78,6 +78,8 @@ export function createVms({ run, vmrun = findVmrun, files }) {
       return out.sort((a, b) => a.name.localeCompare(b.name));
     },
     async start(path) { await call(['start', await known(path), 'nogui'], 300_000); },
+    /** Starts with its own window, for the parts only a person can do, such as Setup's licence. */
+    async open(path) { await call(['start', await known(path), 'gui'], 300_000); },
     async stop(path) { await call(['stop', await known(path), 'soft'], 300_000); },
     async snapshots(path) { return snapshotNames(await known(path)); },
     async restore(path, name) { await call(['revertToSnapshot', await oneSnapshot(path, name), name], 600_000); },

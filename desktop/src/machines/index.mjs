@@ -6,9 +6,10 @@ import { run as runProgram } from './run.mjs';
 import { attached, createVhd, inspect, listFolder, setAttached } from './disks.mjs';
 import { compact, convert, createFixed, resize } from './disk-change.mjs';
 import { pack, preview } from './pack.mjs';
+import { createMachine } from './new-vm.mjs';
 import { createVms, findVmrun, machineFiles } from './vms.mjs';
 
-export function createMachines({ run = runProgram, platform = process.platform, env = process.env, appData, documents, vmrun = () => findVmrun(env), files = () => machineFiles({ appData, documents }) }) {
+export function createMachines({ run = runProgram, platform = process.platform, env = process.env, appData, documents, vmrun = () => findVmrun(env), fetcher = globalThis.fetch, files = () => machineFiles({ appData, documents }) }) {
   const vms = createVms({ run, vmrun, files });
 
   async function check() {
@@ -39,6 +40,8 @@ export function createMachines({ run = runProgram, platform = process.platform, 
     'pack-preview': ({ folder, kind }) => preview(folder, kind),
     'pack-make': ({ folder, kind }) => pack(run, env, folder, kind),
     'vm-list': () => vms.list(),
+    'vm-create': (request) => createMachine({ run, vmrun, documents, fetcher }, request),
+    'vm-open': ({ path }) => vms.open(path),
     'vm-start': ({ path }) => vms.start(path),
     'vm-stop': ({ path }) => vms.stop(path),
     'vm-snapshots': ({ path }) => vms.snapshots(path),
