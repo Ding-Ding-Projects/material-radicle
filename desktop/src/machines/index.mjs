@@ -6,6 +6,7 @@ import { run as runProgram } from './run.mjs';
 import { attached, createVhd, inspect, listFolder, setAttached } from './disks.mjs';
 import { compact, convert, createFixed, resize } from './disk-change.mjs';
 import { pack, preview } from './pack.mjs';
+import { build as buildSetup, preview as previewSetup } from './installer.mjs';
 import { createMachine } from './new-vm.mjs';
 import { createVms, findVmrun, machineFiles } from './vms.mjs';
 
@@ -39,6 +40,8 @@ export function createMachines({ run = runProgram, platform = process.platform, 
     'disk-detach': ({ path }) => setAttached(run, path, false),
     'pack-preview': ({ folder, kind }) => preview(folder, kind),
     'pack-make': ({ folder, kind }) => pack(run, env, folder, kind),
+    'setup-preview': ({ folder }) => previewSetup(folder),
+    'setup-build': (request) => buildSetup(run, env, request),
     'vm-list': () => vms.list(),
     'vm-create': (request) => createMachine({ run, vmrun, documents, fetcher }, request),
     'vm-open': ({ path }) => vms.open(path),

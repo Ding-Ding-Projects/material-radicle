@@ -8,6 +8,7 @@ import { confirm } from '../../ui';
 import { load, redraw, refresh } from '../../load';
 import { pathField } from '../../pathfield';
 import { newSearch, searchBox, filterBy } from '../../regex/search-box';
+import { installerBuilder } from './installer-builder';
 import { newTestMachine } from './new-test-machine';
 import { quickPack } from './quick-pack';
 import { head, note, panel, seg, tabs } from './parts';
@@ -59,6 +60,7 @@ function overview(): TemplateResult {
       <li><a href="#/tools/machines/disks">${icon('hard_drive')}<span class="t-grow"><strong>${tp('Virtual disks', '虛擬磁碟')}</strong><span class="muted">${tp('See VHD, VHDX and ISO files, make a new VHD, attach and detach', '睇 VHD、VHDX 同 ISO 檔，整個新 VHD，掛載同卸載')}</span></span>${icon('chevron_right')}</a></li>
       <li><a href="#/tools/machines/vms">${icon('desktop_windows')}<span class="t-grow"><strong>${tp('Test machines', '測試機')}</strong><span class="muted">${tp('Make a new Windows one, and start, stop and snapshot the VMware machines on this computer', '整部新嘅 Windows 機，同埋開、熄、影快照：呢部機嘅 VMware 虛擬機')}</span></span>${icon('chevron_right')}</a></li>
       <li><a href="#/tools/machines/pack">${icon('inventory_2')}<span class="t-grow"><strong>${tp('Quick pack', '快速打包')}</strong><span class="muted">${tp('Turn a folder into one zip or exe, with secrets left out', '將一個資料夾變做一個 zip 或者 exe，秘密唔放入去')}</span></span>${icon('chevron_right')}</a></li>
+      <li><a href="#/tools/machines/installer">${icon('deployed_code')}<span class="t-grow"><strong>${tp('Installer builder', '安裝程式製作')}</strong><span class="muted">${tp('Turn a folder with a program into one setup exe', '將放程式嘅資料夾變做一個安裝 exe')}</span></span>${icon('chevron_right')}</a></li>
     </ul>`)}
     ${load<Host>('machines:check', () => ask({ op: 'check' }), (h) => panel(tp('This computer', '呢部機'), !h.supported ? html`<p class="t-pad">${tp('These tools work on Windows only.', '呢啲工具淨係 Windows 用得。')}</p>` : html`<ul class="t-list">
       ${line(true, 'Windows', h.windows!)}
@@ -238,12 +240,12 @@ function machines(): TemplateResult {
 }
 
 export function view(params: string[]): TemplateResult {
-  const at = ['disks', 'vms', 'pack'].includes(params[0]) ? params[0] : '';
+  const at = ['disks', 'vms', 'pack', 'installer'].includes(params[0]) ? params[0] : '';
   const top = html`${head(tp('Machine tools', '機器工具'), tp('Virtual disks and test virtual machines, on this computer.', '虛擬磁碟同測試虛擬機，全部喺呢部機。'))}`;
   // What the last action said belongs to the tab it happened on.
   if (at !== lastTab) { lastTab = at; if (!busy) said = undefined; }
   if (!api()) return html`${top}${note('plain', tp('This page needs the Windows desktop app. A browser cannot reach disks or virtual machines on a computer.', '呢頁要用 Windows 桌面版。瀏覽器掂唔到電腦入面嘅磁碟同虛擬機。'))}`;
   return html`${top}
-    ${tabs(tp('Machine tools', '機器工具'), at || 'overview', [['overview', '#/tools/machines', tp('Overview', '總覽')], ['disks', '#/tools/machines/disks', tp('Virtual disks', '虛擬磁碟')], ['vms', '#/tools/machines/vms', tp('Test machines', '測試機')], ['pack', '#/tools/machines/pack', tp('Quick pack', '快速打包')]])}
-    ${at === 'disks' ? disks() : at === 'vms' ? machines() : at === 'pack' ? html`${state()}${quickPack(ask, act, !!busy)}` : overview()}`;
+    ${tabs(tp('Machine tools', '機器工具'), at || 'overview', [['overview', '#/tools/machines', tp('Overview', '總覽')], ['disks', '#/tools/machines/disks', tp('Virtual disks', '虛擬磁碟')], ['vms', '#/tools/machines/vms', tp('Test machines', '測試機')], ['pack', '#/tools/machines/pack', tp('Quick pack', '快速打包')], ['installer', '#/tools/machines/installer', tp('Installer builder', '安裝程式製作')]])}
+    ${at === 'disks' ? disks() : at === 'vms' ? machines() : at === 'pack' ? html`${state()}${quickPack(ask, act, !!busy)}` : at === 'installer' ? html`${state()}${installerBuilder(ask, act, !!busy)}` : overview()}`;
 }

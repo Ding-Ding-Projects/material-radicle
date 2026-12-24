@@ -59,7 +59,7 @@ export async function plan(folder) {
 }
 
 /** A name beside the folder that nothing has yet. */
-async function freeName(folder, ext) {
+export async function freeName(folder, ext) {
   for (let n = 0; n < 1000; n++) {
     const path = `${folder}${n ? ` (${n})` : ''}${ext}`;
     if (!(await lstat(path).catch((e) => { if (e.code === 'ENOENT') return null; throw e; }))) return path;
