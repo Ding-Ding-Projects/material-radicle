@@ -53,13 +53,13 @@ export function missingScreen(t) {
   const others = (state.targets ?? []).filter((o) => o.available && o.id !== t.id && lookOf(o).group === 'here');
   const fix = t.fix ? () => safely(async () => { const done = await api.call(t.id, t.fix.call, {}); toast(tx(done?.message)); }) : null;
   return screen({
-    top: html`${stepBar(1)}${head(t.available ? tr('readyNow', t.title) : tr('notReadyTitle', t.title), tr('nothingChanged'))}`,
+    top: html`${stepBar(1)}${head(tr(t.available ? 'readyNow' : t.unbuilt ? 'unbuiltTitle' : 'notReadyTitle', t.title), tr('nothingChanged'))}`,
     body: html`<section><h2>${tr('whatChecked')}</h2><p>${tx(t.why)}</p>${t.facts?.length ? facts(t.facts.map(([k, v]) => [tx(k), tx(v)])) : nothing}</section>
-      <section><h2>${tr('fixIt')}</h2><p>${t.fix ? tr('fixWithButton') : t.link ? tr('fixWithLink') : tr('fixByHand')}</p></section>`,
+      <section><h2>${tr('fixIt')}</h2><p>${tr(t.unbuilt ? 'fixUnbuilt' : t.fix ? 'fixWithButton' : t.link ? 'fixWithLink' : 'fixByHand')}</p></section>`,
     side: others.length ? html`<section><h2>${tr('otherWay')}</h2><div class="stack">${others.map((o) => button(tr('useInstead', o.title), { kind: 'outlined', on: () => { state.picked = o.id; go('home'); focusHeading(); } }))}</div></section>` : nothing,
     foot: html`${button(tr('back'), { kind: 'text', icon: 'arrow_back', on: () => go('home') })}${spacer()}
       ${t.link ? button(tr('learnMore'), { kind: 'outlined', icon: 'open_in_new', on: () => open(t.link) }) : nothing}
-      ${button(tr('checkAgain'), { kind: fix ? 'outlined' : 'filled', icon: 'refresh', on: detect })}
+      ${t.unbuilt ? nothing : button(tr('checkAgain'), { kind: fix ? 'outlined' : 'filled', icon: 'refresh', on: detect })}
       ${fix ? button(tx(t.fix.label), { kind: 'filled', icon: 'play_arrow', on: fix }) : nothing}`,
   });
 }

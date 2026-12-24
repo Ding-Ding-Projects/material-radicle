@@ -85,3 +85,6 @@ export function filterInstances(items, query, regex, textOf) {
   }
   return { list: items.filter((item) => textOf(item).some((part) => pattern.test(part ?? ''))) };
 }
+
+// What a step is called: its title from the plan, else what it says about itself, else its id.
+export const stepName = (id, step) => step.title ?? step.detail ?? id;

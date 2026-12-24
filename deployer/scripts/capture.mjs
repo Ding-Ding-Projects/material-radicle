@@ -146,6 +146,19 @@ async function main() {
   await press('See what is needed');
   await shot('20-tool-missing');
   engine = 'good';
+  // Every other choice on the first screen: its options, or what it still needs.
+  await nav('#/home');
+  await press('Check again');
+  await wait(1200);
+  const count = await js(`document.querySelectorAll('input[name=target]').length`);
+  for (let i = 1; i < count; i += 1) {
+    await nav('#/home');
+    await js(`document.querySelectorAll('input[name=target]')[${i}].click()`);
+    await wait(300);
+    await click('.foot .btn.filled');
+    await wait(1200);
+    await shot(`27-choice-${i}`);
+  }
   await settings({ theme: 'dark', language: 'both', motion: 'reduced' });
   await nav('#/home');
   await shot('21-target-both-dark');

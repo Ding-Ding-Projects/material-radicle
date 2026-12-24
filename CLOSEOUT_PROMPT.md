@@ -19,7 +19,7 @@ ON MAIN
   Release checks need the node to report "running".
 
 NOT CHECKED YET
-- The website and the rebuilt deploy window merged with all tests passing, but had no independent audit.
+- The website and deploy window have been audited, but with a fake Docker engine and without a keyboard-only pass.
 - The Ubuntu 26.04 appliance booted with a running node in its release check on 5f968c7. Do not use release appliance-51.
 - No real deployment has ever been made with the deploy app (stand-in tools only).
 - The installed Windows apps have not been opened on a real desktop.

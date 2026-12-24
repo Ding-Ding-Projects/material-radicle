@@ -1,6 +1,6 @@
 // Settings, included source and the "what is going on" page.
 import { html, nothing } from 'lit';
-import { badgeOf, lookOf } from '../format.mjs';
+import { badgeOf, lookOf, stepName } from '../format.mjs';
 import { applyTheme } from '../theme.mjs';
 import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, screen, spacer, safely, open, stamp, toggle, select, titleOf } from '../common.mjs';
 import { detect } from './target.mjs';
@@ -64,7 +64,7 @@ export function sourceScreen() {
         ${button(tr(state.verify ? 'checkAgain' : 'verify'), { kind: 'text', on: verify })}</div>`}
       ${source?.modified ? html`<div class="note warn">${icon('warning')}<span class="grow">${tr('uncommitted')}</span></div>` : nothing}
       ${source && !known ? html`<p>${tr('unknownCommit')}</p>` : nothing}
-      ${source ? html`<section><h2>${tr('youCanDo')}</h2><div class="row"><p class="grow"><strong>${tr('buildYourself')}</strong> ${tr('buildYourselfHelp')}</p>
+      ${source ? html`<section><h2>${tr('youCanDo')}</h2><div class="row"><p class="wide-text"><strong>${tr('buildYourself')}</strong> ${tr('buildYourselfHelp')}</p>
         ${button(tr('deployFromSource'), { kind: 'filled', on: () => startWizard('docker-local', { imageSource: 'build' }) })}</div></section>
         <section><h2>${tr('inside')}</h2><div class="box">${FOLDERS.map(([name, key]) => html`<div class="line">${icon(name.endsWith('/') ? 'folder' : 'description')}<code class="folder">${name}</code><span class="muted">${key === 'MIT' ? 'MIT' : tr(key)}</span></div>`)}</div></section>` : nothing}`,
     side: html`<section><h2>${tr('thisCopy')}</h2>${facts([[tr('appVersion'), state.info.version ?? '?'],
@@ -82,7 +82,7 @@ export function confusionScreen() {
     top: head(`🐤 ${tr('confusionTitle')}`, tr('confusionIntro')),
     body: jobs.length ? jobs.reverse().map((j) => html`<section class="box card"><h2>${j.action ? tr(j.action === 'logs' ? 'logs' : j.action) : tr('deploy')}${j.target ? ` · ${titleOf(j.target)}` : ''}</h2>
       <p class="muted">${tr(j.end ? 'confusionDone' : 'confusionRunning')}</p>
-      ${j.steps.size ? html`<ul>${[...j.steps.entries()].map(([k, st]) => html`<li>${k}: ${tr(st.state)}</li>`)}</ul>` : nothing}
+      ${j.steps.size ? html`<ul>${[...j.steps.entries()].map(([k, st]) => html`<li>${tx(stepName(k, st))}: ${tr(st.state)}</li>`)}</ul>` : nothing}
       ${j.lines.length ? html`<pre tabindex="0">${j.lines.slice(-40).join('\n')}</pre>` : nothing}</section>`)
       : html`<div class="box card"><p>${tr('confusionNothing')}</p></div>`,
   });

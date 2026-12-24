@@ -204,6 +204,9 @@ dl.facts { display: grid; grid-template-columns: minmax(84px, max-content) minma
 .linkbox code { font-size: 18px; flex: 1 1 220px; }
 
 /* Instances. */
+.findrow .search { flex: 1 1 220px; min-width: 0; max-width: 320px; }
+.findrow .muted { flex: none; }
+.wide-text { flex: 1 1 240px; min-width: 0; }
 .search { display: flex; align-items: center; gap: 8px; width: min(320px, 100%); padding-left: 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 10px; }
 .search input:not([type=radio]):not([type=checkbox]) { border: 0; background: transparent; padding-left: 0; }
 .rx { min-width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--md-sys-color-outline-variant); background: transparent; color: inherit; font-family: var(--mono); font-weight: 700; cursor: pointer; }
