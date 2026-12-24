@@ -49,4 +49,5 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [x] Independent audit (local build; the PDF pages were not inspected by eye)
 - [x] Deploy app: USB, Raspberry Pi and both AWS targets, tested against stand-ins
 - [ ] Deploy app: first real run of each target (a spare drive, a Raspberry Pi, an AWS account, a virtual machine)
-- [ ] Deploy app: monthly AWS amounts on the plan, and a clearer payment question
+- [x] Deploy app: a payment question that lists each AWS item with its monthly amount, seen against a stand-in account
+- [ ] Cantonese for the help articles, documentation, wiki and the design board names on the website

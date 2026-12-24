@@ -60,14 +60,14 @@ function outcome(key: string): TemplateResult | typeof nothing {
 }
 
 const inUse = html`<span class="badge state-open">In use</span>`;
-const yesNo = (v: boolean) => (v ? 'available' : 'not found');
+const yesNo = (v: boolean) => say(v ? 'available' : 'not found');
 
 function localCard(hosts: Hosts, list: HostList, update: () => void): TemplateResult {
   const active = list.active === LOCAL;
   // The sample matches the sample Docker card below it.
   const can = isDemo() ? { git: true, rad: false, docker: true } : capabilities();
   return card(html`<div class="host-head"><h2 class="md-typescale-title-large">This computer</h2>${active ? inUse : nothing}</div>
-    ${active ? html`<dl class="facts"><dt>Git</dt><dd>${yesNo(can.git)}</dd><dt>Radicle (rad)</dt><dd>${can.rad ? 'available' : say('not found. There is no Radicle node for Windows; use a host for Radicle actions.')}</dd><dt>Docker</dt><dd>${yesNo(can.docker)}</dd></dl>`
+    ${active ? html`<dl class="facts"><dt>Git</dt><dd>${yesNo(can.git)}</dd><dt>Radicle (rad)</dt><dd>${can.rad ? say('available') : say('not found. There is no Radicle node for Windows; use a host for Radicle actions.')}</dd><dt>Docker</dt><dd>${yesNo(can.docker)}</dd></dl>`
       : html`<p>Run Git and Radicle actions with the tools installed here.</p>`}
     ${active ? nothing : html`<div class="row">${btn('Use this computer', () => run(LOCAL, () => hosts.select(LOCAL), 'Using this computer', update), { kind: 'tonal', icon: 'computer', disabled: Boolean(busy) })}</div>`}
     ${outcome(LOCAL)}`);
@@ -78,7 +78,7 @@ function hostCard(hosts: Hosts, list: HostList, h: SavedHost, update: () => void
   const off = Boolean(busy);
   return card(html`<div class="host-head"><h2 class="md-typescale-title-large">${h.name}</h2>${active ? inUse : nothing}</div>
     <p><code>${h.url}</code></p>
-    <p>${h.signedIn ? html`Signed in as <strong>${h.user}</strong>.` : 'Not signed in.'}</p>
+    <p>${h.signedIn ? html`Signed in as <strong>${h.user}</strong>.` : say('Not signed in.')}</p>
     ${h.insecure ? html`<p class="host-warning">This address uses plain http, so your password and data cross the network unprotected. Use https outside a network you trust.</p>` : nothing}
     <div class="row">
       ${active ? nothing : btn('Use this host', () => run(h.id, () => hosts.select(h.id), `Using ${h.name}`, update), { icon: 'lan', disabled: off })}

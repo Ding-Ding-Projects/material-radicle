@@ -1,3 +1,5 @@
+import { StepError } from './errors.mjs';
+import { L } from './text.mjs';
 // Secrets encrypted with the operating system through Electron safeStorage. Nothing is written
 // when encryption is not available. On Linux without a keyring (libsecret or KWallet) Electron
 // falls back to a fixed key, which is no protection, so that counts as not available.
@@ -9,7 +11,7 @@ export function createSecrets(file, safeStorage) {
   return {
     available,
     set(key, value) {
-      if (!available()) throw new Error('This computer cannot encrypt secrets, so nothing was saved.');
+      if (!available()) throw new StepError(L('This computer cannot encrypt secrets, so nothing was saved.', '呢部電腦加密唔到秘密，所以乜都冇儲存。'));
       writeJson(file, { ...load(), [key]: safeStorage.encryptString(value).toString('base64') });
     },
     get(key) {

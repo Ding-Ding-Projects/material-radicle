@@ -32,8 +32,8 @@ function stateCard() {
   return panel(say('Node'), '', load('people:status', () => runBridge({ op: 'status' }), (r) => {
     const text = `${r.output}\n${r.error ?? ''}`;
     const s = r.ok ? parseStatus(text) : { state: parseRunning(text), nid: '', listening: '' };
-    return html`<p class="node-state" role="status"><span class="badge ${s.state === 'running' ? 'state-open' : 'state-closed'}">${s.state}</span>
-        ${s.state === 'running' ? say('Your node is online.') : s.state === 'stopped' ? say('Your node is not running.') : r.ok ? 'rad did not say clearly. See the original text.' : `The state could not be read: ${r.error}`}</p>
+    return html`<p class="node-state" role="status"><span class="badge ${s.state === 'running' ? 'state-open' : 'state-closed'}">${say(s.state)}</span>
+        ${s.state === 'running' ? say('Your node is online.') : s.state === 'stopped' ? say('Your node is not running.') : r.ok ? say('rad did not say clearly. See the original text.') : say`The state could not be read: ${r.error}`}</p>
       ${s.nid ? html`<p>${copyValue(s.nid, say('node id'))}</p>` : nothing}
       ${s.listening ? html`<p>Listening for connections on <code>${s.listening}</code></p>` : nothing}
       <div class="row">${s.state !== 'running' ? btn(say('Start node'), startNode, { icon: 'play_arrow' }) : nothing}
@@ -49,8 +49,8 @@ function sessions(output: string) {
   return html`<div class="table-wrap"><table class="data-table stack"><caption class="sr-only">Connected peers</caption>
     <thead><tr><th scope="col">Node</th><th scope="col">Address</th><th scope="col">State</th><th scope="col">Direction</th><th scope="col">For</th></tr></thead>
     <tbody>${list.map((s) => html`<tr><td data-label="Node">${copyValue(s.nid, say('node id'))}</td><td data-label="Address"><code>${s.address || 'unknown'}</code></td>
-      <td data-label="State"><span class="badge ${s.state === 'connected' ? 'state-open' : 'state-closed'}">${s.state}</span></td>
-      <td data-label="Direction">${s.direction || 'unknown'}</td><td data-label="For">${s.since || 'unknown'}</td></tr>`)}</tbody></table></div>`;
+      <td data-label="State"><span class="badge ${s.state === 'connected' ? 'state-open' : 'state-closed'}">${say(s.state)}</span></td>
+      <td data-label="Direction">${say(s.direction || 'unknown')}</td><td data-label="For">${s.since || say('unknown')}</td></tr>`)}</tbody></table></div>`;
 }
 
 function routing(output: string) {

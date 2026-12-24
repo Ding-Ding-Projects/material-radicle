@@ -1,4 +1,5 @@
 // The extension manager, and the button that runs extensions from an editor.
+import { zh } from '../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { html } from '../words';
 import { t, tf } from '../i18n';
@@ -38,7 +39,7 @@ async function change(op: { op: `ext-${string}`; [k: string]: unknown }, what: s
 /** The question asked before a new or changed extension may run. Resolves to whether it was allowed. */
 export async function consent(x: Extension): Promise<boolean> {
   const added = new Set(x.added ?? []);
-  const body = html`<p>${x.description}</p><p><strong>${t('ext.may')}</strong></p>
+  const body = html`<p>${x.builtin ? zh(x.description) : x.description}</p><p><strong>${t('ext.may')}</strong></p>
     <ul>${(x.permissions ?? []).map((p) => html`<li>${t(`ext.permission.${p}`)}${added.has(p) ? html` <em>(${t('ext.new')})</em>` : nothing}</li>`)}</ul>
     <p>${t('ext.never')}</p><p>${t('ext.program')}</p>`;
   return (await dialog(tf(x.state === 'changed' ? 'ext.allowAgain' : 'ext.allow', { name: x.name ?? x.id }), body,
@@ -58,8 +59,8 @@ function card(x: Extension): TemplateResult {
   if (x.error) return html`<li class="ext-card bad"><h3>${x.id}</h3><p role="alert">${x.error}</p>
     ${btn(t('ext.remove'), () => void remove(x), { kind: 'text', icon: 'delete' })}</li>`;
   return html`<li class="ext-card">
-    <h3>${x.name} <small>${x.version}${x.builtin ? ` · ${t('ext.builtin')}` : ''}</small></h3>
-    <p>${x.description}</p>
+    <h3>${x.builtin ? zh(x.name) : x.name} <small>${x.version}${x.builtin ? ` · ${t('ext.builtin')}` : ''}</small></h3>
+    <p>${x.builtin ? zh(x.description) : x.description}</p>
     <p class="help">${t('ext.adds')}: ${(x.hooks ?? []).map((h) => t(`ext.hook.${h}`)).join(', ')}</p>
     <p class="help">${t('ext.may')}: ${(x.permissions ?? []).map((p) => t(`ext.permission.${p}`)).join(', ') || t('ext.nothing')}</p>
     ${x.state === 'changed' ? html`<p class="ext-changed" role="status">${t('ext.changed')}</p>` : nothing}

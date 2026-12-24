@@ -10,7 +10,7 @@ import { FileChange, Status, parseStatus, parseDiff, Hunk } from './parse';
 import { act, read } from './ops';
 import { fileDiff, viewToggle } from './diffview';
 import { RepoState, stateBanner, withState } from './conflicts';
-import { html } from '../../words';
+import { html, say } from '../../words';
 
 type Area = 'staged' | 'unstaged' | 'untracked';
 // One record per working copy: two can be on screen side by side, and neither may wipe the other.
@@ -29,7 +29,7 @@ export function changes(dir: string, update: () => void): TemplateResult {
 }
 
 export function trackingText(s: Pick<Status, 'upstream' | 'ahead' | 'behind'>): string {
-  return s.upstream ? `tracks ${s.upstream}: ${s.ahead} ahead, ${s.behind} behind` : 'no upstream branch';
+  return s.upstream ? say`tracks ${s.upstream}: ${s.ahead} ahead, ${s.behind} behind` : say('no upstream branch');
 }
 
 function page(dir: string, s: Status, state: RepoState, update: () => void): TemplateResult {
@@ -45,7 +45,7 @@ function page(dir: string, s: Status, state: RepoState, update: () => void): Tem
     ${stateBanner(dir, state, update)}
     <div class="git-columns">
       <div>
-        ${card(html`${group(dir, 'Staged', staged, true, update)}${group(dir, 'Not staged', unstaged, false, update)}
+        ${card(html`${group(dir, say('Staged'), staged, true, update)}${group(dir, say('Not staged'), unstaged, false, update)}
           ${!staged.length && !unstaged.length ? html`<p>${conflicts.length ? 'Only conflicting files are left.' : 'Nothing changed. The working copy matches the last commit.'}</p>` : nothing}`)}
         ${commitCard(dir, staged, state, update)}
       </div>
@@ -81,7 +81,7 @@ function group(dir: string, title: string, files: FileChange[], staged: boolean,
       const area = areaOf(f);
       const k = key(area, f.path);
       const letter = f.untracked ? '?' : staged ? f.index : f.work;
-      const meaning = ({ M: 'modified', A: 'added', D: 'deleted', R: 'renamed', C: 'copied', T: 'type changed', '?': 'new, not tracked' } as Record<string, string>)[letter] ?? 'changed';
+      const meaning = say(({ M: 'modified', A: 'added', D: 'deleted', R: 'renamed', C: 'copied', T: 'type changed', '?': 'new, not tracked' } as Record<string, string>)[letter] ?? 'changed');
       return html`<li data-m="file:${f.path}" data-area=${area} class=${c.shown && c.shown.path === f.path && c.shown.area === area ? 'active' : ''}>
         <label class="git-check"><input type="checkbox" aria-label="Choose ${f.path}" .checked=${c.picked.has(k)} @change=${() => { c.picked.has(k) ? c.picked.delete(k) : c.picked.add(k); update(); }}></label>
         <button class="git-path" aria-pressed=${String(!!c.shown && c.shown.path === f.path && c.shown.area === area)} @click=${() => { c.shown = { path: f.path, area }; c.lines.clear(); update(); }}>

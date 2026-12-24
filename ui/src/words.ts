@@ -4,6 +4,7 @@
 import { html as litHtml, TemplateResult } from 'lit';
 import { settings } from './settings';
 import data from './words.json';
+import { cantonese, inCantonese, zh } from './cantonese';
 
 export type WordsMode = 'radicle' | 'github';
 export interface Phrase { source?: string; key?: string; en: string | string[]; zh: string | string[] }
@@ -27,7 +28,7 @@ const HOLE = /\{[^{}]*\}|[\u0001\u0002]/g;
 const norm = (s: string) => s.replace(HOLE, '\u0001').replace(/\s+/g, ' ').trim();
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-export interface Swapper { text(s: string): string; html(strings: ReadonlyArray<string>): string[] }
+export interface Swapper { text(s: string): string; html(strings: ReadonlyArray<string>, text?: (s: string) => string): string[] }
 
 /** Builds the two swap functions for a list of phrases. Tests use it to drop a phrase on purpose. */
 export function swapper(list: Phrase[]): Swapper {
@@ -38,7 +39,7 @@ export function swapper(list: Phrase[]): Swapper {
     .map((k) => `${/^\w/.test(k) ? '(?<![A-Za-z0-9])' : ''}${escapeRe(k)}${/\w$/.test(k) ? '(?![A-Za-z0-9])' : ''}`);
   const re = inside.length ? new RegExp(inside.join('|'), 'g') : null;
 
-  function text(s: string): string {
+  function swapText(s: string): string {
     const holes = s.match(HOLE) ?? [];
     const flat = s.replace(HOLE, '\u0001');
     const [, lead, core, trail] = /^(\s*)([\s\S]*?)(\s*)$/.exec(flat)!;
@@ -53,9 +54,10 @@ export function swapper(list: Phrase[]): Swapper {
   const SPOKEN = /(\s(?:aria-label|title|placeholder|alt|label|data-label|supporting-text)=")([^"]*)(")/g;
   const TAG = /(<!--[\s\S]*?-->|<\/?[a-zA-Z](?:"[^"]*"|'[^']*'|[^<>"'])*>)/;
 
-  function html(strings: ReadonlyArray<string>): string[] {
+  // Code and icon names are kept as written: an icon name that is translated draws as clipped text.
+  function html(strings: ReadonlyArray<string>, text: (s: string) => string = swapText): string[] {
     const codes: string[] = [];
-    const joined = strings.join('\u0001').replace(/<code\b[^>]*>[^<]*<\/code>/g, (m) => { codes.push(m); return '\u0002'; });
+    const joined = strings.join('\u0001').replace(/<(code|md-icon)\b[^>]*>[^<]*<\/\1>/g, (m) => { codes.push(m); return '\u0002'; });
     const parts = joined.split(TAG).map((part, i) => i % 2
       ? part.replace(SPOKEN, (_m, a: string, v: string, b: string) => a + text(v).replace(/"/g, '&quot;') + b)
       : text(part).replace(/</g, '&lt;'));
@@ -63,36 +65,42 @@ export function swapper(list: Phrase[]): Swapper {
     const out = parts.join('').replace(/\u0002/g, () => codes[n++]).split('\u0001');
     return out.length === strings.length ? out : [...strings];
   }
-  return { text, html };
+  return { text: swapText, html };
 }
 
 const github = swapper(phrases);
-const swapped = new WeakMap<TemplateStringsArray, TemplateStringsArray>();
+const caches = new Map<string, WeakMap<TemplateStringsArray, TemplateStringsArray>>();
+
+/** The app's text in the words and the language chosen, before any value is put in. */
+function worded(text: string): string {
+  const out = wordsMode() === 'github' ? github.text(text) : text;
+  return cantonese() ? inCantonese(out) : out;
+}
 
 /** Lit keeps a page's elements while the same strings come back, so keep one copy per template. */
-function templateFor(strings: TemplateStringsArray): TemplateStringsArray {
-  let out = swapped.get(strings);
+function templateFor(strings: TemplateStringsArray, key: string): TemplateStringsArray {
+  let cache = caches.get(key);
+  if (!cache) caches.set(key, (cache = new WeakMap()));
+  let out = cache.get(strings);
   if (!out) {
-    const next = github.html(strings);
+    const next = github.html(strings, worded);
     out = next.every((s, i) => s === strings[i]) ? strings : (Object.assign(next, { raw: next }) as unknown as TemplateStringsArray);
-    swapped.set(strings, out);
+    cache.set(strings, out);
   }
   return out;
 }
 
 export function html(strings: TemplateStringsArray, ...values: unknown[]): TemplateResult {
-  return litHtml(wordsMode() === 'github' ? templateFor(strings) : strings, ...values);
+  const key = `${wordsMode()} ${cantonese()}`;
+  return litHtml(key === 'radicle false' ? strings : templateFor(strings, key), ...values);
 }
 
 /** Text passed to a helper (`say('Stop seeding')`) or holding values (say`Revision ${n}`). */
 export function say(text: string): string;
 export function say(strings: TemplateStringsArray, ...values: unknown[]): string;
 export function say(input: string | TemplateStringsArray, ...values: unknown[]): string {
-  const hub = wordsMode() === 'github';
-  if (typeof input === 'string') return hub ? github.text(input) : input;
-  let joined = input.join('\u0001');
-  if (hub) joined = github.text(joined);
-  return joined.split('\u0001').map((s, i) => (i ? String(values[i - 1]) : '') + s).join('');
+  if (typeof input === 'string') return worded(input);
+  return worded(input.join('\u0001')).split('\u0001').map((s, i) => (i ? String(zh(values[i - 1])) : '') + s).join('');
 }
 
 /** Job names are operation ids such as "seed-list"; GitHub words name them the GitHub way. */

@@ -21,6 +21,10 @@ interface Entry { en: Variants; yue: Variants }
 
 const S: Record<string, Entry> = {
   'nav.home': { en: 'Home', yue: '主頁' },
+  'catalog.group.work': { en: 'Work', yue: '做嘢' },
+  'catalog.group.node': { en: 'Network and account', yue: '網絡同帳戶' },
+  'catalog.group.mine': { en: 'Make it yours', yue: '自訂' },
+  'catalog.group.app': { en: 'This app', yue: '呢個程式' },
   'nav.repos': { en: 'Repositories', yue: '倉庫' },
   'nav.inbox': { en: 'Inbox', yue: '收件匣' },
   'nav.nodes': { en: 'Nodes', yue: '節點' },

@@ -103,3 +103,10 @@ describe('the setting', () => {
     for (const t of Object.values(truths)) expect([!!t.en, !!t.zh]).toEqual([true, true]);
   });
 });
+
+describe('icon names', () => {
+  it('are never translated, or the icon would draw as clipped text', () => {
+    const out = swapper([]).html(['<md-icon aria-hidden="true">info</md-icon> info'] as readonly string[], (s) => s.replace(/info/g, 'X'));
+    expect(out.join('')).toContain('>info</md-icon>');
+  });
+});

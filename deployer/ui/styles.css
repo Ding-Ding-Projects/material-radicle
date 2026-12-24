@@ -342,6 +342,17 @@ tbody tr:nth-last-child(-n+2):not(:nth-child(-n+2)) .menu { top: auto; bottom: 4
 .after { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .steps .progress { margin-top: 6px; }
 .wide-dialog { width: min(560px, 100%); max-height: 90vh; overflow: auto; }
+.bill { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.bill table { width: 100%; border-collapse: collapse; border: 1px solid var(--md-sys-color-outline-variant); }
+.bill th, .bill td { padding: 8px 10px; border-bottom: 1px solid var(--md-sys-color-outline-variant); text-align: left; vertical-align: top; font-weight: 400; overflow-wrap: anywhere; }
+.bill thead th { font-size: 12.5px; font-weight: 600; color: var(--md-sys-color-on-surface-variant); }
+.bill .amount { width: 1%; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bill thead .amount { white-space: normal; min-width: 76px; }
+.bill tbody th { background: none; }
+@media (max-width: 480px) { .scrim { padding: 8px; } .scrim .dialog.wide-dialog { padding: 18px 14px; } }
+.bill a { display: inline-block; padding: 4px 0; min-height: 24px; }
+.bill tfoot th, .bill tfoot td { font-weight: 650; background: var(--md-sys-color-surface-container); }
+.bill p { margin: 0; font-size: 12.5px; }
 
 /* What is about to be paid for, one item to a line. */
 .asked { max-height: 40vh; overflow: auto; margin: 0; padding-left: 20px; overflow-wrap: anywhere; }

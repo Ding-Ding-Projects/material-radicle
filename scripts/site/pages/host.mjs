@@ -18,7 +18,7 @@ ${seg('peers', t('Can other nodes connect to yours?', '其他節點連唔連得�
 <li><h3>${t('It makes an identity', '佢會開一個身分')}</h3><p>${t('The first start creates a Radicle key with the name you chose.', '第一次開機會用你揀嘅名開一條 Radicle key。')}</p></li>
 <li><h3>${t('You create the owner account', '你開擁有人戶口')}</h3><p>${t('Open the app and use the Account page. Actions need the owner to be signed in.', '打開程式，去 Account 頁。要擁有人登入咗先做到操作。')}</p></li>
 <li><h3>${t('You seed something', '你做種')}</h3><p>${t('The Nodes page says whether the node is running. Then open a repository and press Seed.', 'Nodes 頁會話你知節點有冇行緊。跟住開個倉庫，撳 Seed。')}</p></li></ol></div>
-<div class="shotbox"><div class="win"><img src="${base}shots/nodes.webp" alt="The Nodes page of the app on sample data" loading="lazy"></div></div></div></section>
+<div class="shotbox"><div class="win"><img src="${base}shots/nodes.webp" alt="The Nodes page of the app on sample data" data-yue-alt="程式嘅節點頁，用緊範例資料" loading="lazy"></div></div></div></section>
 <section class="keep"><div class="wrap"><h2>${t('Looking after it', '點樣打理')}</h2><div class="qa">
 <div><h3>${t('Update it', '更新')}</h3><p class="muted">${t('Get the new image, remove the old container and run your command again. Your data is in the volume, not in the container.', '攞新映像，刪舊容器，再行一次你條指令。啲資料喺 volume，唔喺容器入面。')}</p><div class="cmd"><code>docker pull ${IMAGE}<br>docker rm -f material-radicle</code></div></div>
 <div><h3>${t('Back it up', '備份')}</h3><p class="muted">${t('The volume <code>radicle-home</code> holds your key and every repository. Without the key you cannot be the same person again, so keep a copy somewhere safe.', 'volume <code>radicle-home</code> 裝住你條 key 同所有倉庫。冇咗條 key，你就做唔返同一個人，所以要擺份副本喺安全地方。')}</p></div>

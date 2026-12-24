@@ -7,7 +7,18 @@ const dest = [
 ];
 const palette = [['Add seeding policy screen', 'Patch in demo-garden', 'merge', 'Patch-Review'], ['Seeding policies', 'Page', 'policy', 'Seeding-Policies'], ['Seed a repository', 'Action, asks for an id', 'add_circle', 'Network'], ['Stop seeding demo-lantern', 'Action, asks first', 'remove_circle', 'Seeding-Policies'], ['Default seeding policy', 'Setting', 'settings', 'Settings']];
 
+// The short rail: the everyday pages, More, then the account and Settings at the foot.
+const railLink = ([n, i], on) => `<a class="${n === 'More' ? 'mr-more' : ['Home', 'Repositories', 'Inbox', 'Notifications'].includes(n) ? 'mr-four' : ''}" href="#" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:${on ? 650 : 500};color:${on ? v('on-surface') : v('on-surface-variant')}"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;${on ? `background:${v('secondary-container')};color:${v('on-secondary-container')}` : ''}">${ic(i, 20, on ? 1 : 0)}</span>${n}</a>`;
+const shortRail = [['Home', 'home'], ['Repositories', 'folder_open'], ['Inbox', 'inbox'], ['Notifications', 'notifications'], ['Git', 'account_tree'], ['Tools', 'handyman'], ['Nodes', 'hub'], ['More', 'more_horiz']].map((p, n) => railLink(p, n === 0)).join('') + '<span style="flex:1;min-height:8px"></span>' + [['Account', 'account_circle'], ['Settings', 'settings']].map((p) => railLink(p, false)).join('');
+const tabRow = `<div class="tabrow" style="display:flex;flex-wrap:nowrap;align-items:center;gap:2px;background:${v('surface-container')}">${['Home', 'Repositories', 'Inbox', 'Git'].map((n, k) => `<span style="padding:0 14px;height:48px;display:flex;align-items:center;white-space:nowrap;font-size:14px;font-weight:550;${k ? `color:${v('on-surface-variant')}` : `background:${v('surface')};color:${v('primary')}`}"${k > 1 ? ' class="mr-wide"' : ''}>${n}</span>`).join('')}<span style="flex:1"></span><span class="mr-wide">${iconBtn('manage_search', 'Find a tab')}${iconBtn('dashboard', 'Layouts')}${iconBtn('restart_alt', 'Reset layout')}</span>${iconBtn('more_vert', 'Tab actions')}${iconBtn('add', 'New tab')}</div>`;
+
 export default [
+  {
+    name: 'Short-Navigation', title: 'Short rail and one tab row', page: 'navigation',
+    css: '.mr-shell>div>div:first-child{display:none!important}.mr-main{padding-top:0!important}.tabrow{margin:0 -24px}.tabrow>span{white-space:nowrap}@media (max-width:700px){.tabrow{margin:0 -16px}}@media (max-width:700px){.mr-rail>span{display:none}}',
+    note: { shows: 'A rail that fits the window, and the workspace buttons at the end of the tab row instead of a line of their own.', try: 'More opens every page in groups, with search. On a phone the tab row keeps Tab actions and New tab; the rest are in Tab actions.', unbuilt: 'Choosing which pages stay on the rail.' },
+    body: app({ nav: 'Home', rail: shortRail }, `${tabRow}${head('Home', 'demo-alice on garden-host')}${p('The page starts straight under the tabs.')}<div style="height:420px"></div>`),
+  },
   {
     name: 'New-Tab-Catalog', title: 'New tab catalog', page: 'navigation',
     note: { shows: 'The dialog behind the plus button. Every page, setting and tool, with what is already open marked.', try: 'Type in the search box, for example "seed". Turn on Regex to search with a pattern. Pages already open say so.', unbuilt: 'The plus button opens every tab at once today. This dialog, its search and opening a setting in its own tab are new.' },

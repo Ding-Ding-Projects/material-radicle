@@ -12,7 +12,7 @@ import { jobs } from './jobs';
 import { isDemo } from './api';
 import { bridgeAvailable, onAvailability } from './bridge';
 import { contextMenu, copy, toast, sound, formatTime } from './ui';
-import { PAGES, BOTTOM_BAR, Page } from './pages';
+import { PAGES, BOTTOM_BAR, RAIL, RAIL_FOOT, Page } from './pages';
 import { tabKey, ensureTab, closeTab, reopenTab, openEveryTab } from './tabs';
 import { drawView } from './views/draw';
 import { syncDock, dockMenu, openLayouts, openTabSearch, resetLayout, scrollTop } from './dock';
@@ -120,14 +120,17 @@ function navLink(p: Page) {
   return html`<a href="#/${p.id}" class=${isActive(p) ? 'active' : ''} aria-current=${isActive(p) ? 'page' : nothing}>${p.emojiOnly ? nothing : icon(p.icon)}${navLabel(p)}${unread ? html` <span class="nav-count" data-n="unread" aria-label=${tf('notices.unreadCount', { count: unread })}>${unread > 99 ? '99+' : unread}</span>` : nothing}</a>`;
 }
 
+const byId = (id: string) => PAGES.find((p) => p.id === id)!;
+/** More is marked when the page on screen has no place of its own in the bar. */
+const moreButton = (shown: string[]) => html`<button class="more-btn ${shown.some((id) => isActive(byId(id))) ? '' : 'active'}" aria-haspopup="dialog" @click=${openCatalog}>${icon('more_horiz')}<span class="nav-label">${t('shell.more')}</span></button>`;
+
 function rail(): TemplateResult {
-  return html`<nav class="rail" aria-label=${t('shell.nav')}>${PAGES.map(navLink)}</nav>`;
+  const shown = [...RAIL, ...RAIL_FOOT];
+  return html`<nav class="rail" aria-label=${t('shell.nav')}>${RAIL.map((id) => navLink(byId(id)))}${moreButton(shown)}<span class="rail-gap"></span>${RAIL_FOOT.map((id) => navLink(byId(id)))}</nav>`;
 }
 
 function bottomBar(): TemplateResult {
-  const main = BOTTOM_BAR.map((id) => PAGES.find((p) => p.id === id)!);
-  return html`<nav class="rail bottom-bar" aria-label=${t('shell.nav')}>${main.map(navLink)}
-    <button class="more-btn ${main.some(isActive) ? '' : 'active'}" aria-haspopup="dialog" @click=${openCatalog}>${icon('more_horiz')}<span class="nav-label">${t('shell.more')}</span></button></nav>`;
+  return html`<nav class="rail bottom-bar" aria-label=${t('shell.nav')}>${BOTTOM_BAR.map((id) => navLink(byId(id)))}${moreButton(BOTTOM_BAR)}</nav>`;
 }
 
 const busyText = () => (jobs.running().length ? html`${icon('sync')} <span>${tf('shell.working', { count: jobs.running().length })}</span>` : nothing);
@@ -150,11 +153,13 @@ function titleBar(): TemplateResult {
   </header>`;
 }
 
-/** The workspace actions above the docked tabs. */
-function dockBar(): TemplateResult {
-  const menu = (e: Event) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); contextMenu(r.left, r.bottom, dockMenu(tabKey(current))); };
+/** The workspace actions, at the end of the tab row. A narrow window keeps two and folds the rest. */
+function dockTools(): TemplateResult {
+  const narrow = !!narrowQuery?.matches;
+  const extra = () => [{ label: t('dock.find'), run: openTabSearch }, { label: t('dock.layouts'), run: openLayouts }, { label: t('dock.reset'), run: resetLayout }];
+  const menu = (e: Event) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); contextMenu(r.left, r.bottom, [...(narrow ? extra() : []), ...dockMenu(tabKey(current))]); };
   const tool = (label: string, name: string, run: (e: Event) => void, popup: 'dialog' | 'menu' | 'false' = 'dialog') => html`<button class="tab-new" title=${label} aria-label=${label} aria-haspopup=${popup} @click=${run}>${plain() ? label : icon(name)}</button>`;
-  return html`<div class="dock-bar">${tool(t('dock.find'), 'manage_search', openTabSearch)}${tool(t('dock.layouts'), 'dashboard', openLayouts)}${tool(t('dock.reset'), 'restart_alt', resetLayout, 'false')}${tool(t('tabs.actions'), 'more_vert', menu, 'menu')}${tool(t('tabs.new'), 'add', openCatalog)}</div>`;
+  return html`<div class="dock-bar">${narrow ? nothing : html`${tool(t('dock.find'), 'manage_search', openTabSearch)}${tool(t('dock.layouts'), 'dashboard', openLayouts)}${tool(t('dock.reset'), 'restart_alt', resetLayout, 'false')}`}${tool(t('tabs.actions'), 'more_vert', menu, 'menu')}${tool(t('tabs.new'), 'add', openCatalog)}</div>`;
 }
 let bannerClosed = false;
 
@@ -180,7 +185,6 @@ function drawNow(): void {
         ${updateBanner()}
         ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span class="demo-long" title=${t('demo.banner')}>${t('demo.banner')}</span><span class="demo-short" title=${t('demo.banner')}>${t('shell.demo')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
         ${setupBanner()}
-        ${dockBar()}
         ${aidStrip(draw)}
         <main id="content" class="dock-main" tabindex="-1"><div class="dock-host"></div></main>
       </div>
@@ -188,7 +192,7 @@ function drawNow(): void {
     </div>
   </div>`, root);
   drawBusyOnly();
-  syncDock(root.querySelector('.dock-host') as HTMLElement, content, narrow);
+  syncDock(root.querySelector('.dock-host') as HTMLElement, content, narrow, dockTools);
   queueMicrotask(() => drafts.sync(root));
 }
 
