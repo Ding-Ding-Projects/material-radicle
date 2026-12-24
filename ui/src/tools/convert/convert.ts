@@ -1,10 +1,10 @@
 // One conversion, bytes in and bytes out, checked by reading the result again. Pictures, sound and
 // video need the browser and live in media.ts; everything here also runs in the worker.
-import { marked } from 'marked';
+import { Marked, marked } from 'marked';
 import { Entries, pack, readTar, readZip, unpack, writeTar, writeZip } from './archive';
 import { readData, writeData } from './data';
 import { resultName } from './catalog';
-import { fromAscii85, fromBase32, fromHex, toAscii85, toBase32, toHex, textToBytes, sha256, decodeBase64, encodeBase64 } from '../bytes';
+import { fromAscii85, fromBase32, fromHex, toAscii85, toBase32, toHex, textToBytes, decodeBase64, encodeBase64 } from '../bytes';
 
 export interface Converted { bytes: Uint8Array; name: string }
 
@@ -16,7 +16,17 @@ const utf8 = (b: Uint8Array) => {
 const out = (s: string) => new TextEncoder().encode(s);
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const page = (title: string, body: string) => `<!doctype html>\n<html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'"><title>${escapeHtml(title)}</title></head>\n<body>\n${body}</body></html>\n`;
-const unescapeHtml = (s: string) => s.replace(/&(amp|lt|gt|quot|apos|nbsp|#39|#x27);/g, (_m, e: string) => ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', '#39': "'", '#x27': "'" })[e]!);
+const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const unescapeHtml = (s: string) => s.replace(/&(?:(amp|lt|gt|quot|apos|nbsp)|#(\d+)|#[xX]([0-9a-fA-F]+));/g, (m, name?: string, dec?: string, hex?: string) => {
+  if (name) return NAMED[name];
+  const code = dec ? Number(dec) : parseInt(hex!, 16);
+  return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : m;
+});
+
+// Raw HTML in a Markdown file is shown as the text it is; code and links are read as usual.
+const noRawHtml = new Marked({ renderer: { html: ({ text, block }: { text: string; block?: boolean }) => (block ? `<pre>${escapeHtml(text)}</pre>\n` : escapeHtml(text)) } });
+/** Tables, settings and markup are parsed into objects, which cost many times the file. */
+export const DATA_LIMIT = 50_000_000;
 
 /** Enough of HTML for headings, lists, links and code. Scripts and styles are dropped whole. */
 export function htmlToMarkdown(html: string): string {
@@ -45,7 +55,8 @@ function produce(bytes: Uint8Array, name: string, from: string, to: string): Uin
   if (to === 'ascii85') return out(toAscii85(bytes));
   if (to === 'original') {
     const text = utf8(bytes).trim();
-    if (from === 'base64') return decodeBase64(text, { kind: 'std', pad: false, strict: false });
+    // Line breaks and either alphabet are fine; any other stray character means a damaged file.
+    if (from === 'base64') return decodeBase64(text.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/'), { kind: 'std', pad: false, strict: true });
     return from === 'hex' ? fromHex(text) : from === 'base32' ? fromBase32(text) : fromAscii85(text);
   }
   if (to === 'gzip') return pack(bytes);
@@ -55,7 +66,10 @@ function produce(bytes: Uint8Array, name: string, from: string, to: string): Uin
     return to === 'zip' ? writeZip(entries) : to === 'tar' ? writeTar(entries) : pack(writeTar(entries));
   }
   const text = utf8(bytes);
-  if (DATA_IN.includes(from)) return out(writeData(readData(text, from), to));
+  if (DATA_IN.includes(from)) {
+    if (bytes.length > DATA_LIMIT) throw new Error('Tables and data are read whole, so the limit for them is 50 MB.');
+    return out(writeData(readData(text, from), to));
+  }
   switch (to) {
     case 'utf-16': return Uint8Array.from([0xff, 0xfe, ...textToBytes(text, 'utf-16le')]);
     case 'lf': return out(text.replace(/\r\n?/g, '\n'));
@@ -64,14 +78,14 @@ function produce(bytes: Uint8Array, name: string, from: string, to: string): Uin
     case 'tabs': return out(text.replace(/^(?:  )+/gm, (m) => '\t'.repeat(m.length / 2)));
     case 'markdown': return out(from === 'html' ? htmlToMarkdown(text) : text);
     case 'text': return out(from === 'html' ? htmlToMarkdown(text).replace(/^#+ |\*\*|`{1,3}/gm, '') : htmlToMarkdown(marked.parse(text, { async: false }) as string).replace(/^#+ |\*\*|`{1,3}/gm, ''));
-    case 'html': return out(page(name, from === 'markdown' ? (marked.parse(text.replace(/<(?=\/?[a-zA-Z!])/g, '&lt;'), { async: false }) as string).replace(/(href|src)="\s*(javascript|vbscript|data):[^"]*"/gi, '$1="#"') : `<pre>${escapeHtml(text)}</pre>\n`));
+    case 'html': return out(page(name, from === 'markdown' ? (noRawHtml.parse(text, { async: false }) as string).replace(/(href|src)="\s*(javascript|vbscript|data):[^"]*"/gi, '$1="#"') : `<pre>${escapeHtml(text)}</pre>\n`));
     default: throw new Error(`Cannot turn ${from} into ${to}.`);
   }
 }
 
 /** Reads the result again in the way that would catch a broken one. */
 function check(source: Uint8Array, result: Uint8Array, from: string, to: string): void {
-  const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && sha256(a) === sha256(b);
+  const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
   let ok = true;
   if (to === 'base64') ok = same(source, decodeBase64(utf8(result)));
   else if (to === 'hex') ok = same(source, fromHex(utf8(result)));

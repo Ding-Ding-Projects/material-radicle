@@ -76,7 +76,7 @@ body{margin:0}
 <sc-if value="{{ is0 }}" hint-placeholder-val="{{ false }}"><section style="min-width:0;border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;background:var(--md-sys-color-surface-container-low);overflow:hidden;animation:rise .32s cubic-bezier(.2,0,0,1) 280ms backwards;"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 16px;"><h2 style="margin:0;font-size:16px;line-height:22px;font-weight:600">Good to know</h2><span style="flex:1"></span></div><div style="padding:2px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px"><p style="margin:0;font-size:14px;line-height:1.5;color:var(--md-sys-color-on-surface-variant);font-size:13px;">Nothing is overwritten. If a change loses something, the page says what before you start.</p></div></section></sc-if></aside></div></main></div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4d4fc5","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4d4fc5","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":902}}'>
 class Component extends DCLogic {
   state = { at: 1, sel: 0, pct: 46, paused: false, q: "", re: false, keep: false, picks: {} };
   rootRef = (el) => { this.root = el; this.paint(); };
