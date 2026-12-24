@@ -76,6 +76,11 @@ export function radicleParts({ workRoot, run = defaultRun, timeoutMs = 600_000 }
   async function putRepo({ dir, rid, name, description, visibility, allow = [], files, message }) {
     if (!NAME.test(name ?? '')) throw new Error('Give the repository a name of letters, digits, dots, dashes or underscores.');
     await commitOnly(dir, files, message);
+    // A crash can come after rad init and before the id was written down: use that repository.
+    if (!rid) {
+      const known = await run(RAD(), ['.'], dir, undefined, 30_000);
+      if (known.ok && RID.test(known.output.trim())) rid = known.output.trim();
+    }
     if (rid) {
       await git(dir, ['push', '--force', 'rad', 'main'], 'Could not send the new version to Radicle');
     } else {
@@ -85,6 +90,8 @@ export function radicleParts({ workRoot, run = defaultRun, timeoutMs = 600_000 }
       if (!RID.test(rid)) throw new Error('rad init did not give a repository id.');
       if (visibility === 'private') for (const did of allow.map(toDid).filter(isDid)) await rad(dir, ['id', 'update', '--repo', rid, '--allow', did, '--title', 'Allow a reader', '--no-confirm', '-q'], 'Could not allow a reader');
     }
+    // The part now lives in Radicle's storage and in .git here; the working copy of it can go.
+    for (const name of await readdir(dir)) if (name !== '.git') await rm(join(dir, name), { recursive: true, force: true });
     await tidy(dir);
     return rid;
   }

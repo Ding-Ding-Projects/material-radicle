@@ -208,13 +208,14 @@ export async function createDisk(op) {
 
 export async function unlockDisk(name, password) {
   const d = await loadDisk(name);
-  if (held(name)) return publicDisk(d, await usedBytes(name), d.fileCount ?? 0);
   if (typeof password !== 'string' || !password || password.length > MAX_PASSWORD) throw new Error('Type the password.');
   const key = await deriveKey(password, Buffer.from(d.salt, 'hex'), d.iterations);
   let text;
   try { text = await openBuffer(await readFile(join(dirOf(name), 'check.sealed')), { keyFor: async () => key }); }
   catch { key.fill(0); throw new Error('That password does not open this disk.'); }
   if (text.length !== CHECK_TEXT.length || !timingSafeEqual(text, Buffer.from(CHECK_TEXT))) { key.fill(0); throw new Error('That password does not open this disk.'); }
+  // Already unlocked: the right password changes nothing, and the new copy of the key goes.
+  if (held(name)) { key.fill(0); touch(name); return publicDisk(d, await usedBytes(name), d.fileCount ?? 0); }
   const k = { key, salt: d.salt, others: new Map(), idleMinutes: d.idleMinutes ?? 30, timer: undefined };
   // A fetched copy holds files written on the computer that made it, under that computer's salt.
   if (d.readOnly && d.originSalt) k.others.set(d.originSalt, await deriveKey(password, Buffer.from(d.originSalt, 'hex'), d.originIterations ?? d.iterations));

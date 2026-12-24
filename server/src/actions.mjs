@@ -12,8 +12,18 @@ import { runApi } from './api-send.mjs';
 import { runOllama } from './ollama.mjs';
 import { hostCi } from './ci.mjs';
 import { runGithubSync, startGithubSync } from './github-sync.mjs';
+import { runStorage, uploadingInto } from './storage-actions.mjs';
+import { runUploads, resumeUploads } from './uploads.mjs';
+import { startStorageSync, lockAll } from './storage-disk.mjs';
 
 export { startGithubSync };
+
+/** Storage disks sync when idle, and uploads that were cut off by a restart carry on. */
+export function startStorage() {
+  startStorageSync(uploadingInto);
+  resumeUploads().catch((e) => console.error(`Uploads did not resume: ${e.message}`));
+}
+export { lockAll as lockStorage };
 
 const RAD = process.env.RAD_BIN ?? 'rad';
 const RAD_HOME = process.env.RAD_HOME ?? join(homedir(), '.radicle');
@@ -100,6 +110,9 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
   if (op.op.startsWith('ci-')) return hostCi().action(op);
   // GitHub sync runs its own queue in the background; each action only reads or changes that queue.
   if (op.op.startsWith('gh-sync-')) return runGithubSync(op);
+  // Storage disks and uploads keep their own journals; the copy watcher is not told.
+  if (op.op.startsWith('storage-')) return runStorage(op);
+  if (op.op.startsWith('upload-')) return runUploads(op);
   if (!MOVES.has(op.op)) {
     try { return await perform(op, rad); } finally { copies?.changed(); }
   }

@@ -72,9 +72,11 @@ async function start() {
     return new Response(res.body, { status: res.status, headers });
   });
   session.defaultSession.setPermissionRequestHandler((_contents, permission, allow) => allow(permission === 'clipboard-sanitized-write'));
-  const { runAction, startGithubSync } = await import(pathToFileURL(actionsPath).toString());
+  const { runAction, startGithubSync, startStorage } = await import(pathToFileURL(actionsPath).toString());
   // A GitHub sync that was cut off when the app closed or Windows stopped carries on.
   startGithubSync?.();
+  // Storage disks sync when idle, and their unfinished uploads carry on.
+  startStorage?.();
   const { WORKSPACE, isInside } = await import(pathToFileURL(join(serverDir, 'git-safe.mjs')).toString());
   const credentials = await createCredentials(join(app.getPath('userData'), 'sign-in.json'), safeStorage);
   const hosts = await createHosts({ file: join(app.getPath('userData'), 'hosts.json'), credentials });
