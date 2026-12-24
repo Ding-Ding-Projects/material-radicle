@@ -10,7 +10,7 @@ features: api-client, local-models
 
 ## What it does
 
-The **Tools** page has two tools. The **API client** builds, sends and checks web requests. **Local models** works with an Ollama that is already installed.
+Two of the tools on the **Tools** page work through your host. The **API client** builds, sends and checks web requests. **Local models** works with an Ollama that is already installed.
 
 ## How to do it
 
