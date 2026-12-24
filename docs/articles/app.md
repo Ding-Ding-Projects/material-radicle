@@ -10,6 +10,8 @@ features:
 
 ## What it does
 
+The **New repository** button on the Repositories page makes a folder with a README and a first commit and shares it with `rad init`; see [Share and copy repositories](repositories.md).
+
 One app holds Home, Repositories, Inbox, Notifications, Git, Nodes, Identity, Account, Hosts, History, Changelog, Help and Settings, each in its own tab.
 
 ## How to do it

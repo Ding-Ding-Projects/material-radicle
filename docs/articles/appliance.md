@@ -10,7 +10,7 @@ features: appliance
 
 ## What it does
 
-The appliance is an Ubuntu 24.04 system with the Radicle node, `radicle-httpd` and Material Radicle installed as one service that starts on boot. It comes as `material-radicle-appliance.qcow2` for virtual machines and `material-radicle-appliance.img.zst` for a USB stick or disk.
+The appliance is an Ubuntu 26.04 system with the Radicle node, `radicle-httpd` and Material Radicle installed as one service that starts on boot. It comes as `material-radicle-appliance.qcow2` for virtual machines and `material-radicle-appliance.img.zst` for a USB stick or disk.
 
 ## How to do it
 

@@ -59,7 +59,7 @@ export function home({ link, data, base, size }) {
 <section class="run" id="run"><div class="wrap">
 <h2>${t('Run it where you like', '鍾意喺邊度行都得')}</h2>
 <ul class="ledger">${rows.map(([n, d, y, f, a]) => `<li><h3>${n}</h3><p class="muted">${d}</p><p class="fact ${y}"><i></i>${f}</p>${a}</li>`).join('')}
-<li><h3>${t('One-click deploy', '一撳部署')}</h3><p class="muted">${t('A separate Windows app that sets up the Docker host, on this computer or on another machine over SSH.', '另一個 Windows 程式，幫你喺呢部機或者經 SSH 喺另一部機開 Docker 主機。')}</p><p class="fact no"><i></i>${t('More targets to come', '其他目標仲未整好')}</p>${go('download', t('Get the deploy app', '下載部署程式'), '#deploy')}</li></ul>
+<li><h3>${t('One-click deploy', '一撳部署')}</h3><p class="muted">${t('A separate Windows app that sets up a host: Docker on this computer or over SSH, or the appliance in VMware or VirtualBox.', '另一個 Windows 程式，幫你開主機：喺呢部機或者經 SSH 用 Docker，又或者喺 VMware、VirtualBox 開虛擬機。')}</p><p class="fact no"><i></i>${t('USB, Raspberry Pi and AWS not built yet', 'USB、Raspberry Pi 同 AWS 未整好')}</p>${go('download', t('Get the deploy app', '下載部署程式'), '#deploy')}</li></ul>
 <div class="cmd"><code id="home-cmd">${esc(DOCKER_RUN)}</code><button class="icon" type="button" data-copy="home-cmd">${icon.copy}<span aria-live="polite">${t('Copy', '複製')}</span></button></div>
 <p class="small muted cmdnote">${t('This opens the app on the same computer only. The first account you create there becomes the owner.', '咁樣開，個程式只限本機。你喺度開嘅第一個戶口就係擁有人。')}</p>
 </div></section>
