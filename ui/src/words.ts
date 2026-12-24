@@ -54,9 +54,10 @@ export function swapper(list: Phrase[]): Swapper {
   const SPOKEN = /(\s(?:aria-label|title|placeholder|alt|label|data-label|supporting-text)=")([^"]*)(")/g;
   const TAG = /(<!--[\s\S]*?-->|<\/?[a-zA-Z](?:"[^"]*"|'[^']*'|[^<>"'])*>)/;
 
+  // Code and icon names are kept as written: an icon name that is translated draws as clipped text.
   function html(strings: ReadonlyArray<string>, text: (s: string) => string = swapText): string[] {
     const codes: string[] = [];
-    const joined = strings.join('\u0001').replace(/<code\b[^>]*>[^<]*<\/code>/g, (m) => { codes.push(m); return '\u0002'; });
+    const joined = strings.join('\u0001').replace(/<(code|md-icon)\b[^>]*>[^<]*<\/\1>/g, (m) => { codes.push(m); return '\u0002'; });
     const parts = joined.split(TAG).map((part, i) => i % 2
       ? part.replace(SPOKEN, (_m, a: string, v: string, b: string) => a + text(v).replace(/"/g, '&quot;') + b)
       : text(part).replace(/</g, '&lt;'));
