@@ -14,6 +14,17 @@ export { gitArgs, safePath, WORKSPACE };
 const MAX_OUTPUT = 5e6;
 
 /** Runs a command with an argument list. With a folder, the hardened git environment is used. */
+// Whether an exchange or a start did anything, read from what the tool said. The app only shows
+// something travelling or coming online when this says it really happened.
+const REFS = /->|\[(new|deleted)/;
+const CHANGED = {
+  'git-fetch': (t) => REFS.test(t), 'git-push': (t) => REFS.test(t), 'git-push-current': (t) => REFS.test(t), 'git-push-patch': (t) => REFS.test(t),
+  'git-pull': (t) => /\S/.test(t) && !/already up[ -]to[ -]date|is up[ -]to[ -]date/i.test(t),
+  sync: (t) => /synced with [1-9]|fetched [^\n]* from [1-9]/i.test(t) && !/nothing to announce|already in sync/i.test(t),
+  'node-start': (t) => !/already running/i.test(t),
+};
+export const withChanged = (op, r) => (r.ok && Object.hasOwn(CHANGED, op) ? { ...r, changed: CHANGED[op](`${r.output ?? ''}\n${r.said ?? ''}`) } : r);
+
 export async function run(cmd, args, cwd, input, timeoutMs = 120_000, encoding = 'utf8') {
   const env = cwd ? await gitEnv(cwd) : { ...process.env, GIT_TERMINAL_PROMPT: '0', NO_COLOR: '1', LC_ALL: 'C' };
   // git stash with untracked files misbehaves under literal pathspecs; it takes no paths from the app.
@@ -34,7 +45,9 @@ export async function run(cmd, args, cwd, input, timeoutMs = 120_000, encoding =
     child.on('close', (code) => {
       clearTimeout(t);
       if (tooBig) { done({ ok: false, output: '', error: 'The answer is too large to show in the app.' }); return; }
-      done({ ok: code === 0, output: out, error: code === 0 ? undefined : (err.trim() || out.trim().split('\n').slice(-3).join(' ') || `${cmd} exited with code ${code}`) });
+      const answer = { ok: code === 0, output: out, error: code === 0 ? undefined : (err.trim() || out.trim().split('\n').slice(-3).join(' ') || `${cmd} exited with code ${code}`) };
+      // What was said beside the answer. Read by withChanged; it is not sent to the browser.
+      done(Object.defineProperty(answer, 'said', { value: err }));
     });
   });
 }
@@ -186,5 +199,5 @@ export async function runGit(op) {
   const r = await run('git', args, dir, op.op === 'git-commit' ? op.message : undefined);
   // Pushing to rad can open or update patches; refresh the patch list the browser reads.
   if (r.ok && (op.op === 'git-push-patch' || op.op === 'git-push' || op.op === 'git-push-current')) await run('rad', ['patch', 'cache'], dir, undefined, 60_000);
-  return r;
+  return withChanged(op.op, r);
 }
