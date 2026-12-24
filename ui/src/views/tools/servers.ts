@@ -8,7 +8,9 @@ import { btn, icon, select, textField, toggle } from '../../c';
 import { load, redraw, refresh } from '../../load';
 import { confirm } from '../../ui';
 import { askBridge } from '../../bridge';
-import { isDemo } from '../../api';
+import { apiBase, isDemo } from '../../api';
+import { csrfToken, hostStatus } from '../../auth';
+import { uploadBlocked } from '../storage/state';
 import { newSearch, searchBox, filterBy } from '../../regex/search-box';
 import { head, note, panel, tabs } from './parts';
 
@@ -208,8 +210,70 @@ function backupsPage(s: Live): TemplateResult {
     btn(tp('Back up now', '即刻備份'), () => void act(tp('Copying and comparing', '抄緊同對緊'), 'mc-backup', { id: s.id }, () => tp('Backup made and checked.', '備份整好，對過冇錯。')), { icon: 'backup', disabled: !!busy || !(s.state === 'stopped' || s.state === 'running') })));
 }
 
+/* Worlds */
+
+interface World { name: string; active: boolean; bytes: number; played: string }
+let worldName = '';
+let renamed: { id: string; from: string; to: string } | undefined;
+
+/** Sends the ZIP in pieces, then has the host unpack it as a new world. */
+async function bringIn(s: Live, file: File): Promise<void> {
+  const blocked = uploadBlocked();
+  if (busy) return;
+  if (blocked) { said = { tone: 'bad', text: blocked }; redraw(); return; }
+  const desktop = (globalThis as any).materialRadicle?.bridge as undefined | { run(op: unknown): Promise<{ ok: boolean; output: string; error?: string }> };
+  const PIECE = 4 * 1024 * 1024;
+  said = undefined;
+  try {
+    for (let at = 0; at < file.size; at += PIECE) {
+      busy = tp(`Sending ${megabytes(at)} of ${megabytes(file.size)}`, `傳緊 ${megabytes(at)} / ${megabytes(file.size)}`); redraw();
+      const piece = file.slice(at, at + PIECE);
+      if (desktop) {
+        const r = await desktop.run({ op: 'mc-world-piece', id: s.id, offset: at, data: new Uint8Array(await piece.arrayBuffer()) });
+        if (!r.ok) throw new Error(r.error);
+      } else {
+        if (!csrfToken()) await hostStatus().catch(() => null);
+        const res = await fetch(`${apiBase()}/bridge/minecraft-world/${s.id}?offset=${at}`, { method: 'PUT', headers: { 'content-type': 'application/octet-stream', 'x-csrf-token': csrfToken() }, body: piece });
+        const v = await res.json().catch(() => ({})) as { error?: string; errorZh?: string };
+        if (!res.ok) throw new Error(tp(v.error || 'The host did not take the file.', v.errorZh || v.error || '主機冇收到個檔。'));
+      }
+    }
+  } catch (e) { busy = ''; said = { tone: 'bad', text: (e as Error).message }; redraw(); return; }
+  busy = '';
+  await act(tp('Backing up and unpacking', '備份同解壓緊'), 'mc-world-add', { id: s.id, name: worldName.trim() }, () => { worldName = ''; return tp('World added. Press Use to play it.', '世界加咗。撳「用」就玩得。'); });
+}
+
+async function copyOut(s: Live, name: string): Promise<void> {
+  await act(tp('Packing the world', '打緊包'), 'mc-world-export', { id: s.id, name }, (value) => {
+    const file = value as { url: string; name: string; path: string };
+    if ((globalThis as any).materialRadicle?.bridge) return tp(`Saved on the host as ${file.path}`, `存咗喺主機：${file.path}`);
+    const a = document.createElement('a');
+    a.href = `${apiBase()}${file.url}`; a.download = file.name; a.click();
+    return tp('The download has started.', '開始下載。');
+  });
+}
+
+function worldsPage(s: Live): TemplateResult {
+  const still = s.state === 'stopped';
+  if (renamed && renamed.id !== s.id) renamed = undefined;
+  return html`${load<World[]>(`mc:worlds:${s.id}`, () => ask('mc-worlds', { id: s.id }), (all) => panel(tp('Worlds', '世界'), html`
+    <p class="t-pad muted">${still ? tp('A backup of the whole server is made and checked before a world is added, renamed or switched.', '加、改名或者轉世界之前，會先將成個伺服器備份同對過。') : tp('Stop the server to change or copy out worlds.', '停咗伺服器先改得或者抄得走世界。')}</p>
+    ${all.length ? html`<ul class="t-list">${all.map((w) => html`<li><div>${icon(w.active ? 'public' : 'inventory_2')}<span class="t-grow"><strong>${w.name}</strong><span class="muted">${w.active ? `${tp('In use', '用緊')}, ` : ''}${megabytes(w.bytes)}, ${tp('saved', '儲存於')} ${when(w.played)}</span></span>
+      ${w.active ? nothing : btn(tp('Use', '用'), () => void act(tp('Backing up and switching', '備份同轉緊'), 'mc-world-use', { id: s.id, name: w.name }, () => tp('This world is used at the next start.', '下次開就用呢個世界。')), { kind: 'tonal', disabled: !!busy || !still })}
+      ${btn(tp('Copy out', '抄走'), () => void copyOut(s, w.name), { kind: 'text', disabled: !!busy || !still })}
+      ${btn(tp('Rename', '改名'), () => { renamed = { id: s.id, from: w.name, to: w.name }; redraw(); }, { kind: 'text', disabled: !!busy || !still })}</div></li>`)}</ul>`
+      : html`<p class="t-pad muted">${tp('No world yet. The server makes one at its first start, or bring one in below.', '仲未有世界。第一次開伺服器會自己整一個，或者喺下面帶一個入嚟。')}</p>`}
+    ${renamed ? html`<div class="t-pad t-stack">${textField(tp(`New name for ${renamed.from}`, `${renamed.from} 嘅新名`), renamed.to, (v) => { renamed!.to = v; redraw(); })}<div class="row">
+      ${btn(tp('Rename', '改名'), () => { const r = renamed!; void act(tp('Backing up and renaming', '備份同改名緊'), 'mc-world-rename', { id: s.id, from: r.from, to: r.to.trim() }, () => { renamed = undefined; return tp('Renamed.', '改好名。'); }); }, { disabled: !!busy || !still || !renamed.to.trim() || renamed.to.trim() === renamed.from })}
+      ${btn(tp('Cancel', '取消'), () => { renamed = undefined; redraw(); }, { kind: 'text' })}</div></div>` : nothing}`))}
+    ${panel(tp('Bring in a world', '帶個世界入嚟'), html`<div class="t-pad t-stack">
+      <p class="muted">${tp('A ZIP of a Java world folder, the one with level.dat in it. It gets the name you give it and replaces nothing.', 'Java 版世界資料夾嘅 ZIP（入面有 level.dat）。會用你改嘅名，唔會取代任何嘢。')}</p>
+      ${textField(tp('Name for the new world', '新世界嘅名'), worldName, (v) => { worldName = v; redraw(); })}
+      <label class="file-btn ${busy || !still || !worldName.trim() ? 'disabled' : ''}">${icon('upload_file')}${tp('Choose a ZIP', '揀 ZIP')}<input type="file" accept=".zip,application/zip" ?disabled=${!!busy || !still || !worldName.trim()} @change=${(e: Event) => { const input = e.target as HTMLInputElement; const file = input.files?.[0]; input.value = ''; if (file) void bringIn(s, file); }}></label></div>`)}`;
+}
+
 const PAGES: [string, string, string, (s: Live) => TemplateResult][] = [
-  ['', 'Overview', '概覽', overview], ['console', 'Console', '主控台', consolePage], ['settings', 'Settings', '設定', settingsPage], ['players', 'Players', '玩家', playersPage], ['backups', 'Backups', '備份', backupsPage],
+  ['', 'Overview', '概覽', overview], ['console', 'Console', '主控台', consolePage], ['settings', 'Settings', '設定', settingsPage], ['players', 'Players', '玩家', playersPage], ['worlds', 'Worlds', '世界', worldsPage], ['backups', 'Backups', '備份', backupsPage],
 ];
 
 function one(id: string, sub: string): TemplateResult {
@@ -229,7 +293,7 @@ export function view(params: string[], draw: () => void): TemplateResult {
   const now = `${id}/${sub}`;
   // What was typed or said belongs to the page it was on.
   if (now !== page) {
-    if (id !== page.split('/')[0]) { edits = {}; agreed = false; command = ''; playerName = ''; }
+    if (id !== page.split('/')[0]) { edits = {}; agreed = false; command = ''; playerName = ''; worldName = ''; renamed = undefined; }
     page = now; said = undefined;
     queueMicrotask(() => { refresh('mc:'); draw(); });
   }

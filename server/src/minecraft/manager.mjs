@@ -3,11 +3,12 @@
 import { spawn, execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile, rename, rm, stat, open } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import * as catalogue from './catalogue.mjs';
 import * as backup from './backup.mjs';
+import * as worlds from './worlds.mjs';
 import { KNOWN, parse, change, worldInside } from './settings.mjs';
 import { Refusal, refuse } from './say.mjs';
 
@@ -15,6 +16,7 @@ const ID = /^[0-9a-f]{12}$/;
 const PLAYER = /^[A-Za-z0-9_]{3,16}$/;
 const PLAYER_ACTIONS = { allow: 'whitelist add', disallow: 'whitelist remove', op: 'op', deop: 'deop', ban: 'ban', pardon: 'pardon', kick: 'kick' };
 const LOG_LINES = 500;
+export const MAX_PIECE = 16 * 1024 * 1024;
 // The start of a line the server itself wrote. Player chat comes after this, so it cannot copy it.
 const OWN = String.raw`^\[[^\]]*\] \[[^\]]*/INFO\](?: \[[^\]]*\])?: `;
 const READY = new RegExp(`${OWN}Done \\(`);
@@ -256,6 +258,85 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     return backup.restore(at(id, 'files'), at(id, 'backups'), name);
   });
 
+  /** A change to the worlds: the server is stopped and a checked backup is made before anything moves. `prepare` refuses what cannot be done, then gives the change itself. */
+  const changeWorlds = (id, prepare) => only(id, 'worlds', async () => {
+    await meta(id);
+    await still(id);
+    const level = (await levelName(id));
+    if (!worldInside(level)) refuse('The world folder named in the settings is not inside what a backup copies, so nothing was changed.', '設定入面個世界資料夾唔喺備份會抄嘅範圍，所以乜都冇改。');
+    const apply = await prepare(level);
+    const saved = await backup.make(at(id, 'files'), at(id, 'backups'));
+    await apply();
+    return { backup: saved.name };
+  });
+  const levelName = async (id) => parse((await properties(id)).text)['level-name'] || 'world';
+  async function setLevel(id, name) {
+    const { text, path } = await properties(id);
+    await write(path, change(text, { 'level-name': name }));
+  }
+
+  async function worldList(id) {
+    await meta(id);
+    return worlds.list(at(id, 'files'), await levelName(id));
+  }
+
+  const useWorld = (id, name) => changeWorlds(id, () => {
+    worlds.existing(at(id, 'files'), name);
+    return () => setLevel(id, name);
+  });
+
+  const renameWorld = (id, from, to) => changeWorlds(id, async (level) => {
+    await worlds.check(at(id, 'files'), from, to);
+    return async () => {
+      await worlds.move(at(id, 'files'), from, to);
+      if (from === level) await setLevel(id, to);
+    };
+  });
+
+  /** One piece of a world ZIP, written where the host's own copy ends. A piece at 0 starts again. */
+  const receive = (id, offset, data) => only(id, 'upload', async () => {
+    await meta(id);
+    const path = at(id, 'incoming.zip');
+    const have = offset === 0 ? 0 : (await stat(path).catch(() => ({ size: 0 }))).size;
+    if (offset !== have) refuse('The upload lost its place. Choose the file again.', '上載斷咗位，再揀過個檔。');
+    const fh = await open(path, offset === 0 ? 'w' : 'r+');
+    let end = offset;
+    try {
+      for await (const chunk of data instanceof Uint8Array ? [data] : data) {
+        if (end + chunk.length - offset > MAX_PIECE || end + chunk.length >= 0xffffffff) refuse('That world ZIP is too large.', '個世界 ZIP 太大。');
+        await fh.write(chunk, 0, chunk.length, end);
+        end += chunk.length;
+      }
+    } finally { await fh.close(); }
+    return { received: end };
+  });
+
+  const addWorld = (id, name) => {
+    const work = at(id, 'incoming');
+    return changeWorlds(id, async () => {
+      const zipped = at(id, 'incoming.zip');
+      if (!existsSync(zipped)) refuse('Choose a ZIP file first.', '要揀咗 ZIP 檔先。');
+      let parts;
+      try { parts = await worlds.open(at(id, 'files'), zipped, name, work); } finally { await rm(zipped, { force: true }); }
+      return async () => { for (const part of parts) await rename(join(work, part), at(id, 'files', part)); };
+    // The id is checked inside, so the folder is only cleared for a server that exists.
+    }).finally(() => (ID.test(id ?? '') ? rm(work, { recursive: true, force: true }) : undefined));
+  };
+
+  const downloads = new Map(); // one-use download tickets: token -> { path, name, until }
+  const exportWorld = (id, name) => only(id, 'pack', async () => {
+    await meta(id);
+    await still(id);
+    worlds.existing(at(id, 'files'), name);
+    const path = at(id, 'exports', `${name}.zip`);
+    await mkdir(at(id, 'exports'), { recursive: true });
+    await worlds.pack(at(id, 'files'), name, path);
+    const token = randomBytes(24).toString('base64url');
+    for (const [k, v] of downloads) if (v.until < Date.now()) downloads.delete(k);
+    downloads.set(token, { path, name: `${name}.zip`, until: Date.now() + 60_000 });
+    return { url: `/bridge/minecraft-download/${token}`, name: `${name}.zip`, path };
+  });
+
   async function run(op) {
     switch (op.op) {
       case 'mc-status': return { java: await javaVersion(), folder: root() };
@@ -273,6 +354,12 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
       case 'mc-settings-set': return setSettings(op.id, op.values);
       case 'mc-players': return players(op.id);
       case 'mc-player': await meta(op.id); return player(op.id, op.action, op.name);
+      case 'mc-worlds': return worldList(op.id);
+      case 'mc-world-use': return useWorld(op.id, op.name);
+      case 'mc-world-rename': return renameWorld(op.id, op.from, op.to);
+      case 'mc-world-piece': return receive(op.id, op.offset, op.data);
+      case 'mc-world-add': return addWorld(op.id, op.name);
+      case 'mc-world-export': return exportWorld(op.id, op.name);
       case 'mc-backups': await meta(op.id); return backup.list(at(op.id, 'backups'));
       case 'mc-backup': return backupNow(op.id);
       case 'mc-restore': return restore(op.id, op.backup);
@@ -289,6 +376,13 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
       }
     },
     running: () => running.size,
+    piece: (id, offset, data) => receive(id, offset, data),
+    /** Takes a download ticket (once), or null. */
+    takeDownload(token) {
+      const t = downloads.get(token);
+      downloads.delete(token);
+      return t && t.until >= Date.now() ? t : null;
+    },
     /** When the host closes, ask every server to save and stop, and wait a while for them. */
     async shutdown() {
       const all_ = [...running.entries()];

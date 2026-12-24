@@ -8,6 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { createManager } from '../src/minecraft/manager.mjs';
 import { runAction } from '../src/actions.mjs';
 import * as backup from '../src/minecraft/backup.mjs';
+import * as zip from '../src/minecraft/zip.mjs';
+import { existsSync } from 'node:fs';
+import { crc32 } from 'node:zlib';
 import { parse, change } from '../src/minecraft/settings.mjs';
 
 const JAR = Buffer.from('not really a jar');
@@ -125,4 +128,66 @@ test('Java escapes are read once and written once', () => {
   assert.equal(parse(text).motd, 'A:B é c\\d');
   assert.equal(change(text, { motd: parse(text).motd }), text);
   assert.equal(parse(change(text, { motd: 'e\\f' })).motd, 'e\\f');
+});
+
+test('worlds are listed, copied out, brought back in, renamed and switched, each change after a backup', async () => {
+  const { dir, m, ask } = await setup();
+  try {
+    const { id } = await ask('mc-create', { name: 'Worlds', version: '1.21.4' });
+    const files = join(dir, id, 'files');
+    await mkdir(join(files, 'world', 'region'), { recursive: true });
+    await writeFile(join(files, 'world', 'level.dat'), 'level');
+    await writeFile(join(files, 'world', 'region', 'r.0.0.mca'), 'x'.repeat(5000));
+    await mkdir(join(files, 'world_nether'));
+    await writeFile(join(files, 'world_nether', 'level.dat'), 'nether');
+    assert.deepEqual((await ask('mc-worlds', { id })).map((w) => [w.name, w.active]), [['world', true]]);
+    const out = await ask('mc-world-export', { id, name: 'world' });
+    const ticket = m.takeDownload(out.url.split('/').at(-1));
+    assert.equal(ticket.name, 'world.zip');
+    assert.equal(m.takeDownload(out.url.split('/').at(-1)), null);
+    const bytes = await readFile(ticket.path);
+    await ask('mc-world-piece', { id, offset: 0, data: bytes.subarray(0, 100) });
+    assert.match((await ask('mc-world-piece', { id, offset: 7, data: bytes })).error, /place/);
+    await ask('mc-world-piece', { id, offset: 100, data: bytes.subarray(100) });
+    assert.match((await ask('mc-world-add', { id, name: 'World' })).error, /already/);
+    await ask('mc-world-piece', { id, offset: 0, data: bytes });
+    const added = await ask('mc-world-add', { id, name: 'spare' });
+    assert.ok(added.backup);
+    assert.equal(await readFile(join(files, 'spare', 'region', 'r.0.0.mca'), 'utf8'), 'x'.repeat(5000));
+    assert.equal(await readFile(join(files, 'spare_nether', 'level.dat'), 'utf8'), 'nether');
+    await ask('mc-world-use', { id, name: 'spare' });
+    await ask('mc-world-rename', { id, from: 'spare', to: 'home' });
+    assert.equal((await ask('mc-settings', { id })).values['level-name'], 'home');
+    assert.deepEqual((await ask('mc-worlds', { id })).map((w) => [w.name, w.active]), [['home', true], ['world', false]]);
+    assert.ok(existsSync(join(files, 'home_nether')));
+    assert.equal((await ask('mc-world-rename', { id, from: 'home', to: '../up' })).ok, false);
+    assert.equal((await ask('mc-world-use', { id, name: '..' })).ok, false);
+    assert.equal((await ask('mc-backups', { id })).length, 3);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+/** A ZIP with one stored entry, written by hand so that it can say things a real tool would not. */
+function hostile(name, { mode = 0o100644, size } = {}) {
+  const data = Buffer.from('boom');
+  const label = Buffer.from(name);
+  const local = Buffer.alloc(30);
+  local.writeUInt32LE(0x04034b50, 0); local.writeUInt32LE(crc32(data), 14); local.writeUInt32LE(data.length, 18); local.writeUInt32LE(size ?? data.length, 22); local.writeUInt16LE(label.length, 26);
+  const central = Buffer.alloc(46);
+  central.writeUInt32LE(0x02014b50, 0); local.copy(central, 16, 14, 26); central.writeUInt16LE(label.length, 28); central.writeUInt32LE((mode << 16) >>> 0, 38);
+  const at = local.length + label.length + data.length;
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10); end.writeUInt32LE(central.length + label.length, 12); end.writeUInt32LE(at, 16);
+  return Buffer.concat([local, label, data, central, label, end]);
+}
+
+test('a ZIP cannot write outside its folder, make a link, or lie about its size', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'mc-zip-'));
+  const file = join(dir, 'a.zip');
+  for (const bad of [hostile('../out'), hostile('/etc/passwd'), hostile('a/..\\b'), hostile('c:/x'), hostile('l', { mode: 0o120777 })]) {
+    await writeFile(file, bad);
+    await assert.rejects(zip.entries(file));
+  }
+  await writeFile(file, hostile('level.dat', { size: 2 }));
+  await assert.rejects(zip.unpack(file, await zip.entries(file), join(dir, 'to')), /damaged/);
+  await rm(dir, { recursive: true, force: true });
 });
