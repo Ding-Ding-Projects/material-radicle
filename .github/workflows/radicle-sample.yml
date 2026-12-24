@@ -13,7 +13,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -34,7 +34,10 @@ jobs:
           rad node status
           # The seeds take their peer port on 8776; show whether this runner can reach them.
           for h in iris.radicle.network rosa.radicle.network; do timeout 10 bash -c "</dev/tcp/$h/8776" && echo "$h:8776 reachable" || echo "$h:8776 not reachable"; done
-          for i in $(seq 1 20); do rad node status | grep -q "✓" && break; sleep 6; done
+          # Connect to the seeds straight away rather than waiting for the node to get round to it.
+          rad node connect z6MkrLMMsiPWUcNPHcRajuMi9mDfYckSoJyPwwnknocNYPm7@iris.radicle.network:8776 --timeout 60s || true
+          rad node connect z6Mkmqogy2qEM2ummccUthFEaaHvyYmYBYh3dbe9W4ebScxo@rosa.radicle.network:8776 --timeout 60s || true
+          for i in $(seq 1 60); do rad node status | grep -q "✓" && break; sleep 10; done
           rad node status
 
       - name: Create the sample repository
@@ -53,14 +56,14 @@ jobs:
       - name: Announce it and wait for a public seed to serve it
         run: |
           cd "$RUNNER_TEMP/material-radicle-sample"
-          rad sync --announce --timeout 120 || true
+          rad sync --announce --timeout 120s || true
           found=""
           for i in $(seq 1 40); do
             for seed in iris.radicle.network rosa.radicle.network iris.radicle.xyz rosa.radicle.xyz seed.radicle.garden; do
               code=$(curl -s -o /dev/null -w '%{http_code}' "https://$seed/api/v1/repos/$RID" || true)
               if [ "$code" = "200" ]; then found=$seed; break 2; fi
             done
-            rad sync --announce --timeout 30 >/dev/null 2>&1 || true
+            rad sync --announce --timeout 30s >/dev/null 2>&1 || true
             sleep 15
           done
           {
