@@ -110,6 +110,8 @@ export const API_COPY: Record<string, [string, string]> = {
   'api.runs.start': ['Run', '開跑'],
   'api.runs.stop': ['Stop', '停手'],
   'api.runs.summary': ['{passed} passed, {failed} failed of {total}', '{total} 個入面 {passed} 個過、{failed} 個唔過'],
+  'api.runs.unsent': ['{n} not sent: a variable has no value.', '{n} 個冇寄：有變數未有值。'],
+  'api.runs.notSent': ['Not sent', '冇寄'],
   'api.runs.none': ['A run sends each request in order and applies its checks. An answer of 400 or more fails when there is no check.', '批次跑會跟次序逐個寄，再做檢查。冇檢查嘅話，400 或以上當唔過。'],
   'api.runs.save': ['Save results', '儲低結果'],
   'api.share.import': ['Import a Postman collection', '匯入 Postman 收藏'],

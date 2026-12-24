@@ -104,6 +104,16 @@ let message = '';
 let writing: number | null = null;
 let conversation = 0;
 
+/** The newest turns that still fit the largest request a host reads (128 KB). */
+export function recent<T>(all: T[], limit = 100_000): T[] {
+  let from = all.length - 1;
+  for (let size = 0; from >= 0; from--) {
+    size += new TextEncoder().encode(JSON.stringify(all[from])).length;
+    if (size > limit) break;
+  }
+  return all.slice(Math.min(from + 1, all.length - 1));
+}
+
 async function say_(): Promise<void> {
   const text = message.trim();
   if (!text || writing !== null) return;
@@ -111,7 +121,7 @@ async function say_(): Promise<void> {
   turns.push({ role: 'user', content: text });
   message = '';
   const reply: Turn = { role: 'assistant', content: '' };
-  const history = turns.map((x) => ({ role: x.role, content: x.content }));
+  const history = recent(turns.map((x) => ({ role: x.role, content: x.content })));
   turns.push(reply);
   writing = 0; draw();
   const started = await ask<{ id: number }>({ op: 'ollama-chat', model: chatModel, messages: history });
@@ -126,6 +136,8 @@ async function say_(): Promise<void> {
       await new Promise((r) => setTimeout(r, 250));
     }
   }
+  // A new chat that began while this answer was starting leaves nothing running on the host.
+  else if (started) void ask({ op: 'ollama-chat-stop', id: started.id });
   if (mine === conversation) { writing = null; draw(); }
 }
 function stopChat(): void {

@@ -2,7 +2,8 @@
 import type { Built } from '../../../../../server/src/api-build.mjs';
 
 const sh = (s: string) => `'${s.split("'").join(`'\\''`)}'`;
-const ps = (s: string) => `'${s.split("'").join("''")}'`;
+// PowerShell also ends a single-quoted string at the curly quotes, so each of them is doubled.
+const ps = (s: string) => `'${s.replace(/['\u2018\u2019\u201a\u201b]/g, '$&$&')}'`;
 const js = (s: string) => JSON.stringify(s);
 // Single-quoted literals, for languages that would expand $ or # inside double quotes.
 const sq = (s: string) => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
@@ -11,7 +12,7 @@ const each = <T>(h: Record<string, string>, f: (k: string, v: string) => T) => O
 const kt = (s: string) => js(s).split('$').join('\\$');
 
 export const LANGUAGES: [string, string, (b: Built) => string][] = [
-  ['curl', 'curl', (b) => [`curl ${b.method === 'HEAD' ? '--head' : `-X ${b.method}`} ${sh(b.url)}`, ...each(b.headers, (k, v) => `-H ${sh(`${k}: ${v}`)}`), ...(b.body === undefined ? [] : [`--data-raw ${sh(b.body)}`])].join(' \\\n  ')],
+  ['curl', 'curl', (b) => [`curl ${b.method === 'HEAD' ? '--head' : `-X ${b.method}`} ${b.url.startsWith('-') ? '--url ' : ''}${sh(b.url)}`, ...each(b.headers, (k, v) => `-H ${sh(`${k}: ${v}`)}`), ...(b.body === undefined ? [] : [`--data-raw ${sh(b.body)}`])].join(' \\\n  ')],
   ['powershell', 'PowerShell', (b) => `$headers = @{\n${each(b.headers, (k, v) => `  ${ps(k)} = ${ps(v)}`).join('\n')}\n}\nInvoke-WebRequest -Method ${b.method} -Uri ${ps(b.url)} -Headers $headers${b.body === undefined ? '' : ` -Body ${ps(b.body)}`}`],
   ['fetch', 'JavaScript (fetch)', (b) => `const response = await fetch(${js(b.url)}, {\n  method: ${js(b.method)},\n  headers: ${JSON.stringify(b.headers)},${b.body === undefined ? '' : `\n  body: ${js(b.body)},`}\n});\nconsole.log(response.status, await response.text());`],
   ['node', 'JavaScript (server, http)', (b) => `const lib = require(${js(b.url.startsWith('https') ? 'https' : 'http')});\nconst req = lib.request(${js(b.url)}, { method: ${js(b.method)}, headers: ${JSON.stringify(b.headers)} }, (res) => {\n  res.pipe(process.stdout);\n});\nreq.end(${b.body === undefined ? '' : js(b.body)});`],

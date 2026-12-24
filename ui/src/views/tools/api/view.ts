@@ -146,7 +146,7 @@ function bodyPart(spec: RequestSpec): TemplateResult {
     ${b.mode === 'form' ? rows(b.form ?? [], (next) => edit((s) => { s.body = { ...s.body!, form: next }; })) : nothing}`;
 }
 
-const checksOf = (item: PmItem | undefined): Check[] => (Array.isArray(item?.['x-checks']) ? item!['x-checks']! : []);
+const checksOf = (item: PmItem | undefined): Check[] => (Array.isArray(item?.['x-checks']) ? item!['x-checks']! : []).filter(Boolean).map((c) => ({ ...c, value: String(c.value ?? '') }));
 function checksPart(d: Data): TemplateResult {
   const item = itemAt(collectionAt(d, open!.c), open!.path);
   const list = checksOf(item);
@@ -237,13 +237,13 @@ function requestsPage(d: Data): TemplateResult {
     </form>
     <p class="muted">${t(hasHost() ? 'api.viaHost' : 'api.viaBrowser')}</p>
     ${open.code ? codePanel(d) : nothing}
-    <section class="card">
+    <div class="api-pair"><section class="card">
       <div class="part-tabs" role="group" aria-label=${t('api.title')}>${(['params', 'auth', 'headers', 'body', 'checks'] as Part[]).map((p) => html`<button type="button" aria-pressed=${String(open!.part === p)} @click=${() => { open!.part = p; draw(); }}>${t(`api.part.${p}`)}${counts[p] ? html` <span class="count-pill">${counts[p]}</span>` : nothing}</button>`)}</div>
       ${open.part === 'params' ? rows(spec.params ?? [], (next) => edit((s) => { s.params = next; }))
         : open.part === 'headers' ? rows(spec.headers ?? [], (next) => edit((s) => { s.headers = next; }))
           : open.part === 'auth' ? authPart(spec) : open.part === 'body' ? bodyPart(spec) : checksPart(d)}
     </section>
-    ${answerPanel(d)}
+    ${answerPanel(d)}</div>
   </div></div>`;
 }
 
@@ -298,7 +298,7 @@ function variablesPage(d: Data): TemplateResult {
 
 // ---------- runs ----------
 
-interface Result { name: string; method: string; status: number; ms: number; passed: boolean; checks: { what: string; passed: boolean }[]; error?: string }
+interface Result { name: string; method: string; status: number; ms: number; passed: boolean; unsent: boolean; checks: { what: string; passed: boolean }[]; error?: string }
 let target = '-1';
 let results: Result[] = [];
 let running = false;
@@ -323,10 +323,13 @@ async function run(): Promise<void> {
   for (const item of list) {
     if (stopped) break;
     const spec = toSpec(item);
-    const o = await sendRequest(spec, vars(d, c));
+    const values = vars(d, c);
+    // A request with no value for a variable is never sent, so it is not counted as a failed answer.
+    const unsent = buildRequest(spec, values).missing.some((n) => !settingsState?.secrets.includes(n));
+    const o = await sendRequest(spec, values);
     const checks = checksOf(item).map((k) => ({ what: `${t(`api.check.${k.kind}`)} ${k.path ?? ''} ${k.value}`, passed: Boolean(o.answer) && runCheck(k, o.answer!) }));
     const passed = Boolean(o.answer) && (checks.length ? checks.every((x) => x.passed) : o.answer!.status < 400);
-    results.push({ name: item.name, method: spec.method, status: o.answer?.status ?? 0, ms: o.answer?.ms ?? 0, passed, checks, error: o.error });
+    results.push({ name: item.name, method: spec.method, status: o.answer?.status ?? 0, ms: o.answer?.ms ?? 0, passed, unsent, checks: unsent ? [] : checks, error: o.error });
     draw();
   }
   running = false; draw();
@@ -343,11 +346,12 @@ function runsPage(d: Data): TemplateResult {
   d.collections.forEach(add);
   if (!options.some((o) => o[0] === target)) target = '-1';
   const passed = results.filter((r) => r.passed).length;
+  const unsent = results.filter((r) => r.unsent).length;
   return html`<section class="card"><div class="api-add">${select(t('api.runs.what'), target, options, (v) => { target = v; results = []; draw(); })}
       ${running ? btn(t('api.runs.stop'), () => { stopped = true; }, { kind: 'outlined', icon: 'stop' }) : btn(t('api.runs.start'), () => void run(), { icon: 'play_arrow' })}
       ${results.length && !running ? btn(t('api.runs.save'), () => download('api-run.json', `${JSON.stringify(results, null, 2)}\n`, 'application/json'), { kind: 'text', icon: 'download' }) : nothing}</div>
-    ${results.length ? html`<p role="status">${tf('api.runs.summary', { passed, failed: results.length - passed, total: requestsUnder(d, target).length })}</p>
-      <ul class="run-list">${results.map((r) => html`<li class=${r.passed ? 'ok' : 'bad'}>${icon(r.passed ? 'check_circle' : 'cancel')}${methodTag(r.method)}<span data-user-text>${r.name}</span><span class="status-pill">${r.status || '—'}</span><small>${r.ms} ms</small>
+    ${results.length ? html`<p role="status">${tf('api.runs.summary', { passed, failed: results.length - passed - unsent, total: requestsUnder(d, target).length })}${unsent ? ` ${tf('api.runs.unsent', { n: unsent })}` : ''}</p>
+      <ul class="run-list">${results.map((r) => html`<li class=${r.passed ? 'ok' : r.unsent ? 'unsent' : 'bad'}>${icon(r.passed ? 'check_circle' : r.unsent ? 'do_not_disturb_on' : 'cancel')}${methodTag(r.method)}<span data-user-text>${r.name}</span>${r.unsent ? html`<span class="status-pill">${t('api.runs.notSent')}</span>` : html`<span class="status-pill">${r.status || '—'}</span><small>${r.ms} ms</small>`}
         ${r.error ? html`<p>${r.error}</p>` : nothing}${r.checks.length ? html`<ul class="results">${r.checks.map((c) => verdict(c.passed, c.what))}</ul>` : nothing}</li>`)}</ul>`
       : html`<p class="muted">${t('api.runs.none')}</p>`}</section>`;
 }
@@ -387,6 +391,12 @@ function sharePage(d: Data): TemplateResult {
 }
 
 let documented = -1;
+let withheld: string[] = [];
+function saveDocs(col: Collection): void {
+  withheld = secretsIn(col);
+  if (!withheld.length) download(`${col.info.name.replace(/[^\w-]+/g, '-')}.md`, markdownOf(col), 'text/markdown');
+  draw();
+}
 export function markdownOf(col: Collection): string {
   const out = [`# ${col.info.name}`, col.info.description ?? ''];
   const walk = (list: PmItem[], depth: number) => list.forEach((i) => {
@@ -404,8 +414,9 @@ function docsPage(d: Data): TemplateResult {
   const walk = (list: PmItem[], depth: number): TemplateResult[] => list.map((i) => (i.item
     ? html`<section class="doc-folder"><h3 data-user-text>${i.name}</h3>${walk(i.item, depth + 1)}</section>`
     : html`<article><h4 data-user-text>${i.name}</h4><p class="doc-line">${methodTag(toSpec(i).method)}<code data-user-text>${toSpec(i).url}</code></p>${typeof i.request?.description === 'string' ? html`<p data-user-text>${i.request.description}</p>` : nothing}</article>`));
-  return html`<section class="card"><div class="api-add">${select(t('api.collections'), String(documented), [['-1', HOST_COLLECTION.info.name], ...d.collections.map((c, i): [string, string] => [String(i), c.info.name])], (v) => { documented = Number(v); draw(); })}
-      ${btn(t('api.docs.save'), () => download(`${col.info.name.replace(/[^\w-]+/g, '-')}.md`, markdownOf(col), 'text/markdown'), { kind: 'outlined', icon: 'download' })}</div>
+  return html`<section class="card"><div class="api-add">${select(t('api.collections'), String(documented), [['-1', HOST_COLLECTION.info.name], ...d.collections.map((c, i): [string, string] => [String(i), c.info.name])], (v) => { documented = Number(v); withheld = []; draw(); })}
+      ${btn(t('api.docs.save'), () => saveDocs(col), { kind: 'outlined', icon: 'download' })}</div>
+    ${withheld.length ? html`<div role="alert"><p>${t('api.share.blocked')}</p><ul>${withheld.map((b) => html`<li data-user-text>${b}</li>`)}</ul></div>` : nothing}
     <div class="api-docs"><p data-user-text>${col.info.description ?? ''}</p>${walk(col.item, 2)}</div></section>`;
 }
 
@@ -419,7 +430,7 @@ export function view(params: string[], redraw: () => void): TemplateResult {
   draw = redraw;
   const section = SECTIONS.find((s) => s[0] === params[0])?.[0] ?? 'requests';
   const d = loadData();
-  if (section === 'allowed' || section === 'variables' || section === 'requests') needSettings();
+  if (section === 'allowed' || section === 'variables' || section === 'requests' || section === 'runs') needSettings();
   const picker = select(t('api.environment'), d.env, [['', t('api.env.host')], ...d.environments.map((e): [string, string] => [e.name, e.name])], (v) => change((x) => { x.env = v; }));
   return html`${pageHeader(t('api.title'), t('api.subtitle'), picker)}
     <nav class="sub-tabs" aria-label=${t('api.sections')}>${SECTIONS.map(([id, ic]) => html`<a href="#/tools/api/${id}" class=${section === id ? 'active' : ''} aria-current=${section === id ? 'page' : 'false'}>${icon(ic)}${t(`api.tab.${id}`)}</a>`)}</nav>

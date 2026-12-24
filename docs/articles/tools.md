@@ -16,8 +16,8 @@ The **Tools** page has two tools. The **API client** builds, sends and checks we
 
 - **Requests.** Open the read-only collection of the host's own API, or make a collection of your own. Set parameters, sign in, headers, body and checks, then press **Send**.
 - **Variables.** Write `{{name}}` in a request and keep values in environments. Secrets are saved on the host and are used by name.
-- **Runs.** Send a whole collection or folder in order and see which checks passed.
-- **Import and export.** Postman 2.0 and 2.1 collections. An export stops if a password or token is typed in as plain text.
+- **Runs.** Send a whole collection or folder in order and see which checks passed. A request with a variable that has no value is not sent, and is listed as not sent.
+- **Import and export.** Postman 2.0 and 2.1 collections. An export, or saving the documentation, stops if a password or token is typed in as plain text.
 - **Code.** The same request as code in fourteen languages.
 - **Allowed addresses.** The host only sends to addresses you added.
 - **Local models.** See what is installed, download a model by name, chat with it and remove it.
