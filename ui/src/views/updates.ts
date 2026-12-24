@@ -20,7 +20,7 @@ export function buildPanel(b: Build): TemplateResult {
   const done = b.stages.filter((s) => s.state === 'done' || s.state === 'skipped').length;
   return html`<h2 class="md-typescale-title-large">${t('update.soon')}</h2>
     <p role="status"><span class="badge">${t(`build.${b.state}`)}</span> ${b.number ? tf('build.number', { number: b.number }) : nothing}</p>
-    ${b.what ? html`<p>${t('build.contains')} ${b.what}</p>` : nothing}
+    ${b.what ? html`<p>${t('build.contains')} <span data-user-text>${b.what}</span></p>` : nothing}
     ${b.started ? html`<p class="muted">${tf(b.ended ? 'build.took' : 'build.times', { started: formatTime(b.started), elapsed: mmss(b.elapsed ?? 0) })}${b.estimate ? ` ${tf('build.estimate', { time: mmss(b.estimate) })}` : ''}</p>` : nothing}
     ${b.stages.length ? html`<progress max=${b.stages.length} value=${done} aria-label=${tf('build.progress', { done, of: b.stages.length })}></progress>
       <p class="muted">${tf('build.progress', { done, of: b.stages.length })}</p>
@@ -51,7 +51,7 @@ export function updatesView() {
           <div class="row">${updates.phase === 'ready' ? html`${btn(t('updates.restart'), () => void restart(), { icon: 'restart_alt', important: true })}${btn(t('updates.later'), () => { updates.dismissed = l.version; redraw(); }, { kind: 'text' })}`
             : updates.canInstall && updates.phase !== 'downloading' ? btn(t('updates.download'), () => void downloadUpdate(), { icon: 'download' }) : nothing}
             <a href=${l.url} target="_blank" rel="noreferrer">${t('updates.page')}</a></div>
-          ${rendered(l.notes, { label: t('rendered.release'), base: l.url })}` : nothing}`)}
+          <div data-user-text>${rendered(l.notes, { label: t('rendered.release'), base: l.url })}</div>` : nothing}`)}
       ${updates.build && updates.build.state !== 'none' ? card(buildPanel(updates.build)) : nothing}
       ${updates.all.length ? card(html`<h2 class="md-typescale-title-large">${t('updates.published')}</h2><ul class="link-list">${updates.all.slice(0, 10).map((r) => html`<li data-m="release:${r.version}"><a href=${r.url} target="_blank" rel="noreferrer">${r.version}</a><span class="muted">${r.date}</span></li>`)}</ul>`) : nothing}
     </div><aside>${card(html`
