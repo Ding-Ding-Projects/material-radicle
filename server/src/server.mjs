@@ -11,6 +11,7 @@ import { takeTicket } from './storage-actions.mjs';
 import { run as runTool } from './git.mjs';
 import { createAuth } from './auth.mjs';
 import { hostCi } from './ci.mjs';
+import { hostMinecraft } from './minecraft/manager.mjs';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const HOST = process.env.HOST ?? '0.0.0.0';
@@ -166,7 +167,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (BRIDGE) startCopies();
   // Radicle CI starts again when it was on before the host stopped.
   if (BRIDGE) hostCi().resume().catch((e) => console.error(`Radicle CI did not start: ${e.message}`));
-  const quit = () => { lockStorage(); return hostCi().stop().finally(() => process.exit(0)); };
+  const quit = () => { lockStorage(); return Promise.allSettled([hostCi().stop(), hostMinecraft().shutdown()]).finally(() => process.exit(0)); };
   process.once('SIGTERM', quit);
   process.once('SIGINT', quit);
   // A GitHub sync that was cut off by a restart carries on by itself.

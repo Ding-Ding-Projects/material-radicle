@@ -9,6 +9,7 @@ import { mergePatch } from './merge.mjs';
 import { createCopies } from './copies.mjs';
 import { runExtensions } from './extensions.mjs';
 import { runApi } from './api-send.mjs';
+import { hostMinecraft } from './minecraft/manager.mjs';
 import { runOllama } from './ollama.mjs';
 import { hostCi } from './ci.mjs';
 import { runGithubSync, startGithubSync } from './github-sync.mjs';
@@ -106,6 +107,8 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
   // The API client and local models change no repository, so the copy watcher is not told.
   if (op.op.startsWith('api-')) return runApi(op);
   if (op.op.startsWith('ollama-')) return runOllama(op);
+  // Game servers keep their own folders and processes.
+  if (op.op.startsWith('mc-')) return hostMinecraft().action(op);
   // Radicle CI keeps its own broker process and settings; it changes no repository itself.
   if (op.op.startsWith('ci-')) return hostCi().action(op);
   // GitHub sync runs its own queue in the background; each action only reads or changes that queue.
