@@ -69,7 +69,7 @@ export function fakeExec(file) {
     if (cmd === 'rad' && args[0] === 'path') return ok('/fake-rad-home\n');
     if (cmd === 'rad' && args[0] === 'self') return ok(`${NID}\n`);
     if (cmd === 'git' && args[0] === '--git-dir') {
-      const rid = `rad:${args[1].split('/').pop()}`;
+      const rid = `rad:${args[1].split(/[\\/]/).pop()}`;
       return w.rad[rid] ? ok(Object.entries(w.rad[rid].refs).map(([r, o]) => `${o} refs/namespaces/${NID}/${r}`).join('\n')) : no('no such repository');
     }
     if (cmd === 'git' && args[0] === 'init') { const wd = args[args.length - 1]; mkdirSync(join(wd, '.git'), { recursive: true }); w.local[wd] = { refs: {}, rid: '' }; return ok(); }
