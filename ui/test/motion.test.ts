@@ -236,7 +236,8 @@ describe('nothing is shown travelling unless something happened', () => {
     reported('node-start', true, false);
     expect(document.querySelector('.mr-travel, .mr-moment')).toBeNull();
     reported('git-push', true, true);
-    expect(document.querySelector('.mr-travel')).not.toBeNull();
+    // It rests at the far end, not back where it left from.
+    expect(document.querySelector<HTMLElement>('.mr-travel b')!.style.transform).toBe('translateX(108px)');
     reported('node-start', false);
     expect(document.querySelector('.mr-moment.is-failed')).not.toBeNull();
   });

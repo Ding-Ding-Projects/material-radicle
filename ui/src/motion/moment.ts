@@ -57,5 +57,7 @@ export function travelMark(direction: 'out' | 'in', here: string, there: string)
   const dot = wire.appendChild(document.createElement('b'));
   document.body.append(el);
   const [start, end] = direction === 'out' ? ['0', '108px'] : ['108px', '0'];
+  // The dot stays where it arrived until the mark leaves.
+  dot.style.transform = `translateX(${end})`;
   play(dot, 'travel', [{ transform: `translateX(${start})` }, { transform: `translateX(${end})` }], { done: () => setTimeout(() => el.remove(), 500) });
 }
