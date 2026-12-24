@@ -10,7 +10,7 @@
 .tree-row.active { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .rev-row { margin-bottom: 12px; }
 .rev-switch, .filter-select { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
-.rev-switch select, .filter-select select { min-height: 48px; max-width: min(100%, 420px); padding: 0 12px; border-radius: var(--r-s); border: 1px solid var(--md-sys-color-outline); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font: inherit; }
+.rev-switch mr-select, .filter-select mr-select { max-width: min(100%, 420px); --mr-select-radius: var(--r-s); }
 .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
 .crumbs { margin-bottom: 8px; overflow-wrap: anywhere; }
 .pinned { padding: 8px 12px; border-radius: var(--r-s); background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
@@ -87,3 +87,12 @@ pre.source-code { margin: 0; padding: 12px 0; line-height: 1.55; }
   .comment { margin-left: 0 !important; }
 }
 @media (prefers-reduced-motion: reduce) { .tree-row, .text-btn, .react-btn { transition: none; } }
+
+/* Labels and assignees: a small chip with its remove button, and fields that look like fields. */
+.editor .label-chip { display: inline-flex; align-items: center; gap: 2px; padding: 0 0 0 10px; }
+.editor .remove-btn { min-width: 32px; min-height: 32px; padding: 0; }
+.editor .chips-list { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.editor .chips-list .label-chip { margin: 0; }
+.editor .plain-field { flex: 1 1 160px; min-width: 0; }
+.editor .plain-field input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 8px; background: var(--md-sys-color-surface); color: inherit; font: inherit; }
+@media (pointer: coarse) { .editor .remove-btn { min-width: 44px; min-height: 44px; } }

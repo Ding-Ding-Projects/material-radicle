@@ -10,15 +10,24 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@cfworker/json-schema": "4.2.0",
     "@fontsource-variable/roboto-flex": "^5.1.0",
     "@fontsource-variable/roboto-mono": "^5.1.0",
     "@material/material-color-utilities": "^0.3.0",
     "@material/web": "^2.2.0",
+    "dockview-core": "8.11.1",
     "dompurify": "^3.2.0",
+    "fast-xml-parser": "5.12.1",
+    "fflate": "0.8.4",
     "highlight.js": "^11.13.0",
+    "jsqr": "1.4.0",
     "lit": "^3.2.1",
     "marked": "^15.0.0",
-    "material-symbols": "^0.27.0"
+    "material-symbols": "^0.27.0",
+    "pdf-lib": "1.17.1",
+    "quicktype-core": "26.1.0",
+    "smol-toml": "1.9.1",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "jsdom": "^25.0.1",

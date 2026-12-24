@@ -1,0 +1,107 @@
+/* The docked workspace. The window itself never scrolls; each panel scrolls on its own. */
+.app { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.rail { position: static; height: auto; min-height: 0; overflow-y: auto; }
+.main { min-height: 0; }
+main.dock-main { flex: 1; min-height: 0; padding: 0; position: relative; animation: none; }
+.dock-host { position: absolute; inset: 0; }
+.dock-bar { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; padding: 2px 8px; background: var(--md-sys-color-surface-container); }
+.dock-bar .tab-new { margin: 0; min-width: 40px; min-height: 40px; width: auto; }
+.dock-page { height: 100%; overflow: auto; outline: none; }
+.dock-page > div { padding: 24px clamp(16px, 3vw, 40px) 64px; animation: page-in calc(var(--m-page-dur) * 1.5 * var(--motion-scale, 1)) var(--m-page-ease) both; }
+.dock-page .settings-nav { top: 0; }
+
+.mr-dock {
+  --dv-group-view-background-color: var(--md-sys-color-surface);
+  --dv-tabs-and-actions-container-background-color: var(--md-sys-color-surface-container);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--md-sys-color-surface);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--md-sys-color-surface-container);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--md-sys-color-surface-container-low);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--md-sys-color-surface-container);
+  --dv-activegroup-visiblepanel-tab-color: var(--md-sys-color-primary);
+  --dv-activegroup-hiddenpanel-tab-color: var(--md-sys-color-on-surface-variant);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--md-sys-color-on-surface);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--md-sys-color-on-surface-variant);
+  --dv-tab-divider-color: var(--md-sys-color-outline-variant);
+  --dv-separator-border: var(--md-sys-color-outline-variant);
+  --dv-paneview-active-outline-color: var(--md-sys-color-primary);
+  --dv-drag-over-background-color: color-mix(in srgb, var(--md-sys-color-primary) 16%, transparent);
+  --dv-drag-over-border-color: var(--md-sys-color-primary);
+  --dv-tabs-and-actions-container-height: 48px;
+  --dv-tabs-and-actions-container-font-size: .875rem;
+  --dv-floating-box-shadow: 0 14px 40px rgba(0, 0, 0, .32);
+}
+.mr-tab { display: flex; align-items: center; gap: 6px; height: 100%; white-space: nowrap; font-weight: 550; }
+.mr-tab .tab-close { display: none; align-items: center; gap: 3px; width: auto; height: 32px; margin: 0; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: .75rem; cursor: pointer; opacity: 1; }
+.dv-active-tab .mr-tab .tab-close, .dv-tab:hover .mr-tab .tab-close, .dv-tab:focus-within .mr-tab .tab-close { display: inline-flex; }
+.mr-tab .tab-close md-icon { font-size: 16px; }
+.one-thing .dv-inactive-tab { display: none; }
+.layout-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.layout-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; padding: 8px 12px; }
+.layout-list li > span { flex: 1 1 160px; display: grid; }
+:root[data-motion="reduced"] .mr-dock * { transition: none !important; animation: none !important; }
+@media (max-width: 700px) { .dock-page > div { padding: 16px 16px 48px; } .rail { position: static; } }
+.palette-control { min-width: 0; cursor: auto; }
+.palette-control md-outlined-select, .palette-control md-slider, .palette-control md-outlined-text-field { max-width: 100%; }
+.preset-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
+.preset-title { font-size: .8125rem; font-weight: 600; line-height: 40px; }
+.preset { display: grid; justify-items: start; gap: 2px; max-width: 220px; }
+.preset small { font-size: .75rem; color: var(--md-sys-color-on-surface-variant); }
+.draw-stage { position: relative; display: grid; gap: 8px; max-width: max(360px, min(1120px, calc((100vh - 470px) * 16 / 9))); }
+.draw-board { position: relative; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; overflow: hidden; background: #fff; touch-action: none; cursor: crosshair; }
+.draw-board svg { display: block; width: 100%; height: auto; }
+.draw-cross { position: absolute; inset: 0; pointer-events: none; visibility: hidden; }
+.draw-board:focus-visible .draw-cross { visibility: visible; }
+.draw-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px; border-radius: 28px; background: var(--md-sys-color-surface-container-high); justify-self: center; }
+.draw-tools.dock-top { order: -1; }
+.draw-tools.dock-left { position: absolute; left: 8px; top: 8px; flex-direction: column; flex-wrap: nowrap; max-height: calc(100% - 16px); overflow-y: auto; }
+.draw-btn { display: grid; place-items: center; min-width: 44px; height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--md-sys-color-on-surface); font: inherit; cursor: pointer; padding: 0 8px; }
+.draw-btn[aria-pressed="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.draw-ink { width: 44px; height: 44px; border: 8px solid transparent; border-radius: 999px; background: var(--ink) padding-box; box-shadow: inset 0 0 0 1px var(--md-sys-color-outline); cursor: pointer; }
+.draw-ink[aria-pressed="true"] { border-width: 4px; }
+.file-btn { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 40px; }
+.file-btn input { max-width: 100%; }
+.path-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1 1 100%; }
+.path-field > md-outlined-text-field, .path-field > .plain-field { flex: 1 1 240px; }
+.path-drop { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px; border: 1px dashed var(--md-sys-color-outline); border-radius: 12px; font-size: .8125rem; color: var(--md-sys-color-on-surface-variant); }
+.path-drop.over { border-color: var(--md-sys-color-primary); background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.path-drop.ok { border-style: solid; border-color: #2e7d32; }
+.path-drop.bad { border-color: var(--md-sys-color-error); color: var(--md-sys-color-error); }
+.path-message { flex: 1 1 100%; margin: 0; font-size: .8125rem; }
+.path-message:empty { display: none; }
+.path-message.bad { color: var(--md-sys-color-error); }
+.editor-setting { display: grid; gap: 8px; }
+.ext-list { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+.ext-card { border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; padding: 12px 16px; min-width: 0; overflow-wrap: anywhere; }
+.ext-card h3 { margin: 0; font-size: 1rem; }
+.ext-card.bad, .ext-changed { color: var(--md-sys-color-error); }
+.ext-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ext-bar > [role="status"] { flex: 1 1 100%; font-size: .8125rem; }
+/* A docked panel can be narrower than the window, so pages also follow their panel's width. */
+.dock-page { container-type: inline-size; }
+@container (max-width: 700px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .settings-nav { display: none; }
+  .spick { display: block; position: relative; }
+  .spick summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border: 1px solid var(--md-sys-color-outline); border-radius: 12px; cursor: pointer; font-weight: 600; font-size: .875rem; list-style: none; }
+  .spick summary .muted { font-weight: 400; }
+  .spick nav { display: grid; margin-top: 4px; padding: 4px; border-radius: 12px; background: var(--md-sys-color-surface-container); }
+  .spick nav a { min-height: 48px; }
+  .setting-row, .setting-row:has(md-switch) { grid-template-columns: minmax(0, 1fr) 40px 40px; }
+  .setting-text { grid-column: 1; grid-row: 1; }
+  .setting-undo { grid-column: 2; grid-row: 1; }
+  .explain-btn, .setting-row:has(md-switch) .explain-btn { grid-column: 3; grid-row: 1; }
+  .setting-control, .setting-row:has(md-switch) .setting-control { grid-column: 1 / -1; grid-row: 2; justify-self: start; justify-content: flex-start; max-width: 100%; }
+  .setting-control .field.mono { width: 100%; }
+}
+@container (max-width: 1000px) {
+  .git-columns, .detail-layout { grid-template-columns: minmax(0, 1fr); }
+}
+.plain-field input { min-height: 40px; padding: 0 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 8px; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font: inherit; }
+.palette-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+/* On a phone a result that holds a control takes the whole row, so nothing is squeezed. */
+@media (max-width: 700px) {
+  .palette li:has(.palette-control) { flex-wrap: wrap; }
+  .palette li:has(.palette-control) .palette-control { flex: 1 1 100%; }
+  .palette li:has(.palette-control) .detail { display: none; }
+  .palette ul { overflow-x: hidden; }
+}

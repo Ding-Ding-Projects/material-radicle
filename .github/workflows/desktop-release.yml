@@ -1,7 +1,7 @@
 name: Desktop release
 
-# Builds the Windows desktop app with the same build-installer.bat a person runs, then publishes
-# the Squirrel.Windows installer and the portable exe as a release. Runs on every push to main.
+# Builds both Windows apps (the client and Material Radicle Deploy) with the same build-installer.bat
+# a person runs, then publishes their Squirrel.Windows installers and portable exes as one release. Runs on every push to main.
 on:
   push:
     branches: [main]
@@ -26,6 +26,10 @@ jobs:
       - name: Record the start time
         shell: pwsh
         run: '"STARTED=$([DateTimeOffset]::UtcNow.ToString(''o''))" >> $env:GITHUB_ENV'
+      # Every release needs its own number, or the installed app never sees a newer one.
+      - name: Number this release
+        shell: pwsh
+        run: npm version "0.1.${{ github.run_number }}" --no-git-tag-version --allow-same-version --workspace desktop --workspace deployer
       - name: Run build-installer.bat (silent, no local publish)
         shell: cmd
         run: build-installer.bat /s --no-publish
@@ -36,7 +40,9 @@ jobs:
           $sha = '${{ github.sha }}'
           $version = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
           $tag = "desktop-v$version-${{ github.run_number }}-$($sha.Substring(0, 12))"
+          # build-installer.bat lists every file in SHA256SUMS.txt; the deploy app's RELEASES is renamed there.
           $files = @(Get-ChildItem desktop/release/squirrel-windows -File) + @(Get-ChildItem desktop/release -Filter '*portable.exe' -File) + @(Get-Item desktop/release/SHA256SUMS.txt)
+          $files += @(Get-ChildItem deployer/release/squirrel-windows -File | Where-Object Name -ne 'RELEASES') + @(Get-ChildItem deployer/release -Filter '*portable.exe' -File) + @(Get-Item deployer/release/RELEASES-deploy)
           $lines = (git ls-files | Where-Object { $_ -notmatch 'package-lock.json$' -and $_ -notmatch '\.(png|ico|woff2?)$' } | ForEach-Object { (Get-Content $_ -ErrorAction SilentlyContinue | Measure-Object -Line).Lines } | Measure-Object -Sum).Sum
           $done = [DateTimeOffset]::UtcNow
           $took = $done - [DateTimeOffset]::Parse($env:STARTED)
@@ -46,6 +52,7 @@ jobs:
 
           - **Installer:** run ``Material-Radicle-*Setup*.exe`` (Squirrel.Windows; updates come from ``RELEASES`` and the ``.nupkg``).
           - **Portable:** run ``Material-Radicle-$version-portable.exe`` from anywhere. It installs nothing.
+          - **Deploy app:** ``Material-Radicle-Deploy-*-Setup.exe`` or ``Material-Radicle-Deploy-*-portable.exe``. It puts a Material Radicle host on this computer or another machine and gives back a checked link. The installer adds a ``deployer`` command. Its update list is ``RELEASES-deploy`` (rename to ``RELEASES`` to use it as a Squirrel feed).
           - Both are **unsigned**, so Windows may show an unknown publisher or SmartScreen warning.
           - Radicle's node and ``rad`` tool do not run natively on Windows. Point the app at a node (for example the Docker host) in Settings, Connection.
 

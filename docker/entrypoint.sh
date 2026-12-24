@@ -18,6 +18,8 @@ git config --global user.email >/dev/null 2>&1 || git config --global user.email
 echo "Starting radicle-node on 0.0.0.0:${RAD_NODE_PORT:-8776}"
 # The node writes to node/node.log, where `rad node logs` reads it; the log is also shown here.
 mkdir -p "$RAD_HOME/node"
+# A node that was stopped hard leaves its socket behind, and the next one then refuses to start.
+rm -f "$RAD_HOME/node/control.sock"
 radicle-node --listen "0.0.0.0:${RAD_NODE_PORT:-8776}" >>"$RAD_HOME/node/node.log" 2>&1 &
 NODE=$!
 tail -n 0 -F "$RAD_HOME/node/node.log" &

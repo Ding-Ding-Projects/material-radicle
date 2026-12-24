@@ -86,8 +86,12 @@ Run `node scripts/features.mjs` for the counts.
 | `git-compare` | Git | done | done | Compare any two commits |
 | `git-worktrees` | Git | done | done | Worktrees |
 | `git-submodules` | Git | done | done | Submodules |
+| `api-client` | Tools | partial | done | API client: collections, environments, secrets, sign in, checks and runs, Postman import and export, code, documentation, history, allowed addresses; scripts, mocks and live connections are not built |
+| `local-models` | Tools | partial | done | Ollama models: state, download, chat and remove; not yet tried with a real Ollama |
 | `cheap-lfs` | Git | done | done | Cheap LFS: pin large files as release assets, pointers in Git, verified restore |
 | `docker-host` | Hosts | done | done | Docker host with a real radicle-node, radicle-httpd and the app |
 | `appliance` | Hosts | done | done | Bootable appliance image |
 | `desktop` | Hosts | partial | done | Desktop app with Squirrel installer and portable exe (built and released by CI; not yet installed and opened on a real Windows PC) |
 | `landing` | Hosts | done | done | Landing page with plain look |
+| `deploy-app` | Hosts | partial | done | Separate deploy app with installer and portable exe: Docker on this computer and over SSH, VMware and VirtualBox are built and tested with stand-in tools only; USB, Raspberry Pi and AWS targets are not built yet; not yet opened on a real Windows PC |
+| `deploy-premade-account` | Hosts | done | done | Deploy app option to pre make the host sign-in account; tested on a real host start with the option on and off |

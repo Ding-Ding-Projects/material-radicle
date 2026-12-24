@@ -1,7 +1,8 @@
 // A search box with a regular-expression builder beside it. Plain text matches anywhere; regex
 // mode accepts a pattern, and the builder writes common patterns for people who do not know regex.
-import { html, nothing } from 'lit';
+import { nothing } from 'lit';
 import { textField, chip, btn, info } from '../c';
+import { html } from '../words';
 
 export interface SearchState { text: string; regex: boolean; caseSensitive: boolean; builderOpen: boolean }
 export const newSearch = (): SearchState => ({ text: '', regex: false, caseSensitive: false, builderOpen: false });

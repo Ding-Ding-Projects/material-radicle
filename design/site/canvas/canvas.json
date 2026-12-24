@@ -1,0 +1,253 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-23T10:30:00Z"
+  },
+  "title": "Material Radicle Website",
+  "launch": {
+    "view": "canvas",
+    "page": "home"
+  },
+  "pages": [
+    {
+      "id": "home",
+      "name": "Home"
+    },
+    {
+      "id": "learn",
+      "name": "Docs and guide"
+    },
+    {
+      "id": "use",
+      "name": "Features, download and hosting"
+    },
+    {
+      "id": "site",
+      "name": "Canvas and settings"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 5912,
+      "title": "Home",
+      "page": "home",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "HomePhone.dc.html": {
+      "x": 1920,
+      "y": 0,
+      "w": 390,
+      "h": 7158,
+      "title": "Home, phone",
+      "page": "home",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "HomeDark.dc.html": {
+      "x": 2790,
+      "y": 0,
+      "w": 1440,
+      "h": 5912,
+      "title": "Home, dark theme",
+      "page": "home",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Docs.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2967,
+      "title": "Documentation home",
+      "page": "learn",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Article.dc.html": {
+      "x": 1920,
+      "y": 0,
+      "w": 1440,
+      "h": 3469,
+      "title": "Article",
+      "page": "learn",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "ArticlePhone.dc.html": {
+      "x": 3840,
+      "y": 0,
+      "w": 390,
+      "h": 4476,
+      "title": "Article, phone",
+      "page": "learn",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Guide.dc.html": {
+      "x": 4710,
+      "y": 0,
+      "w": 1440,
+      "h": 2169,
+      "title": "How a patch travels",
+      "page": "learn",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Features.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 4814,
+      "title": "Features",
+      "page": "use",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Download.dc.html": {
+      "x": 1920,
+      "y": 0,
+      "w": 1440,
+      "h": 2569,
+      "title": "Download",
+      "page": "use",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Host.dc.html": {
+      "x": 3840,
+      "y": 0,
+      "w": 1440,
+      "h": 2802,
+      "title": "Host it yourself",
+      "page": "use",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Canvas.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 6056,
+      "title": "Design canvas",
+      "page": "site",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Settings.dc.html": {
+      "x": 1920,
+      "y": 0,
+      "w": 1440,
+      "h": 1730,
+      "title": "Site settings",
+      "page": "site",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "HomePhone.dc.html",
+    "HomeDark.dc.html",
+    "Docs.dc.html",
+    "Article.dc.html",
+    "ArticlePhone.dc.html",
+    "Guide.dc.html",
+    "Features.dc.html",
+    "Download.dc.html",
+    "Host.dc.html",
+    "Canvas.dc.html",
+    "Settings.dc.html"
+  ],
+  "notes": {
+    "note-Main": {
+      "x": 1480,
+      "y": 0,
+      "w": 320,
+      "text": "Home on a wide screen. Try: Pause motion, the three patch steps, Copy. Tweaks: accent, motion, dark. Not built: Chinese copy is drawn in Settings only.",
+      "page": "home"
+    },
+    "note-HomePhone": {
+      "x": 2350,
+      "y": 0,
+      "w": 320,
+      "text": "The same page at 390. The header stays one row and the menu opens as a sheet. Peers overlap so all three stay in view.",
+      "page": "home"
+    },
+    "note-HomeDark": {
+      "x": 4270,
+      "y": 0,
+      "w": 320,
+      "text": "Dark theme. Same markup, other tokens. The Git band steps up a surface so it still reads as its own band.",
+      "page": "home"
+    },
+    "note-Docs": {
+      "x": 1480,
+      "y": 0,
+      "w": 320,
+      "text": "Tasks first: the page asks what you want to do. Try the search, the Regex builder and the five words. Only Review a patch is written; the other rows open it as the template.",
+      "page": "learn"
+    },
+    "note-Article": {
+      "x": 3400,
+      "y": 0,
+      "w": 320,
+      "text": "A guide with contents as a wire of steps. Try: In the app or Command line, and Done, which fills the stop in the contents. Not built: saved progress.",
+      "page": "learn"
+    },
+    "note-ArticlePhone": {
+      "x": 4270,
+      "y": 0,
+      "w": 320,
+      "text": "The same article at 390. Contents fold into one row.",
+      "page": "learn"
+    },
+    "note-Guide": {
+      "x": 6190,
+      "y": 0,
+      "w": 320,
+      "text": "Interactive guide. Try: step through it, then switch to Alice goes offline and step again. The story changes, because the other copies are enough.",
+      "page": "learn"
+    },
+    "note-Features": {
+      "x": 1480,
+      "y": 0,
+      "w": 320,
+      "text": "Every feature with its real state. Try: search a rad command, In part, an area, or Regex. The marks above follow the filter. Text and numbers come from docs/FEATURES.md.",
+      "page": "use"
+    },
+    "note-Download": {
+      "x": 3400,
+      "y": 0,
+      "w": 320,
+      "text": "Pick what you have, get one answer. Try all four. The deploy app files are listed, with what it cannot do yet. Release names and sizes are the ones current when drawn; the site reads them at build time.",
+      "page": "use"
+    },
+    "note-Host": {
+      "x": 5320,
+      "y": 0,
+      "w": 320,
+      "text": "The command writes itself. Try: the name, My network (it warns: create the owner account first), and No for peers. The default keeps the app on one computer.",
+      "page": "use"
+    },
+    "note-Canvas": {
+      "x": 1480,
+      "y": 0,
+      "w": 320,
+      "text": "Shows every board from the same list that builds them. Try: Whole page. Not built: links to the published canvas, which does not exist yet.",
+      "page": "site"
+    },
+    "note-Settings": {
+      "x": 3400,
+      "y": 0,
+      "w": 320,
+      "text": "Every control works on this board: language, size, theme, colour, plain look, motion and reset. Search has its own Regex builder. Not built: saving, and Chinese on the other pages.",
+      "page": "site"
+    }
+  },
+  "designSystems": []
+}

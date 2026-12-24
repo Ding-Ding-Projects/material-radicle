@@ -4,8 +4,12 @@ import { readFile, stat, mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { buildArgs } from './bridge.mjs';
-import { runGit, workingCopies, run, WORKSPACE } from './git.mjs';
+import { withChanged, runGit, workingCopies, unpushedCopies, run, WORKSPACE } from './git.mjs';
 import { mergePatch } from './merge.mjs';
+import { createCopies } from './copies.mjs';
+import { runExtensions } from './extensions.mjs';
+import { runApi } from './api-send.mjs';
+import { runOllama } from './ollama.mjs';
 
 const RAD = process.env.RAD_BIN ?? 'rad';
 const RAD_HOME = process.env.RAD_HOME ?? join(homedir(), '.radicle');
@@ -51,10 +55,54 @@ export async function auth(op) {
   return run(RAD, ['auth', '--alias', op.alias, '--stdin'], undefined, `${passphrase}\n`, 60_000);
 }
 
+// Jobs that are still moving data: while one runs, the host computer should not be switched off.
+const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge', 'git-rad-init', 'fork', 'lfs-pin', 'lfs-materialize']);
+const running = new Map();
+let jobId = 0;
+export const runningJobs = () => [...running.values()];
+
+let copies = null;
+/** The one tracker of copies on this host. It retries by itself, with or without a page open. */
+export function startCopies() {
+  if (!copies) {
+    copies = createCopies({ jobs: runningJobs, work: unpushedCopies });
+    setInterval(() => { copies.tick().catch((e) => console.error(`Copy check failed: ${e.message}`)); }, 5000).unref();
+  }
+  return copies;
+}
+
+const NID = /^z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}$/;
+async function copiesAction(op) {
+  const c = startCopies();
+  const refused = { ok: false, output: '', error: 'That action is not allowed.' };
+  if (op.op === 'copies') return { ok: true, output: JSON.stringify(await c.snapshot()) };
+  if (op.op === 'copies-auto') { await c.setAuto(op.auto === true); return { ok: true, output: '' }; }
+  if (!RID.test(op.rid ?? '')) return refused;
+  if (op.op === 'copies-leave-out') { await c.leaveOut(op.rid, op.out === true); return { ok: true, output: '' }; }
+  if (!NID.test(op.nid ?? '')) return refused;
+  if (op.op === 'copies-stop') { await c.setStopped(op.rid, op.nid, op.stopped === true); return { ok: true, output: '' }; }
+  if (op.op === 'copies-retry') return (await c.retryNow(op.rid, op.nid)) ? { ok: true, output: '' } : { ok: false, output: '', error: 'There is nothing to try for that node.' };
+  return refused;
+}
+
 /** Runs one action. `rad` runs a rad command with an argument list and returns { ok, output, error }. */
 export async function runAction(op, rad = (args) => run(RAD, args, undefined, undefined, 60_000)) {
   if (typeof op?.op !== 'string') return { ok: false, output: '', error: 'That action is not allowed.' };
+  if (op.op === 'copies' || op.op.startsWith('copies-')) return copiesAction(op);
+  // The API client and local models change no repository, so the copy watcher is not told.
+  if (op.op.startsWith('api-')) return runApi(op);
+  if (op.op.startsWith('ollama-')) return runOllama(op);
+  if (!MOVES.has(op.op)) {
+    try { return await perform(op, rad); } finally { copies?.changed(); }
+  }
+  const id = ++jobId;
+  running.set(id, { id, op: op.op, rid: RID.test(op.rid ?? '') ? op.rid : null, since: Date.now() });
+  try { return await perform(op, rad); } finally { running.delete(id); copies?.changed(); }
+}
+
+async function perform(op, rad) {
   if (op.op.startsWith('git-') || op.op.startsWith('lfs-')) return runGit(op);
+  if (op.op.startsWith('ext-')) return runExtensions(op);
   if (op.op === 'node-logs') return nodeLogs(op.lines);
   if (op.op === 'patch-checkout') return patchCheckout(op);
   if (op.op === 'clone') return clone(op);
@@ -66,5 +114,5 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
   const r = await rad(args);
   // `rad node events --timeout` exits non-zero when no event came in time; that is not a failure.
   if (op.op === 'node-events' && !r.ok && (/timed out/i.test(r.error ?? '') || !/error/i.test(r.error ?? ''))) return { ok: true, output: r.output || 'No events in that time.' };
-  return r;
+  return withChanged(op.op, r);
 }

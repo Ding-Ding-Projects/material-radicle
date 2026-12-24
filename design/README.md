@@ -14,13 +14,14 @@ The boards here are the design source for Material Radicle. They are drawn from 
 
 ## Change a board
 
-Boards are generated so that forty screens share one set of parts. Edit `tools/boards/*.mjs` or
-`tools/lib.mjs`, then:
+Boards are generated so that forty screens share one set of parts. Edit `tools/boards/*.mjs`,
+`tools/lib.mjs` or, for the Motion page, `tools/motion-parts.mjs`, then:
 
 ```sh
 node design/tools/build.mjs            # writes canvas/*.dc.html and canvas.json
 node design/tools/render.mjs           # renders every board, checks it, writes frames/
 node design/tools/render.mjs Git-Graph # only the named boards
+node design/tools/render.mjs --play-dir DIR Motion-Open # also films Replay into contact sheets
 ```
 
 If someone edits a board by hand on the canvas, copy that change back into `tools/boards/` before
@@ -87,7 +88,12 @@ Motion explains a change and then stops.
 - Lists and panels rise 8px as a page opens, 40ms apart, once.
 - Dialogs and sheets grow from where they open.
 - Progress moves only while work is running. The dot beside a running node pulses.
-- The primary action has a light that passes over it every six seconds, as in the app.
+- The primary action, and only that one, has a glow that breathes every 2.6 seconds and a sheen that
+  crosses it in 2 seconds of a 3.6 second loop. The sheen over the label stays at 16% white so the
+  label keeps its contrast; the bright part runs around the rim. A disabled button has neither.
+- The Motion page is the source for movement that joins one state to the next: a row becoming a page,
+  files changing lists, the commit graph, a change going between peers, and the few big moments.
+  Routine movement takes 150 to 350 ms. Only the big moments take longer, and never over a second.
 - Every animation starts from an offset and ends at the element's own style, so a board with motion
   off is complete, never empty.
 - The `motion` Tweak and the system's reduced motion setting both stop all of it.

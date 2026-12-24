@@ -1,5 +1,8 @@
 // Everything the command palette can do: every page, every setting and every action.
+import { openInEditor } from './editor';
 import { PAGES } from './pages';
+import { TOOLS } from './views/tools/registry';
+import { openAccess } from './a11y';
 import { settings } from './settings';
 import { t, tf, tr } from './i18n';
 import { openEveryTab, closeTab, closeOtherTabs, reopenTab, pinTab, tabKey } from './tabs';
@@ -9,20 +12,35 @@ import { notifications } from './notifications';
 import { exportSettings } from './settings-io';
 import { download } from './exports';
 import { refresh } from './load';
+import { resetLayout, openTabSearch, openLayouts } from './dock';
 import { resetBridgeCache } from './bridge';
 import type { RepoSummary } from './api';
+import { inWords, otherMode } from './words';
+import { switchWords } from './views/words-setting';
 
-export interface Command { id: string; group: 'pages' | 'settings' | 'actions' | 'repos'; label: string; detail?: string; words?: string; run: () => void }
+export interface Command { id: string; group: 'pages' | 'settings' | 'actions' | 'repos'; label: string; detail?: string; words?: string; other?: string; run: () => void }
 
 const go = (hash: string) => () => { location.hash = hash; };
 const both = (key: string) => `${tr(key, 'en')} ${tr(key, 'yue')}`;
 
+/** Every command, indexed by both sets of words. `other` is its name under the words not on screen. */
 export function buildCommands(repos: RepoSummary[] = [], extra: { newTab?: () => void } = {}): Command[] {
+  const list = () => commandsNow(repos, extra);
+  const others = new Map(inWords(otherMode(), list).map((c) => [c.id, c]));
+  return list().map((c) => {
+    const o = others.get(c.id);
+    if (!o || c.group === 'repos') return c;
+    return { ...c, words: `${c.words ?? ''} ${o.label} ${o.words ?? ''}`, other: o.label !== c.label ? o.label : undefined };
+  });
+}
+
+function commandsNow(repos: RepoSummary[], extra: { newTab?: () => void }): Command[] {
   const s = settings.get();
   const here = () => tabKey(parse());
   const action = (id: string, key: string, run: () => void): Command => ({ id: `action:${id}`, group: 'actions', label: t(key), words: both(key), run });
   return [
     ...PAGES.map((p): Command => ({ id: `page:${p.id}`, group: 'pages', label: p.emojiOnly ? `${p.emojiOnly} ${t(p.key)}` : t(p.key), words: both(p.key), run: go(`#/${p.id}`) })),
+    ...TOOLS.map((x): Command => ({ id: `tool:${x.id}`, group: 'pages', label: t(x.titleKey), detail: t('nav.tools'), words: `${both(x.titleKey)} ${x.about.join(' ')} ${x.words}`, run: go(`#/tools/${x.id}`) })),
     ...SECTIONS.map((id): Command => ({ id: `section:${id}`, group: 'settings', label: sectionTitle(id), words: both(`settings.section.${id}`), run: go(`#/settings/${id}`) })),
     ...ITEMS.map((i): Command => ({ id: `setting:${i.id}`, group: 'settings', label: t(i.label), detail: sectionTitle(i.section), words: `${both(i.label)} ${i.help ? both(i.help) : ''}`, run: go(`#/settings/${i.section}/${i.id}`) })),
     ...ITEMS.filter((i) => i.flip).map((i): Command => {
@@ -30,9 +48,12 @@ export function buildCommands(repos: RepoSummary[] = [], extra: { newTab?: () =>
       return { id: `flip:${i.id}`, group: 'actions', label: tf(on ? 'command.turnOff' : 'command.turnOn', { name: t(i.label) }), words: both(i.label), run: () => i.flip!.set(!i.flip!.get(settings.get())) };
     }),
     ...(['en', 'yue', 'both'] as const).map((v) => action(`language-${v}`, `command.language.${v}`, () => settings.set({ language: v }))),
+    action('accessibility', 'a11y.button', openAccess),
+    action('motion-editor', 'motion.title', () => { location.hash = '#/settings/motion'; }),
     action('theme-dark', 'command.theme.dark', () => settings.set({ theme: 'dark' })),
     action('theme-light', 'command.theme.light', () => settings.set({ theme: 'light' })),
     action('theme-system', 'command.theme.system', () => settings.set({ theme: 'system' })),
+    ...(['github', 'radicle'] as const).filter((w) => w !== s.words).map((w) => action(`words-${w}`, `words.command.${w}`, () => switchWords(w))),
     action('look', 'command.look', () => settings.set({ look: settings.get().look === 'plain' ? 'modern' : 'plain' })),
     ...(extra.newTab ? [action('new-tab', 'tabs.new', extra.newTab)] : []),
     action('every-tab', 'action.openEveryTab', openEveryTab),
@@ -40,6 +61,10 @@ export function buildCommands(repos: RepoSummary[] = [], extra: { newTab?: () =>
     action('close-others', 'tabs.closeOthers', () => closeOtherTabs(here())),
     action('reopen-tab', 'tabs.reopen', reopenTab),
     action('pin-tab', 'command.pin', () => pinTab(here())),
+    action('open-editor', 'command.editor.open', () => void openInEditor(here().startsWith('git/') ? here().slice(4) : '')),
+    action('layout-reset', 'command.layout.reset', resetLayout),
+    action('layout-find', 'command.layout.find', openTabSearch),
+    action('layout-save', 'command.layout.save', openLayouts),
     action('mark-read', 'notices.markAll', () => notifications.markAllRead()),
     action('export-settings', 'set.export', () => download('material-radicle-settings.json', exportSettings(), 'application/json')),
     action('import-settings', 'set.import', go('#/settings/data/backup')),

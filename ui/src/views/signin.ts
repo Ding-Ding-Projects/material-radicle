@@ -1,19 +1,23 @@
 // The Account page: create the owner account, sign in and out, change the password and decide
 // whether reading needs a sign-in. In the desktop app it shows the selected connection instead.
-import { html, nothing, TemplateResult } from 'lit';
+import { moment } from '../motion/moment';
+import { nothing, TemplateResult } from 'lit';
 import { changePassword, hostStatus, register, setRequireSignInToRead, signIn, signOut, AuthResult, HostStatus } from '../auth';
 import { apiBase, isDemo } from '../api';
 import { bridgeCapabilities, resetBridgeCache } from '../bridge';
 import { btn, toggle } from '../c';
 import { DEMO_REFUSAL, desktopHosts, Hosts, LOCAL, Outcome, SavedHost } from '../hosts';
 import { load, refresh } from '../load';
+import { createGame, hostGameClient } from '../personal/ladder-ui';
 import { t } from '../i18n';
 import { toast } from '../ui';
 import { card, pageHeader } from './parts';
 import { signInForm, passwordForm, ownerForm } from './account-forms';
+import { html, say } from '../words';
 
 let problem = '';
 let busy = false;
+let game: ReturnType<typeof createGame> | null = null;
 
 /** Runs a sign-in change, reports it and reloads everything that depends on it. */
 async function apply(action: () => Promise<AuthResult | Outcome>, done: string, update: () => void): Promise<boolean> {
@@ -24,6 +28,8 @@ async function apply(action: () => Promise<AuthResult | Outcome>, done: string, 
   const r = isDemo() ? { ok: false, error: DEMO_REFUSAL } : await action();
   busy = false;
   if (r.ok) {
+    game?.stop();
+    game = null;
     toast(done);
     resetBridgeCache();
     refresh();
@@ -34,10 +40,18 @@ async function apply(action: () => Promise<AuthResult | Outcome>, done: string, 
   return r.ok;
 }
 
+/** While the host makes this browser wait, a game can end the wait. It never signs anyone in. */
+function waitGame(update: () => void): TemplateResult | typeof nothing {
+  if (!/Too many attempts/.test(problem) && !game) return nothing;
+  game ??= createGame(hostGameClient(apiBase()), update, () => { problem = ''; update(); });
+  return card(game.view());
+}
+
 export function accountView(update: () => void): TemplateResult {
   const hosts = isDemo() ? undefined : desktopHosts();
-  return html`${pageHeader(t('nav.account'), 'The sign-in of the host that runs your node actions.')}
+  return html`${pageHeader(t('nav.account'), say('The sign-in of the host that runs your node actions.'))}
     ${problem ? html`<p class="account-problem" role="alert">${problem}</p>` : nothing}
+    ${waitGame(update)}
     ${hosts ? desktopAccount(hosts, update) : webAccount(update)}`;
 }
 
@@ -59,12 +73,12 @@ function desktopHostCard(hosts: Hosts, host: SavedHost, update: () => void): Tem
     <div class="row">${host.signedIn
       ? html`${btn('Sign out', () => apply(() => hosts.signOut(host.id), 'Signed out', update), { kind: 'tonal', icon: 'logout', disabled: busy })}
         ${btn('Change password', () => apply(() => hosts.changePassword(host.id), 'Password changed', update), { kind: 'text', icon: 'password', disabled: busy })}`
-      : btn('Sign in', () => apply(() => hosts.signIn(host.id), 'Signed in', update), { icon: 'login', important: true, disabled: busy })}</div>
+      : btn('Sign in', () => apply(() => hosts.signIn(host.id), 'Signed in', update), { icon: 'login', disabled: busy })}</div>
     ${host.signedIn ? readToggle(Boolean(host.requireSignInToRead), (on) => apply(() => hosts.setRequireSignIn(host.id, on), 'Saved', update)) : nothing}`);
 }
 
 function readToggle(on: boolean, set: (v: boolean) => void): TemplateResult {
-  return toggle('Require sign-in to read', on, set, 'When on, repositories, issues and patches on this host are shown only after signing in. Peers still replicate them over Radicle as before.');
+  return toggle(say('Require sign-in to read'), on, set, say('When on, repositories, issues and patches on this host are shown only after signing in. Peers still replicate them over Radicle as before.'));
 }
 
 /** What the sample account looks like while demo data is on. */
@@ -81,7 +95,7 @@ function webAccount(update: () => void): TemplateResult {
       <div class="row">${btn('Check again', () => refresh('auth:'), { kind: 'tonal', icon: 'refresh' })}</div>`);
     if (!status.hasOwner) return card(html`<h2 class="md-typescale-title-large">Create the owner account</h2>
       <p>This host has no owner yet. <strong>The first account registered owns it</strong>, so create yours before anyone else on the network does.</p>
-      ${ownerForm(busy, (name, password) => apply(() => register(name, password), 'Owner account created', update), (message) => { problem = message; update(); })}`);
+      ${ownerForm(busy, (name, password) => apply(async () => { const done = await register(name, password); moment('account', say('Owner account created')); return done; }, 'Owner account created', update), (message) => { problem = message; update(); })}`);
     if (!status.signedIn) return card(html`<h2 class="md-typescale-title-large">Sign in</h2>
       ${signInForm(busy, (name, password) => apply(() => signIn(name, password), 'Signed in', update))}
       <p class="help">Forgot the password? Delete <code>owner.json</code> in the host data folder, then register again.</p>`);

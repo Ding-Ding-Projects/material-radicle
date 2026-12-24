@@ -1,14 +1,18 @@
 // One accessible modal: labelled dialog, focus kept inside, Escape and a click outside close it,
 // and focus returns to where it was. The page behind is inert while it is open.
-import { html, render, TemplateResult } from 'lit';
+import { growFrom, opener, shrinkTo } from './motion/grow';
+import { moving } from './motion/list';
+import { render, TemplateResult } from 'lit';
+import { html } from './words';
 
 export interface Modal { redraw(): void; close(): void }
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), md-filled-button, md-filled-tonal-button, md-outlined-button, md-text-button, md-icon-button, md-outlined-text-field, md-outlined-select, md-switch, md-filter-chip';
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, summary, [tabindex]:not([tabindex="-1"]), md-filled-button, md-filled-tonal-button, md-outlined-button, md-text-button, md-icon-button, md-outlined-text-field, md-outlined-select, mr-select, md-switch, md-filter-chip';
 let openCount = 0;
 
 export function openModal(view: (m: Modal) => TemplateResult, o: { label: string; className?: string; alert?: boolean; onClose?: () => void }): Modal {
   const before = document.activeElement as HTMLElement | null;
+  const from = opener();
   const host = document.createElement('div');
   document.body.append(host);
   const behind = document.getElementById('app');
@@ -18,12 +22,13 @@ export function openModal(view: (m: Modal) => TemplateResult, o: { label: string
   const modal: Modal = {
     redraw() {
       if (!open) return;
-      render(html`<div class="scrim" @click=${(e: Event) => e.target === e.currentTarget && modal.close()}>
-        <div class=${o.className ?? 'sheet'} role=${o.alert ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label=${o.label} tabindex="-1" @keydown=${onKey}>${view(modal)}</div></div>`, host);
+      moving(host, () => render(html`<div class="scrim" @click=${(e: Event) => e.target === e.currentTarget && modal.close()}>
+        <div class=${o.className ?? 'sheet'} role=${o.alert ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label=${o.label} tabindex="-1" @keydown=${onKey}>${view(modal)}</div></div>`, host));
     },
     close() {
       if (!open) return;
       open = false;
+      shrinkTo(host.querySelector<HTMLElement>('.scrim > div'), 'dialogs', from);
       host.remove();
       if (--openCount === 0) behind?.removeAttribute('inert');
       if (before?.isConnected) before.focus();
@@ -40,6 +45,7 @@ export function openModal(view: (m: Modal) => TemplateResult, o: { label: string
     else if (!e.shiftKey && i === list.length - 1) { e.preventDefault(); list[0].focus(); }
   };
   modal.redraw();
+  growFrom(host.querySelector<HTMLElement>('.scrim > div'), typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches ? 'sheets' : 'dialogs', from);
   (host.querySelector<HTMLElement>('[autofocus]') ?? host.querySelector<HTMLElement>('[role="dialog"], [role="alertdialog"]'))?.focus();
   return modal;
 }

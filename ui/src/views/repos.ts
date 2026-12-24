@@ -1,32 +1,39 @@
-import { html } from 'lit';
 import { api, RepoSummary } from '../api';
 import { load } from '../load';
-import { t } from '../i18n';
+import { t, tp } from '../i18n';
+import { collapsible } from '../personal/collapse';
 import { chip, btn, icon } from '../c';
 import { pageHeader, card, idChip, empty } from './parts';
 import { newSearch, searchBox, matcher } from './search';
 import { settings } from '../settings';
 import { exportData } from '../exports';
+import { html, say } from '../words';
+import { copyStrip } from './copies/view';
+import { canAct } from '../bridge';
+import { nothing } from 'lit';
 
 const search = newSearch();
 let show: 'all' | 'pinned' = 'all';
 let onlyFav = false;
-let filtersOpen = true;
+
+const newButton = () => btn(t('repos.new'), () => { location.hash = '#/git/new'; }, { icon: 'create_new_folder', important: true });
 
 export function reposView(update: () => void) {
-  return html`${pageHeader(t('nav.repos'), 'Repositories this node seeds. Open one to browse its source, issues and patches.')}
-  <details class="filters" ?open=${filtersOpen} @toggle=${(e: Event) => { filtersOpen = (e.target as HTMLDetailsElement).open; }}>
-    <summary>Search and filters</summary>
-    ${searchBox('Search repositories', search, update)}
-    <div class="chip-row">${chip('All seeded', show === 'all', () => { show = 'all'; update(); })}${chip('Pinned', show === 'pinned', () => { show = 'pinned'; update(); })}${chip('Favourites', onlyFav, () => { onlyFav = !onlyFav; update(); })}</div>
-  </details>
+  return html`${pageHeader(t('nav.repos'), say('Repositories this node seeds. Open one to browse its source, issues and patches.'), newButton())}
+  ${canAct() ? html`<p class="help">${t('copies.explain')}</p>` : nothing}
+  ${collapsible('repos', tp('Search and filters', '搜尋同篩選'), [
+    ...(search.text ? [{ label: search.text, clear: () => { search.text = ''; } }] : []),
+    ...(show === 'pinned' ? [{ label: tp('Pinned', '置頂'), clear: () => { show = 'all'; } }] : []),
+    ...(onlyFav ? [{ label: tp('Favourites', '最愛'), clear: () => { onlyFav = false; } }] : []),
+  ], () => html`<div class="filters">${searchBox('Search repositories', search, update)}
+    <div class="chip-row">${chip(say('All seeded'), show === 'all', () => { show = 'all'; update(); })}${chip('Pinned', show === 'pinned', () => { show = 'pinned'; update(); })}${chip('Favourites', onlyFav, () => { onlyFav = !onlyFav; update(); })}</div></div>`, update)}
   ${load(`repos:${show}`, () => api.repos(show), (repos: RepoSummary[]) => {
     const m = matcher(search);
     const favs = settings.get().favourites;
     const list = repos.filter((r) => m.test(`${r.name} ${r.description} ${r.rid}`) && (!onlyFav || favs.includes(r.rid)));
-    if (!repos.length) return empty(t('empty.repos'), 'folder_off');
+    if (!repos.length) return empty(t('empty.repos'), 'folder_off', btn(t('banner.connect'), () => { location.hash = '#/connect'; }, { kind: 'tonal', icon: 'lan' }));
     return html`<p class="count">${list.length} of ${repos.length} repositories ${btn(t('action.export'), () => exportData('repositories', list), { kind: 'text', icon: 'download' })}</p>
-    <div class="repo-grid">${list.map((r) => repoCard(r, update))}</div>`;
+    <div class="repo-grid">${list.map((r) => html`<div class="row-key" data-m="repo:${r.rid}">${repoCard(r, update)}</div>`)}</div>`;
   })}`;
 }
 
@@ -40,5 +47,6 @@ function repoCard(r: RepoSummary, update: () => void) {
         const s = settings.get();
         settings.set({ favourites: fav ? s.favourites.filter((x) => x !== r.rid) : [...s.favourites, r.rid] });
         update();
-      }}>${icon(fav ? 'star' : 'star_outline')}</button></div>`, 'repo-card');
+      }}>${icon(fav ? 'star' : 'star_outline')}</button></div>
+    ${copyStrip(r.rid)}`, 'repo-card');
 }
