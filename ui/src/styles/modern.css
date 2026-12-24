@@ -321,7 +321,12 @@ mr-select.setting-pick::part(trigger) { min-height: 40px; }
 :root[data-travel] { view-transition-name: none; }
 ::view-transition-group(mr-hero), ::view-transition-group(mr-page) { animation-duration: calc(var(--m-open-dur) * var(--motion-scale, 1)); animation-timing-function: var(--m-open-ease); animation-delay: var(--m-open-delay); }
 ::view-transition-old(mr-hero), ::view-transition-new(mr-hero) { height: 100%; width: auto; max-width: none; object-fit: none; object-position: left center; animation-duration: calc(var(--m-open-dur) * var(--motion-scale, 1)); }
+/* One set of words travels. Two sizes of the same title fading over each other read as a blur. */
+::view-transition-old(mr-hero) { display: none; }
+::view-transition-new(mr-hero) { animation: none; }
 ::view-transition-old(mr-page) { animation: fade-out calc(var(--m-open-dur) * .4 * var(--motion-scale, 1)) linear both; }
 ::view-transition-new(mr-page) { animation: page-in calc(var(--m-open-dur) * .75 * var(--motion-scale, 1)) var(--m-open-ease) calc(var(--m-open-dur) * .25 * var(--motion-scale, 1)) both; }
 :root[data-travel="back"]::view-transition-group(mr-hero), :root[data-travel="back"]::view-transition-group(mr-page) { animation-duration: calc(var(--m-open-dur) * .875 * var(--motion-scale, 1)); }
 @keyframes fade-out { to { opacity: 0; } }
+/* Rows on the move need a stacking order of their own, so a lifted one passes over the rest. */
+.git-list li, .git-group-head { position: relative; }

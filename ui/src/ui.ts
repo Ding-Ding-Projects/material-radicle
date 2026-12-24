@@ -190,6 +190,9 @@ export function contextMenu(x: number, y: number, items: MenuItem[]): void {
   menuHost.style.top = `${Math.max(8, Math.min(y, innerHeight - items.length * 40 - 16))}px`;
   render(html`${items.map((i) => html`<button role="menuitem" ?disabled=${!!i.disabled} title=${i.disabled ?? nothing} @click=${() => { dismiss(); i.run(); }}><span>${i.label}</span>${i.shortcut ? html`<kbd>${i.shortcut}</kbd>` : nothing}</button>`)}`, menuHost);
   document.body.append(menuHost);
+  // Wrapped labels make some menus taller than estimated, so keep the drawn one inside the window.
+  menuHost.style.top = `${Math.max(8, Math.min(y, innerHeight - menuHost.offsetHeight - 8))}px`;
+  Object.assign(menuHost.style, { maxHeight: 'calc(100vh - 16px)', overflowY: 'auto' });
   growFrom(menuHost, 'menus', from);
   (menuHost.querySelector('button:not([disabled])') as HTMLElement | null)?.focus();
   const off = (e: Event) => { if (!menuHost?.contains(e.target as Node)) { dismiss(); document.removeEventListener('pointerdown', off, true); } };

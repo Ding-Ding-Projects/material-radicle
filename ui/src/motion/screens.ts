@@ -24,15 +24,16 @@ export function watchPresses(): void {
 }
 
 export interface Screen {
-  /** The panel in front. */
-  page: () => HTMLElement | undefined;
+  /** The panel showing that address, once it has been drawn. */
+  page: (hash: string) => HTMLElement | undefined;
   tabs: { from: string; to: string; order: string[] };
   render: (way: 'back' | 'other') => void;
 }
 
 const linkTo = (page: Element | undefined, href: string) => [...(page?.querySelectorAll<HTMLAnchorElement>('a[href]') ?? [])].find((a) => a.getAttribute('href') === href);
-const heading = (page: Element | undefined, title: string) => page?.querySelector<HTMLElement>('[data-hero]')
-  ?? [...(page?.querySelectorAll<HTMLElement>('h1, h2') ?? [])].find((h) => text(h) === title);
+/** The pressed words on the new page, or its marked heading when they are not there. */
+const heading = (page: Element | undefined, title: string) => [...(page?.querySelectorAll<HTMLElement>('h1, h2, strong') ?? [])].find((h) => text(h) === title)
+  ?? page?.querySelector<HTMLElement>('[data-hero]');
 
 function name(el: Element | null | undefined, value: string): void {
   (el as HTMLElement | null | undefined)?.style.setProperty('view-transition-name', value);
@@ -42,7 +43,7 @@ const unname = () => { for (const el of document.querySelectorAll<HTMLElement>('
 export const scrollFor = (hash: string): number => scrolls.get(hash) ?? 0;
 
 export function changeScreen(from: string, to: string, s: Screen): void {
-  const old = s.page();
+  const old = s.page(from);
   if (old) scrolls.set(from, old.scrollTop);
   if (!trail.length) trail = [from];
   const row = !!pressed && pressed.href === to && Date.now() - pressed.at < 1000;
@@ -68,10 +69,12 @@ export function changeScreen(from: string, to: string, s: Screen): void {
     name(old, 'mr-page');
     const leaving = back ? [...old.querySelectorAll<HTMLElement>('h1, h2')].pop() : linkTo(old, to);
     if (leaving) name(back ? old.querySelector('[data-hero]') ?? old.querySelector('h2') ?? old.querySelector('h1') : titleIn(leaving), 'mr-hero');
-    const vt = start(() => {
+    const vt = start(async () => {
       unname();
       arrive();
-      const page = s.page();
+      // An answer that is already to hand draws in place of the outline; give it that moment. Never longer.
+      for (let i = 0; i < 6 && s.page(to)?.querySelector('[data-loading]'); i++) await new Promise((r) => setTimeout(r, 20));
+      const page = s.page(to);
       name(page, 'mr-page');
       const link = back ? linkTo(page, from) : undefined;
       name(back ? (link && titleIn(link)) : heading(page, title), 'mr-hero');
@@ -81,7 +84,7 @@ export function changeScreen(from: string, to: string, s: Screen): void {
     return;
   }
   arrive();
-  const page = s.page()?.firstElementChild;
+  const page = s.page(to)?.firstElementChild;
   if (move.way === 'slide') {
     const far = 40 * (timing('tabs')?.amount ?? 0) * move.dir;
     play(page, 'tabs', [{ transform: `translateX(${far}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }]);

@@ -228,8 +228,8 @@ export function startShell(el: HTMLElement): void {
 }
 
 /** The docked panel showing the address in the bar. */
-function frontPage(): HTMLElement | undefined {
-  const at = location.hash.replace(/^#\/?/, '') || 'home';
+function frontPage(hash = location.hash): HTMLElement | undefined {
+  const at = hash.replace(/^#\/?/, '') || 'home';
   return [...root.querySelectorAll<HTMLElement>('.dock-page')].find((p) => p.dataset.route === at);
 }
 

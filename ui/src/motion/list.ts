@@ -2,7 +2,7 @@
 // measured before and after, so filtering, sorting, staging, adding, removing and undo all show
 // where things went. Also carries the things that travel with a redraw: data-n numbers, data-appear
 // drawings, loading outlines, the gliding tab marks, and keyboard focus staying with its row.
-import { ghost, onScreen, play, timing } from './play';
+import { ghost, insideScroller, onScreen, play, timing } from './play';
 import { roll } from './numbers';
 
 export interface Placed { key: string; area: string }
@@ -26,13 +26,13 @@ interface Item extends Placed { el: HTMLElement; rect: DOMRect; copy?: Element; 
 const groupOf = (key: string) => key.split(':')[0];
 const MARKS = ['.dv-tabs-container', '.sub-tabs', '.rail'];
 const MARKED: Record<string, string> = { '.dv-tabs-container': '.dv-active-tab', '.sub-tabs': 'a.active', '.rail': 'a.active' };
-const FOCUSABLE = 'button, a[href], input';
+const FOCUSABLE = 'button, a[href], input, md-checkbox, md-text-button, md-filled-button, md-outlined-button, md-icon-button';
 
 function items(root: ParentNode, copies: boolean): Item[] {
   return [...root.querySelectorAll<HTMLElement>('[data-m]')].map((el) => {
     const rect = el.getBoundingClientRect();
     const key = el.dataset.m!;
-    return { el, rect, key, area: el.dataset.area ?? '', group: groupOf(key), parent: el.parentElement, copy: copies && onScreen(rect) ? (el.cloneNode(true) as Element) : undefined };
+    return { el, rect, key, area: el.dataset.area ?? '', group: groupOf(key), parent: el.parentElement, copy: copies && onScreen(rect) && insideScroller(el, rect) ? (el.cloneNode(true) as Element) : undefined };
   });
 }
 
@@ -54,8 +54,7 @@ export function moving(root: HTMLElement, redraw: () => void): void {
   if (!timing('glide')) { redraw(); return; }
   const was = items(root, true);
   const numbers = new Map([...root.querySelectorAll<HTMLElement>('[data-n]')].map((el) => {
-    const rect = el.getBoundingClientRect();
-    return [el.dataset.n!, { text: el.textContent ?? '', rect, copy: el.cloneNode(true) as Element }];
+    return [el.dataset.n!, { text: el.textContent ?? '', copy: el.cloneNode(true) as Element }];
   }));
   const appeared = new Set([...root.querySelectorAll<HTMLElement>('[data-appear]')].map((el) => el.dataset.appear));
   const waiting = [...root.querySelectorAll('[data-loading]')].map((el) => el.parentElement!);
@@ -103,7 +102,9 @@ function glide(was: Item[], now: Item[]): void {
     const dx = a.rect.left - b.rect.left;
     const dy = a.rect.top - b.rect.top;
     if (Math.abs(dx) + Math.abs(dy) < 1 || !(onScreen(a.rect) || onScreen(b.rect))) continue;
-    play(b.el, 'glide', [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: a.area === b.area ? t.duration : t.duration * 1.23 });
+    // A row changing lists is lifted above what it crosses.
+    const lift = a.area === b.area ? {} : { zIndex: 2, background: 'var(--md-sys-color-surface-container-high)', boxShadow: '0 6px 16px rgba(0,0,0,.24)', borderRadius: '8px' };
+    play(b.el, 'glide', [{ transform: `translate(${dx}px, ${dy}px)`, ...lift }, { transform: 'none', ...lift }], { duration: a.area === b.area ? t.duration : t.duration * 1.23 });
   }
   // A list that was not there before is arriving as a whole, which the page's own entrance covers.
   const known = new Set(was.map((x) => x.group));

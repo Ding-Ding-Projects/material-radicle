@@ -71,7 +71,7 @@ function group(dir: string, title: string, files: FileChange[], staged: boolean,
   // Unstaging a rename has to name the old file as well.
   const withOld = (list: FileChange[]) => list.flatMap((f) => (f.from ? [f.path, f.from] : [f.path]));
   return html`<section aria-label=${title}>
-    <div class="row git-group-head"><h2 class="md-typescale-title-large">${title} (<span data-n="${staged ? 'staged' : 'unstaged'}">${files.length}</span>)</h2>
+    <div class="row git-group-head" data-m="grouphead:${staged ? 'staged' : 'unstaged'}"><h2 class="md-typescale-title-large">${title} (<span data-n="${staged ? 'staged' : 'unstaged'}">${files.length}</span>)</h2>
       ${staged
         ? btn(chosen.length ? `Unstage ${chosen.length} chosen` : 'Unstage all', () => act({ op: 'git-unstage', dir, files: withOld(target) }, 'Unstaged'), { kind: 'text', icon: 'remove' })
         : html`${btn(chosen.length ? `Stage ${chosen.length} chosen` : 'Stage all', () => act({ op: 'git-stage', dir, files: paths(target) }, 'Staged'), { kind: 'text', icon: 'add' })}

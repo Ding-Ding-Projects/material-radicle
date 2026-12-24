@@ -38,6 +38,12 @@ export function stop(el: Element, id: string): void {
 export const onScreen = (r: DOMRect | { width: number; height: number; top: number; bottom: number }): boolean =>
   r.width > 0 && r.height > 0 && r.bottom > -40 && r.top < (globalThis.innerHeight || 800) + 40;
 
+/** The part of the window a scrolled area shows; a copy drawn outside it would cover the chrome. */
+export function insideScroller(el: Element, r: DOMRect): boolean {
+  const box = el.closest('.dock-page, .scroll, .sheet')?.getBoundingClientRect();
+  return !box || !box.height || (r.top >= box.top - 1 && r.bottom <= box.bottom + 1);
+}
+
 let layerEl: HTMLElement | null = null;
 /** Copies of things that have left are drawn here, above the page. They take no clicks. */
 export function layer(): HTMLElement {
