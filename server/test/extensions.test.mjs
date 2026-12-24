@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -72,4 +72,41 @@ test('runs nothing with the master switch off and keeps a removed built-in remov
   await call({ op: 'ext-remove', id: 'tidy-issue' });
   await call({ op: 'ext-list' });
   assert.equal(existsSync(join(root, 'extensions', 'tidy-issue')), false);
+});
+
+test('adds a folder that has Git history, and refuses one that holds a link', async () => {
+  write('with-git', "process.stdout.write('{}')");
+  mkdirSync(join(root, 'checkouts', 'with-git', '.git', 'objects'), { recursive: true });
+  for (let i = 0; i < 260; i++) writeFileSync(join(root, 'checkouts', 'with-git', '.git', 'objects', `o${i}`), 'x');
+  assert.equal((await call({ op: 'ext-add', folder: 'with-git' })).added, 'with-git');
+  assert.equal((await call({ op: 'ext-add', folder: 'with-git', replace: true })).added, 'with-git');
+  assert.equal(existsSync(join(root, 'extensions', 'with-git', '.git')), false);
+  assert.equal(existsSync(join(root, 'extensions', 'with-git.new')), false);
+
+  write('linked', "process.stdout.write('{}')");
+  mkdirSync(join(root, 'elsewhere'));
+  // A junction needs no special right on Windows; elsewhere this is an ordinary folder link.
+  symlinkSync(join(root, 'elsewhere'), join(root, 'checkouts', 'linked', 'lib'), 'junction');
+  assert.match((await call({ op: 'ext-add', folder: 'linked' })).error, /links/);
+});
+
+test('keeps a switch-off made while the list is being read', async () => {
+  await call({ op: 'ext-master', on: true });
+  await allow('commit-check');
+  for (let i = 0; i < 10; i++) {
+    await Promise.all([call({ op: 'ext-list' }), call({ op: 'ext-off', id: 'commit-check' }), call({ op: 'ext-list' })]);
+    assert.equal((await find('commit-check')).state, 'off');
+    assert.equal((await find('release-notes')).state, 'on');
+    await allow('commit-check');
+  }
+});
+
+test('gives up on one whose own child keeps the answer open', async () => {
+  write('parent', `import { spawn } from 'node:child_process';\nspawn(process.execPath, ['-e', 'setTimeout(() => {}, 8000)'], { stdio: 'inherit', detached: true, cwd: ${JSON.stringify(tmpdir())} }).unref();\nsetInterval(() => {}, 1000);`);
+  await call({ op: 'ext-add', folder: 'parent' });
+  await allow('parent');
+  const started = Date.now();
+  const { results } = JSON.parse((await runHook('commit.message', { message: 'm' }, { timeLimit: 2000 })).output);
+  assert.match(results.find((r) => r.id === 'parent').error, /longer than 2 seconds/);
+  assert.ok(Date.now() - started < 7000, 'the time limit holds');
 });

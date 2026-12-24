@@ -3,7 +3,7 @@
 // their permissions cover, for a limited time and with a limited answer.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
@@ -41,21 +41,24 @@ export function checkManifest(raw) {
   return '';
 }
 
-async function files(folder, prefix = '', out = []) {
+async function files(folder, skipGit, prefix = '', out = []) {
   for (const entry of await readdir(join(folder, prefix), { withFileTypes: true })) {
+    if (skipGit && entry.name === '.git') continue;
     const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) await files(folder, rel, out);
-    else if (entry.isFile()) out.push(rel);
+    // A link could lead to a file that changes later without changing the fingerprint.
+    if (!entry.isDirectory() && !entry.isFile()) throw new Error('An extension may not hold links.');
+    if (entry.isDirectory()) await files(folder, skipGit, rel, out);
+    else out.push(rel);
     if (out.length > 200) throw new Error('An extension may hold at most 200 files.');
   }
   return out;
 }
 
 /** Changes whenever any file of the extension changes, so a changed one has to be allowed again. */
-async function fingerprint(folder) {
+async function fingerprint(folder, skipGit) {
   const hash = createHash('sha256');
   let total = 0;
-  for (const rel of (await files(folder)).sort()) {
+  for (const rel of (await files(folder, skipGit)).sort()) {
     const data = await readFile(join(folder, rel));
     total += data.length;
     if (total > 5_000_000) throw new Error('An extension may be at most 5 MB.');
@@ -64,11 +67,12 @@ async function fingerprint(folder) {
   return hash.digest('hex');
 }
 
-async function load(folder) {
+/** `skipGit` is for a folder about to be added: its Git history is not copied. */
+async function load(folder, skipGit = false) {
   try {
     const manifest = JSON.parse(await readFile(join(folder, 'extension.json'), 'utf8'));
     const error = checkManifest(manifest);
-    return error ? { error } : { manifest, key: await fingerprint(folder) };
+    return error ? { error } : { manifest, key: await fingerprint(folder, skipGit) };
   } catch (e) {
     return { error: e.code === 'ENOENT' ? 'There is no extension.json.' : e instanceof SyntaxError ? 'extension.json is not valid JSON.' : e.message };
   }
@@ -80,7 +84,19 @@ async function readState() {
   try { s = JSON.parse(await readFile(statePath(), 'utf8')); } catch { /* first run */ }
   return { master: s.master !== false, allowed: s.allowed ?? {}, seeded: s.seeded ?? {}, runs: Array.isArray(s.runs) ? s.runs : [] };
 }
-const writeState = (s) => writeFile(statePath(), JSON.stringify(s, null, 2));
+/** Replaces the file in one step, so a reader never sees half of it and forgets what was allowed. */
+async function writeState(s) {
+  await writeFile(`${statePath()}.new`, JSON.stringify(s, null, 2));
+  await rename(`${statePath()}.new`, statePath());
+}
+
+let queue = Promise.resolve();
+/** One change to the state at a time, or a listing could undo a switch-off made beside it. */
+function locked(work) {
+  const result = queue.then(work);
+  queue = result.catch(() => {});
+  return result;
+}
 
 /** Writes the built-in extensions once, and updates one only while its files are as it was written. */
 async function seed(state) {
@@ -96,7 +112,9 @@ async function seed(state) {
   }
 }
 
-async function list() {
+const list = () => locked(listNow);
+
+async function listNow() {
   await mkdir(dir(), { recursive: true });
   const state = await readState();
   await seed(state);
@@ -129,8 +147,11 @@ function spawnOnce(folder, manifest, request, timeLimit) {
     let child;
     try { child = spawn(node ? process.execPath : program, args, { cwd: folder, env, shell: false, windowsHide: true }); }
     catch (e) { done_({ error: `It did not start: ${e.message}` }); return; }
-    const stop = (reason) => { why = reason; child.kill('SIGKILL'); };
+    // A program it started may still hold the pipes open, so close them too or 'close' never comes.
+    const stop = (reason) => { why = reason; child.kill('SIGKILL'); child.stdout.destroy(); child.stderr.destroy(); };
     const timer = setTimeout(() => stop(`It ran longer than ${Math.round(timeLimit / 1000)} seconds and was stopped.`), timeLimit);
+    // Decoded as a stream, so a character split between two pieces stays whole.
+    child.stdout.setEncoding('utf8');
     child.stdout.on('data', (d) => { out += d; if (out.length > ANSWER_LIMIT) stop('Its answer was larger than 256 KB and it was stopped.'); });
     child.stderr.resume();
     child.on('error', (e) => { clearTimeout(timer); done_({ error: `It did not start: ${e.message}` }); });
@@ -171,9 +192,11 @@ export async function runHook(hook, input, { timeLimit = TIME_LIMIT } = {}) {
     if (answer) current = { ...current, ...answer };
   }
   if (results.length) {
-    const state = await readState();
-    state.runs = [...results.map((r) => ({ at: Date.now(), id: r.id, hook, ok: !r.error, error: r.error })), ...state.runs].slice(0, 20);
-    await writeState(state);
+    await locked(async () => {
+      const state = await readState();
+      state.runs = [...results.map((r) => ({ at: Date.now(), id: r.id, hook, ok: !r.error, error: r.error })), ...state.runs].slice(0, 20);
+      await writeState(state);
+    });
   }
   return done({ results });
 }
@@ -181,15 +204,17 @@ export async function runHook(hook, input, { timeLimit = TIME_LIMIT } = {}) {
 async function add(folder, replace) {
   const source = safePath(folder);
   if (!source || source === WORKSPACE || !(await stat(source).then((s) => s.isDirectory(), () => false))) return fail('Give a folder inside the workspace.');
-  const r = await load(source);
+  const r = await load(source, true);
   if (r.error) return fail(r.error);
   const target = join(dir(), r.manifest.id);
   if (source === target || source.startsWith(target + sep)) return fail('That folder is already installed.');
-  if (existsSync(target)) {
-    if (!replace) return fail(`An extension with the id ${r.manifest.id} is already there.`);
-    await rm(target, { recursive: true, force: true });
-  }
-  await cp(source, target, { recursive: true, filter: (from) => !from.endsWith(`${sep}.git`) });
+  if (existsSync(target) && !replace) return fail(`An extension with the id ${r.manifest.id} is already there.`);
+  // Copied beside it first (a name with a dot is never listed), so a failed copy loses nothing.
+  const next = `${target}.new`;
+  await rm(next, { recursive: true, force: true });
+  await cp(source, next, { recursive: true, filter: (from) => !from.endsWith(`${sep}.git`) });
+  await rm(target, { recursive: true, force: true });
+  await rename(next, target);
   return done({ added: r.manifest.id });
 }
 
@@ -199,26 +224,30 @@ export async function runExtensions(op) {
     if (op.op === 'ext-list') return done(await list());
     if (op.op === 'ext-run') return await runHook(op.hook, op.input);
     if (op.op === 'ext-add') return await add(op.folder, op.replace === true);
-    const state = await readState();
-    if (op.op === 'ext-master') state.master = op.on === true;
-    else {
-      if (!ID.test(op.id ?? '')) return fail('That action is not allowed.');
-      if (op.op === 'ext-off') delete state.allowed[op.id];
-      else if (op.op === 'ext-allow') {
-        const r = await load(join(dir(), op.id));
-        if (r.error) return fail(r.error);
-        // The key the person was shown must still be what is on disk.
-        if (r.key !== op.key) return fail('The extension changed while you were reading. Look again.');
-        state.allowed[op.id] = { key: r.key, permissions: r.manifest.permissions };
-      } else if (op.op === 'ext-remove') {
-        await rm(join(dir(), op.id), { recursive: true, force: true });
-        delete state.allowed[op.id];
-        if (BUILTINS.some((b) => b.manifest.id === op.id)) state.seeded[op.id] = 'removed';
-      } else return fail('That action is not allowed.');
-    }
-    await writeState(state);
-    return done({});
+    return await locked(() => switchExtension(op));
   } catch (e) {
     return fail(e.message);
   }
+}
+
+async function switchExtension(op) {
+  const state = await readState();
+  if (op.op === 'ext-master') state.master = op.on === true;
+  else {
+    if (!ID.test(op.id ?? '')) return fail('That action is not allowed.');
+    if (op.op === 'ext-off') delete state.allowed[op.id];
+    else if (op.op === 'ext-allow') {
+      const r = await load(join(dir(), op.id));
+      if (r.error) return fail(r.error);
+      // The key the person was shown must still be what is on disk.
+      if (r.key !== op.key) return fail('The extension changed while you were reading. Look again.');
+      state.allowed[op.id] = { key: r.key, permissions: r.manifest.permissions };
+    } else if (op.op === 'ext-remove') {
+      await rm(join(dir(), op.id), { recursive: true, force: true });
+      delete state.allowed[op.id];
+      if (BUILTINS.some((b) => b.manifest.id === op.id)) state.seeded[op.id] = 'removed';
+    } else return fail('That action is not allowed.');
+  }
+  await writeState(state);
+  return done({});
 }
