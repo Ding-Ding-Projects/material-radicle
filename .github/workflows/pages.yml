@@ -85,5 +85,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.HUIFLARE_DAY_TEET_HUI }}
         run: |
-          mkdir site && tar -xf artifact.tar -C site
-          node scripts/site/cloudflare.mjs site material-radicle
+          # Not "site": the checkout has a folder with that name.
+          mkdir "$RUNNER_TEMP/built"
+          tar -xf artifact.tar -C "$RUNNER_TEMP/built"
+          test -f "$RUNNER_TEMP/built/index.html"
+          node scripts/site/cloudflare.mjs "$RUNNER_TEMP/built" material-radicle
