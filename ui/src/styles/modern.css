@@ -333,3 +333,11 @@ mr-select.setting-pick::part(trigger) { min-height: 40px; }
 :root[data-m-off~="pulses"] :is(.live-mark i, .es .cr, .es .mo) { animation: none; }
 :root[data-m-off~="progress"] .es::before { transition: none; }
 :root[data-m-off~="result"] :is(.eat, .es .mo, .drum) { animation: none; }
+:root[data-m-off~="hover"] :is(.palette-btn, .id-chip), :root[data-m-off~="hover"] :is(.commit-list, .cob-list, .peer-list) li { transition: none; }
+:root[data-m-off~="tabs"] :is(.rail a, .rail a md-icon, .sub-tabs a, .tab) { transition: none; }
+:root[data-m-off~="result"] .poke-panel { animation: none; }
+:root[data-m-off~="dialogs"] .scrim { animation: none; }
+:root[data-m-off~="toasts"] .dim-sum { animation: none; }
+:root[data-m-off~="page"] :is(.words-banner, .dock-page > div) { animation: none; }
+/* The celebration fades out by its own movement, so without one it must simply stay until removed. */
+:root[data-m-off~="result"] .celebrate, :root[data-motion="reduced"] .celebrate { animation: none !important; }
