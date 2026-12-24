@@ -266,6 +266,15 @@ function onKey(e: KeyboardEvent): void {
     if (panel) { panel.api.setActive(); (bodies.get(panel.id) as HTMLElement | undefined)?.focus(); }
     return;
   }
+  // The library puts the focus on its own tab element, around ours.
+  const tab = (e.target as HTMLElement).classList?.contains('dv-tab') ? (e.target as HTMLElement).querySelector<HTMLElement>('.mr-tab')?.dataset.key : undefined;
+  if (tab && e.key === 'Delete') {
+    e.preventDefault();
+    closeTab(tab);
+    // Keep the keyboard on the strip, on the tab that came forward.
+    requestAnimationFrame(() => host?.querySelector<HTMLElement>('.dv-tab[tabindex="0"]')?.focus());
+    return;
+  }
   if (!e.altKey || !e.shiftKey || e.ctrlKey) return;
   if ((e.target as HTMLElement).closest('input, textarea, select, md-outlined-text-field')) return;
   const key = currentKey();
@@ -296,7 +305,6 @@ function create(element: HTMLElement): void {
       el.dataset.key = id;
       const draw = () => { el.classList.toggle('pinned', settings.get().pinnedTabs.includes(id)); render(header(id), el); };
       tabs.set(id, draw);
-      el.addEventListener('keydown', (e) => { if (e.key === 'Delete') { e.preventDefault(); if (!isLocked(id)) closeTab(id); } });
       return { element: el, init: draw, dispose: () => { if (tabs.get(id) === draw) tabs.delete(id); } };
     },
   });

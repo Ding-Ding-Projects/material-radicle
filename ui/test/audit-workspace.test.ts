@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 // Faults found by the audit of the docked workspace: nothing is lost, and each panel keeps its own.
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render } from 'lit';
+import { render, html } from 'lit';
 import { beginStroke, moveStroke, endStroke, undo, openPicture, blankBoard, currentDrawing, resetDrawing } from '../src/views/draw';
 import { PRESETS, applyPreset, presetBar } from '../src/presets';
 import { tabKey, tabHref, closeOtherTabs } from '../src/tabs';
-import { layoutKeys, toggleLock, saveLayout } from '../src/dock';
+import { layoutKeys, toggleLock, saveLayout, syncDock } from '../src/dock';
 import { parse, inRoute, viewHash } from '../src/router';
 import { settings, defaults } from '../src/settings';
 
@@ -83,5 +83,20 @@ describe('a panel that is not in front', () => {
     const inside = inRoute('#/repo/rad:x/blob/a.ts?L=3', () => [viewHash(), parse().name]);
     expect(inside).toEqual(['#/repo/rad:x/blob/a.ts?L=3', 'repo']);
     expect(viewHash()).toBe('#/home');
+  });
+});
+
+describe('keyboard on the tab strip', () => {
+  it('closes the focused tab with Delete, and not a locked one', () => {
+    settings.set({ openTabs: ['home', 'inbox', 'help'], pinnedTabs: [], closedTabs: [] });
+    toggleLock('help');
+    const host = document.createElement('div');
+    document.body.append(host);
+    syncDock(host, () => html``, false);
+    const press = (key: string) => host.querySelector(`.mr-tab[data-key="${key}"]`)!.closest('.dv-tab')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }));
+    press('inbox');
+    press('help');
+    expect(settings.get().openTabs).toEqual(['home', 'help']);
+    host.remove();
   });
 });

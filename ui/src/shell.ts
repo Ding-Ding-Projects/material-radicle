@@ -163,7 +163,9 @@ export function startShell(el: HTMLElement): void {
     const left = current.raw;
     arrive();
     draw();
-    if (left !== current.raw && drafts.has(`${left}::`)) toast(t('draft.kept'));
+    // Nothing to say while the page with the unsent text is still on screen in another panel.
+    const onScreen = [...root.querySelectorAll<HTMLElement>('.dock-page')].some((p) => p.dataset.route === left);
+    if (left !== current.raw && !onScreen && drafts.has(`${left}::`)) toast(t('draft.kept'));
     document.getElementById('content')?.focus({ preventScroll: true });
     scrollTop();
   });

@@ -257,7 +257,7 @@ a.pill { text-decoration: none; }
   .seg { display: flex; }
   .seg button { flex: 1 1 auto; border-top: 1px solid var(--md-sys-color-outline); margin-top: -1px; }
   .demo-banner .demo-long { display: none; }
-  .demo-banner .demo-short { display: block; }
+  .demo-banner .demo-short { display: block; white-space: normal; }
   .bottom-bar .nav-label { font-size: .6875rem; letter-spacing: -.01em; }
   .bottom-bar.rail { padding-inline: 2px; }
   .setting-row:has(md-switch) { grid-template-columns: minmax(0, 1fr) 40px auto 40px; }
