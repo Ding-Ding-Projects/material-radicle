@@ -140,3 +140,6 @@ async function perform(op, rad) {
   if (op.op === 'node-events' && !r.ok && (/timed out/i.test(r.error ?? '') || !/error/i.test(r.error ?? ''))) return { ok: true, output: r.output || 'No events in that time.' };
   return withChanged(op.op, r);
 }
+
+/** When the app closes, every running game server is asked to save and stop. */
+export const stopGameServers = () => hostMinecraft().shutdown();

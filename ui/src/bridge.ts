@@ -37,12 +37,12 @@ export type BridgeOp =
   | { op: `ext-${string}`; [k: string]: unknown }
   | { op: `api-${string}` | `ollama-${string}` | `gh-sync-${string}`; [k: string]: unknown }
   // Radicle CI: the broker beside the node, its runs and settings, and job status of commits.
-  | { op: `ci-${string}`; [k: string]: unknown }
+  | { op: `ci-${string}` | `mc-${string}`; [k: string]: unknown }
   | { op: `storage-${string}` | `upload-${string}`; [k: string]: unknown }
   | { op: `git-${string}` | `lfs-${string}`; dir?: string; [k: string]: unknown }
   | { op: 'issue-label' | 'issue-assign' | 'issue-edit' | 'issue-delete' | 'patch-archive' | 'patch-ready' | 'patch-label' | 'patch-checkout' | 'sync' | 'sync-status' | 'node-routing' | 'node-sessions' | 'node-logs' | 'node-inventory' | 'node-config' | 'inspect' | 'config' | 'path' | 'ls' | 'id-list' | 'block' | 'clean' | 'fork' | 'publish' | 'node-events' | 'cob-list' | 'patch-edit' | 'patch-redact' | 'patch-assign' | 'patch-delete' | 'issue-comment-edit' | 'clone' | 'auth' | 'watch' | 'seeding-default' | 'seeding-scope' | 'copies' | 'copies-retry' | 'copies-stop' | 'copies-auto' | 'copies-leave-out'; [k: string]: unknown };
 
-export interface BridgeResult { ok: boolean; output: string; error?: string; changed?: boolean }
+export interface BridgeResult { ok: boolean; output: string; error?: string; errorZh?: string; changed?: boolean }
 
 /** What the current host can do. Each tool is reported on its own: Git works without rad. */
 export interface Capabilities {
