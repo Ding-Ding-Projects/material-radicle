@@ -141,6 +141,9 @@ async function perform(op, rad) {
   return withChanged(op.op, r);
 }
 
+/** Daily restarts and backups run while the host or the desktop app does. */
+export const startGameSchedules = () => hostMinecraft().startSchedules();
+
 /** When the app closes, every running game server is asked to save and stop. */
 export const stopGameServers = () => hostMinecraft().shutdown();
 export const gameServersRunning = () => hostMinecraft().running();

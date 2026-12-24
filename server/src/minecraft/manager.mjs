@@ -3,11 +3,14 @@
 import { spawn, execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, writeFile, rename, rm } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile, rename, rm, stat, open } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 import * as catalogue from './catalogue.mjs';
 import * as backup from './backup.mjs';
+import * as worlds from './worlds.mjs';
+import * as addons from './addons.mjs';
+import * as schedule from './schedule.mjs';
 import { KNOWN, parse, change, worldInside } from './settings.mjs';
 import { Refusal, refuse } from './say.mjs';
 
@@ -15,6 +18,7 @@ const ID = /^[0-9a-f]{12}$/;
 const PLAYER = /^[A-Za-z0-9_]{3,16}$/;
 const PLAYER_ACTIONS = { allow: 'whitelist add', disallow: 'whitelist remove', op: 'op', deop: 'deop', ban: 'ban', pardon: 'pardon', kick: 'kick' };
 const LOG_LINES = 500;
+export const MAX_PIECE = 16 * 1024 * 1024;
 // The start of a line the server itself wrote. Player chat comes after this, so it cannot copy it.
 const OWN = String.raw`^\[[^\]]*\] \[[^\]]*/INFO\](?: \[[^\]]*\])?: `;
 const READY = new RegExp(`${OWN}Done \\(`);
@@ -69,7 +73,7 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     }));
   }
 
-  const summary = async (m) => ({ ...m, state: await state(m.id), downloaded: existsSync(at(m.id, 'files', 'server.jar')), busy: busy.get(m.id), players: [...(running.get(m.id)?.players ?? [])] });
+  const summary = async (m) => ({ kind: 'vanilla', ...m, state: await state(m.id), downloaded: existsSync(at(m.id, 'files', 'server.jar')), busy: busy.get(m.id), players: [...(running.get(m.id)?.players ?? [])] });
 
   async function all() {
     const out = [];
@@ -77,12 +81,13 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     return out.sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  async function create({ name, version, port = 25565, memoryMb = 2048 }) {
+  async function create({ name, version, kind = 'vanilla', port = 25565, memoryMb = 2048 }) {
+    if (!catalogue.KINDS.includes(kind)) refuse('Choose a kind of server.', '揀一種伺服器。');
     if (typeof name !== 'string' || !name.trim() || name.length > 60 || /[\0\r\n]/.test(name)) refuse('Give the server a name of up to 60 characters.', '幫個伺服器改個名，最多 60 個字。');
     if (typeof version !== 'string' || !/^[A-Za-z0-9 ._-]{1,40}$/.test(version)) refuse('Choose a version.', '揀個版本。');
     if (!(Number.isInteger(port) && port >= 1024 && port <= 65535)) refuse('The port is a number from 1024 to 65535.', '埠號要喺 1024 至 65535 之間。');
     if (!(Number.isInteger(memoryMb) && memoryMb >= 512 && memoryMb <= 65536)) refuse('Memory is from 512 to 65536 MB.', '記憶體要喺 512 至 65536 MB 之間。');
-    const m = { id: randomBytes(6).toString('hex'), name: name.trim(), version, port, memoryMb, java: null, eula: false, created: new Date().toISOString() };
+    const m = { id: randomBytes(6).toString('hex'), name: name.trim(), version, kind, port, memoryMb, java: null, eula: false, created: new Date().toISOString() };
     await mkdir(at(m.id, 'files'), { recursive: true });
     await write(at(m.id, 'files', 'server.properties'), `server-port=${port}\n`);
     await save(m);
@@ -92,8 +97,11 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
   const fetchFile = (id) => only(id, 'download', async () => {
     const m = await meta(id);
     await still(id);
-    const got = await catalogue.download(m.version, at(id, 'files', 'server.jar'), fetcher);
-    await save({ ...m, java: got.java });
+    const jar = at(id, 'files', 'server.jar');
+    const got = m.kind === 'paper' ? await catalogue.paper(m.version, jar, fetcher)
+      : m.kind === 'fabric' ? await catalogue.fabric(m.version, jar, at(id, 'files', 'libraries', 'fabric'), fetcher)
+        : await catalogue.download(m.version, jar, fetcher);
+    await save({ ...m, java: got.java, build: got.build, loader: got.loader, classpath: got.classpath });
     return got;
   });
 
@@ -116,7 +124,10 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     const have = await javaVersion();
     if (have === null) refuse(`Java was not found on the host. Install Java ${m.java} or newer, then start again.`, `主機搵唔到 Java。裝 Java ${m.java} 或以上再開。`);
     if (m.java && have < m.java) refuse(`This version needs Java ${m.java}, and the host has Java ${have}. Install the newer one, then start again.`, `呢個版本要 Java ${m.java}，主機得 Java ${have}。裝返新版再開。`);
-    const child = spawn(java.command, [...java.prefix, `-Xmx${m.memoryMb}M`, '-jar', 'server.jar', 'nogui'], { cwd: at(id, 'files'), stdio: 'pipe', windowsHide: true });
+    const what = m.kind === 'fabric'
+      ? ['-Dfabric.gameJarPath=server.jar', '-cp', (m.classpath ?? []).map((f) => join('libraries', 'fabric', f)).join(delimiter), catalogue.FABRIC_MAIN]
+      : ['-jar', 'server.jar'];
+    const child = spawn(java.command, [...java.prefix, `-Xmx${m.memoryMb}M`, ...what, 'nogui'], { cwd: at(id, 'files'), stdio: 'pipe', windowsHide: true });
     const r = { child, state: 'starting', log: [], since: new Date().toISOString(), players: new Set(), waiting: [] };
     running.set(id, r);
     const reader = () => { let rest = ''; return (chunk) => {
@@ -229,13 +240,13 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     send(id, `${PLAYER_ACTIONS[action]} ${name}`);
   }
 
-  const backupNow = (id) => only(id, 'backup', async () => {
+  const backupNow = (id, why) => only(id, 'backup', async () => {
     await meta(id);
     const level = parse((await properties(id)).text)['level-name'];
     if (level && !worldInside(level)) refuse('The world folder named in the settings is not inside what a backup copies, so no backup was made.', '設定入面個世界資料夾唔喺備份會抄嘅範圍，所以冇做備份。');
     const s = await state(id);
     if (s !== 'stopped' && s !== 'running') refuse('Back up when the server is fully running or stopped.', '伺服器行定或者停咗先好備份。');
-    if (s === 'stopped') return backup.make(at(id, 'files'), at(id, 'backups'));
+    if (s === 'stopped') return backup.make(at(id, 'files'), at(id, 'backups'), new Date(), why);
     const r = live(id);
     const saved = new Promise((done) => {
       const w = { match: SAVED, done };
@@ -246,7 +257,7 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
       send(id, 'save-off');
       send(id, 'save-all flush');
       if (!(await saved)) refuse('The server did not say the game was saved, so no backup was made.', '伺服器冇話儲存好，所以冇做備份。');
-      return await backup.make(at(id, 'files'), at(id, 'backups'));
+      return await backup.make(at(id, 'files'), at(id, 'backups'), new Date(), why);
     } finally { if (running.get(id) === r) send(id, 'save-on'); }
   });
 
@@ -256,10 +267,141 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     return backup.restore(at(id, 'files'), at(id, 'backups'), name);
   });
 
+  /** A change to the worlds: the server is stopped and a checked backup is made before anything moves. `prepare` refuses what cannot be done, then gives the change itself. */
+  const changeWorlds = (id, prepare) => only(id, 'worlds', async () => {
+    await meta(id);
+    await still(id);
+    const level = (await levelName(id));
+    if (!worldInside(level)) refuse('The world folder named in the settings is not inside what a backup copies, so nothing was changed.', '設定入面個世界資料夾唔喺備份會抄嘅範圍，所以乜都冇改。');
+    const apply = await prepare(level);
+    const saved = await backup.make(at(id, 'files'), at(id, 'backups'));
+    await apply();
+    return { backup: saved.name };
+  });
+  const levelName = async (id) => parse((await properties(id)).text)['level-name'] || 'world';
+  async function setLevel(id, name) {
+    const { text, path } = await properties(id);
+    await write(path, change(text, { 'level-name': name }));
+  }
+
+  async function worldList(id) {
+    await meta(id);
+    return worlds.list(at(id, 'files'), await levelName(id));
+  }
+
+  const useWorld = (id, name) => changeWorlds(id, () => {
+    worlds.existing(at(id, 'files'), name);
+    return () => setLevel(id, name);
+  });
+
+  const renameWorld = (id, from, to) => changeWorlds(id, async (level) => {
+    await worlds.check(at(id, 'files'), from, to);
+    return async () => {
+      await worlds.move(at(id, 'files'), from, to);
+      if (from === level) await setLevel(id, to);
+    };
+  });
+
+  /** Add-ons change like worlds do: server stopped, everything checked, a backup, then the change. */
+  const changeAddons = (id, prepare) => only(id, 'add-ons', async () => {
+    const m = await meta(id);
+    await still(id);
+    const apply = await prepare(m);
+    const saved = await backup.make(at(id, 'files'), at(id, 'backups'));
+    return { backup: saved.name, changed: await apply() };
+  });
+
+  /** One piece of a world ZIP, written where the host's own copy ends. A piece at 0 starts again. */
+  const receive = (id, offset, data) => only(id, 'upload', async () => {
+    await meta(id);
+    const path = at(id, 'incoming.zip');
+    const have = offset === 0 ? 0 : (await stat(path).catch(() => ({ size: 0 }))).size;
+    if (offset !== have) refuse('The upload lost its place. Choose the file again.', '上載斷咗位，再揀過個檔。');
+    const fh = await open(path, offset === 0 ? 'w' : 'r+');
+    let end = offset;
+    try {
+      for await (const chunk of data instanceof Uint8Array ? [data] : data) {
+        if (end + chunk.length - offset > MAX_PIECE || end + chunk.length >= 0xffffffff) refuse('That world ZIP is too large.', '個世界 ZIP 太大。');
+        await fh.write(chunk, 0, chunk.length, end);
+        end += chunk.length;
+      }
+    } finally { await fh.close(); }
+    return { received: end };
+  });
+
+  const addWorld = (id, name) => {
+    const work = at(id, 'incoming');
+    return changeWorlds(id, async () => {
+      const zipped = at(id, 'incoming.zip');
+      if (!existsSync(zipped)) refuse('Choose a ZIP file first.', '要揀咗 ZIP 檔先。');
+      let parts;
+      try { parts = await worlds.open(at(id, 'files'), zipped, name, work); } finally { await rm(zipped, { force: true }); }
+      return async () => { for (const part of parts) await rename(join(work, part), at(id, 'files', part)); };
+    // The id is checked inside, so the folder is only cleared for a server that exists.
+    }).finally(() => (ID.test(id ?? '') ? rm(work, { recursive: true, force: true }) : undefined));
+  };
+
+  const downloads = new Map(); // one-use download tickets: token -> { path, name, until }
+  const exportWorld = (id, name) => only(id, 'pack', async () => {
+    await meta(id);
+    await still(id);
+    worlds.existing(at(id, 'files'), name);
+    const path = at(id, 'exports', `${name}.zip`);
+    await mkdir(at(id, 'exports'), { recursive: true });
+    await worlds.pack(at(id, 'files'), name, path);
+    const token = randomBytes(24).toString('base64url');
+    for (const [k, v] of downloads) if (v.until < Date.now()) downloads.delete(k);
+    downloads.set(token, { path, name: `${name}.zip`, until: Date.now() + 60_000 });
+    return { url: `/bridge/minecraft-download/${token}`, name: `${name}.zip`, path };
+  });
+
+  async function scheduleView(id) {
+    await meta(id);
+    const { restartAt, backupAt, keep, last } = await schedule.read(at(id));
+    return { restartAt, backupAt, keep, last, zone: Intl.DateTimeFormat().resolvedOptions().timeZone };
+  }
+  const setSchedule = (id, choice) => only(id, 'schedule', async () => {
+    await meta(id);
+    await schedule.write(at(id), schedule.chosen(await schedule.read(at(id)), choice, new Date()));
+  });
+
+  const JOB = {
+    // A server that is off stays off: the schedule restarts, it does not start.
+    restart: async (id) => { if (running.get(id)?.state !== 'running') return false; await restart(id); },
+    backup: async (id) => {
+      await backupNow(id, 'schedule');
+      await backup.prune(at(id, 'backups'), (await schedule.read(at(id))).keep);
+    },
+  };
+
+  let ticking = false;
+  /** Does what is due. A server that is busy is tried again at the next tick. */
+  async function tick(now = new Date()) {
+    if (ticking) return;
+    ticking = true;
+    try {
+      for (const id of await readdir(root()).catch(() => [])) {
+        if (!ID.test(id)) continue;
+        // Backup first, so a restart at the same time does not get in its way.
+        for (const job of ['backup', 'restart']) {
+          if (busy.has(id) || !schedule.due(await schedule.read(at(id)), job, now)) continue;
+          let result;
+          try { result = (await JOB[job](id)) === false ? { ok: true, skipped: true } : { ok: true }; }
+          catch (e) { result = { ok: false, error: e.message, errorZh: e.zh }; }
+          const s = await schedule.read(at(id));
+          schedule.mark(s, job, now);
+          s.last[job] = { at: now.toISOString(), ...result };
+          await schedule.write(at(id), s);
+        }
+      }
+    } finally { ticking = false; }
+  }
+  let timer;
+
   async function run(op) {
     switch (op.op) {
       case 'mc-status': return { java: await javaVersion(), folder: root() };
-      case 'mc-versions': return (await catalogue.versions(fetcher)).map(({ id, type, released }) => ({ id, type, released }));
+      case 'mc-versions': return catalogue.listed(catalogue.KINDS.includes(op.kind) ? op.kind : 'vanilla', fetcher);
       case 'mc-list': return all();
       case 'mc-create': return create(op);
       case 'mc-download': return fetchFile(op.id);
@@ -273,6 +415,19 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
       case 'mc-settings-set': return setSettings(op.id, op.values);
       case 'mc-players': return players(op.id);
       case 'mc-player': await meta(op.id); return player(op.id, op.action, op.name);
+      case 'mc-worlds': return worldList(op.id);
+      case 'mc-world-use': return useWorld(op.id, op.name);
+      case 'mc-world-rename': return renameWorld(op.id, op.from, op.to);
+      case 'mc-world-piece': return receive(op.id, op.offset, op.data);
+      case 'mc-world-add': return addWorld(op.id, op.name);
+      case 'mc-world-export': return exportWorld(op.id, op.name);
+      case 'mc-addons': return addons.list(await meta(op.id), at(op.id));
+      case 'mc-addon-search': return addons.search(await meta(op.id), op.query, fetcher);
+      case 'mc-addon-install': return changeAddons(op.id, (m) => addons.plan(m, at(m.id), op.project, fetcher));
+      case 'mc-addon-turn': return changeAddons(op.id, (m) => addons.turn(m, at(m.id), op.file, op.on === true));
+      case 'mc-addon-remove': return changeAddons(op.id, (m) => addons.remove(m, at(m.id), op.file));
+      case 'mc-schedule': return scheduleView(op.id);
+      case 'mc-schedule-set': return setSchedule(op.id, op);
       case 'mc-backups': await meta(op.id); return backup.list(at(op.id, 'backups'));
       case 'mc-backup': return backupNow(op.id);
       case 'mc-restore': return restore(op.id, op.backup);
@@ -289,8 +444,22 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
       }
     },
     running: () => running.size,
+    tick,
+    startSchedules(every = 30_000) {
+      timer ??= setInterval(() => void tick().catch((e) => console.error(`Scheduled server jobs: ${e.message}`)), every);
+      timer.unref();
+    },
+    piece: (id, offset, data) => receive(id, offset, data),
+    /** Takes a download ticket (once), or null. */
+    takeDownload(token) {
+      const t = downloads.get(token);
+      downloads.delete(token);
+      return t && t.until >= Date.now() ? t : null;
+    },
     /** When the host closes, ask every server to save and stop, and wait a while for them. */
     async shutdown() {
+      clearInterval(timer);
+      timer = undefined;
       const all_ = [...running.entries()];
       for (const [id] of all_) await stop(id).catch(() => {});
       await Promise.race([Promise.all(all_.map(([, r]) => r.gone)), new Promise((d) => setTimeout(d, 30_000).unref())]);

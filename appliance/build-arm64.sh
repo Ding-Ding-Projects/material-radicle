@@ -56,7 +56,7 @@ printf '#!/bin/sh\nexit 101\n' > "$ROOT/usr/sbin/policy-rc.d"
 chmod 755 "$ROOT/usr/sbin/policy-rc.d"
 chroot "$ROOT" apt-get update -q
 # avahi-daemon answers to <name>.local, which is how the deploy app looks for the Pi.
-chroot "$ROOT" env DEBIAN_FRONTEND=noninteractive apt-get install -y -q git openssh-client ca-certificates avahi-daemon
+chroot "$ROOT" env DEBIAN_FRONTEND=noninteractive apt-get install -y -q git openssh-client ca-certificates avahi-daemon openjdk-25-jre-headless
 tar -C "$WORK/payload" -cf - . | tar -C "$ROOT" --no-overwrite-dir -xf -
 cp "$HERE/material-radicle.service" "$ROOT/etc/systemd/system/material-radicle.service"
 cp "$HERE/issue" "$ROOT/etc/issue"

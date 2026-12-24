@@ -7,6 +7,8 @@ services:
     ports:
       - "8080:8080"   # the web app
       - "8776:8776"   # Radicle peers
+      # Minecraft game servers. Give each server its own port in this range.
+      - "${MINECRAFT_PORTS:-25565-25569}:25565-25569"
     environment:
       RAD_ALIAS: ${RAD_ALIAS:-material-radicle}
     volumes:

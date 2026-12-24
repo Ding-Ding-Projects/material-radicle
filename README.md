@@ -33,7 +33,7 @@ One web app, shipped four ways: a Docker host, a bootable appliance image, a des
 docker run -d --name material-radicle -p 8080:8080 -p 8776:8776 -v radicle-home:/radicle ghcr.io/ding-ding-projects/material-radicle:latest
 ```
 
-Open http://localhost:8080. Port 8776 lets other Radicle nodes reach yours.
+Open http://localhost:8080. Port 8776 lets other Radicle nodes reach yours. The image includes Java for game servers: add `-p 25565:25565` when players should reach a Minecraft server made in the app.
 
 ### Sign-in
 

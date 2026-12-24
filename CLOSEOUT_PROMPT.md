@@ -1,6 +1,6 @@
 # Continue Material Radicle
 
-Updated 2026-12-24 15:15 EST. Read `ROADMAP.md` first: a tick there means the work is on `main` and passed its checks.
+Updated 2026-12-24 16:17 EST. Read `ROADMAP.md` first: a tick there means the work is on `main` and passed its checks.
 
 ```
 Continue Material Radicle in Ding-Ding-Projects/material-radicle. Work on main, in small commits, with
@@ -11,11 +11,12 @@ movement in a stylesheet needs a kind from ui/src/motion-model.ts and an off rul
 the network.
 
 Unfinished, in this order:
-1. work/feat-machines, second part: other disk formats, snapshots, new test machines, installer
-   builder, host builder and quick pack. The boards and a first part are on main. Merge only after
-   an independent audit, because it changes disks and machines.
-2. work/feat-servers, second part: add-ons, worlds, schedule, other server types, and Java in the
-   container image. The first part is on main and has only met a stand-in for Java.
+1. Audit the second part of the machine tools (desktop/src/machines): it is on main but nobody has
+   checked it independently. Look for data loss of an original disk, secrets packed by mistake and
+   changes made without a yes. Then finish the installer builder and build the host builder.
+2. Audit the second part of the Minecraft servers (server/src/minecraft), also on main and not
+   checked: archives, downloads, world data and the schedule. The container image now has Java 25;
+   confirm that the appliance and Raspberry Pi images still build and answer.
 3. Cantonese for the help articles, documentation, wiki and board names.
 4. The Raspberry Pi image starts and answers in an emulator. It has not been on a real Raspberry Pi.
 5. Public seeds did not take a new public repository, from a build server or from a home host. The

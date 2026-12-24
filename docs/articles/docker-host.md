@@ -27,7 +27,7 @@ The image `ghcr.io/ding-ding-projects/material-radicle:latest` starts three thin
 
 On Windows, `host.bat` in the repository starts the host from the Compose file and prints the link. The separate [deploy app](deploy.md) does it with a few clicks.
 
-The repository also has `docker/docker-compose.yml`, which publishes ports 8080 and 8776 on every network interface and keeps data in a volume called `radicle-home`.
+The repository also has `docker/docker-compose.yml`, which publishes ports 8080 and 8776, and 25565 to 25569 for game servers, on every network interface and keeps data in a volume called `radicle-home`.
 
 ## Settings
 
@@ -41,6 +41,15 @@ The repository also has `docker/docker-compose.yml`, which publishes ports 8080 
 | `ALLOWED_ORIGINS` | empty | Other web addresses that may talk to this host. |
 
 Port 8776 lets other Radicle nodes dial yours. Leave it unpublished to keep the node private.
+
+## Game servers
+
+The image includes a headless Java 25 runtime, so the Minecraft servers page can start a server. A game server listens on its own port, 25565 unless you choose another one. Players can reach it only when that port is published:
+
+- With Compose, ports 25565 to 25569 are already published. Set `MINECRAFT_PORTS` to another range of five ports if these are taken, for example `25665-25669`. Servers inside the container still use 25565 to 25569.
+- With `docker run`, add `-p 25565:25565`.
+
+Versions of Minecraft that were made for Java 8 may not run on Java 25. On a host without Docker, install Java yourself or set `MINECRAFT_JAVA` to its path.
 
 ## What can go wrong
 

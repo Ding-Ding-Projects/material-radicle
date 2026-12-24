@@ -2,10 +2,12 @@
 // small allow-listed set of `rad` commands for actions that need the node's identity.
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
 import { join, normalize, extname, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
-import { runAction, startCopies, startGithubSync, startStorage, lockStorage } from './actions.mjs';
+import { runAction, startCopies, startGithubSync, startStorage, lockStorage, startGameSchedules } from './actions.mjs';
 import { receivePiece, MAX_PIECE } from './uploads.mjs';
 import { takeTicket } from './storage-actions.mjs';
 import { run as runTool } from './git.mjs';
@@ -144,6 +146,27 @@ export function createServer(options = {}) {
       catch { res.destroy(); }
       return;
     }
+    // A world ZIP for a game server, in pieces, and a packed world on its way out by a one-use ticket.
+    const world = /^\/bridge\/minecraft-world\/([0-9a-f]{12})$/.exec(url.pathname);
+    if (world && req.method === 'PUT') {
+      if (!BRIDGE) return send(res, 404, { ok: false, output: '', error: 'Actions are turned off on this host.' });
+      if (!auth.guard(req, res, { binary: true })) return;
+      try {
+        return send(res, 200, { ok: true, ...(await hostMinecraft().piece(world[1], Number(url.searchParams.get('offset')), req)) });
+      } catch (e) {
+        return send(res, 409, { ok: false, error: e.message, errorZh: e.zh });
+      }
+    }
+    const packed = /^\/bridge\/minecraft-download\/([A-Za-z0-9_-]{32})$/.exec(url.pathname);
+    if (packed && req.method === 'GET') {
+      if (!BRIDGE) return send(res, 404, { ok: false });
+      const t = hostMinecraft().takeDownload(packed[1]);
+      if (!t) return send(res, 404, { ok: false, error: 'That download address was used or has run out. Press Download again.' });
+      const safe = t.name.replace(/[^A-Za-z0-9._ -]/g, '_');
+      res.writeHead(200, { 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${safe}"; filename*=UTF-8''${encodeURIComponent(t.name)}`, 'cache-control': 'no-store', ...SECURITY });
+      try { await pipeline(createReadStream(t.path), res); } catch { res.destroy(); }
+      return;
+    }
     if (url.pathname === '/bridge/run' && req.method === 'POST') {
       if (!BRIDGE) return send(res, 404, { ok: false, output: '', error: 'Actions are turned off on this host.' });
       if (!auth.guard(req, res)) return;
@@ -174,4 +197,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (BRIDGE) startGithubSync();
   // Storage disks sync when idle; uploads cut off by a restart continue from their journals.
   if (BRIDGE) startStorage();
+  if (BRIDGE) startGameSchedules();
 }
