@@ -92,6 +92,10 @@ describe('history', () => {
     expect(settings.get().density).toBe(before);
     expect(history.all()[0].kind).toBe('restore');
     expect(redact('http://me:pw@host')).toBe('http://***@host');
+    // Where panels sit is window bookkeeping, not a change the person made.
+    const lines = history.all().length;
+    settings.set({ workspace: { ...settings.get().workspace } });
+    expect(history.all().length).toBe(lines);
   });
   it('reads typed dates and rejects dates that do not exist', () => {
     expect(parseDay('3 December 2026')).toBe('2026-12-03');

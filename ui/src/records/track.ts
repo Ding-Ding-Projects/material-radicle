@@ -3,7 +3,7 @@ import { settings, Settings } from '../settings';
 import { history, HistoryEntry } from '../history';
 
 // Window bookkeeping, not choices.
-const SKIP = new Set(['version', 'openTabs', 'pinnedTabs', 'closedTabs', 'everOffered', 'recentCommands', 'lastCleanReminder', 'tidySince', 'tourStep', 'setupStep', 'onboarded', 'tourDone', 'locks', 'schoolMode']);
+const SKIP = new Set(['version', 'openTabs', 'pinnedTabs', 'closedTabs', 'everOffered', 'recentCommands', 'lastCleanReminder', 'tidySince', 'tourStep', 'setupStep', 'onboarded', 'tourDone', 'locks', 'schoolMode', 'workspace']);
 
 /** A name or password typed inside an address is never written to the history. */
 export const redact = (v: unknown): unknown => (typeof v === 'string' ? v.replace(/(\/\/)[^/@\s]+@/, '$1***@') : v);
