@@ -56,7 +56,7 @@ async function vhdx(handle) {
  * A full path to an ordinary file or folder. A relative path would mean something else to the
  * elevated process, and device paths such as \\.\PhysicalDrive0 are never touched here.
  */
-function fullPath(path) {
+export function fullPath(path) {
   if (typeof path !== 'string' || !isAbsolute(path) || /^[\\/]{2}[.?]([\\/]|$)/.test(path) || path.slice(2).includes(':'))
     throw problem('Choose a full folder or file path.', '要揀完整嘅資料夾或者檔案路徑。');
   return resolve(path);
@@ -110,15 +110,20 @@ function geometry(bytes) {
   return { cylinders: Math.floor(cylinderHeads / heads), heads, perTrack };
 }
 
-/** Writes a new, empty, growing VHD. It never replaces a file that is already there. */
-export async function createVhd(folder, name, gigabytes) {
+/** A new file in a folder, from a plain name: no other folder, no hidden file stream, no Windows device name. */
+export function newPath(folder, name, ext) {
   const root = fullPath(folder);
-  // A plain file name only: no other folder, no hidden file stream, no Windows device name.
-  const stem = typeof name === 'string' ? name.trim().replace(/\.vhd$/i, '') : '';
+  const typed = typeof name === 'string' ? name.trim() : '';
+  const stem = typed.toLowerCase().endsWith(ext) ? typed.slice(0, -ext.length) : typed;
   if (!stem || stem.length > 200 || /[\\/:*?"<>|\x00-\x1f]/.test(stem) || /[. ]$/.test(stem) || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(stem))
     throw problem('Use a plain file name, without \\ / : * ? " < > |.', '檔名要簡單，唔好有 \\ / : * ? " < > |。');
+  return join(root, `${stem}${ext}`);
+}
+
+/** Writes a new, empty, growing VHD. It never replaces a file that is already there. */
+export async function createVhd(folder, name, gigabytes) {
+  const path = newPath(folder, name, '.vhd');
   if (!Number.isInteger(gigabytes) || gigabytes < 1 || gigabytes > MAX_GB) throw problem(`A VHD holds 1 to ${MAX_GB} GB, in whole numbers.`, `VHD 容量係 1 至 ${MAX_GB} GB，要整數。`);
-  const path = join(root, `${stem}.vhd`);
   const size = gigabytes * GB;
 
   const footer = Buffer.alloc(512);
@@ -165,17 +170,19 @@ export async function createVhd(folder, name, gigabytes) {
   return inspect(path);
 }
 
-const quoted = (text) => `'${text.replace(/['‘’‚‛]/g, '$&$&')}'`;
+export const quoted = (text) => `'${text.replace(/['‘’‚‛]/g, '$&$&')}'`;
 const encoded = (script) => Buffer.from(script, 'utf16le').toString('base64');
 const POWERSHELL = ['-NoProfile', '-NonInteractive', '-EncodedCommand'];
+
+/** Runs a script through the normal Windows permission prompt, and waits for it. */
+const prompted = (inner) => `$ErrorActionPreference='Stop'; $p = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList '-NoProfile','-NonInteractive','-EncodedCommand','${encoded(inner)}'; exit $p.ExitCode`;
+export const elevatedPowershell = (run, inner, timeoutMs) => run('powershell.exe', [...POWERSHELL, encoded(prompted(inner))], { timeoutMs });
 
 /** The exact command for attaching or detaching. `elevated` ones open the Windows prompt. */
 export function attachCommand(path, attach) {
   const elevated = extname(path).toLowerCase() !== '.iso';
   const inner = `$ErrorActionPreference='Stop'; ${attach ? 'Mount-DiskImage' : 'Dismount-DiskImage'} -ImagePath ${quoted(path)} | Out-Null`;
-  const script = elevated
-    ? `$ErrorActionPreference='Stop'; $p = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList '-NoProfile','-NonInteractive','-EncodedCommand','${encoded(inner)}'; exit $p.ExitCode`
-    : inner;
+  const script = elevated ? prompted(inner) : inner;
   return { elevated, file: 'powershell.exe', args: [...POWERSHELL, encoded(script)], shown: inner };
 }
 

@@ -2,7 +2,7 @@
 // so no machine is started, nothing is attached and no permission prompt appears.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createMachines } from '../src/machines/index.mjs';
@@ -117,4 +117,92 @@ test('away from Windows, or without VMware, it says what is missing', async (t) 
   const none = createMachines({ platform: 'win32', appData: dir, documents: dir, vmrun: () => null });
   assert.match((await none({ op: 'vm-list' })).error, /not installed/);
   assert.equal((await none({ op: '__proto__' })).ok, false);
+});
+
+test('a snapshot is restored or deleted only when VMware lists exactly that name', async (t) => {
+  const dir = await folder(t);
+  await mkdir(join(dir, 'Virtual Machines', 'demo'), { recursive: true });
+  const vmx = join(dir, 'Virtual Machines', 'demo', 'demo.vmx');
+  await writeFile(vmx, 'displayName = "demo"\n');
+  let names = ['Clean install', 'twin', 'twin'];
+  const calls = [];
+  const run = async (file, args) => {
+    calls.push(args);
+    if (args[2] === 'deleteSnapshot') names = names.filter((n) => n !== args[4]);
+    return { ok: true, output: args[2] === 'listSnapshots' ? `Total snapshots: ${names.length}\n${names.join('\n')}\n` : '' };
+  };
+  const machines = createMachines({ run, platform: 'win32', appData: dir, documents: dir, vmrun: () => 'vmrun.exe' });
+  const changes = () => calls.filter((c) => c[2] !== 'listSnapshots');
+  for (const op of ['vm-restore', 'vm-delete-snapshot']) {
+    for (const name of ['missing', 'twin', undefined]) assert.equal((await machines({ op, path: vmx, name })).ok, false, `${op} ${name}`);
+    assert.equal((await machines({ op, path: join(dir, 'other.vmx'), name: 'Clean install' })).ok, false, op);
+  }
+  assert.equal(changes().length, 0);
+  assert.equal((await machines({ op: 'vm-restore', path: vmx, name: 'Clean install' })).ok, true);
+  assert.deepEqual(calls.at(-1), ['-T', 'ws', 'revertToSnapshot', vmx, 'Clean install']);
+  assert.equal((await machines({ op: 'vm-delete-snapshot', path: vmx, name: 'Clean install' })).ok, true);
+  assert.deepEqual(changes().at(-1), ['-T', 'ws', 'deleteSnapshot', vmx, 'Clean install']);
+});
+
+// Stands in for Windows: it reads the diskpart lines out of the prompted command and does to real
+// files in the temporary folder what diskpart would have done to the header.
+function windows({ refuse = false, work = () => {} } = {}) {
+  const scripts = [];
+  const run = async (file, args) => {
+    const outer = decode(args);
+    if (outer.includes('Get-DiskImage')) return { ok: true, output: 'False\r\n' };
+    assert.match(outer, /-Verb RunAs/);
+    const inner = Buffer.from(/'-EncodedCommand','([^']+)'/.exec(outer)[1], 'base64').toString('utf16le');
+    scripts.push(inner);
+    if (refuse) return { ok: false, output: '', error: 'canceled' };
+    await work(inner);
+    return { ok: true, output: '' };
+  };
+  return { run, scripts };
+}
+
+test('a change is made on a new file, and a refusal leaves only the original', async (t) => {
+  const dir = await folder(t);
+  const made = createMachines({ platform: 'win32', appData: dir, documents: dir });
+  await made({ op: 'disk-create', folder: dir, name: 'a', gigabytes: 1 });
+  const path = join(dir, 'a.vhd');
+  const before = await readFile(path);
+  const no = windows({ refuse: true });
+  const refused = createMachines({ run: no.run, platform: 'win32', appData: dir, documents: dir });
+  for (const request of [{ op: 'disk-resize', path, name: 'b', gigabytes: 2 }, { op: 'disk-convert', path, name: 'b', format: 'vhdx' }, { op: 'disk-compact', path, name: 'b' }, { op: 'disk-create', folder: dir, name: 'b', gigabytes: 1, fixed: true }]) {
+    const r = await refused(request);
+    assert.equal(r.ok, false, request.op);
+    assert.match(r.error, /original file is as it was/, request.op);
+  }
+  assert.equal(no.scripts.length, 4);
+  assert.deepEqual(await readdir(dir), ['a.vhd']);
+  assert.deepEqual(await readFile(path), before);
+  assert.match(no.scripts[0], /expand vdisk maximum=2048/);
+  assert.match(no.scripts[1], /source=".*a\.vhd" type=expandable/);
+  assert.match(no.scripts[2], /compact vdisk.*Dismount-DiskImage/s);
+  assert.match(no.scripts[3], /type=fixed/);
+});
+
+test('a change that Windows reports and the new file shows is success; a name in use is never touched', async (t) => {
+  const dir = await folder(t);
+  const made = createMachines({ platform: 'win32', appData: dir, documents: dir });
+  await made({ op: 'disk-create', folder: dir, name: 'a', gigabytes: 1 });
+  await writeFile(join(dir, 'mine.vhd'), 'keep me');
+  const path = join(dir, 'a.vhd');
+  const yes = windows({
+    work: async () => {
+      const bytes = await readFile(join(dir, 'b.vhd'));
+      bytes.writeBigUInt64BE(2n * 1024n ** 3n, bytes.length - 512 + 48);
+      await writeFile(join(dir, 'b.vhd'), bytes);
+    },
+  });
+  const machines = createMachines({ run: yes.run, platform: 'win32', appData: dir, documents: dir });
+  assert.equal((await machines({ op: 'disk-compact', path, name: 'mine' })).ok, false);
+  assert.equal((await machines({ op: 'disk-resize', path, name: 'b', gigabytes: 1 })).ok, false);
+  assert.equal((await machines({ op: 'disk-compact', path, name: '..\\up' })).ok, false);
+  assert.equal(yes.scripts.length, 0);
+  assert.equal(await readFile(join(dir, 'mine.vhd'), 'utf8'), 'keep me');
+  const r = await machines({ op: 'disk-resize', path, name: 'b', gigabytes: 2 });
+  assert.equal(r.ok, true, r.error);
+  assert.equal(r.value.size, 2 * 1024 ** 3);
 });
