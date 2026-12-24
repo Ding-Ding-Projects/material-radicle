@@ -8,7 +8,8 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [x] New repository from the Repositories page, one-click setup in Docker and host update, tried in the packaged Windows app
 - [ ] One-click setup on a computer without Docker: covered by tests with a stand-in installer only
 - [x] Who holds a copy: eating progress bar, switch-off answer, live questions and automatic retry
-- [ ] Who holds a copy: independent audit, and a blocked node told apart from one that has not started
+- [x] Who holds a copy: independent audit
+- [ ] Who holds a copy: tell a node that blocks a repository apart from one that has not started
 - [x] GitHub mode: every page in GitHub words and layout
 - [x] GitHub mode: independent audit
 - [ ] GitHub mode: Your server against a real node
@@ -20,7 +21,6 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [ ] Local tools, API client, test machines, game servers: design only
 - [ ] Chinese text on every page
 - [ ] Open the installed Windows app on a real desktop
-- [ ] Who holds a copy, the switch-off answer and its live questions: built and unit tested; the two-node live steps have not run yet.
 
 ## Deploy app
 - [x] Docker on this computer and over SSH, VMware, VirtualBox, tested with stand-in tools
