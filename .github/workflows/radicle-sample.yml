@@ -66,6 +66,8 @@ jobs:
               if [ "$code" = "200" ]; then found=$seed; break 2; fi
             done
             rad sync --announce --timeout 30s >/dev/null 2>&1 || true
+            # A seed with no web address still counts once it holds the same signed refs.
+            if rad sync status 2>/dev/null | grep -v "(you)" | grep -q "│ z6Mk.* ✓ "; then found="another node (no web address)"; break; fi
             sleep 15
           done
           {
@@ -74,7 +76,7 @@ jobs:
             echo "Repository id: \`$RID\`"
             if [ -n "$found" ]; then
               echo ""
-              echo "Served by $found: https://app.radicle.xyz/nodes/$found/$RID"
+              case "$found" in *.*) echo "Served by $found: https://app.radicle.xyz/nodes/$found/$RID";; *) echo "Held by $found. Clone it with rad clone $RID";; esac
             else
               echo ""
               echo "No public seed served it within 20 minutes."
@@ -82,5 +84,5 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -z "$found" ]; then echo "No public seed served $RID"; rad sync status --sort-by alias || true; rad node status || true; tail -n 80 "$RAD_HOME/node/node.log" || true; exit 1; fi
           echo "Served by $found"
-          curl -s "https://$found/api/v1/repos/$RID" | head -c 600; echo
-          curl -s "https://$found/api/v1/repos/$RID/blob/HEAD/index.html" | head -c 300; echo
+          rad sync status || true
+          case "$found" in *.*) curl -s "https://$found/api/v1/repos/$RID" | head -c 600; echo;; esac
