@@ -325,3 +325,24 @@ tbody tr:nth-last-child(-n+2):not(:nth-child(-n+2)) .menu { top: auto; bottom: 4
 :root[data-look="plain"][data-theme="dark"] { --accent: #6d9be8; --md-sys-color-surface: #111; --md-sys-color-surface-container: #1c1c1c; --md-sys-color-surface-container-low: #181818; --md-sys-color-surface-container-high: #222; --md-sys-color-surface-container-highest: #2c2c2c; --md-sys-color-secondary-container: #333; --md-sys-color-on-surface: #eee; --md-sys-color-on-surface-variant: #bbb; }
 :root[data-look="plain"] *, :root[data-look="plain"] *::before, :root[data-look="plain"] *::after { animation: none !important; transition: none !important; box-shadow: none !important; border-radius: 2px !important; }
 :root[data-look="plain"] .btn.filled::after, :root[data-look="plain"] .ring, :root[data-look="plain"] .dim-sum .dish { display: none; }
+
+/* AWS sign-in and drive panels */
+.aws-block { display: flex; flex-direction: column; gap: 10px; max-width: 644px; min-width: 0; }
+.aws-new { max-width: 644px; }
+.aws-new .field, .aws-new > p { margin-top: 10px; }
+.aws-new .row.nowrap { flex-wrap: wrap; }
+.aws-new input { flex: 1 1 200px; }
+#panel > div { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.panel-block { display: flex; flex-direction: column; gap: 10px; max-width: 644px; min-width: 0; }
+.panel-block ol { margin: 0; padding-left: 20px; line-height: 1.6; }
+.drives .opt { flex-wrap: wrap; }
+.drives .opt-text { flex: 1 1 160px; }
+.drives input, .drives .ticon { align-self: center; }
+.note ul { margin: 0; }
+.after { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.steps .progress { margin-top: 6px; }
+.wide-dialog { width: min(560px, 100%); max-height: 90vh; overflow: auto; }
+
+/* What is about to be paid for, one item to a line. */
+.asked { max-height: 40vh; overflow: auto; margin: 0; padding-left: 20px; overflow-wrap: anywhere; }
+.asked li + li { margin-top: 8px; }

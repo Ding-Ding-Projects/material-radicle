@@ -2,7 +2,7 @@
 import { html, nothing } from 'lit';
 import { duration, submitted, routeStates } from '../format.mjs';
 import { form, defaults } from '../form.mjs';
-import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, stepBar, screen, spacer, safely, copy, open, routeList, clock, titleOf, nameOf, focusHeading, visible } from '../common.mjs';
+import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, stepBar, screen, spacer, safely, copy, open, routeList, clock, titleOf, nameOf, focusHeading, visible, linked } from '../common.mjs';
 
 const panels = import.meta.glob('../targets/*.mjs', { eager: true, import: 'default' });
 
@@ -73,6 +73,23 @@ async function deploy() {
   focusHeading();
 }
 
+const panelOf = (id) => panels[`../targets/${id}.mjs`];
+
+export function cancelJob(jobId) {
+  jobOf(jobId).cancelling = true;
+  api.cancel(jobId);
+  draw();
+}
+
+// Some runs erase something first: the target says what stopping now would leave.
+function askCancel(w, job) {
+  const warning = panelOf(w.id)?.stopWarning?.(job);
+  if (!warning) return cancelJob(w.jobId);
+  state.stop = { ...warning, jobId: w.jobId };
+  draw();
+  document.querySelector('#stop-no')?.focus();
+}
+
 export async function retry(values) {
   const w = state.wizard;
   state.moment = null;
@@ -137,13 +154,13 @@ function review(w) {
     top: html`${stepBar(2)}${head(tr('checkPlan'), tr('nothingCreated'))}`,
     body: html`${w.plan.warnings.map((x) => html`<div class="note warn">${icon('warning')}<span class="grow">${tx(x)}</span></div>`)}
       <section><h2>${tr('whatHappens')}</h2><ol class="box plan">${w.plan.steps.map((s, i) => html`<li><span class="muted num">${i + 1}</span><strong>${tx(s.title)}</strong><span class="detail">${tx(s.detail)}</span></li>`)}</ol></section>
-      <section><h2>${tr('willCreate')}</h2>${facts(w.plan.creates.map((c) => [tx(c.kind), html`${tx(c.name)}${c.cost ? ` (${tx(c.cost)})` : ''}`]))}</section>
+      <section><h2>${tr('willCreate')}</h2>${facts(w.plan.creates.map((c) => [tx(c.kind), html`${tx(c.name)}${c.cost ? html` (${linked(tx(c.cost))})` : ''}`]))}</section>
       ${commands.length ? html`<section><div class="row"><h2 class="grow">${tr('commands')}</h2>
         <button type="button" class="btn text" role="switch" aria-checked=${w.show ? 'true' : 'false'} @click=${() => { w.show = !w.show; draw(); }}>${icon('code', 18)}<span>${tr(w.show ? 'hideCommands' : 'showCommands')}</span></button></div>
         <p class="muted">${tr('noShell')}</p>${w.show ? html`<pre tabindex="0" aria-label=${tr('commands')}>${commands.join('\n')}</pre>` : nothing}</section>` : nothing}
-      <section><h2>${tr('changeMind')}</h2><p>${tr('cancelAnyTime')}</p><p class="muted">${tr('onlyOurs')}</p></section>`,
+      <section><h2>${tr('changeMind')}</h2>${w.plan.changeMind ? html`<p>${tx(w.plan.changeMind)}</p>` : html`<p>${tr('cancelAnyTime')}</p><p class="muted">${tr('onlyOurs')}</p>`}</section>`,
     side: stops(w).length ? routeList(stops(w), tr('willMake')) : nothing,
-    foot: html`${button(tr('back'), { kind: 'text', icon: 'arrow_back', on: () => { w.stage = 'options'; draw(); focusHeading(); } })}${spacer()}${button(tr('deploy'), { kind: 'filled', icon: 'play_arrow', on: deploy })}`,
+    foot: html`${button(tr('back'), { kind: 'text', icon: 'arrow_back', on: () => { w.stage = 'options'; draw(); focusHeading(); } })}${spacer()}${button(w.plan.deployLabel ? tx(w.plan.deployLabel) : tr('deploy'), { kind: w.plan.danger ? 'danger' : 'filled', icon: 'play_arrow', on: deploy })}`,
   });
 }
 
@@ -156,7 +173,8 @@ export function stepRows(planned, job) {
     const live = job.steps.get(id);
     const status = live?.state ?? 'pending';
     const took = live?.startedAt ? duration((live.endedAt ?? Date.now()) - live.startedAt, state.settings.language === 'zh-HK' ? 'zh-HK' : 'en') : '';
-    return html`<li class=${status}>${icon(ICONS[status])}<span class="grow"><strong>${tx(plan?.title ?? live?.detail ?? id)}</strong><span class="muted block">${tx(live?.detail ?? plan?.detail ?? '')}</span></span>
+    return html`<li class=${status}>${icon(ICONS[status])}<span class="grow"><strong>${tx(plan?.title ?? live?.detail ?? id)}</strong><span class="muted block">${tx(live?.detail ?? plan?.detail ?? '')}</span>
+      ${status === 'running' && live?.progress !== undefined ? html`<span class="progress block" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${Math.round(live.progress * 100)} aria-label=${tx(plan?.title ?? id)}><i style="width:${Math.round(live.progress * 100)}%"></i></span>` : nothing}</span>
       <span class="muted num">${took}</span><span class="muted word">${tr(status)}</span></li>`;
   })}</ol>`;
 }
@@ -174,7 +192,7 @@ function progress(w, job) {
       <section><div class="row"><h2 class="grow">${tr('output')}</h2>${button(tr('copyOutput'), { kind: 'text', icon: 'content_copy', off: !job.lines.length, on: () => copy(job.lines.join('\n')) })}</div>
         <pre class="log" tabindex="0" aria-label=${tr('output')}>${job.lines.join('\n')}</pre></section>`,
     side: routeList(routeStates(stops(w), job, null), tr('progress')),
-    foot: html`<span class="muted">${tr('startedAt', clock(job.started))}</span>${spacer()}${button(tr(job.cancelling ? 'cancelling' : 'cancel'), { kind: 'outlined', off: job.cancelling, on: () => { job.cancelling = true; api.cancel(w.jobId); draw(); } })}`,
+    foot: html`<span class="muted">${tr('startedAt', clock(job.started))}</span>${spacer()}${button(tr(job.cancelling ? 'cancelling' : 'cancel'), { kind: 'outlined', off: job.cancelling, on: () => askCancel(w, job) })}`,
   });
 }
 
@@ -206,17 +224,20 @@ function success(w, job) {
   const result = job.end.result;
   const account = result.record?.account;
   const name = result.record?.name ?? nameOf(w.id);
+  // A written drive or card is not running yet: the target's own panel says what to do next.
+  const next = panelOf(w.id)?.after;
+  const route = routeStates(stops(w), job, 'result').map((s) => (s.pending && !result.url ? { ...s, state: 'todo' } : s));
   return screen({
     top: stepBar(3),
     body: html`<div class="done-mark" aria-hidden="true">${icon('check', 30)}</div>
-      <div><h1 tabindex="-1">${tr('isRunning', name)}</h1><p class="muted">${result.url ? tr('answeredHere') : tr('answeredThere')}</p></div>
+      <div><h1 tabindex="-1">${result.title ? tx(result.title) : tr('isRunning', name)}</h1><p class="muted">${next ? name : result.url ? tr('answeredHere') : tr('answeredThere')}</p></div>
       ${result.url ? linkBox(result.url) : nothing}
       ${result.ssh ? sshBox(result.ssh) : nothing}
-      ${account ? html`<div class="note info">${icon('how_to_reg')}<span class="grow">${tr('signInAs', account)}</span></div>`
+      ${next ? html`<div class="after" data-record=${result.record.id}></div>` : account ? html`<div class="note info">${icon('how_to_reg')}<span class="grow">${tr('signInAs', account)}</span></div>`
     : html`<div class="note warn">${icon('person_add')}<span class="grow"><strong>${tr('createOwnerNow')}</strong> ${tr('firstOwns')}</span></div>`}
-      ${result.notes?.length ? html`<ul class="notes">${result.notes.map((n) => html`<li>${tx(n)}</li>`)}</ul>` : nothing}
-      ${resultFacts(result, job.ended)}`,
-    side: routeList(withLink(routeStates(stops(w), job, 'result'), result.url), tr('madeIn', { en: duration(took, 'en'), 'zh-HK': duration(took, 'zh-HK') })),
+      ${!next && result.notes?.length ? html`<ul class="notes">${result.notes.map((n) => html`<li>${tx(n)}</li>`)}</ul>` : nothing}
+      ${next ? nothing : resultFacts(result, job.ended)}`,
+    side: routeList(withLink(route, result.url), tr('madeIn', { en: duration(took, 'en'), 'zh-HK': duration(took, 'zh-HK') })),
     foot: html`${button(tr('openInstances'), { kind: 'text', on: () => go('instances') })}${button(tr('deployAnother'), { kind: 'text', on: () => { state.wizard = null; go('home'); } })}${spacer()}
       ${result.url ? button(tr(account ? 'openSignIn' : 'openCreate'), { kind: 'filled', icon: 'open_in_new', on: () => open(result.url) }) : nothing}`,
   });
