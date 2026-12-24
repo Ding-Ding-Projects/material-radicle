@@ -64,6 +64,21 @@ function createWindow() {
   return win;
 }
 
+// Radicle's node refuses to start with Git older than 2.47 (Ubuntu 24.04 has 2.43), so on Linux
+// the app checks once at start and offers to install a newer Git with the system's own prompt.
+async function checkGitLinux() {
+  if (process.platform !== 'linux') return;
+  const { gitVersion, installGitLinux } = await import('./setup.mjs');
+  const v = await gitVersion();
+  if (v.ok) return;
+  const { dialog } = await import('electron');
+  const why = v.found ? `This computer has Git ${v.found}. Radicle's node needs Git 2.47 or later.` : 'Git is not installed. Radicle needs Git 2.47 or later.';
+  const { response } = await dialog.showMessageBox({ type: 'warning', title: 'Material Radicle', message: 'Radicle needs a newer Git', detail: `${why} Install it now? Your system will ask for the administrator password.`, buttons: ['Install Git', 'Not now'], defaultId: 0, cancelId: 1 });
+  if (response !== 0) return;
+  const r = await installGitLinux();
+  await dialog.showMessageBox({ type: r.ok ? 'info' : 'error', title: 'Material Radicle', message: r.ok ? 'Git is up to date.' : 'Git was not updated.', detail: r.ok ? 'Radicle can start now.' : r.error });
+}
+
 async function start() {
   protocol.handle('app', async (req) => {
     const u = new URL(req.url);
@@ -136,6 +151,6 @@ async function start() {
 
 if (step) runSetupStep(step, { app, shell });
 else {
-  app.whenReady().then(start);
+  app.whenReady().then(start).then(() => checkGitLinux().catch(() => {}));
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 }

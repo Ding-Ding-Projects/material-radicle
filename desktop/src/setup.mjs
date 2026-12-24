@@ -72,6 +72,44 @@ export async function installDockerLinux(run = pkexec, has = onPath) {
   return { ok: true };
 }
 
+/** Radicle's node needs Git 2.47 or later. Answers the version found, and whether it is new enough. */
+export async function gitVersion(read = readGitVersion) {
+  const text = await read();
+  const m = /git version (\d+)\.(\d+)/.exec(text ?? '');
+  if (!m) return { found: null, ok: false };
+  const [maj, min] = [Number(m[1]), Number(m[2])];
+  return { found: `${maj}.${min}`, ok: maj > 2 || (maj === 2 && min >= 47) };
+}
+function readGitVersion() {
+  return new Promise((done) => {
+    let out = '';
+    let child;
+    try { child = spawn('git', ['--version'], { stdio: ['ignore', 'pipe', 'ignore'] }); } catch { done(''); return; }
+    child.stdout.on('data', (d) => (out += d));
+    child.on('error', () => done(''));
+    child.on('close', () => done(out));
+  });
+}
+
+/**
+ * Linux: installs a Git new enough for Radicle, through pkexec (the system's own password prompt).
+ * Ubuntu and Debian get it from the Git maintainers' package archive (ppa:git-core/ppa), Fedora
+ * from its own packages.
+ */
+export async function installGitLinux(run = pkexec, has = onPath) {
+  if (!has('pkexec')) return no('Radicle needs Git 2.47 or later, and this computer has no pkexec to ask for the administrator password. Install a newer Git with your package manager.');
+  const steps = has('add-apt-repository') ? [['add-apt-repository', '-y', 'ppa:git-core/ppa'], ['apt-get', 'update'], ['apt-get', 'install', '-y', 'git']]
+    : has('apt-get') ? [['apt-get', 'update'], ['apt-get', 'install', '-y', 'software-properties-common'], ['add-apt-repository', '-y', 'ppa:git-core/ppa'], ['apt-get', 'update'], ['apt-get', 'install', '-y', 'git']]
+    : has('dnf') ? [['dnf', 'install', '-y', 'git']] : null;
+  if (!steps) return no('Radicle needs Git 2.47 or later. This computer has neither apt-get nor dnf, so install a newer Git with your package manager.');
+  for (const args of steps) {
+    const code = await run(args, 1_200_000);
+    if (code === 126 || code === 127) return no('The administrator password prompt was not accepted, so Git was not updated. Nothing else was changed.');
+    if (code !== 0) return no(`Git could not be updated (${args.join(' ')} ended with code ${code}). Check your internet connection and try again.`);
+  }
+  return { ok: true };
+}
+
 const desktopFolders = () => [join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Docker', 'Docker'), join(process.env.LOCALAPPDATA ?? '', 'Programs', 'DockerDesktop')];
 
 /** A Docker installed after this app started is not on the app's PATH yet. */
