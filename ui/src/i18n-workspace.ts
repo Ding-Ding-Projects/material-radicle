@@ -34,6 +34,7 @@ export const WORKSPACE_COPY: Record<string, [Words, Words]> = {
   'dock.oneGroup': ['There is only one group.', '得一組啫。'],
   'layouts.about': ['Where your tabs and groups sit. Kept in this browser and in your settings file.', '分頁同組擺喺邊。儲喺呢個瀏覽器同你嘅設定檔。'],
   'layouts.save': ['Save the layout on screen', '儲低而家嘅版面'],
+  'layouts.full': ['Twenty layouts are saved already. Delete or replace one first.', '已經存咗二十個版面，刪一個或者覆蓋一個先。'],
   'layouts.name': ['Name for this layout', '版面名'],
   'layouts.none': ['You are using the default layout. Move some tabs, then save what you have under a name.', '你用緊預設版面。移下啲分頁，再改個名儲低。'],
   'layouts.use': ['Use', '套用'],
@@ -88,6 +89,7 @@ Object.assign(WORKSPACE_COPY, {
 
 Object.assign(WORKSPACE_COPY, {
   'nav.draw': ['Draw', '畫嘢'],
+  'draw.replaced': ['The drawing was replaced by the picture.', '幅畫換咗做張相。'],
   'draw.about': ['Mark up a picture or draw on a blank board. Drop a picture onto it, or open one.', '喺圖上面做記號，或者喺白板度畫。拖張圖入嚟或者開一張。'],
   'draw.open': ['Open a picture', '開圖'],
   'draw.blank': ['New blank board', '開新白板'],
@@ -167,7 +169,7 @@ Object.assign(WORKSPACE_COPY, {
   'ext.nothing': ['Nothing', '乜都唔得'],
   'ext.new': ['new', '新加'],
   'ext.never': ['It is never given keys, passwords or sign-ins.', '鎖匙、密碼同登入資料一定唔會俾佢。'],
-  'ext.program': ['An extension is still a program on the computer that runs it. Allow only ones you trust.', '擴充功能始終係一個喺部機度行嘅程式，信得過先好准。'],
+  'ext.program': ['An extension is still a program on the computer that runs it, and can do there whatever the app can. Allow only ones you trust.', '擴充功能始終係一個喺部機度行嘅程式，app 做到嘅佢都做到，信得過先好准。'],
   'ext.allow': ['Allow {name}?', '准許 {name}？'],
   'ext.allowAgain': ['{name} changed. Allow it again?', '{name} 變咗樣，再准一次？'],
   'ext.allowButton': ['Allow', '准許'],

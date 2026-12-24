@@ -171,7 +171,8 @@ export function startShell(el: HTMLElement): void {
   addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
     if (e.ctrlKey && e.shiftKey && key === 'f') { e.preventDefault(); openPalette(); }
-    if (e.ctrlKey && !e.shiftKey && key === 'e') { e.preventDefault(); void openInEditor(current.name === 'git' ? current.params[0] ?? '' : ''); }
+    // Not with Alt: AltGr arrives as Ctrl+Alt and types characters on many keyboards.
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && key === 'e') { e.preventDefault(); const here = tabKey(current); void openInEditor(here.startsWith('git/') ? here.slice(4) : ''); }
     if (e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyA') { e.preventDefault(); openAccess(); }
     if (e.ctrlKey && !e.shiftKey && key === 'w') { e.preventDefault(); closeTab(tabKey(current)); }
     if (e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyT') { e.preventDefault(); reopenTab(); }

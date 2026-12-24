@@ -10,7 +10,7 @@ import { btn, icon, plain, select } from './c';
 import { contextMenu, toast, confirm, formatTime, record, MenuItem } from './ui';
 import { openModal } from './modal';
 import { newSearch, searchBox, filterBy } from './regex/search-box';
-import { parse, Location } from './router';
+import { parse, inRoute, Location } from './router';
 import { PAGES } from './pages';
 import { tabKey, tabHref, tabTitle, tabMenu, closeTab, pinTab, reopenTab, ensureTab, moveTo } from './tabs';
 import { WorkspacePrefs, SavedLayout } from './workspace-prefs';
@@ -31,7 +31,7 @@ const hashFor = (key: string) => last.get(key) ?? tabHref(key);
 
 /** Whether a tab id from a stored layout still names a page this version has. */
 export function knownKey(key: string): boolean {
-  return /^(repo|git)\/./.test(key) || PAGES.some((p) => p.id === key);
+  return /^(repo|git|user)\/./.test(key) || PAGES.some((p) => p.id === key);
 }
 
 /** The tab ids a stored layout holds, or null when it is not a layout this version can restore. */
@@ -143,7 +143,8 @@ function drawBodies(): void {
     if (!el || (!panel.api.isVisible && panel.id !== active)) continue;
     const raw = panel.id === active ? location.hash : hashFor(panel.id);
     el.dataset.route = raw.replace(/^#\/?/, '') || 'home';
-    render(content(parse(raw)), el.firstElementChild as HTMLElement);
+    // Pages read their own address while they draw, not the address of the panel in front.
+    inRoute(raw, () => render(content(parse(raw)), el.firstElementChild as HTMLElement));
   }
 }
 
@@ -200,8 +201,10 @@ export function resetLayout(): void {
 
 export function saveLayout(name: string): void {
   if (!api || !name.trim()) return;
+  const full = prefs().saved.length >= 20 && !prefs().saved.some((s) => s.name === name.trim().slice(0, 60));
+  if (full) { toast(t('layouts.full'), { tone: 'error' }); return; }
   const entry: SavedLayout = { name: name.trim().slice(0, 60), layout: api.toJSON(), at: Date.now() };
-  save({ saved: [...prefs().saved.filter((s) => s.name !== entry.name), entry].slice(-20) });
+  save({ saved: [...prefs().saved.filter((s) => s.name !== entry.name), entry] });
   record('layout', `saved ${entry.name}`);
   toast(tf('layouts.savedToast', { name: entry.name }));
 }

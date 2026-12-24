@@ -57,18 +57,22 @@ export function tabKey(l: { name: string; params: string[] }): string {
   // "#/git/new" is a page of Git, not a working copy.
   if (l.name === 'git' && l.params[0] === 'new' && l.params.length === 1) return 'git';
   if (l.name === 'git' && l.params[0]) return `git/${l.params[0]}`;
-  return l.name;
+  if (l.name === 'user' && l.params[0]) return `user/${l.params[0]}`;
+  // An address that names no page shows "not found" in the Home tab rather than making a tab of it.
+  return PAGES.some((p) => p.id === l.name) ? l.name : 'home';
 }
 
 export function tabHref(key: string): string {
   if (key.startsWith('repo/')) return `#/repo/${encodeURIComponent(key.slice(5))}/source`;
   if (key.startsWith('git/')) return `#/git/${encodeURIComponent(key.slice(4))}/changes`;
+  if (key.startsWith('user/')) return `#/user/${encodeURIComponent(key.slice(5))}`;
   return `#/${key}`;
 }
 
 export function tabTitle(key: string): string {
   if (key.startsWith('repo/')) return key.slice(5).replace(/^rad:/, '').slice(0, 10) + '…';
   if (key.startsWith('git/')) return `Git: ${key.slice(4)}`;
+  if (key.startsWith('user/')) return `${key.slice(5).replace(/^did:key:/, '').slice(0, 10)}…`;
   const p = PAGES.find((x) => x.id === key);
   return p ? (p.emojiOnly ?? t(p.key)) : key;
 }
@@ -111,7 +115,8 @@ export function closeTab(key: string): void {
 
 export function closeOtherTabs(key: string): void {
   const before = state().openTabs;
-  apply(closeOthers(state(), key));
+  const lockedTabs = settings.get().workspace.locked;
+  apply(closeKeys(state(), before.filter((k) => k !== key && !lockedTabs.includes(k))));
   leaveIfClosed(before);
 }
 
@@ -140,7 +145,7 @@ export function tabMenu(key: string, beside?: (d: -1 | 1) => string | undefined)
     { label: t('tabs.moveLeft'), shortcut: 'Alt+Shift+Left', run: () => apply(moved(state(), -1)), disabled: cannotMove(-1) },
     { label: t('tabs.moveRight'), shortcut: 'Alt+Shift+Right', run: () => apply(moved(state(), 1)), disabled: cannotMove(1) },
     { label: t('tabs.close'), shortcut: 'Ctrl+W', run: () => closeTab(key), disabled: pinned ? t('tabs.pinned.keep') : at < 0 ? t('tabs.edge') : undefined },
-    { label: t('tabs.closeOthers'), run: () => closeOtherTabs(key), disabled: closeOthers(s, key).openTabs.length === s.openTabs.length ? t('tabs.noOthers') : undefined },
+    { label: t('tabs.closeOthers'), run: () => closeOtherTabs(key), disabled: closeKeys(s, s.openTabs.filter((k) => k !== key && !settings.get().workspace.locked.includes(k))).openTabs.length === s.openTabs.length ? t('tabs.noOthers') : undefined },
     { label: t('tabs.reopen'), shortcut: 'Alt+Shift+T', run: reopenTab, disabled: s.closedTabs.length ? undefined : t('tabs.nothingClosed') },
     { label: t('action.openEveryTab'), run: openEveryTab },
   ];

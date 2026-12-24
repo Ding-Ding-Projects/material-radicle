@@ -1,7 +1,16 @@
 // Hash routes: #/home, #/repos, #/repo/<rid>/<section>/<rest...>, #/settings/<section>, ...
 export interface Location { name: string; params: string[]; raw: string }
 
-export function parse(hash = location.hash): Location {
+let drawn: string | null = null;
+/** The address of the page being drawn: with docked tabs it need not be the one in the address bar. */
+export const viewHash = (): string => drawn ?? location.hash;
+export function inRoute<T>(hash: string, work: () => T): T {
+  const before = drawn;
+  drawn = hash;
+  try { return work(); } finally { drawn = before; }
+}
+
+export function parse(hash = viewHash()): Location {
   const raw = hash.replace(/^#\/?/, '') || 'home';
   const [name, ...params] = raw.split('/').map(decodeURIComponent);
   return { name, params, raw };
