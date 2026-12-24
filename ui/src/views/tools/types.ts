@@ -18,7 +18,8 @@ import { jsonTabs } from './json';
 export const SAMPLE = JSON.stringify({ name: 'Demo garden', open: true, opened: '2024-04-12', plots: [{ id: 1, crop: 'beans', size: 12.5, soil: 'loam' }, { id: 2, crop: 'peas', size: 8, soil: 'loam' }, { id: 3, crop: 'kale', size: 10, soil: 'clay', note: 'water twice' }], contact: { name: 'Robin', phone: null } }, null, 2);
 const s: TypesRequest = { language: 'typescript', source: SAMPLE, from: 'json', name: 'Garden', enums: true, dates: true, optional: false, options: startingOptions('typescript') };
 
-let result: { key: string; code?: string; lines?: string[]; error?: string } = { key: '' };
+// `stale` marks code made from earlier choices: it stays on screen but cannot be copied or saved.
+let result: { key: string; code?: string; lines?: string[]; error?: string; stale?: boolean } = { key: '' };
 let running: Running<unknown> | undefined;
 let timer: number | undefined;
 
@@ -26,7 +27,7 @@ let timer: number | undefined;
 function ensure(): void {
   const key = JSON.stringify(s);
   if (key === result.key) return;
-  result = { key, code: result.code, lines: result.lines };
+  result = { key, code: result.code, lines: result.lines, stale: true };
   clearTimeout(timer);
   running?.cancel();
   if (!s.source.trim()) { result = { key }; return; }
@@ -62,7 +63,7 @@ export function view(): TemplateResult {
         btn(tp('Add a sample', '加個樣本'), () => set({ source: SAMPLE, from: 'json' }), { kind: 'text', icon: 'add' }))}
       ${panel(lang.name, html`<div class="t-pad t-stack">
         ${result.error ? note('bad', say(result.error)) : busy ? html`<p class="muted" role="status" aria-busy="true">${tp('Reading. You can keep typing.', '讀緊，你可以繼續打。')}</p>` : result.code ? html`<pre class="t-pre tall" tabindex="0" aria-label=${tp('Types', '類型')}><code>${(result.lines ?? []).map((line) => html`<span class="t-line">${unsafeHTML(line || ' ')}</span>`)}</code></pre>` : html`<p class="muted">${tp('Put sample data on the left.', '喺左邊放啲樣本資料。')}</p>`}</div>`,
-        html`${btn(tp('Copy', '複製'), () => { saved(); void copy(result.code!, 'Types'); }, { kind: 'tonal', icon: 'content_copy', disabled: !result.code || !!result.error })}${btn(tp('Save', '儲存'), () => { saved(); saveBytes(`${s.name || 'Root'}.${lang.ext}`, result.code!, 'text/plain'); }, { kind: 'text', icon: 'download', disabled: !result.code || !!result.error })}`)}
+        html`${btn(tp('Copy', '複製'), () => { saved(); void copy(result.code!, 'Types'); }, { kind: 'tonal', icon: 'content_copy', disabled: !result.code || !!result.error || result.stale })}${btn(tp('Save', '儲存'), () => { saved(); saveBytes(`${s.name || 'Root'}.${lang.ext}`, result.code!, 'text/plain'); }, { kind: 'text', icon: 'download', disabled: !result.code || !!result.error || result.stale })}`)}
     </div>
     <div class="t-three">
       ${panel(tp('Language', '語言'), html`<div class="t-pad">${select(tp('Language', '語言'), s.language, LANGUAGES.map((l) => [l.id, l.name]), (v) => set({ language: v, options: startingOptions(v) }))}<p class="muted">${LANGUAGES.length} ${tp('languages', '隻語言')}</p></div>`)}

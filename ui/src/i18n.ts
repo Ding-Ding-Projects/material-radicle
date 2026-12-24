@@ -12,6 +12,9 @@ import { MODERN_COPY } from './i18n-modern';
 import { MOTION_COPY } from './i18n-motion';
 import { PERSONAL_COPY } from './i18n-personal';
 import { COPIES_COPY, COPIES_HUB } from './i18n-copies';
+import { API_COPY } from './i18n-api';
+import { SYNC_COPY } from './i18n-sync';
+import { STORAGE_COPY } from './i18n-storage';
 
 type Variants = string | string[];
 interface Entry { en: Variants; yue: Variants }
@@ -25,6 +28,12 @@ const S: Record<string, Entry> = {
   'nav.repos': { en: 'Repositories', yue: '倉庫' },
   'nav.inbox': { en: 'Inbox', yue: '收件匣' },
   'nav.nodes': { en: 'Nodes', yue: '節點' },
+  'nav.ci': { en: 'Radicle CI', yue: 'Radicle 自動測試' },
+  'set.ci': { en: 'Run Radicle CI on this host', yue: '喺呢部主機運行 Radicle CI' },
+  'set.ci.help': { en: 'Starts radicle-ci-broker on this host. Adapters, triggers and limits are on the Radicle CI page.', yue: '喺呢部主機開 radicle-ci-broker。Adapter、觸發同限制喺 Radicle CI 頁。' },
+  'x.ci': { en: 'The switch starts or stops the CI broker on the host itself, and the host starts it again after a restart while it is on. What starts a run, which programs run and how long they may take are set on the Radicle CI page.', yue: '呢個掣喺主機度開或者熄 CI broker；開住嘅時候主機重開都會再開佢。乜嘢會開始運行、運行邊個程式、可以行幾耐，喺 Radicle CI 頁設定。' },
+  'set.ci.from': { en: 'Kept by the host, with the rest of the Radicle CI settings', yue: '由主機保存，同其他 Radicle CI 設定一齊' },
+  'set.ci.open': { en: 'Open Radicle CI settings', yue: '開 Radicle CI 設定' },
   'nav.git': { en: 'Git', yue: 'Git 操作' },
   'nav.network': { en: 'Network', yue: '網絡' },
   'nav.activity': { en: 'Activity', yue: '動態' },
@@ -98,7 +107,7 @@ const S: Record<string, Entry> = {
   'confusion.title': { en: 'What the app is doing right now', yue: '程式而家做緊乜' },
 };
 
-for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...MODERN_COPY, ...MOTION_COPY, ...WORDS_COPY, ...RECORDS_COPY, ...WORKSPACE_COPY, ...PERSONAL_COPY, ...COPIES_COPY })) S[key] = { en, yue };
+for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...MODERN_COPY, ...MOTION_COPY, ...WORDS_COPY, ...RECORDS_COPY, ...WORKSPACE_COPY, ...PERSONAL_COPY, ...COPIES_COPY, ...API_COPY, ...SYNC_COPY, ...STORAGE_COPY })) S[key] = { en, yue };
 
 export function level(lang: 'en' | 'yue'): number {
   const s = settings.effective();

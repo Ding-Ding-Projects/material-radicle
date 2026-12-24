@@ -224,5 +224,5 @@ test('detect explains why Docker cannot be used', async () => {
   const t = setup({ docker: { engineDown: true } });
   const found = (await t.engine.detectAll()).find((x) => x.id === 'docker-local');
   assert.equal(found.available, false);
-  assert.match(found.why.en, /engine is not running/);
+  assert.match(found.why.en, process.platform === 'linux' ? /service is not running/ : /engine is not running/);
 });

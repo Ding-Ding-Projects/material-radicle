@@ -97,7 +97,7 @@ jobs:
       - name: Install image tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q qemu-system-arm zstd xz-utils >/dev/null
+          sudo apt-get install -y -q qemu-system-arm qemu-efi-aarch64 zstd xz-utils >/dev/null
       - name: Build the arm64 host image
         run: docker build -f docker/Dockerfile -t material-radicle:arm64 .
       - name: Build the appliance

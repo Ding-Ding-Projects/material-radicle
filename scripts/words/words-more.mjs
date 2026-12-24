@@ -1,6 +1,8 @@
 // The rest of the sentences that have a Radicle word: [exact source, GitHub English, GitHub Chinese].
 // {holes} stand for values the app puts in, in the same order as the source.
 export const MORE = [
+  ['A delegate pushed it', 'A maintainer pushed it', '由維護者推送'], ['A patch is opened', 'A pull request is opened', '開啟了拉取請求'], ['A patch is updated', 'A pull request is updated', '拉取請求已更新'],
+  ['This patch', 'This pull request', '這個拉取請求'], ['From this node', 'From this server', '來自這部伺服器'], ['Patch {id}', 'Pull request {id}', '拉取請求 {id}'], ['Patch', 'Pull request', '拉取請求'],
   ['The node answered with an error.', 'Your server answered with an error.', '你的伺服器傳回錯誤。'],
   ['Waiting for a few answers from the node to draw the chart.', 'Waiting for a few answers from your server to draw the chart.', '正在等待伺服器的數次回應以繪製圖表。'],
   ['Every page says it cannot reach the node.', 'Every page says it cannot reach your server.', '每一頁都說無法連接你的伺服器。'],

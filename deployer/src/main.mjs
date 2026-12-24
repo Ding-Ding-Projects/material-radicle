@@ -125,7 +125,7 @@ function start() {
           new Notification({ title: event.type === 'result' ? textOf({ en: 'Deployment ready', 'zh-HK': '部署完成' }, lang) : textOf({ en: 'Deployment failed', 'zh-HK': '部署失敗' }, lang), body, silent: true }).show();
         }
       },
-      chrome: (colors) => { if (win && !win.isDestroyed() && process.platform === 'win32') win.setTitleBarOverlay({ ...colors, height: 39 }); },
+      chrome: (colors) => { if (win && !win.isDestroyed() && process.platform !== 'darwin') win.setTitleBarOverlay({ ...colors, height: 39 }); },
       pick: async (kind) => {
         const chosen = await dialog.showOpenDialog(win, { properties: [kind === 'folder' ? 'openDirectory' : 'openFile'] });
         return chosen.canceled ? null : chosen.filePaths[0];

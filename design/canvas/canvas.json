@@ -87,6 +87,98 @@
    "name": "Shared look"
   },
   {
+   "id": "api-requests",
+   "name": "API client: requests"
+  },
+  {
+   "id": "api-collections",
+   "name": "API client: collections"
+  },
+  {
+   "id": "api-safety",
+   "name": "API client: sign in and safety"
+  },
+  {
+   "id": "api-runs",
+   "name": "API client: scripts and runs"
+  },
+  {
+   "id": "api-live",
+   "name": "API client: live and special"
+  },
+  {
+   "id": "api-share",
+   "name": "API client: share"
+  },
+  {
+   "id": "ollama-models",
+   "name": "Local models: get one"
+  },
+  {
+   "id": "ollama-use",
+   "name": "Local models: use one"
+  },
+  {
+   "id": "machine-tools",
+   "name": "Machine tools"
+  },
+  {
+   "id": "virtual-disks",
+   "name": "Virtual disks"
+  },
+  {
+   "id": "remote-pack",
+   "name": "Pack on GitHub"
+  },
+  {
+   "id": "test-machines",
+   "name": "Test machines"
+  },
+  {
+   "id": "installer-builder",
+   "name": "Installer builder"
+  },
+  {
+   "id": "container-sites",
+   "name": "Container site builder"
+  },
+  {
+   "id": "mc-servers",
+   "name": "Minecraft: servers"
+  },
+  {
+   "id": "mc-run",
+   "name": "Minecraft: run a server"
+  },
+  {
+   "id": "mc-settings",
+   "name": "Minecraft: settings"
+  },
+  {
+   "id": "mc-players",
+   "name": "Minecraft: players"
+  },
+  {
+   "id": "mc-approval",
+   "name": "Minecraft: whitelist approval"
+  },
+  {
+   "id": "mc-worlds",
+   "name": "Minecraft: worlds and backups"
+  },
+  {
+   "id": "mc-generator",
+   "name": "Minecraft: world generator"
+  },
+  {
+   "id": "mc-addons",
+   "name": "Minecraft: add-ons"
+  },
+  {
+   "id": "mc-phone",
+   "name": "Minecraft: phone, 360px"
+  },
+  {
    "id": "tools",
    "name": "Tools"
   },
@@ -137,6 +229,18 @@
   {
    "id": "actions",
    "name": "GitHub Actions turned off"
+  },
+  {
+   "id": "sync",
+   "name": "Sync from GitHub"
+  },
+  {
+   "id": "storage",
+   "name": "Encrypted storage disk"
+  },
+  {
+   "id": "ci",
+   "name": "Radicle CI"
   },
   {
    "id": "controls",
@@ -894,6 +998,841 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Api-Start.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "API client, first open",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Request.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1044,
+   "title": "Send a request",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Body.dc.html": {
+   "x": 0,
+   "y": 1204,
+   "w": 1440,
+   "h": 1082,
+   "title": "Body and request settings",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Answer.dc.html": {
+   "x": 1940,
+   "y": 1204,
+   "w": 1440,
+   "h": 1116,
+   "title": "Read an answer",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-History.dc.html": {
+   "x": 0,
+   "y": 2480,
+   "w": 1440,
+   "h": 860,
+   "title": "History",
+   "page": "api-requests",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Collections.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 980,
+   "title": "Organise a collection",
+   "page": "api-collections",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Variables.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 941,
+   "title": "Variables and environments",
+   "page": "api-collections",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Auth.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 924,
+   "title": "Sign in to an API",
+   "page": "api-safety",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Allowed.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 970,
+   "title": "Allowed addresses",
+   "page": "api-safety",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Scripts.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1044,
+   "title": "Scripts and tests",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Runner.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1262,
+   "title": "Run a collection",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Compare.dc.html": {
+   "x": 0,
+   "y": 1422,
+   "w": 1440,
+   "h": 860,
+   "title": "Compare two runs",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Elsewhere.dc.html": {
+   "x": 1940,
+   "y": 1422,
+   "w": 1440,
+   "h": 907,
+   "title": "Run somewhere else",
+   "page": "api-runs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Live.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Live connections",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Calls.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "GraphQL and gRPC",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Capture.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Record requests",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Browser.dc.html": {
+   "x": 1940,
+   "y": 1020,
+   "w": 1440,
+   "h": 1117,
+   "title": "In the browser demo",
+   "page": "api-live",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Code.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Make code from a request",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Import.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 993,
+   "title": "Import",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Export.dc.html": {
+   "x": 0,
+   "y": 1153,
+   "w": 1440,
+   "h": 905,
+   "title": "Export and share",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Mocks.dc.html": {
+   "x": 1940,
+   "y": 1153,
+   "w": 1440,
+   "h": 898,
+   "title": "Mock server",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Api-Docs.dc.html": {
+   "x": 0,
+   "y": 2218,
+   "w": 1440,
+   "h": 869,
+   "title": "Documentation",
+   "page": "api-share",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Runtime.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 948,
+   "title": "The Ollama runtime",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Find.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 877,
+   "title": "Find a model",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Model.dc.html": {
+   "x": 0,
+   "y": 1108,
+   "w": 1440,
+   "h": 981,
+   "title": "One model",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Downloads.dc.html": {
+   "x": 1940,
+   "y": 1108,
+   "w": 1440,
+   "h": 860,
+   "title": "Model downloads",
+   "page": "ollama-models",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Chat.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Chat with a local model",
+   "page": "ollama-use",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Ollama-Launch.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 934,
+   "title": "Start a program with a local model",
+   "page": "ollama-use",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Machine-Tools.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 931,
+   "title": "Machine tools",
+   "page": "machine-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Windows-Approval.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Before Windows asks",
+   "page": "machine-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Task-Result.dc.html": {
+   "x": 0,
+   "y": 1091,
+   "w": 1440,
+   "h": 720,
+   "title": "How a big task ends",
+   "page": "machine-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Virtual-Disks.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Virtual disks",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "New-Virtual-Disk.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1029,
+   "title": "New virtual disk",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Quick-Pack.dc.html": {
+   "x": 0,
+   "y": 1189,
+   "w": 1440,
+   "h": 860,
+   "title": "Quick pack",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Disk-Change.dc.html": {
+   "x": 1940,
+   "y": 1189,
+   "w": 1440,
+   "h": 860,
+   "title": "Resize, compact and convert",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Disk-Chain.dc.html": {
+   "x": 0,
+   "y": 2209,
+   "w": 1440,
+   "h": 860,
+   "title": "Disks that build on each other",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Disk-Boot.dc.html": {
+   "x": 1940,
+   "y": 2209,
+   "w": 1440,
+   "h": 860,
+   "title": "Dev Drive and starting Windows from a disk",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pack-Sign-In.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Sign in for packing on GitHub",
+   "page": "remote-pack",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Remote-Pack.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Pack on GitHub",
+   "page": "remote-pack",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Test-Machines.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 876,
+   "title": "Test machines",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "New-Test-Machine.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 991,
+   "title": "New test machine",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Test-Machine.dc.html": {
+   "x": 0,
+   "y": 1151,
+   "w": 1440,
+   "h": 910,
+   "title": "One test machine",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Domain-Controller.dc.html": {
+   "x": 1940,
+   "y": 1151,
+   "w": 1440,
+   "h": 862,
+   "title": "Domain controller",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Machine-Host.dc.html": {
+   "x": 0,
+   "y": 2221,
+   "w": 1440,
+   "h": 860,
+   "title": "What the machines need",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Test-Machines-Phone.dc.html": {
+   "x": 1940,
+   "y": 2221,
+   "w": 360,
+   "h": 780,
+   "title": "Test machines on a small window",
+   "page": "test-machines",
+   "is_interactive": true
+  },
+  "Installer-Studio.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Installer builder",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Files.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 879,
+   "title": "Files in the installer",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Flow.dc.html": {
+   "x": 0,
+   "y": 1039,
+   "w": 1440,
+   "h": 924,
+   "title": "Setup screens",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Convert.dc.html": {
+   "x": 1940,
+   "y": 1039,
+   "w": 1440,
+   "h": 860,
+   "title": "Convert an installer",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Build.dc.html": {
+   "x": 0,
+   "y": 2123,
+   "w": 1440,
+   "h": 860,
+   "title": "Build and test",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Projects.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Container sites",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Studio.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Site editor",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Menu.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 809,
+   "title": "The editor menu",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Data.dc.html": {
+   "x": 1940,
+   "y": 1020,
+   "w": 1440,
+   "h": 874,
+   "title": "Connect a site to data",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Compare.dc.html": {
+   "x": 0,
+   "y": 2054,
+   "w": 1440,
+   "h": 886,
+   "title": "Versions of a site",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Deploy.dc.html": {
+   "x": 1940,
+   "y": 2054,
+   "w": 1440,
+   "h": 860,
+   "title": "Put a site online",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Editor-Phone.dc.html": {
+   "x": 0,
+   "y": 3100,
+   "w": 360,
+   "h": 780,
+   "title": "Site editor on a small window",
+   "page": "container-sites",
+   "is_interactive": true
+  },
+  "Server-List.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Minecraft servers",
+   "page": "mc-servers",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Create.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1176,
+   "title": "New server",
+   "page": "mc-servers",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Install.dc.html": {
+   "x": 0,
+   "y": 1336,
+   "w": 1440,
+   "h": 860,
+   "title": "Creating a server",
+   "page": "mc-servers",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Targets.dc.html": {
+   "x": 1940,
+   "y": 1336,
+   "w": 1440,
+   "h": 946,
+   "title": "Where servers run",
+   "page": "mc-servers",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Adopt.dc.html": {
+   "x": 0,
+   "y": 2442,
+   "w": 1440,
+   "h": 885,
+   "title": "Find existing servers",
+   "page": "mc-servers",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Overview.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 953,
+   "title": "Server overview",
+   "page": "mc-run",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Console.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 885,
+   "title": "Console",
+   "page": "mc-run",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Schedule.dc.html": {
+   "x": 0,
+   "y": 1113,
+   "w": 1440,
+   "h": 860,
+   "title": "Schedule",
+   "page": "mc-run",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1126,
+   "title": "Server settings",
+   "page": "mc-settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Rules.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 920,
+   "title": "Game rules",
+   "page": "mc-settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Network.dc.html": {
+   "x": 0,
+   "y": 1286,
+   "w": 1440,
+   "h": 860,
+   "title": "Server network",
+   "page": "mc-settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Players.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 990,
+   "title": "Players",
+   "page": "mc-players",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Approval-Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1090,
+   "title": "Whitelist approval",
+   "page": "mc-approval",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Approval-Message.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Message in the game",
+   "page": "mc-approval",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Approval-Visitor.dc.html": {
+   "x": 0,
+   "y": 1250,
+   "w": 1440,
+   "h": 700,
+   "title": "The page players open",
+   "page": "mc-approval",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Worlds.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 861,
+   "title": "Worlds",
+   "page": "mc-worlds",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Backups.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Backups",
+   "page": "mc-worlds",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Version.dc.html": {
+   "x": 0,
+   "y": 1021,
+   "w": 1440,
+   "h": 886,
+   "title": "Change the version",
+   "page": "mc-worlds",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Generator-World.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1186,
+   "title": "Generator: the world",
+   "page": "mc-generator",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Generator-Flat.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 914,
+   "title": "Generator: superflat layers",
+   "page": "mc-generator",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Generator-Area.dc.html": {
+   "x": 0,
+   "y": 1346,
+   "w": 1440,
+   "h": 1099,
+   "title": "Generator: area and place",
+   "page": "mc-generator",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Generator-Run.dc.html": {
+   "x": 1940,
+   "y": 1346,
+   "w": 1440,
+   "h": 934,
+   "title": "Generator: make it",
+   "page": "mc-generator",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Server-Addons.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Installed add-ons",
+   "page": "mc-addons",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Addon-Browse.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Browse add-ons",
+   "page": "mc-addons",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Servers.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Servers on a phone",
+   "page": "mc-phone",
+   "is_interactive": true
+  },
+  "Phone-Server.dc.html": {
+   "x": 860,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "One server on a phone",
+   "page": "mc-phone",
+   "is_interactive": true
+  },
+  "Phone-Area.dc.html": {
+   "x": 1720,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Drawing the area on a phone",
+   "page": "mc-phone",
+   "is_interactive": true
+  },
   "Tools-Home.dc.html": {
    "x": 0,
    "y": 0,
@@ -908,7 +1847,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 902,
    "title": "File converter",
    "page": "file-converter",
    "expand": "fill",
@@ -918,7 +1857,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 962,
    "title": "File converter: formats",
    "page": "file-converter",
    "expand": "fill",
@@ -926,9 +1865,9 @@
   },
   "Converter-PDF.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1122,
    "w": 1440,
-   "h": 900,
+   "h": 867,
    "title": "File converter: PDF pages",
    "page": "file-converter",
    "expand": "fill",
@@ -936,7 +1875,7 @@
   },
   "Phone-Converter.dc.html": {
    "x": 0,
-   "y": 2120,
+   "y": 2149,
    "w": 360,
    "h": 780,
    "title": "Phone: file converter",
@@ -1339,6 +2278,76 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "GitHub-Sync.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1143,
+   "title": "Sync from GitHub",
+   "page": "sync",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "GitHub-Sync-Progress.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 940,
+   "title": "Sync from GitHub: progress and resume",
+   "page": "sync",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Storage-Create.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Create an encrypted storage disk",
+   "page": "storage",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Storage-Disk.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Encrypted storage disk",
+   "page": "storage",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Host-Upload-Split.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Host: big upload, split in the background",
+   "page": "storage",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Radicle-CI.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Radicle CI: runs",
+   "page": "ci",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Radicle-CI-Settings.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Radicle CI: settings and triggers",
+   "page": "ci",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Live-Values.dc.html": {
    "x": 0,
    "y": 0,
@@ -1478,9 +2487,36 @@
    "page": "workspace",
    "is_interactive": true
   },
-  "Phone-Navigation.dc.html": {
+  "Phone-Api-Request.dc.html": {
    "x": 0,
    "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Send a request on a phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Api-Run.dc.html": {
+   "x": 860,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Check a run on a phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Ollama-Chat.dc.html": {
+   "x": 1720,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Chat on a phone",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Navigation.dc.html": {
+   "x": 0,
+   "y": 940,
    "w": 360,
    "h": 780,
    "title": "Phone: navigation",
@@ -1489,7 +2525,7 @@
   },
   "Phone-Patch.dc.html": {
    "x": 860,
-   "y": 0,
+   "y": 940,
    "w": 360,
    "h": 780,
    "title": "Phone: a patch",
@@ -1498,7 +2534,7 @@
   },
   "Phone-Git.dc.html": {
    "x": 1720,
-   "y": 0,
+   "y": 940,
    "w": 360,
    "h": 780,
    "title": "Phone: Git",
@@ -1507,7 +2543,7 @@
   },
   "Phone-Settings.dc.html": {
    "x": 0,
-   "y": 940,
+   "y": 1880,
    "w": 360,
    "h": 780,
    "title": "Phone: settings",
@@ -1608,6 +2644,90 @@
   "Motion.dc.html",
   "Install-Result.dc.html",
   "Shared-Look.dc.html",
+  "Api-Start.dc.html",
+  "Api-Request.dc.html",
+  "Api-Body.dc.html",
+  "Api-Answer.dc.html",
+  "Api-History.dc.html",
+  "Api-Collections.dc.html",
+  "Api-Variables.dc.html",
+  "Api-Auth.dc.html",
+  "Api-Allowed.dc.html",
+  "Api-Scripts.dc.html",
+  "Api-Runner.dc.html",
+  "Api-Compare.dc.html",
+  "Api-Elsewhere.dc.html",
+  "Api-Live.dc.html",
+  "Api-Calls.dc.html",
+  "Api-Capture.dc.html",
+  "Api-Browser.dc.html",
+  "Api-Code.dc.html",
+  "Api-Import.dc.html",
+  "Api-Export.dc.html",
+  "Api-Mocks.dc.html",
+  "Api-Docs.dc.html",
+  "Ollama-Runtime.dc.html",
+  "Ollama-Find.dc.html",
+  "Ollama-Model.dc.html",
+  "Ollama-Downloads.dc.html",
+  "Ollama-Chat.dc.html",
+  "Ollama-Launch.dc.html",
+  "Machine-Tools.dc.html",
+  "Windows-Approval.dc.html",
+  "Task-Result.dc.html",
+  "Virtual-Disks.dc.html",
+  "New-Virtual-Disk.dc.html",
+  "Quick-Pack.dc.html",
+  "Disk-Change.dc.html",
+  "Disk-Chain.dc.html",
+  "Disk-Boot.dc.html",
+  "Pack-Sign-In.dc.html",
+  "Remote-Pack.dc.html",
+  "Test-Machines.dc.html",
+  "New-Test-Machine.dc.html",
+  "Test-Machine.dc.html",
+  "Domain-Controller.dc.html",
+  "Machine-Host.dc.html",
+  "Test-Machines-Phone.dc.html",
+  "Installer-Studio.dc.html",
+  "Installer-Files.dc.html",
+  "Installer-Flow.dc.html",
+  "Installer-Convert.dc.html",
+  "Installer-Build.dc.html",
+  "Site-Projects.dc.html",
+  "Site-Studio.dc.html",
+  "Site-Menu.dc.html",
+  "Site-Data.dc.html",
+  "Site-Compare.dc.html",
+  "Site-Deploy.dc.html",
+  "Site-Editor-Phone.dc.html",
+  "Server-List.dc.html",
+  "Server-Create.dc.html",
+  "Server-Install.dc.html",
+  "Server-Targets.dc.html",
+  "Server-Adopt.dc.html",
+  "Server-Overview.dc.html",
+  "Server-Console.dc.html",
+  "Server-Schedule.dc.html",
+  "Server-Settings.dc.html",
+  "Server-Rules.dc.html",
+  "Server-Network.dc.html",
+  "Server-Players.dc.html",
+  "Approval-Settings.dc.html",
+  "Approval-Message.dc.html",
+  "Approval-Visitor.dc.html",
+  "Server-Worlds.dc.html",
+  "Server-Backups.dc.html",
+  "Server-Version.dc.html",
+  "Generator-World.dc.html",
+  "Generator-Flat.dc.html",
+  "Generator-Area.dc.html",
+  "Generator-Run.dc.html",
+  "Server-Addons.dc.html",
+  "Addon-Browse.dc.html",
+  "Phone-Servers.dc.html",
+  "Phone-Server.dc.html",
+  "Phone-Area.dc.html",
   "Tools-Home.dc.html",
   "Converter.dc.html",
   "Converter-Formats.dc.html",
@@ -1653,6 +2773,13 @@
   "Why-Off.dc.html",
   "Actions-Off-Drumroll.dc.html",
   "Actions-Off.dc.html",
+  "GitHub-Sync.dc.html",
+  "GitHub-Sync-Progress.dc.html",
+  "Storage-Create.dc.html",
+  "Storage-Disk.dc.html",
+  "Host-Upload-Split.dc.html",
+  "Radicle-CI.dc.html",
+  "Radicle-CI-Settings.dc.html",
   "Live-Values.dc.html",
   "Path-Drop.dc.html",
   "Editor-Presets.dc.html",
@@ -1667,6 +2794,9 @@
   "Workspace-Layout.dc.html",
   "Workspace-Saved-Layouts.dc.html",
   "Workspace-Phone.dc.html",
+  "Phone-Api-Request.dc.html",
+  "Phone-Api-Run.dc.html",
+  "Phone-Ollama-Chat.dc.html",
   "Phone-Navigation.dc.html",
   "Phone-Patch.dc.html",
   "Phone-Git.dc.html",
@@ -2251,6 +3381,678 @@
    "fill": "blue",
    "text": "Shared parts\n\nShows: The parts every page is made of: the tab strip when it is full, the sample data line, a list in its four states, a form, and unsaved text that was thrown away.\n\nTry: Press the arrow at the end of the tabs to see all fourteen. Choose one that is off the screen: the strip moves to it. Switch the list between its states. Discard the text, then bring it back.\n\nStill unbuilt: The look. Today titles are 48 px, cards have a border and a shadow with 28 px corners, the tab strip has a visible scrollbar, and an empty list is one grey line with nothing to press."
   },
+  "note-api-start": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "API client, first open\n\nShows: The first time someone opens the API client. The example collection is already there and covers every address this app itself uses.\n\nTry: Send the first request. Open what the example needs before it can work.\n\nStill unbuilt: All of it. The example is built from the project’s own Postman collection, which has to be written first."
+  },
+  "note-api-request": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "Send a request\n\nShows: The main screen: the collection on the left, the request in the middle and its answer beside it. The address and the parameter table are the same thing shown twice.\n\nTry: Change show or perPage and watch the address. Press Send. Use the dashed row to see a slow, a failed and a refused request.\n\nStill unbuilt: All of it. Requests go through the host or the desktop app, never straight from the page, so the host needs a new guarded route."
+  },
+  "note-api-body": {
+   "x": 1480,
+   "y": 1204,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "Body and request settings\n\nShows: What a request can carry, and the settings for one request. The sample is the app’s own action address.\n\nTry: Switch the kind of body. Turn certificate checking off and read what changes.\n\nStill unbuilt: All of it. HTTP/2 and client certificates only work in the desktop app and on the host."
+  },
+  "note-api-answer": {
+   "x": 3420,
+   "y": 1204,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "Read an answer\n\nShows: One answer on the full page: the body with a search, the headers, the cookies, what the tests said and where the time went.\n\nTry: Search with a path. Switch to a picture, to web page text and to something too large.\n\nStill unbuilt: All of it. Web pages from an answer are shown in a sealed frame with scripts off."
+  },
+  "note-api-history": {
+   "x": 1480,
+   "y": 2480,
+   "w": 340,
+   "page": "api-requests",
+   "fill": "blue",
+   "text": "History\n\nShows: Every request that was sent, newest first. Secrets are not kept, only the names of the variables that held them.\n\nTry: Filter by result. Search. Select a few and see the actions change.\n\nStill unbuilt: All of it. The app’s own history keeps app actions only."
+  },
+  "note-api-collections": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-collections",
+   "fill": "blue",
+   "text": "Organise a collection\n\nShows: One collection as a table: order, folders, what each request inherits, saved examples and earlier versions.\n\nTry: Select requests. Open the menu on a row. Look at an earlier version.\n\nStill unbuilt: All of it. Dragging to reorder also needs Move up and Move down for the keyboard."
+  },
+  "note-api-variables": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-collections",
+   "fill": "blue",
+   "text": "Variables and environments\n\nShows: The values requests use, which one wins when the same name is set twice, and secrets that stay on this device.\n\nTry: Switch environment. Show the secret for a moment. Delete the value of base and see the warning.\n\nStill unbuilt: All of it. Secrets use the system’s protected storage in the desktop app and the encrypted store on the host."
+  },
+  "note-api-auth": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-safety",
+   "fill": "blue",
+   "text": "Sign in to an API\n\nShows: Every way to sign in to an API, with only the boxes that way needs, and the tokens it has now.\n\nTry: Pick API key, Basic and OAuth 2.0. Get a token and watch the steps.\n\nStill unbuilt: All of it. The build starts with none, API key, Bearer, Basic and OAuth 2.0. The rest stay listed with a plain \"Not ready yet\"."
+  },
+  "note-api-allowed": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-safety",
+   "fill": "blue",
+   "text": "Allowed addresses\n\nShows: The guard on the host. It sends requests for you, so it only goes to addresses the owner allowed. Private networks need a separate yes and some addresses are never reached.\n\nTry: Press Ask to see the question a new address brings up. Type 192.168.1.1 and id.example.com in the box.\n\nStill unbuilt: All of it, and it has to exist before the first request can be sent from a host. The rules run on the host, not in the page."
+  },
+  "note-api-scripts": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Scripts and tests\n\nShows: A script that runs before or after a request, what it printed, and what its tests said. Scripts can change variables and send allowed requests. They cannot reach files or programs.\n\nTry: Switch between before and after. Press Run. Look at the script that tried to open a file.\n\nStill unbuilt: All of it. Names follow Postman (pm.test, pm.expect), so imported scripts keep working."
+  },
+  "note-api-runner": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Run a collection\n\nShows: Running every request of a collection for each row of a data file, with results as they arrive.\n\nTry: Press Start the run. Stop it half way. Then look at the finished and the failed run.\n\nStill unbuilt: All of it, and the same engine as a command for build servers, so a run gives the same result in both places."
+  },
+  "note-api-compare": {
+   "x": 1480,
+   "y": 1422,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Compare two runs\n\nShows: Two runs side by side: what broke, what was fixed and what became slower.\n\nTry: Show only what changed. Pick another earlier run.\n\nStill unbuilt: All of it."
+  },
+  "note-api-elsewhere": {
+   "x": 3420,
+   "y": 1422,
+   "w": 340,
+   "page": "api-runs",
+   "fill": "blue",
+   "text": "Run somewhere else\n\nShows: Running a collection in a throwaway container, here or on another computer over SSH. Making, running and removing are three separate steps with one log.\n\nTry: Go through the places. Run it and watch the steps. Then remove what was made.\n\nStill unbuilt: All of it. It needs the command line runner first. Only what the run made is removed, never other containers."
+  },
+  "note-api-live": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "Live connections\n\nShows: A connection that stays open: WebSocket, server-sent events, Socket.IO or MQTT, with every message in order.\n\nTry: Send a message. Disconnect and connect again. Switch to server-sent events, which only listen.\n\nStill unbuilt: All of it. MQTT needs the host or the desktop app, because a browser cannot open that kind of connection."
+  },
+  "note-api-calls": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "GraphQL and gRPC\n\nShows: Two kinds of API that describe themselves. The list on the left comes from the server, and picking a name writes the request.\n\nTry: Switch to gRPC. Pick another call. Look at the state where the server does not describe itself.\n\nStill unbuilt: All of it. gRPC needs the host or the desktop app."
+  },
+  "note-api-capture": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "Record requests\n\nShows: Recording what a program on this computer sends, so it can become a request. It is off until a person starts it, and stops with one press.\n\nTry: Start and stop it. Read what it can and cannot see.\n\nStill unbuilt: All of it. The app never changes the system proxy or installs a certificate by itself."
+  },
+  "note-api-browser": {
+   "x": 3420,
+   "y": 1020,
+   "w": 340,
+   "page": "api-live",
+   "fill": "blue",
+   "text": "In the browser demo\n\nShows: The API client on the project’s website, where a browser decides what a page may read. It says what happened and never makes up an answer.\n\nTry: Send to a server that allows this page, then to one that does not.\n\nStill unbuilt: All of it."
+  },
+  "note-api-code": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Make code from a request\n\nShows: The current request as code in thirteen languages. A secret always stays a name, whatever is chosen.\n\nTry: Pick a language. Keep the variables as names. Turn the comments on.\n\nStill unbuilt: All of it. Each language has to be proved by running its code against a test server."
+  },
+  "note-api-import": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Import\n\nShows: Bringing in someone else’s collection: what was found, what could not be read, and scripts held back until they are trusted.\n\nTry: Look at a clean file, one with gaps and one that is not readable.\n\nStill unbuilt: All of it. Nothing may be dropped in silence: every part that is not understood is listed by name."
+  },
+  "note-api-export": {
+   "x": 1480,
+   "y": 1153,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Export and share\n\nShows: Saving a collection as a file, with a check that no secret is inside before anything is written.\n\nTry: Change the format. Look at the state where a secret was typed straight into a header.\n\nStill unbuilt: All of it. The secret check also runs for logs, history and run results."
+  },
+  "note-api-mocks": {
+   "x": 3420,
+   "y": 1153,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Mock server\n\nShows: A small server on this computer that answers with the saved examples, so work can go on while the real one is down.\n\nTry: Start and stop it. Choose which answer a request gets. See the state where the port is taken.\n\nStill unbuilt: All of it. It listens on this computer only."
+  },
+  "note-api-docs": {
+   "x": 1480,
+   "y": 2218,
+   "w": 340,
+   "page": "api-share",
+   "fill": "blue",
+   "text": "Documentation\n\nShows: Pages written from a collection: what each request is for, its parameters and a real answer. This one describes the app’s own API.\n\nTry: Switch the example between languages. See what is still missing a description.\n\nStill unbuilt: All of it. The same pages can go on the project’s website."
+  },
+  "note-ollama-runtime": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "The Ollama runtime\n\nShows: Whether Ollama is here and healthy, and one plain next step when it is not.\n\nTry: Go through the states. In Not installed, press Install and watch the steps. In Not answering, run the checks.\n\nStill unbuilt: All of it. The app never starts Ollama or installs it without a press."
+  },
+  "note-ollama-find": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "Find a model\n\nShows: Every model in the public library, how it should run on this computer, and a list of what to download.\n\nTry: Tick models and watch the size add up. Search. Look at the old list and the offline state.\n\nStill unbuilt: All of it. The library has no official list to read, so the app has to say how complete its own copy is."
+  },
+  "note-ollama-model": {
+   "x": 1480,
+   "y": 1108,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "One model\n\nShows: Every size of one model, and the numbers behind Runs well or Unlikely.\n\nTry: Pick another size. Change how much of the conversation it should remember.\n\nStill unbuilt: All of it. The estimate has to be checked against real measurements."
+  },
+  "note-ollama-downloads": {
+   "x": 3420,
+   "y": 1108,
+   "w": 340,
+   "page": "ollama-models",
+   "fill": "blue",
+   "text": "Model downloads\n\nShows: Several models coming in together. One can fail without stopping the others.\n\nTry: Pause and go on. Try the failed one again. Cancel one.\n\nStill unbuilt: All of it. Ollama checks each part it receives, and the app shows that result."
+  },
+  "note-ollama-chat": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-use",
+   "fill": "blue",
+   "text": "Chat with a local model\n\nShows: A conversation with a model on this computer. Conversations stay here and can be searched, renamed, exported and deleted.\n\nTry: Send a message, stop the answer half way, ask again. Look at the empty and the stopped state.\n\nStill unbuilt: All of it. Pictures can be attached only when the model can see."
+  },
+  "note-ollama-launch": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "ollama-use",
+   "fill": "blue",
+   "text": "Start a program with a local model\n\nShows: Starting a coding tool that is already installed, set up to use a local model, with a way back to its old settings.\n\nTry: Press Start and watch the checks. See what happens when the start fails: the old settings return by themselves.\n\nStill unbuilt: All of it. Only programs on a fixed list can be started, and never a line of text as a command."
+  },
+  "note-machine-tools": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "machine-tools",
+   "fill": "blue",
+   "text": "Machine tools\n\nShows: The way in to every Windows machine tool: whether each one can work on this PC, what is running now and what waits behind it.\n\nTry: Switch to \"In a browser\" and \"Mac or Linux\" to read what the app says there. Press Unqueue.\n\nStill unbuilt: All of it. The Tools page, the checks on this PC and the shared queue do not exist yet."
+  },
+  "note-windows-approval": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "machine-tools",
+   "fill": "blue",
+   "text": "Before Windows asks\n\nShows: The step shown before anything that needs administrator permission: the exact command, why it needs it, what changes, and what happens after yes, no or no answer.\n\nTry: Go through all five states. The app never answers for you and never hides the prompt.\n\nStill unbuilt: The whole step, the small helper that runs as administrator and the check of the result afterwards."
+  },
+  "note-task-result": {
+   "x": 1480,
+   "y": 1091,
+   "w": 340,
+   "page": "machine-tools",
+   "fill": "blue",
+   "text": "How a big task ends\n\nShows: What fills the window when an install, a machine or a deployment finishes or fails. Success leaves by itself. A failure stays until you close it.\n\nTry: Switch between Finished and Failed. Turn motion off: the same facts, no movement.\n\nStill unbuilt: The full window ending. The app has small celebrations today, not these."
+  },
+  "note-virtual-disks": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Virtual disks\n\nShows: Every virtual disk this PC has attached or you added, with the chosen one beside the list: its parts, size on disk, identity and actions.\n\nTry: Choose a disk, search for \"lab\", then filter to attached. Look at the empty and file in use states.\n\nStill unbuilt: All of it: reading disks, the file list, folder scan and attach. Double click and dropping a file on the window are new too."
+  },
+  "note-new-virtual-disk": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "New virtual disk\n\nShows: Making a virtual disk: what it is for, the format and its real limits, and optionally a ready drive inside it.\n\nTry: Choose VHD and type 3000 GB. Choose full size with 900 GB. Read the script change as you type.\n\nStill unbuilt: All of it. Copying a physical disk and Dev Drive need administrator permission."
+  },
+  "note-quick-pack": {
+   "x": 1480,
+   "y": 1189,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Quick pack\n\nShows: Dropping files to get one checked VHDX beside them. Express is on by default, so a drop starts at once.\n\nTry: Step through every state. In Packing, see the disk grow by itself when the files do not fit.\n\nStill unbuilt: All of it. The disk step needs one Windows permission. Pause and resume keep the place by file."
+  },
+  "note-disk-change": {
+   "x": 3420,
+   "y": 1189,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Resize, compact and convert\n\nShows: Every change to one disk in one place, with before and after drawn to scale, the state it needs and the same work as a script.\n\nTry: Go through the six changes. In Convert, choose VHD for a disk that is too large.\n\nStill unbuilt: All of it. Compact reports the way that really ran, because Windows can quietly choose another."
+  },
+  "note-disk-chain": {
+   "x": 1480,
+   "y": 2209,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Disks that build on each other\n\nShows: A parent disk, the disks that store only their changes on top of it, checkpoints of a shared set, and merging with everything it breaks named first.\n\nTry: Choose \"Confirm the merge\". Turn both keys, then drag the slider. Look at a parent that was moved.\n\nStill unbuilt: All of it. Merge and reconnect work on detached disks only."
+  },
+  "note-disk-boot": {
+   "x": 3420,
+   "y": 2209,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Dev Drive and starting Windows from a disk\n\nShows: Two special disks: a fast drive for code, and a disk this PC can start Windows from. Every documented limit is checked before anything runs.\n\nTry: Switch between the two, then choose \"Not possible yet\".\n\nStill unbuilt: All of it. The app never restarts the PC and never turns protection off by itself."
+  },
+  "note-pack-sign-in": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "remote-pack",
+   "fill": "blue",
+   "text": "Sign in for packing on GitHub\n\nShows: Signing in to GitHub with a short code. The password is typed on GitHub, never here.\n\nTry: Go through the eight states. The code sits alone in its box and the link sits apart from it.\n\nStill unbuilt: The whole flow, and getting the GitHub tool when it is missing."
+  },
+  "note-remote-pack": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "remote-pack",
+   "fill": "blue",
+   "text": "Pack on GitHub\n\nShows: Packing on a Windows runner instead of this PC: files are locked first, sent in parts, packed, checked and brought back, then the temporary repository is deleted.\n\nTry: Look at \"Too large\", turn both keys in Confirm, then Failed and \"Not cleaned up\".\n\nStill unbuilt: All of it. No repository has been made and no runner has been used. Sizes and times are examples."
+  },
+  "note-test-machines": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "Test machines\n\nShows: Every machine this app made, in named groups you can fold, with what runs, its address and the room it takes.\n\nTry: Search \"windows\", choose Running, fold a group. Then Remove one: two keys and a slider.\n\nStill unbuilt: All of it. The app lists and touches only machines it made. Your other VMware machines never show here."
+  },
+  "note-new-test-machine": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "New test machine\n\nShows: One page, one button: choose a system and the app downloads it from its maker, checks it, builds the machine and sets it up.\n\nTry: Choose Windows Server, tick the domain controller. Then see a licence and a failed check.\n\nStill unbuilt: All of it. The licence is always yours to accept. The app never does it for you."
+  },
+  "note-test-machine": {
+   "x": 1480,
+   "y": 1151,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "One test machine\n\nShows: One machine: setting up with a live picture of its screen, then running, with snapshots, ports, logs and changes to its size.\n\nTry: Switch to \"Setup stopped\", then \"Go back to a snapshot\".\n\nStill unbuilt: All of it. The picture of the screen is drawn here. In the app it is a real picture taken every few seconds."
+  },
+  "note-domain-controller": {
+   "x": 3420,
+   "y": 1151,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "Domain controller\n\nShows: Turning a test server into the first domain controller of a practice network, with every value explained and checked before it runs.\n\nTry: Type a name without a dot. Then look at Promoting, Failed and Working.\n\nStill unbuilt: All of it. It runs only inside a test machine, never on this PC."
+  },
+  "note-machine-host": {
+   "x": 1480,
+   "y": 2221,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "What the machines need\n\nShows: The programs that run test machines: which are here, where the others come from, and what each needs from you.\n\nTry: See one being fetched, a failed one, and a PC where virtualization is off.\n\nStill unbuilt: All of it. The app explains the firmware setting but never changes it."
+  },
+  "note-test-machines-phone": {
+   "x": 2340,
+   "y": 2221,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "Test machines on a small window\n\nShows: The same list in a 360 px window. Actions that do not fit sit in a sheet from the bottom.\n\nTry: Press the dots beside demo-win11, then close the sheet.\n\nStill unbuilt: The sheet and the small layout."
+  },
+  "note-installer-studio": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Installer builder\n\nShows: One project that makes every kind of Windows installer. Sections on the left, the chosen one in the middle, which kinds to make on the right.\n\nTry: Go through the sections. Turn on MSIX to read why it cannot be made yet. Break the version number.\n\nStill unbuilt: All of it. Unsigned is the first and default choice. A signature needs your own certificate."
+  },
+  "note-installer-files": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Files in the installer\n\nShows: What goes into the installer, as folders on the person's PC. The same files can be opened in File Explorer as a small virtual disk.\n\nTry: Choose a file to see its rules. See Dropping, then a file that is gone.\n\nStill unbuilt: All of it. Opening as a drive needs one Windows permission. The plain folder way needs none."
+  },
+  "note-installer-flow": {
+   "x": 1480,
+   "y": 1039,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Setup screens\n\nShows: The screens a person goes through, in order. Turn screens on and off, move them and edit the words where they stand.\n\nTry: Go through the six screens. Switch the kind to WiX: screens it does not have are marked.\n\nStill unbuilt: All of it. The picture is a drawing. The real look comes from each kit and is checked in the install test."
+  },
+  "note-installer-convert": {
+   "x": 3420,
+   "y": 1039,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Convert an installer\n\nShows: Reading an existing installer into a project: what came across, what did not, and what to make from it.\n\nTry: See Reading and \"Cannot read it\". The list of what is missing comes before the button.\n\nStill unbuilt: All of it. The installer is only read, never run."
+  },
+  "note-installer-build": {
+   "x": 1480,
+   "y": 2123,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Build and test\n\nShows: Building every chosen kind at once, then a real install test that puts it on, checks it, takes it off and compares.\n\nTry: Go through Building, One failed, Install test and \"Remote build lost\".\n\nStill unbuilt: All of it. A build on GitHub or in a test machine carries on when the app is closed."
+  },
+  "note-site-projects": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Container sites\n\nShows: Every site you made, with a picture of its first page, unsaved changes and whether it is online. Each one is a Git repository.\n\nTry: Search, then sort by name. See Docker is off, and Delete one.\n\nStill unbuilt: All of it. The pictures are drawings here. In the app they are taken from the site itself."
+  },
+  "note-site-studio": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Site editor\n\nShows: The editor: parts and layers, the page itself, and settings for the chosen part. Marks show what differs from the desktop size.\n\nTry: Type a new heading. Switch to Phone: the size is marked as changed there. Turn on Code. See Dragging.\n\nStill unbuilt: All of it. Keyboard moves (Alt and arrows) do the same as dragging."
+  },
+  "note-site-menu": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "The editor menu\n\nShows: What opens on a right click or a long press: first what fits the chosen part, then one way to everything else in the app.\n\nTry: Type \"undo\": it finds it inside the second menu and says where it lives.\n\nStill unbuilt: All of it. Shift and F10 open it from the keyboard."
+  },
+  "note-site-data": {
+   "x": 3420,
+   "y": 1020,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Connect a site to data\n\nShows: Where the page gets its data, a real answer to look at, and which part shows which value.\n\nTry: See \"Answer changed\": the connection that broke is named, with a way to point it somewhere else.\n\nStill unbuilt: All of it. Keys stay on the server side of the site. They are never put in the page."
+  },
+  "note-site-compare": {
+   "x": 1480,
+   "y": 2054,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Versions of a site\n\nShows: Two versions side by side as pages, with every changed part listed in words. Bringing one back makes a new version, so nothing is lost.\n\nTry: Point at a change to see it on both pages. Then \"Bring one back\".\n\nStill unbuilt: All of it. Each version is a Git commit, so other Git tools can read it too."
+  },
+  "note-site-deploy": {
+   "x": 3420,
+   "y": 2054,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Put a site online\n\nShows: Four places a site can run, what each needs, the log while it goes up, and one press back to the version before.\n\nTry: Choose AWS to see what costs money before anything is made. See Failed: the old version keeps running.\n\nStill unbuilt: All of it. No image was published, no server was touched and no AWS account was used."
+  },
+  "note-site-editor-phone": {
+   "x": 400,
+   "y": 3100,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Site editor on a small window\n\nShows: The editor at 360 px: the page fills the window and the chosen part's actions come up from the bottom.\n\nTry: Press \"More from this app\", then Back.\n\nStill unbuilt: The sheet, its two pages and long press."
+  },
+  "note-server-list": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-servers",
+   "fill": "blue",
+   "text": "Minecraft servers\n\nShows: Every Minecraft server in one table, on all four places they can run, with what is wrong said in words.\n\nTry: Select two servers and use the bar that appears. Type in the search. Switch to First time.\n\nStill unbuilt: All of it. Names, versions and numbers are sample data."
+  },
+  "note-server-create": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-servers",
+   "fill": "blue",
+   "text": "New server\n\nShows: One form for every kind and version, with a summary that says what will happen. The licence is a question for the person, never ticked for them.\n\nTry: Choose b1.7.3 to see a version with no server file. Turn on the snapshot filter. Tick the licence.\n\nStill unbuilt: All of it. The version list has to come from Mojang and be read to the end, and each flavour needs its own list."
+  },
+  "note-server-install": {
+   "x": 1480,
+   "y": 1336,
+   "w": 340,
+   "page": "mc-servers",
+   "fill": "blue",
+   "text": "Creating a server\n\nShows: What happens after Create: each step, how far it is, and what to do when a step fails.\n\nTry: Go through the four states.\n\nStill unbuilt: All of it. The checksum has to come from the publisher, not from the download itself."
+  },
+  "note-server-targets": {
+   "x": 3420,
+   "y": 1336,
+   "w": 340,
+   "page": "mc-servers",
+   "fill": "blue",
+   "text": "Where servers run\n\nShows: The four places a server can run, what each one needs, and why one cannot be used right now.\n\nTry: Press Add a computer. Read the key question before trusting it.\n\nStill unbuilt: All of it. SSH and Docker over SSH have not been tried on a real computer."
+  },
+  "note-server-adopt": {
+   "x": 1480,
+   "y": 2442,
+   "w": 340,
+   "page": "mc-servers",
+   "fill": "blue",
+   "text": "Find existing servers\n\nShows: Looking for servers that were not made here. Looking changes nothing. Taking one over needs a yes for each.\n\nTry: Press Take over and read what changes and what does not.\n\nStill unbuilt: All of it."
+  },
+  "note-server-overview": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-run",
+   "fill": "blue",
+   "text": "Server overview\n\nShows: One running server: how it feels to players, who is on, what happened, and what comes next.\n\nTry: Go through the five states. Press Stop and read who it affects.\n\nStill unbuilt: All of it. The three lines need numbers from the server itself, and older versions cannot give ticks per second."
+  },
+  "note-server-console": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-run",
+   "fill": "blue",
+   "text": "Console\n\nShows: The live log and a command builder. Commands come from this exact version, and each part has its own control.\n\nTry: Choose a different command. Hide the plain lines with Warnings only.\n\nStill unbuilt: All of it. The command list has to be read from the server file of the chosen version."
+  },
+  "note-server-schedule": {
+   "x": 1480,
+   "y": 1113,
+   "w": 340,
+   "page": "mc-run",
+   "fill": "blue",
+   "text": "Schedule\n\nShows: Things the server does by itself, and the editor for one of them.\n\nTry: Change the days and the time and read the next runs. Turn one off.\n\nStill unbuilt: All of it. Jobs run while the app or its host is running, so the page says what happens to a missed one."
+  },
+  "note-server-settings": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-settings",
+   "fill": "blue",
+   "text": "Server settings\n\nShows: Every setting of this version with the right control, its default, and when a change takes effect.\n\nTry: Change the view distance and the difficulty, then read the bar at the bottom. Search for spawn.\n\nStill unbuilt: All of it. The list, limits and defaults must be read from the chosen version, never typed in here."
+  },
+  "note-server-rules": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-settings",
+   "fill": "blue",
+   "text": "Game rules\n\nShows: All rules of this world. Rules that differ from the default can be shown alone.\n\nTry: Turn on Changed only. Set everything back.\n\nStill unbuilt: All of it. Rules are read from the command list of the version, so a switch or a number is never a guess."
+  },
+  "note-server-network": {
+   "x": 1480,
+   "y": 1286,
+   "w": 340,
+   "page": "mc-settings",
+   "fill": "blue",
+   "text": "Server network\n\nShows: Which ports are open to whom, and how a proxy sends players on.\n\nTry: Set the port to 25566 and read the conflict.\n\nStill unbuilt: All of it. The app does not open a router or a firewall by itself. It says what to change."
+  },
+  "note-server-players": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-players",
+   "fill": "blue",
+   "text": "Players\n\nShows: Everyone who has been here, their rights and their place on the whitelist, and what each operator level may do.\n\nTry: Filter to Banned. Select two players. Press Ban in the menu bar and read the question.\n\nStill unbuilt: All of it. Bedrock has other roles (visitor, member, operator) and its own list."
+  },
+  "note-approval-settings": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-approval",
+   "fill": "blue",
+   "text": "Whitelist approval\n\nShows: The owner turns the whitelist on, lets players approve themselves with a short code, and sees each result as the server has it.\n\nTry: Turn off self approval and read the question. Go through the four states.\n\nStill unbuilt: All of it. The code in the message needs a small plugin for each flavour, so each one is proven alone."
+  },
+  "note-approval-message": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-approval",
+   "fill": "blue",
+   "text": "Message in the game\n\nShows: The words a player sees when the server turns them away, with the code in it, as it looks in the game.\n\nTry: Type a web address in the message and read why it is refused. Remove {code}.\n\nStill unbuilt: All of it. The look of the game screen here is a drawing, not a picture of the game."
+  },
+  "note-approval-visitor": {
+   "x": 1480,
+   "y": 1250,
+   "w": 340,
+   "page": "mc-approval",
+   "fill": "blue",
+   "text": "The page players open\n\nShows: The only page a visitor gets. No sign in, no player list, no way to the owner's pages.\n\nTry: Type a code. Go through the eight states.\n\nStill unbuilt: All of it. The name on the page comes from the join, so a visitor cannot type another one."
+  },
+  "note-server-worlds": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-worlds",
+   "fill": "blue",
+   "text": "Worlds\n\nShows: The worlds of one server, their size and age, and moving them in and out.\n\nTry: Press Delete on old-spawn and read what is asked.\n\nStill unbuilt: All of it. Moving a world to an older version is refused, because the server cannot read it."
+  },
+  "note-server-backups": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-worlds",
+   "fill": "blue",
+   "text": "Backups\n\nShows: Every backup, whether it was checked, and putting one back.\n\nTry: Press Put back. Go through the four states.\n\nStill unbuilt: All of it. A backup counts as checked only after its files were read again."
+  },
+  "note-server-version": {
+   "x": 1480,
+   "y": 1021,
+   "w": 340,
+   "page": "mc-worlds",
+   "fill": "blue",
+   "text": "Change the version\n\nShows: Moving to another version or flavour: what fits, what does not, the backup first, and going back when it fails.\n\nTry: Choose 1.20.4 to see a change that is refused. Go through the states.\n\nStill unbuilt: All of it. \"Not known\" is shown when a plugin does not say what it supports."
+  },
+  "note-generator-world": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-generator",
+   "fill": "blue",
+   "text": "Generator: the world\n\nShows: Every choice about the new world with its own control. All lists are read from the server file of the chosen version.\n\nTry: Choose Superflat or One biome. Set the height to 100 and read the check. Switch to 1.18.2 and Bedrock.\n\nStill unbuilt: All of it. The lists need Java to run the data report once for each version. That does not start a server."
+  },
+  "note-generator-flat": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-generator",
+   "fill": "blue",
+   "text": "Generator: superflat layers\n\nShows: Building a flat world from layers, with a picture of the stack beside the list.\n\nTry: Add a layer, move it, change its height, remove it. Start from a ready made set.\n\nStill unbuilt: All of it. The app stores layers from the bottom up, as the game does, and shows them from the top down."
+  },
+  "note-generator-area": {
+   "x": 1480,
+   "y": 1346,
+   "w": 340,
+   "page": "mc-generator",
+   "fill": "blue",
+   "text": "Generator: area and place\n\nShows: How much of the world to make now, drawn on a map or typed, and where the result goes. It starts at 100 by 100 chunks.\n\nTry: Drag on the map to draw. Drag inside to move and a corner to resize. With the keyboard: arrows move, Shift and arrows resize. Switch to ZIP.\n\nStill unbuilt: All of it. The time and size are guesses until a first run on this computer."
+  },
+  "note-generator-run": {
+   "x": 3420,
+   "y": 1346,
+   "w": 340,
+   "page": "mc-generator",
+   "fill": "blue",
+   "text": "Generator: make it\n\nShows: Making the world step by step. Each square is one step of at most 256 chunks.\n\nTry: Go through the five states.\n\nStill unbuilt: All of it. No world has been made yet. The licence tick is for the person at the screen only."
+  },
+  "note-server-addons": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "mc-addons",
+   "fill": "blue",
+   "text": "Installed add-ons\n\nShows: Plugins on this server with on and off, updates, and the ones the app cannot manage in full.\n\nTry: Turn one off and read the bar. Switch to Vanilla server.\n\nStill unbuilt: All of it. Settings of an add-on open only when the app knows its format."
+  },
+  "note-addon-browse": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "mc-addons",
+   "fill": "blue",
+   "text": "Browse add-ons\n\nShows: Finding an add-on that fits this server, and everything known about it before it is installed.\n\nTry: Choose another result. Turn off Only what fits. Go through the states.\n\nStill unbuilt: All of it. Both catalogues have to be read page by page to the end."
+  },
+  "note-phone-servers": {
+   "x": 400,
+   "y": 0,
+   "w": 340,
+   "page": "mc-phone",
+   "fill": "blue",
+   "text": "Servers on a phone\n\nShows: The list with one action at the end of each row. Search opens over the title.\n\nTry: Compare with the wide list: everything is here or behind the row.\n\nStill unbuilt: All of it."
+  },
+  "note-phone-server": {
+   "x": 1260,
+   "y": 0,
+   "w": 340,
+   "page": "mc-phone",
+   "fill": "blue",
+   "text": "One server on a phone\n\nShows: One server with its sections in a sheet, because eleven tabs do not fit.\n\nTry: Close the sheet and open it with Sections.\n\nStill unbuilt: All of it."
+  },
+  "note-phone-area": {
+   "x": 2120,
+   "y": 0,
+   "w": 340,
+   "page": "mc-phone",
+   "fill": "blue",
+   "text": "Drawing the area on a phone\n\nShows: The map first and large, then exact numbers. One finger draws, the corners are big enough to hold.\n\nTry: Use plus and minus and watch the square.\n\nStill unbuilt: All of it. Two fingers to zoom is new too. The wide board has the drawing itself."
+  },
   "note-tools-home": {
    "x": 1480,
    "y": 0,
@@ -2277,7 +4079,7 @@
   },
   "note-converter-pdf": {
    "x": 1480,
-   "y": 1060,
+   "y": 1122,
    "w": 340,
    "page": "file-converter",
    "fill": "blue",
@@ -2285,7 +4087,7 @@
   },
   "note-phone-converter": {
    "x": 400,
-   "y": 2120,
+   "y": 2149,
    "w": 340,
    "page": "file-converter",
    "fill": "blue",
@@ -2611,6 +4413,62 @@
    "fill": "blue",
    "text": "Actions is turned off\n\nShows: What stays after the drumroll: which account, what GitHub said word for word, what was being done, and what to do now.\n\nTry: Switch between a user, an organisation and a repository, and the case where GitHub does not say who. Try again and see it fail the same way.\n\nStill unbuilt: All of it. The card must never show an access key, an email address or request headers."
   },
+  "note-github-sync": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "sync",
+   "fill": "blue",
+   "text": "Sync from GitHub\n\nShows: Every GitHub repository of your accounts and organisations, with its description, size, language and sync state. Tick or untick to choose; bulk tools leave whole groups out.\n\nTry: Untick a repository. Press Leave out forks. Open Advanced selection. Pick an organisation in the list.\n\nStill unbuilt: All of it is new. The sync queue keeps its place on disk, so closing the app or a Windows crash only pauses it."
+  },
+  "note-github-sync-progress": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "sync",
+   "fill": "blue",
+   "text": "Sync from GitHub: progress and resume\n\nShows: A sync running: each repository step by step, the split of a big one into parts, and how a stop is shown after the app closed or Windows crashed.\n\nTry: Switch between Running, After a crash and Finished.\n\nStill unbuilt: All of it is new."
+  },
+  "note-storage-create": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Create an encrypted storage disk\n\nShows: Making a storage disk: a name, a size, who can fetch it, and the password you choose, twice, with a strength meter that reacts as you type.\n\nTry: Type a password and watch the meter. Type a different second password. Switch between Private and Public.\n\nStill unbuilt: All of it is new. The disk uses the same encrypted format as Material File Encryptor: AES-256-GCM in 1 MB chunks, with the key made from your password."
+  },
+  "note-storage-disk": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Encrypted storage disk\n\nShows: One storage disk: its files while unlocked, its encrypted parts on Radicle, the master repository that joins them, and sync state.\n\nTry: Lock the disk. Switch to the Parts tab.\n\nStill unbuilt: All of it is new."
+  },
+  "note-host-upload-split": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Host: big upload, split in the background\n\nShows: On the Docker host, a file bigger than one fetch goes up once. The host splits it into parts in the background, shows the progress and carries on after a restart.\n\nTry: Switch between Uploading, Splitting and After a restart.\n\nStill unbuilt: All of it is new."
+  },
+  "note-radicle-ci": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "ci",
+   "fill": "blue",
+   "text": "Radicle CI: runs\n\nShows: Radicle CI on this node: the broker, every run for each push and patch, its adapter, its state and the log.\n\nTry: Choose a run to see its log. Press Run again.\n\nStill unbuilt: All of it is new. The broker is radicle-ci-broker; the default adapter is radicle-native-ci, which runs .radicle/native.yaml."
+  },
+  "note-radicle-ci-settings": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "ci",
+   "fill": "blue",
+   "text": "Radicle CI: settings and triggers\n\nShows: Setting up the CI broker on the host or the appliance: adapters, when to run, limits and reports.\n\nTry: Add a trigger. Switch the broker off and on.\n\nStill unbuilt: All of it is new."
+  },
   "note-live-values": {
    "x": 1480,
    "y": 0,
@@ -2723,9 +4581,33 @@
    "fill": "blue",
    "text": "Workspace on a phone\n\nShows: The same workspace at 360px: one group, with every tab one press away.\n\nTry: Open the tab button to see all tabs by where they sit on a wide window, then pick one.\n\nStill unbuilt: Today the tab strip scrolls sideways on a phone and there is no list of tabs."
   },
-  "note-phone-navigation": {
+  "note-phone-api-request": {
    "x": 400,
    "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Send a request on a phone\n\nShows: The request and its answer on one small screen. The address stays readable and Send stays at the bottom, near the thumb.\n\nTry: Press Send. Switch between the parts of the request.\n\nStill unbuilt: All of it. The collection list opens from Back."
+  },
+  "note-phone-api-run": {
+   "x": 1260,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Check a run on a phone\n\nShows: The result of the morning run, with the one failure first.\n\nTry: Run it again and watch it fill.\n\nStill unbuilt: All of it. Setting up a run is easier on a wide screen, but every control is there too."
+  },
+  "note-phone-ollama-chat": {
+   "x": 2120,
+   "y": 0,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Chat on a phone\n\nShows: A local model answering on a small screen. The phone shows it, the host computer does the work.\n\nTry: Press Send, then Stop half way.\n\nStill unbuilt: All of it. The answer comes from the host, so the note under the box says where the words go."
+  },
+  "note-phone-navigation": {
+   "x": 400,
+   "y": 940,
    "w": 340,
    "page": "phone",
    "fill": "blue",
@@ -2733,7 +4615,7 @@
   },
   "note-phone-patch": {
    "x": 1260,
-   "y": 0,
+   "y": 940,
    "w": 340,
    "page": "phone",
    "fill": "blue",
@@ -2741,7 +4623,7 @@
   },
   "note-phone-git": {
    "x": 2120,
-   "y": 0,
+   "y": 940,
    "w": 340,
    "page": "phone",
    "fill": "blue",
@@ -2749,7 +4631,7 @@
   },
   "note-phone-settings": {
    "x": 400,
-   "y": 940,
+   "y": 1880,
    "w": 340,
    "page": "phone",
    "fill": "blue",

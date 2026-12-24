@@ -17,6 +17,7 @@ import { mergePanel } from './patch-merge';
 import { html, say } from '../../words';
 import { hub } from '../github/l';
 import { hubPull } from '../github/pull';
+import { ciMark } from '../ci';
 
 const TABS: [string, string][] = [['talk', 'Conversation'], ['changes', 'Changes'], ['commits', 'Commits'], ['merge', 'Merge']];
 const edits = new Map<string, { title: string; description: string }>();
@@ -82,7 +83,7 @@ function revisionCard(repo: RepoSummary, p: Patch, r: Revision, update: () => vo
   const editing = revisionEdits.get(r.id);
   const base = { rid, id: p.id, revision: r.id };
   return html`<li><details class="revision" ?open=${latest || p.revisions.length === 1}>
-    <summary><strong>Revision ${n}</strong> by ${authorName(r.author)} ${when(r.timestamp)} <code>${r.oid.slice(0, 7)}</code> on <code>${r.base.slice(0, 7)}</code></summary>
+    <summary><strong>Revision ${n}</strong> by ${authorName(r.author)} ${when(r.timestamp)} <code>${r.oid.slice(0, 7)}</code> on <code>${r.base.slice(0, 7)}</code> ${ciMark(rid, r.oid)}</summary>
     ${editing !== undefined
       ? html`${textField(say('Revision description (Markdown)'), editing, (v) => revisionEdits.set(r.id, v), { multiline: true, rows: 5 })}
         <div class="row">${actionBtn('Save', async () => {

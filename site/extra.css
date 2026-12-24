@@ -119,3 +119,22 @@
 /* Search results as wide as the box, and the guide's two choices side by side on a phone */
 .mr .head-page .hits { width: min(100%, 860px); }
 @container (max-width: 399px) { .mr #guide .head-page .switch button { flex: 1; padding-inline: 8px; } }
+
+/* Design canvas, live view. */
+.mr .livepages { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 12px 20px; }
+.mr .livepages .count { opacity: .7; font-variant-numeric: tabular-nums; }
+.mr .livepage { display: grid; gap: 48px; padding-bottom: clamp(40px, 5cqi, 80px); }
+.mr .liveboard { min-width: 0; display: grid; gap: 12px; }
+.mr .liveboard figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.mr .liveboard figcaption .t { font-weight: 650; font-size: 1.05rem; }
+.mr .liveboard figcaption .size { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .9rem; }
+.mr .liveboard figcaption .btn { margin-inline-start: auto; }
+.mr .liveboard .frame { position: relative; width: 100%; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 8px 28px rgb(0 0 0 / .06); }
+.mr .liveboard iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; background: #fff; pointer-events: none; }
+.mr .liveboard .frame.using iframe { pointer-events: auto; }
+.mr .liveboard .use { position: absolute; inset: auto 12px 12px auto; min-height: 44px; max-width: calc(100% - 24px); padding: 0 16px; font-size: .9rem; border-radius: 999px; border: 0; background: var(--accent, #4f46e5); color: #fff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgb(0 0 0 / .18); }
+.mr .liveboard .frame.using .use { display: none; }
+.mr .liveboard .frame.using { outline: 3px solid var(--accent, #4f46e5); outline-offset: 2px; }
+.mr .liveboard .sticky { max-width: 72ch; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, #ffd54f 28%, var(--panel)); line-height: 1.5; }
+:root[data-plain] .mr .liveboard .frame, :root[data-plain] .mr .liveboard .use { border-radius: 0; box-shadow: none; }
+:root[data-plain] .mr .liveboard .sticky { border-radius: 0; background: var(--panel); border: 1px solid var(--line); }

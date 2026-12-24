@@ -57,24 +57,27 @@ export async function add(files: File[]): Promise<void> {
   redraw();
 }
 
-/** One file at a time, so memory holds one conversion's working copies only. */
-async function convertAll(): Promise<void> {
+/** One file at a time, so memory holds one conversion's working copies only. The queue is read again
+ *  each time, so a file added now is converted and a file taken out is not. */
+export async function convertAll(): Promise<void> {
+  if (busy) return;
   busy = true; stopping = false;
-  for (const item of items) {
-    if (stopping) break;
-    if (item.state !== 'ready' || !item.file) continue;
+  for (let item: Item | undefined; !stopping && (item = items.find((i) => i.state === 'ready' && i.file));) {
     item.state = 'working'; redraw();
     try {
-      const bytes = new Uint8Array(await item.file.arrayBuffer());
-      let out: Converted;
+      const bytes = new Uint8Array(await item.file!.arrayBuffer());
+      if (stopping) throw new Cancelled('Stopped.');
+      let out: Converted & { sha?: string };
       if (isMedia(item.from, item.to)) out = await convertMedia(bytes, item.name, item.from, item.to);
       else {
         current = start('convert', [bytes, item.name, item.from, item.to]);
-        out = (await current.done) as Converted;
+        out = (await current.done) as Converted & { sha: string };
       }
+      // Pictures and sound run on the page and cannot be stopped part way, so their result is dropped.
+      if (stopping) throw new Cancelled('Stopped.');
       out.name = freeName(out.name, taken);
       Object.assign(item, { out, state: 'done' });
-      record.add({ tool: 'converter', what: `Converted to ${TARGETS[item.to].name}`, name: out.name, before: item.size, after: out.bytes.length, kind: item.from, sha: sha256(out.bytes) });
+      record.add({ tool: 'converter', what: `Converted to ${TARGETS[item.to].name}`, name: out.name, before: item.size, after: out.bytes.length, kind: item.from, sha: out.sha ?? sha256(out.bytes) });
     } catch (e) {
       // A cancelled file starts over: half a result is never kept.
       if (e instanceof Cancelled) item.state = 'ready';
@@ -87,6 +90,16 @@ async function convertAll(): Promise<void> {
 }
 const cancel = () => { stopping = true; current?.cancel(); };
 
+/** What the source kind loses on the way, on top of what the chosen format drops. */
+const SOURCE_LOST: Record<string, [string, string]> = {
+  gif: ['Every frame after the first', '第一格之後嘅畫面'],
+  xml: ['Comments, and the order of mixed text and tags', '註解，同埋文字同標籤混埋嘅次序'],
+};
+function lost(from: string, target?: [string, string]): string {
+  const parts = [SOURCE_LOST[from], target].filter(Boolean) as [string, string][];
+  return parts.length ? parts.map((x) => tp(...x)).join(tp('; ', '；')) : tp('Nothing.', '冇。');
+}
+
 function targets(item: Item): TemplateResult {
   const format = byId(item.from);
   const list = format.to.map((id) => TARGETS[id]);
@@ -95,11 +108,11 @@ function targets(item: Item): TemplateResult {
   return panel(item.name, html`<div class="t-pad t-stack">
     <p class="muted">${named(format.name)}, ${size(item.size)}</p>
     ${item.misnamed ? note('warn', tp(`The name says something else. The content is ${format.name}.`, `個名講大話，內容其實係 ${named(format.name)}。`)) : nothing}
-    ${format.missing ? note('warn', why(format.missing)) : html`
+    ${format.missing ? note('warn', why(format.missing)) : !item.file ? note('bad', say(item.error ?? '')) : html`
       ${searchBox({ label: tp('Find a format', '搵格式'), state: find, onChange: redraw, id: 'convert-find' })}
       <div class="t-choices" role="radiogroup" aria-label=${tp('Convert to', '轉做')}>${shown.map((x) => html`<button type="button" role="radio" aria-checked=${String(item.to === x.id)} ?disabled=${busy} @click=${() => { item.to = x.id; item.state = 'ready'; item.out = undefined; item.error = undefined; redraw(); }}><strong>${named(x.name)}</strong><span class="muted">${tp(x.en, x.yue)}</span></button>`)}</div>
       ${!shown.length ? html`<p class="muted">${tp('No format here has that name.', '冇格式叫呢個名。')}</p>` : nothing}
-      <div><h3>${tp('What is lost', '會冇咗乜')}</h3><p class="muted">${!target ? tp('Pick a format first.', '揀個格式先。') : target.lost ? tp(...target.lost) : tp('Nothing.', '冇。')}</p></div>`}
+      <div><h3>${tp('What is lost', '會冇咗乜')}</h3><p class="muted">${!target ? tp('Pick a format first.', '揀個格式先。') : lost(item.from, target.lost)}</p></div>`}
   </div>`);
 }
 
@@ -154,8 +167,12 @@ export async function openPdf(f: File): Promise<void> {
 
 async function joinPdf(f: File): Promise<void> {
   const p = pdf!;
-  const bytes = new Uint8Array(await f.arrayBuffer());
-  const state = (await start('inspectPdf', [bytes]).done) as PdfState;
+  if (f.size > FILE_LIMIT) { p.error = tp(`${f.name} cannot be added: it is over the 200 MB limit.`, `${f.name} 加唔到：大過 200 MB。`); redraw(); return; }
+  let bytes: Uint8Array, state: PdfState;
+  try {
+    bytes = new Uint8Array(await f.arrayBuffer());
+    state = (await start('inspectPdf', [bytes]).done) as PdfState;
+  } catch (e) { p.error = e instanceof Error ? e.message : String(e); redraw(); return; }
   if (state.state !== 'open') p.error = tp(`${f.name} cannot be added: it is locked or damaged.`, `${f.name} 加唔到：上咗鎖或者壞咗。`);
   else { const n = p.files.push(bytes) - 1; p.refs.push(...state.info.pages.map((_, i) => ({ file: n, page: i, turn: 0 }))); p.error = ''; p.said = ''; }
   redraw();

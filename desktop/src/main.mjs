@@ -26,6 +26,12 @@ const actionsPath = join(serverDir, 'actions.mjs');
 
 const step = setupStep(process.argv);
 
+// The Linux packages carry Radicle (rad, radicle-node, git-remote-rad, radicle-httpd), checked
+// against its published checksums when it was built, so nothing else has to be installed for it.
+// A rad already on this computer comes first.
+const bundled = app.isPackaged ? join(process.resourcesPath, 'radicle', 'bin') : join(here, '..', 'radicle-bin');
+if (process.platform === 'linux' && existsSync(join(bundled, 'rad'))) process.env.PATH = [process.env.PATH, bundled].filter(Boolean).join(':');
+
 // Before the app is ready, so the chosen profile folder is the one that is opened.
 const folders = setUpDataFolders();
 
@@ -58,6 +64,21 @@ function createWindow() {
   return win;
 }
 
+// Radicle's node refuses to start with Git older than 2.47 (Ubuntu 24.04 has 2.43), so on Linux
+// the app checks once at start and offers to install a newer Git with the system's own prompt.
+async function checkGitLinux() {
+  if (process.platform !== 'linux') return;
+  const { gitVersion, installGitLinux } = await import('./setup.mjs');
+  const v = await gitVersion();
+  if (v.ok) return;
+  const { dialog } = await import('electron');
+  const why = v.found ? `This computer has Git ${v.found}. Radicle's node needs Git 2.47 or later.` : 'Git is not installed. Radicle needs Git 2.47 or later.';
+  const { response } = await dialog.showMessageBox({ type: 'warning', title: 'Material Radicle', message: 'Radicle needs a newer Git', detail: `${why} Install it now? Your system will ask for the administrator password.`, buttons: ['Install Git', 'Not now'], defaultId: 0, cancelId: 1 });
+  if (response !== 0) return;
+  const r = await installGitLinux();
+  await dialog.showMessageBox({ type: r.ok ? 'info' : 'error', title: 'Material Radicle', message: r.ok ? 'Git is up to date.' : 'Git was not updated.', detail: r.ok ? 'Radicle can start now.' : r.error });
+}
+
 async function start() {
   protocol.handle('app', async (req) => {
     const u = new URL(req.url);
@@ -72,7 +93,11 @@ async function start() {
     return new Response(res.body, { status: res.status, headers });
   });
   session.defaultSession.setPermissionRequestHandler((_contents, permission, allow) => allow(permission === 'clipboard-sanitized-write'));
-  const { runAction } = await import(pathToFileURL(actionsPath).toString());
+  const { runAction, startGithubSync, startStorage } = await import(pathToFileURL(actionsPath).toString());
+  // A GitHub sync that was cut off when the app closed or Windows stopped carries on.
+  startGithubSync?.();
+  // Storage disks sync when idle, and their unfinished uploads carry on.
+  startStorage?.();
   const { WORKSPACE, isInside } = await import(pathToFileURL(join(serverDir, 'git-safe.mjs')).toString());
   const credentials = await createCredentials(join(app.getPath('userData'), 'sign-in.json'), safeStorage);
   const hosts = await createHosts({ file: join(app.getPath('userData'), 'hosts.json'), credentials });
@@ -83,8 +108,10 @@ async function start() {
     hosts, dockerHost, credentials,
     confirmInstall: async () => (await dialog.showMessageBox(main(), {
       type: 'question', buttons: ['Install and set up', 'Cancel'], defaultId: 0, cancelId: 1,
-      message: 'Install Docker Desktop?',
-      detail: 'Radicle has no version for Windows, so it runs in Docker. Setup installs Docker Desktop with Chocolatey (about 600 MB) and accepts its licence for you. It is free for personal use and small businesses. Windows asks for permission once.',
+      message: process.platform === 'linux' ? 'Install Docker?' : 'Install Docker Desktop?',
+      detail: process.platform === 'linux'
+        ? 'The host runs in Docker. Setup installs the Docker engine with your package manager (apt-get or dnf), starts it and lets your user use it. The system asks for your password.'
+        : 'Radicle has no version for Windows, so it runs in Docker. Setup installs Docker Desktop with Chocolatey (about 600 MB) and accepts its licence for you. It is free for personal use and small businesses. Windows asks for permission once.',
     })).response === 0,
     // Kept for hosts on this computer only, so the next start signs in by itself.
     askSignIn: (id, what) => signInWindow(main(), what, async (values) => {
@@ -124,6 +151,6 @@ async function start() {
 
 if (step) runSetupStep(step, { app, shell });
 else {
-  app.whenReady().then(start);
+  app.whenReady().then(start).then(() => checkGitLinux().catch(() => {}));
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
 }

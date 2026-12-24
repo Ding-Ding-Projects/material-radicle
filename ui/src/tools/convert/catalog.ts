@@ -134,9 +134,11 @@ export function detect(bytes: Uint8Array, name: string): { id: string; misnamed:
   else if (starts(bytes, 0x37, 0x7a, 0xbc, 0xaf)) id = '7z';
   if (id) return { id, misnamed: !!byName && byName !== id };
   const head = bytes.subarray(0, 4096);
-  const textual = !head.some((c) => c < 9 || (c > 13 && c < 32));
+  // UTF-16 text is full of zero bytes, so its mark at the start counts first.
+  const textual = starts(head, 0xff, 0xfe) || !head.some((c) => c < 9 || (c > 13 && c < 32));
   if (!textual) return { id: 'binary', misnamed: !!byName && byName !== 'binary' };
-  if (byName && byId(byName).to.length && !['png', 'jpeg', 'zip', 'pdf'].includes(byName)) return { id: byName, misnamed: false };
+  // Only kinds that are text may be chosen by name; the rest have their own first bytes.
+  if (byName && ['markdown', 'html', 'text', 'svg', 'csv', 'tsv', 'json', 'ndjson', 'yaml', 'toml', 'xml', 'code', 'base64', 'hex', 'base32', 'ascii85'].includes(byName)) return { id: byName, misnamed: false };
   if (byName && byId(byName).missing) return { id: byName, misnamed: false };
   return { id: 'text', misnamed: !!byName };
 }

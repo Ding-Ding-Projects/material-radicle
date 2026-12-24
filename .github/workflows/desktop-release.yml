@@ -64,3 +64,48 @@ jobs:
           "@
           gh release create $tag --target $sha --title "Desktop $version (build ${{ github.run_number }})" --notes $notes @($files.FullName)
           gh release view $tag --json assets --jq '.assets[].name'
+
+  # The same two apps for Linux, built with the build-installer.sh a person runs: .deb, .rpm and
+  # AppImage installers plus a portable tar.gz, published as their own release.
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record the start time
+        run: echo "STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+      - name: Number this release
+        run: npm version "0.1.${{ github.run_number }}" --no-git-tag-version --allow-same-version --workspace desktop --workspace deployer
+      - name: Run build-installer.sh (silent, no local publish)
+        run: sh ./build-installer.sh --silent --no-publish
+      - name: Publish the release
+        run: |
+          set -eu
+          version=$(node -p "require('./desktop/package.json').version")
+          sha='${{ github.sha }}'
+          tag="desktop-linux-v$version-${{ github.run_number }}-$(echo "$sha" | cut -c1-12)"
+          files=$(ls desktop/release/*-linux-*.deb desktop/release/*-linux-*.rpm desktop/release/*-linux-*.AppImage desktop/release/*-linux-*-portable.tar.gz \
+            deployer/release/*-linux-*.deb deployer/release/*-linux-*.rpm deployer/release/*-linux-*.AppImage deployer/release/*-linux-*-portable.tar.gz 2>/dev/null)
+          done_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          took=$(( $(date -u +%s) - $(date -u -d "$STARTED" +%s) ))
+          {
+            echo "## Material Radicle desktop $version for Linux"
+            echo
+            echo "- **Installers:** \`.deb\` (Debian, Ubuntu), \`.rpm\` (Fedora) or the \`.AppImage\`. Their dependencies install with them."
+            echo "- **Portable:** unpack \`Material-Radicle-$version-linux-x64-portable.tar.gz\` anywhere and run \`material-radicle\`. It installs nothing."
+            echo "- **Deploy app:** the files named \`Material-Radicle-Deploy-*\`, in the same four kinds."
+            echo "- The Windows downloads are in the release named \`desktop-v...\` of the same build."
+            echo "- Unsigned."
+            echo
+            echo "Source: $sha · build started $STARTED, finished $done_at, took $((took / 60)) min $((took % 60)) s"
+            echo
+            echo '```'
+            cat desktop/release/SHA256SUMS-linux.txt
+            echo '```'
+          } > notes.md
+          # shellcheck disable=SC2086
+          gh release create "$tag" --target "$sha" --title "Desktop $version for Linux (build ${{ github.run_number }})" --notes-file notes.md $files desktop/release/SHA256SUMS-linux.txt
+          gh release view "$tag" --json assets --jq '.assets[].name'

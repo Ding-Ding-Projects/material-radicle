@@ -1,0 +1,91 @@
+name: Radicle sample
+
+# Publishes a throwaway public sample repository (a small landing page, samples/radicle-sample)
+# to the public Radicle seeds with a fresh identity made for this run, then checks that a seed
+# serves it. Runs only by hand. Nothing private goes into it.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Radicle
+        run: sudo sh docker/fetch-radicle.sh /usr/local/bin && rad --version && git --version
+
+      - name: Make a throwaway identity
+        run: |
+          echo "RAD_HOME=$RUNNER_TEMP/rad" >> "$GITHUB_ENV"
+          pass=$(openssl rand -base64 24)
+          echo "::add-mask::$pass"
+          echo "RAD_PASSPHRASE=$pass" >> "$GITHUB_ENV"
+          export RAD_HOME="$RUNNER_TEMP/rad" RAD_PASSPHRASE="$pass"
+          rad auth --alias material-radicle-sample
+
+      - name: Create the sample repository
+        run: |
+          dir="$RUNNER_TEMP/material-radicle-sample"
+          mkdir -p "$dir" && cp -r samples/radicle-sample/. "$dir/"
+          cd "$dir"
+          git init -q -b main
+          git -c user.name="Material Radicle sample" -c user.email="sample@invalid" add -A
+          git -c user.name="Material Radicle sample" -c user.email="sample@invalid" commit -qm "Sample landing page"
+          rad init --name material-radicle-sample --description "A throwaway sample landing page published by Material Radicle" --default-branch main --public --no-confirm
+          rid=$(rad inspect)
+          echo "RID=$rid" >> "$GITHUB_ENV"
+          echo "Repository id: $rid"
+
+      - name: Start a node and connect to the public seeds
+        run: |
+          rad node start
+          # The node is busy connecting at first, so its control socket can be slow to answer.
+          for i in $(seq 1 20); do rad node status && break; sleep 6; done
+          # The seeds take their peer port on 8776; show whether this runner can reach them.
+          for h in iris.radicle.network rosa.radicle.network; do timeout 10 bash -c "</dev/tcp/$h/8776" && echo "$h:8776 reachable" || echo "$h:8776 not reachable"; done
+          # Connect to the seeds straight away rather than waiting for the node to get round to it.
+          rad node connect z6MkrLMMsiPWUcNPHcRajuMi9mDfYckSoJyPwwnknocNYPm7@iris.radicle.network:8776 --timeout 60s || true
+          rad node connect z6Mkmqogy2qEM2ummccUthFEaaHvyYmYBYh3dbe9W4ebScxo@rosa.radicle.network:8776 --timeout 60s || true
+          # The seed behind the web address the Radicle site and the older seeds send readers to.
+          rad node connect z6MkmMcXpKKc9GvEsoJnxJVrUJXmQ6mjfFk4MvTZoNuvGyqB@seed1.oak.radicle.garden:8776 --timeout 60s || true
+          for i in $(seq 1 90); do rad node status | grep -E "radicle.(network|garden):8776 +✓" -q && break; sleep 10; done
+          rad node status || true
+
+      - name: Announce it and wait for a public seed to serve it
+        run: |
+          cd "$RUNNER_TEMP/material-radicle-sample"
+          rad sync --announce --timeout 120s || true
+          found=""
+          for i in $(seq 1 80); do
+            for seed in oak.radicle.garden iris.radicle.network rosa.radicle.network; do
+              # The older addresses answer with a redirect, so it is followed.
+              code=$(curl -sL -o /dev/null -w '%{http_code}' "https://$seed/api/v1/repos/$RID" || true)
+              if [ "$code" = "200" ]; then found=$seed; break 2; fi
+            done
+            rad sync --announce --timeout 30s >/dev/null 2>&1 || true
+            # A seed with no web address still counts once it holds the same signed refs.
+            if rad sync status 2>/dev/null | grep -v "(you)" | grep -q "│ z6Mk.* ✓ "; then found="another node (no web address)"; break; fi
+            sleep 15
+          done
+          {
+            echo "### Radicle sample"
+            echo ""
+            echo "Repository id: \`$RID\`"
+            if [ -n "$found" ]; then
+              echo ""
+              case "$found" in *.*) echo "Served by $found: https://app.radicle.xyz/nodes/$found/$RID";; *) echo "Held by $found. Clone it with rad clone $RID";; esac
+            else
+              echo ""
+              echo "No public seed served it within 20 minutes."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$found" ]; then echo "No public seed served $RID"; rad sync status --sort-by alias || true; rad node status || true; tail -n 80 "$RAD_HOME/node/node.log" || true; exit 1; fi
+          echo "Served by $found"
+          rad sync status || true
+          case "$found" in *.*) curl -sL "https://$found/api/v1/repos/$RID" | head -c 600; echo;; esac

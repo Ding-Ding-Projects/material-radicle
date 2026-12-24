@@ -37,20 +37,44 @@ losetup -d "$LOOP"
 LOOP=
 
 # net.ifnames=0 gives QEMU's network card the same name, eth0, that a Raspberry Pi has.
-qemu-system-aarch64 -machine virt -cpu max,pauth-impdef=on -smp 4 -m 2048 -display none -daemonize \
-  -pidfile "$WORK/q.pid" -serial file:"$WORK/console.log" \
-  -kernel "$WORK/vmlinuz" -initrd "$WORK/initrd" -append 'root=LABEL=writable rootwait net.ifnames=0 console=ttyAMA0' \
-  -drive file="$IMG",format=raw,if=virtio -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:18080-:8080
+# earlycon makes the kernel speak from its first moment, so a silent start is a finding of its own.
+start() {
+  : > "$WORK/console.log"
+  # shellcheck disable=SC2086
+  qemu-system-aarch64 -machine virt -smp 4 -m 2048 -display none -daemonize $1 \
+    -pidfile "$WORK/q.pid" -serial file:"$WORK/console.log" -kernel "$WORK/vmlinuz" -initrd "$WORK/initrd" \
+    -append 'root=LABEL=writable rootwait net.ifnames=0 earlycon=pl011,0x09000000 console=ttyAMA0' \
+    -drive file="$IMG",format=raw,if=virtio -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:18080-:8080
+}
+# A processor QEMU has emulated for years, started by firmware as a real machine is, then the same
+# without firmware. The next way is tried only when the kernel never said a word.
+FIRMWARE=/usr/share/qemu-efi-aarch64/QEMU_EFI.fd
+speaking=
+head -c 64 "$WORK/vmlinuz" | od -A x -t x1z | head -4
+for way in "-cpu neoverse-n1 -bios $FIRMWARE" "-cpu neoverse-n1" "-cpu cortex-a72"; do
+  echo "==> Starting with: $way"
+  start "$way"
+  n=0
+  while [ "$n" -lt 18 ]; do
+    if grep -aqE 'Booting Linux|Linux version' "$WORK/console.log"; then speaking=yes; break; fi
+    n=$((n + 1)); sleep 10
+  done
+  [ -n "$speaking" ] && break
+  echo "--- The kernel said nothing in three minutes. The console held:"; tail -c 3000 "$WORK/console.log"; echo
+  kill "$(cat "$WORK/q.pid")" 2>/dev/null || true
+  sleep 3
+done
+[ -n "$speaking" ] || { echo "::error::The kernel never started in any of the three ways."; exit 1; }
 
 i=0
-# At most about 35 minutes, so the console is printed before the step itself is stopped.
-while [ "$i" -lt 70 ]; do
-  if [ $((i % 10)) -eq 9 ]; then echo "--- console after about $((i / 2)) min"; tail -5 "$WORK/console.log"; fi
+# At most about 25 minutes more, so the console is printed before the step itself is stopped.
+while [ "$i" -lt 75 ]; do
+  if [ $((i % 9)) -eq 8 ]; then echo "--- console after about $(((i + 1) / 3)) min"; tail -n 6 "$WORK/console.log" | cut -c1-200; fi
   if curl -fsS --max-time 10 2>/dev/null http://127.0.0.1:18080/api/v1/node -o "$WORK/node.json" && grep -q '"state":"running"' "$WORK/node.json"; then
-    echo "Answered after about $((i / 2)) min:"; cat "$WORK/node.json"; echo; exit 0
+    echo "Answered after about $((i / 3)) min:"; cat "$WORK/node.json"; echo; exit 0
   fi
-  i=$((i + 1)); sleep 20
+  i=$((i + 1)); sleep 15
 done
-echo "::error::The appliance did not answer within about 35 minutes."
-tail -150 "$WORK/console.log"
+echo "::error::The kernel started, but the appliance did not answer."
+tail -n 200 "$WORK/console.log" | cut -c1-240
 exit 1

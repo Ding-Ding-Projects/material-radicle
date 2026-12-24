@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The drawn-page half of the missed-word check: every page and tab, drawn with sample data and
 // GitHub words on, in English and in Chinese.
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
 import ts from 'typescript';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -70,7 +70,14 @@ const ROUTES = [
   `#/user/${encodeURIComponent('did:key:z6MkdemoBoVtJ3H5S2x9a8aMhYQK1n2dE7bE7Q6pGx3Ddemo')}`,
 ];
 
+// A newer release whose notes use Radicle's words. They are what its author wrote, so they stay.
+const release = (version: string) => ({ tag_name: `desktop-v${version}-9-abc123`, html_url: 'https://github.com/example/r', published_at: '2026-12-24T00:00:00Z', body: "Radicle's node and seed do not run here.", assets: ['RELEASES', 'app-full.nupkg'].map((name) => ({ name, size: 1 })) });
+
 beforeAll(async () => {
+  vi.stubGlobal('fetch', async (url: string) => {
+    if (!String(url).includes('/releases?')) throw new TypeError('Tests have no network.');
+    return new Response(JSON.stringify([release('99.0.0')]));
+  });
   window.scrollTo = () => {};
   Element.prototype.scrollIntoView = () => {};
   document.body.innerHTML = '<div id="app"></div>';
@@ -108,6 +115,16 @@ describe.each(['en', 'yue'] as const)('drawn pages in %s', (language) => {
     }
     expect([...new Set(found)]).toEqual([]);
   }, 60_000);
+});
+
+describe('release notes', () => {
+  it('are drawn as their author wrote them', async () => {
+    settings.set({ language: 'en' });
+    location.hash = '#/updates';
+    dispatchEvent(new HashChangeEvent('hashchange'));
+    await vi.waitFor(() => expect(document.body.textContent).toContain('do not run here'));
+    expect(bad('#/updates')).toEqual([]);
+  });
 });
 
 describe('search by either name', () => {

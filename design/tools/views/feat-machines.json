@@ -1,0 +1,5 @@
+{
+ "Machine-Tools": { "browser": { "st": "web" }, "idle": { "st": "idle" } },
+ "Windows-Approval": { "waiting": { "st": "wait" }, "refused": { "st": "no" }, "allowed": { "st": "yes" } },
+ "Task-Result": { "failed": { "st": "bad" }, "quiet": { "st": "quiet" } }
+}

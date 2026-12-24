@@ -12,7 +12,7 @@
     "start": "npm run prepare-ui && electron .",
     "test": "node --test test/*.mjs",
     "dist:win": "npm run prepare-ui && electron-builder --win squirrel portable --publish never",
-    "dist:linux": "npm run prepare-ui && electron-builder --linux AppImage deb --publish never",
+    "dist:linux": "npm run prepare-ui && electron-builder --linux deb rpm AppImage tar.gz --publish never",
     "dist:mac": "npm run prepare-ui && electron-builder --mac zip --publish never"
   },
   "devDependencies": {
@@ -60,12 +60,27 @@
     },
     "linux": {
       "target": [
+        "deb",
+        "rpm",
         "AppImage",
-        "deb"
+        "tar.gz"
       ],
       "category": "Development",
       "icon": "build/icon.png",
-      "maintainer": "Ding-Ding-Projects"
+      "maintainer": "Ding-Ding-Projects <noreply@github.com>",
+      "executableName": "material-radicle-desktop",
+      "artifactName": "Material-Radicle-${version}-linux-${arch}-portable.${ext}",
+      "synopsis": "Material Design 3 desktop client for the Radicle peer-to-peer code collaboration",
+      "description": "Material Design 3 desktop client for the Radicle peer-to-peer code collaboration network.",
+      "extraResources": [
+        {
+          "from": "radicle-bin",
+          "to": "radicle/bin",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ]
     },
     "mac": {
       "target": [
@@ -77,7 +92,40 @@
     "afterPack": "../scripts/brand-exe.mjs",
     "npmRebuild": false,
     "nodeGypRebuild": false,
-    "buildDependenciesFromSource": false
+    "buildDependenciesFromSource": false,
+    "deb": {
+      "artifactName": "Material-Radicle-${version}-linux-${arch}.deb",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "git"
+      ]
+    },
+    "rpm": {
+      "artifactName": "Material-Radicle-${version}-linux-${arch}.rpm",
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libXScrnSaver",
+        "libXtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "libuuid",
+        "libsecret",
+        "git"
+      ]
+    },
+    "appImage": {
+      "artifactName": "Material-Radicle-${version}-linux-${arch}.AppImage"
+    }
   },
   "repository": {
     "type": "git",
