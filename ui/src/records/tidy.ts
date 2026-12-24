@@ -22,7 +22,10 @@ export function due(s: Settings, now: number, busy: boolean): boolean {
 }
 
 let note: HTMLElement | null = null;
-const hide = () => { note?.remove(); note = null; };
+/** The note leaves by itself; the line in the notification centre stays. */
+export const NOTE_MS = 20_000;
+let leaving: ReturnType<typeof setTimeout> | undefined;
+const hide = () => { clearTimeout(leaving); note?.remove(); note = null; };
 
 export function showTidy(now = Date.now()): void {
   settings.set({ lastCleanReminder: now });
@@ -38,6 +41,9 @@ export function showTidy(now = Date.now()): void {
     <button type="button" class="plain-btn" @click=${() => { settings.set({ lastCleanReminder: Date.now(), tidyHours: settings.get().tidyHours }); hide(); }}>${t('tidy.later')}</button>
     <button type="button" class="plain-btn" @click=${() => { settings.set({ tidy: false }); hide(); toast(t('tidy.off')); }}>${t('tidy.turnOff')}</button></div>`, note);
   document.body.append(note);
+  // Not while the person is pointing at it or has the keyboard in it.
+  const leave = () => { if (note?.matches(':hover, :focus-within')) leaving = setTimeout(leave, NOTE_MS); else hide(); };
+  leaving = setTimeout(leave, NOTE_MS);
   if (!settings.effective().adhd.lowStimulation) sound('open');
 }
 

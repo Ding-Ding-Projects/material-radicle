@@ -1,5 +1,5 @@
 // Records, help, updates and guidance. Each block fails if its feature goes away.
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { render } from 'lit';
@@ -19,7 +19,7 @@ import { publishedReleases, describeBuild, compareVersions } from '../src/record
 import { queue } from '../src/records/queue';
 import { handOff, isSignInError } from '../src/records/push';
 import { smoothPath, inWindow } from '../src/records/chart-math';
-import { due } from '../src/records/tidy';
+import { due, showTidy, NOTE_MS } from '../src/records/tidy';
 import { TOUR } from '../src/records/tour';
 import { SHORTCUTS, pressed, shortcut } from '../src/records/shortcuts';
 import { contextMenu, record } from '../src/ui';
@@ -146,6 +146,17 @@ describe('nothing private leaves in a file', () => {
     expect(c.html).not.toContain('scrim');
     expect(c.html).not.toContain('href');
     expect(safeEntryName('C:/x/..\\y')).toBe('x/y');
+  });
+});
+
+describe('tidy note', () => {
+  it('leaves by itself', () => {
+    vi.useFakeTimers();
+    showTidy();
+    expect(document.querySelector('.tidy-note')).toBeTruthy();
+    vi.advanceTimersByTime(NOTE_MS);
+    expect(document.querySelector('.tidy-note')).toBeNull();
+    vi.useRealTimers();
   });
 });
 
