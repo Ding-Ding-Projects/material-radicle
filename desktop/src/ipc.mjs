@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { LOCAL } from './hosts.mjs';
 import { VOLUME } from './docker-host.mjs';
 
-export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn }) {
+export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn, editors, pathInfo }) {
   const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => {
     if (!event.senderFrame?.url.startsWith('app://ui/')) throw new Error('Refused.');
     return fn(event, ...args);
@@ -36,6 +36,23 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
   handle('hosts:copy-sign-in', (_e, id) => copySignIn(id));
   handle('setup:run', (event) => setup.run((line) => { if (!event.sender.isDestroyed()) event.sender.send('setup:progress', line); }));
   handle('hosts:api', (_e, path) => hosts.api(path));
+
+  // While another host is in use its files are not on this computer, so there is nothing to open.
+  const here = (fn) => (...args) => (hosts.activeHost() ? { ok: false, message: 'The working copies are on another host, not on this computer.' } : fn(...args));
+  handle('editor:list', () => editors.list());
+  handle('editor:choose', (_e, id) => editors.choose(id));
+  handle('editor:add', async (event, args) => {
+    // The program is picked in a dialog the main process opens, so the page cannot name one.
+    const r = await dialog.showOpenDialog(windowOf(event), { title: 'Choose your editor program', properties: ['openFile'] });
+    return r.canceled ? { ok: false, message: '' } : editors.add(r.filePaths[0], args || undefined);
+  });
+  handle('editor:open', here((_e, target) => editors.open(target ?? {})));
+  handle('editor:export', (_e, file) => editors.openExport(file ?? {}));
+  handle('paths:info', (_e, path) => pathInfo(path));
+  handle('paths:browse', async (event, kind) => {
+    const r = await dialog.showOpenDialog(windowOf(event), { properties: [kind === 'folder' ? 'openDirectory' : 'openFile'] });
+    return r.canceled ? { exists: false } : pathInfo(r.filePaths[0]);
+  });
 
   // New hosts are made with the separate Material Radicle Deploy app. Opens it when it is installed,
   // otherwise its download page.

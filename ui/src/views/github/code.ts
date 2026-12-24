@@ -1,4 +1,5 @@
 // The Code page in the GitHub layout: branch picker, latest commit, files, README and the About side.
+import { viewHash } from '../../router';
 import { nothing, TemplateResult } from 'lit';
 import { api, authorName, cloneCommand, RepoSummary, TreeEntry } from '../../api';
 import { load } from '../../load';
@@ -81,7 +82,7 @@ function about(repo: RepoSummary): TemplateResult {
 }
 
 export function hubCodeView(repo: RepoSummary, update: () => void): TemplateResult {
-  const { at } = parseSuffix(location.hash);
+  const { at } = parseSuffix(viewHash());
   const head = at ?? headOf(repo);
   const list = load(`tree:${repo.rid}:${head}:`, () => api.tree(repo.rid, head, ''), (tree) => html`
     ${card(html`
