@@ -8,7 +8,7 @@ import { totp, parseOtpauth, base32Decode, secondsLeft, cleanParams, checkTotp, 
 import { qrPath } from './qr';
 import { newSearch, searchBox, filterBy } from '../regex/search-box';
 import { tp } from '../i18n';
-import { copy, record, superConfirm } from '../ui';
+import { copy, record, superConfirm, formatTime } from '../ui';
 import { download } from '../exports';
 import { pageHeader, card, empty } from '../views/parts';
 
@@ -140,11 +140,11 @@ export function authenticatorView(update: () => void): TemplateResult {
   const input = (label: string, key: 'issuer' | 'account' | 'secret' | 'group' | 'uri', type = 'text') => html`<label class="plain-field">${label}<input type=${type} autocomplete="off" spellcheck="false" .value=${form[key]} @input=${(e: Event) => { form[key] = (e.target as HTMLInputElement).value; }}></label>`;
   return html`${pageHeader(tp('Authenticator', '驗證碼'), tp('One-time codes, kept on this computer. Nothing is sent anywhere.', '一次性驗證碼，只留喺呢部機，唔會傳出去。'))}
     <p class="toy-note">${vaultKind() === 'os' ? tp('Secrets are encrypted by this computer’s operating system.', '秘密由呢部機嘅作業系統加密。') : vaultKind() === 'browser' ? tp('In a browser, secrets are encrypted with a key kept in this browser’s storage. That is weaker than the desktop app, which uses the operating system.', '喺瀏覽器，秘密用存喺瀏覽器嘅密匙加密，冇桌面版用作業系統咁穩陣。') : tp('This browser cannot store secrets safely, so accounts cannot be added here.', '呢個瀏覽器存唔到秘密，所以加唔到帳戶。')}</p>
-    ${card(html`<p class="help">${tp(`This computer's time: ${new Date().toLocaleTimeString()}. If a service refuses a right-looking code, this clock is probably wrong.`, `呢部機而家 ${new Date().toLocaleTimeString()}。個碼睇落啱但服務唔收，多數係時間唔準。`)}</p>
+    ${card(html`<p class="help">${tp(`This computer's time: ${formatTime(Date.now(), { seconds: true })}. If a service refuses a right-looking code, this clock is probably wrong.`, `呢部機而家 ${formatTime(Date.now(), { seconds: true })}。個碼睇落啱但服務唔收，多數係時間唔準。`)}</p>
       ${searchBox({ label: tp('Search accounts', '搜尋帳戶'), state: search, onChange: update })}
-      <div class="row"><button class="plain-btn" ?disabled=${!all.length} @click=${() => download('authenticator-accounts.json', JSON.stringify({ note: 'Secrets are not included in this file.', accounts: all }, null, 2), 'application/json')}>${tp('Export list (no secrets)', '匯出清單（冇秘密）')}</button>
-        <button class="plain-btn" ?disabled=${!picked.size} @click=${async () => { if (!(await superConfirm(tp('Export secrets for the selected accounts into a readable file', '將揀咗帳戶嘅秘密匯出做睇得明嘅檔'), 'authenticator', tp('Export secrets', '匯出秘密')))) return; const lines: string[] = []; for (const a of all.filter((x) => picked.has(x.id))) { const secret = await vault().get(`totp.${a.id}`); if (secret) lines.push(otpauthUri({ ...a, secret })); } download('authenticator-secrets.txt', lines.join('\n'), 'text/plain'); }}>${tp('Export secrets…', '匯出秘密…')}</button>
-        <button class="plain-btn" ?disabled=${!picked.size} @click=${async () => { if (await superConfirm(tp(`Remove ${picked.size} accounts and their secrets`, `移除 ${picked.size} 個帳戶同秘密`), 'authenticator', tp('Remove', '移除'))) { await removeAccounts([...picked]); picked.clear(); update(); } }}>${tp('Remove selected', '移除揀咗嘅')}</button></div>
+      <div class="row"><button class="plain-btn" ?disabled=${!all.length} data-why=${tp('Add an account first.', '要先加一個帳戶。')} @click=${() => download('authenticator-accounts.json', JSON.stringify({ note: 'Secrets are not included in this file.', accounts: all }, null, 2), 'application/json')}>${tp('Export list (no secrets)', '匯出清單（冇秘密）')}</button>
+        <button class="plain-btn" ?disabled=${!picked.size} data-why=${tp('Tick at least one account first.', '要先剔最少一個帳戶。')} @click=${async () => { if (!(await superConfirm(tp('Export secrets for the selected accounts into a readable file', '將揀咗帳戶嘅秘密匯出做睇得明嘅檔'), 'authenticator', tp('Export secrets', '匯出秘密')))) return; const lines: string[] = []; for (const a of all.filter((x) => picked.has(x.id))) { const secret = await vault().get(`totp.${a.id}`); if (secret) lines.push(otpauthUri({ ...a, secret })); } download('authenticator-secrets.txt', lines.join('\n'), 'text/plain'); }}>${tp('Export secrets…', '匯出秘密…')}</button>
+        <button class="plain-btn" ?disabled=${!picked.size} data-why=${tp('Tick at least one account first.', '要先剔最少一個帳戶。')} @click=${async () => { if (await superConfirm(tp(`Remove ${picked.size} accounts and their secrets`, `移除 ${picked.size} 個帳戶同秘密`), 'authenticator', tp('Remove', '移除'))) { await removeAccounts([...picked]); picked.clear(); update(); } }}>${tp('Remove selected', '移除揀咗嘅')}</button></div>
       ${found.items.length ? groups.map((g) => html`${g ? html`<h2>${g}</h2>` : nothing}<ul class="personal-list codes">${found.items.filter((a) => a.group === g).map((a) => {
         const c = codes.get(a.id);
         const left = secondsLeft(Date.now(), a.period);

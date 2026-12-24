@@ -19,7 +19,7 @@ export function openPicker(o: PickerOptions): void {
   let typed = '';
   let note = '';
   const search = newSearch();
-  const panel = openPanel('colour', () => o.title, () => body(), { anchor: o.anchor, width: 360, height: 560 });
+  const eyedropper = (globalThis as any).EyeDropper as (new () => { open(): Promise<{ sRGBHex: string }> }) | undefined;
   const emit = () => { o.onPick(o.alpha && color.a < 1 ? toHex8(color) : toHex(color)); panel.redraw(); };
   const setHsv = (nh: number, ns: number, nv: number) => { h = nh; s = ns; v = nv; color = hsvToRgb(h, s, v, color.a); typed = ''; note = ''; emit(); };
   const take = (input: string) => {
@@ -43,7 +43,6 @@ export function openPicker(o: PickerOptions): void {
     e.preventDefault();
     setHsv(h, Math.min(1, Math.max(0, s + d[0])), Math.min(1, Math.max(0, v + d[1])));
   };
-  const eyedropper = (globalThis as any).EyeDropper as (new () => { open(): Promise<{ sRGBHex: string }> }) | undefined;
   function body(): TemplateResult {
     const hex = toHex(color);
     const white: Rgb = { r: 1, g: 1, b: 1, a: 1 }, black: Rgb = { r: 0, g: 0, b: 0, a: 1 };
@@ -67,5 +66,6 @@ export function openPicker(o: PickerOptions): void {
       <details><summary>${tp('Named colours', '有名嘅顏色')}</summary>${searchBox({ label: tp('Search colour names', '搜尋顏色名'), state: search, onChange: () => panel.redraw() })}
         <div class="swatches">${names.items.map(([n, x]) => html`<button class="swatch" style=${`background:${x}`} title=${n} aria-label=${n} @click=${() => take(n)}></button>`)}</div></details>`;
   }
-  panel.redraw();
+  // Opened last: the first draw uses every handler declared above.
+  const panel: ReturnType<typeof openPanel> = openPanel('colour', () => o.title, () => body(), { anchor: o.anchor, width: 360, height: 560 });
 }

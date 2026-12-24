@@ -8,7 +8,7 @@ import { elementMenu, applyAppearance } from '../src/personal/install';
 import { appearance, cleanRule } from '../src/personal/appearance';
 import { lockStore, createLock, tryUnlock, locks, removeLock } from '../src/personal/locks';
 import { logoStore } from '../src/personal/logo';
-import { detectDisabled } from '../src/personal/drumroll';
+import { detectDisabled, showCard } from '../src/personal/drumroll';
 import { parseColor, toHex } from '../src/personal/color';
 import { totp, parseOtpauth } from '../src/personal/totp';
 import { collapsible, collapsed } from '../src/personal/collapse';
@@ -58,6 +58,12 @@ describe('personalisation', () => {
   it('knows the Actions-off answer from other failures', () => {
     expect(detectDisabled('HTTP 422: Actions has been disabled for this user.')?.scope).toBe('user');
     expect(detectDisabled('HTTP 422: Unexpected inputs provided')).toBeNull();
+  });
+
+  it('names the account on the card after the drum', () => {
+    showCard(detectDisabled('HTTP 422: Actions has been disabled for this user.')!, false);
+    expect(document.body.textContent).toContain('GitHub Actions is turned off for');
+    expect(document.body.textContent).toContain('Account unverified');
   });
 
   it('translates colours and computes one-time codes', async () => {

@@ -30,8 +30,7 @@ export function schedules(s: Settings, update: () => void) {
   const move = (id: string, by: number) => { const list = [...all]; const i = list.findIndex((x) => x.id === id), j = i + by; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; save(list); };
   const days = [0, 1, 2, 3, 4, 5, 6].map((n) => t(`day.${n}`));
   const text = (label: string, value: string, set: (v: string) => void, type = 'text', placeholder = '') => html`<label class="plain-field"><span>${label}</span><input type=${type} placeholder=${placeholder} .value=${value} @change=${(e: Event) => set((e.target as HTMLInputElement).value)}></label>`;
-  return html`<p>${tf('set.schedules.intro', { zone: Intl.DateTimeFormat().resolvedOptions().timeZone })}</p>
-    <p class="help">${tp("Times follow this computer's clock, including daylight saving changes. When two rules cover the same moment, the lower one in this list wins. Equal start and end times mean the whole day.", '時間跟呢部機個鐘，夏令時間都一樣。兩條規則撞時間，清單下面嗰條贏。開始同結束一樣即係全日。')}</p>
+  return html`<p class="help">${tp("Times follow this computer's clock, including daylight saving changes. When two rules cover the same moment, the lower one in this list wins. Equal start and end times mean the whole day.", '時間跟呢部機個鐘，夏令時間都一樣。兩條規則撞時間，清單下面嗰條贏。開始同結束一樣即係全日。')}</p>
     ${rules.map((r, i) => {
       const outcome = outcomeOf(r);
       return html`<fieldset class="schedule-rule"><legend>${r.name || `${tp('Rule', '規則')} ${i + 1}`}</legend>

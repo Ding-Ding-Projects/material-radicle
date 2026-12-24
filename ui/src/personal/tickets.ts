@@ -67,7 +67,7 @@ export function ticketsView(params: string[], update: () => void): TemplateResul
         <button class="plain-btn primary" type="submit">${tp('Open ticket', '開單')}</button></form>`)}
     ${card(html`${searchBox({ label: tp('Search tickets', '搜尋支援單'), state: search, onChange: update })}
       <div class="row"><button class="plain-btn" ?disabled=${!all.length} @click=${() => exportData('tickets', picked.size ? selected() : found.items)}>${tp('Export', '匯出')}</button>
-        <button class="plain-btn" ?disabled=${!picked.size} @click=${async () => { if (await confirm(tp('Remove tickets', '移除支援單'), tp(`Remove ${picked.size} tickets?`, `移除 ${picked.size} 張單？`), tp('Remove', '移除'))) { tickets.update((x) => x.filter((t) => !picked.has(t.id))); picked.clear(); update(); } }}>${tp('Remove selected', '移除揀咗嘅')}</button></div>
+        <button class="plain-btn" ?disabled=${!picked.size} data-why=${tp('Tick at least one ticket first.', '要先剔最少一張單。')} @click=${async () => { if (await confirm(tp('Remove tickets', '移除支援單'), tp(`Remove ${picked.size} tickets?`, `移除 ${picked.size} 張單？`), tp('Remove', '移除'))) { tickets.update((x) => x.filter((t) => !picked.has(t.id))); picked.clear(); update(); } }}>${tp('Remove selected', '移除揀咗嘅')}</button></div>
       ${found.items.length ? html`<ul class="personal-list">${found.items.map((t) => html`<li>
         <input type="checkbox" aria-label=${`${tp('Select', '揀')} ${t.number}`} .checked=${picked.has(t.id)} @change=${(e: Event) => { if ((e.target as HTMLInputElement).checked) picked.add(t.id); else picked.delete(t.id); update(); }}>
         <div class="grow"><strong>${t.number}</strong> · P${t.severity} · ${categoryName(t.category)}${t.lock ? ` · ${t.lock}` : ''}

@@ -2,7 +2,7 @@
 export const PERSONAL_COPY: Record<string, [string, string]> = {
   'nav.appearance': ['Appearance', '外觀'],
   'nav.locks': ['Locks', '鎖'],
-  'nav.tickets': ['Support Tickets', '支援單'],
+  'nav.tickets': ['Tickets', '支援單'],
   'nav.authenticator': ['Authenticator', '驗證碼'],
   'set.narratorTest.off': ['Turn narration on first.', '要先開旁白。'],
   'x.studio': ['Opens the page with the app mark, the accent colour, the elements you edited and the plain look comparison.', '打開外觀頁：程式標誌、主色、你改過嘅元件，同樸素外觀比較。'],

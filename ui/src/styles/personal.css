@@ -50,3 +50,9 @@
 @keyframes drum { to { transform: scale(1.18) rotate(6deg); } }
 :root[data-motion="reduced"] .drum { animation: none; }
 @media (max-width: 700px) { .float-panel { left: 4px !important; right: 4px; width: auto !important; } .plain-btn, .panel-btn { min-height: 44px; } }
+.rail { scrollbar-width: thin; scrollbar-color: var(--md-sys-color-outline-variant) transparent; }
+/* Rail labels in two languages take the room they need instead of running into each other. */
+.rail > * { flex-shrink: 0; height: auto; }
+/* Appearance editor rows: one gap between label, control and lock. */
+.float-panel label { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; }
+.float-panel label.plain-field { display: flex; flex-direction: column; align-items: stretch; }

@@ -206,7 +206,7 @@ export const ITEMS: SettingItem[] = [
   {
     id: 'narratorTest', section: 'sound', label: 'set.narratorTest', help: 'set.narratorTest.help',
     control: (s) => btn(t('set.narratorTest'), () => { if (!s.narration) toast(t('set.narratorTest.off')); else say(tp('This is how the narrator sounds.', '旁白聽起嚟係咁。'), 'try'); }, { kind: 'tonal', icon: 'record_voice_over' }),
-    wide: (s) => html`<p class="help">${voiceStatus('en', voices(), s.narrationVoiceEn)}</p><p class="help">${voiceStatus('yue', voices(), s.narrationVoiceYue)}</p>`,
+    wide: (s) => html`<p class="help">English: ${voiceStatus('en', voices(), s.narrationVoiceEn)}</p><p class="help">廣東話: ${voiceStatus('yue', voices(), s.narrationVoiceYue)}</p>`,
   },
   {
     id: 'shine', section: 'appearance', label: 'set.shine', keys: ['motion.kinds.shine'], show: () => t('value.on'),
