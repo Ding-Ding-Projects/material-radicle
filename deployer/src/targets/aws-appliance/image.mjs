@@ -73,7 +73,7 @@ async function waitImport(ctx, account, task) {
 
 // Downloads, converts to raw, uploads and imports. Returns the snapshot id.
 export async function importImage(ctx, account, record, release, folder) {
-  const temp = tempNames(record.id, record.account, record.region);
+  const temp = tempNames(record.id, record.awsAccount, record.region);
   const image = await fetchImage(ctx, release);
   const raw = join(ctx.settings.downloads, `mrd-${record.id}-${RAW_NAME}`);
   ctx.log('Writing the raw disk (about 12 GB).');

@@ -1,9 +1,14 @@
 name: Pages
 
-# Publishes the landing page, with the web app in demo mode under /app/.
+# Builds the website (scripts/site/build.mjs) with the web app in demo mode under /app/, and
+# publishes it to GitHub Pages. The site is information and downloads; nothing here runs a node.
 on:
   push:
     branches: [main]
+  # The download page lists releases, so it is rebuilt after a release workflow finishes.
+  workflow_run:
+    workflows: ['Desktop release', 'Appliance image']
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -24,15 +29,15 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
       - run: npm run build -w ui
-      - name: Put the site together
-        run: |
-          mkdir -p _site/app
-          cp -r site/* _site/
-          npx esbuild ui/src/select-box.ts --format=esm --target=es2020 --outfile=_site/select-box.js
-          cp -r ui/dist/* _site/app/
-          # The hosted copy has no node behind it, so it starts in demo mode.
-          sed -i 's#<head>#<head><script>try{var k="material-radicle.settings.v1",s=JSON.parse(localStorage.getItem(k)||"{}");if(!s.apiBase\&\&s.demo===undefined){s.demo=true;localStorage.setItem(k,JSON.stringify(s));}}catch(e){}</script>#' _site/app/index.html
+      - name: Build the website
+        env:
+          # Only used to read the public release list without the anonymous rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/site/build.mjs
+      - name: Check links and anchors
+        run: node scripts/site/check-links.mjs
       - uses: actions/upload-pages-artifact@v3
+        with: { path: out/site }
   deploy:
     needs: build
     runs-on: ubuntu-24.04
@@ -46,7 +51,42 @@ jobs:
         run: |
           for i in $(seq 1 20); do curl -fsS "$URL" -o index.html && break; sleep 6; done
           grep -q "Material Radicle" index.html
-          curl -fsS "${URL}plain.css" -o /dev/null
+          for path in assets/site.css assets/site.js assets/select-box.js assets/search-index.json assets/shots/patch-alice.webp \
+            assets/boards/website/Main.webp docs/index.html docs/patches.html docs/docker-host.html docs/wiki/Home.html \
+            features.html download.html canvas.html settings.html material-radicle-docs.pdf app/plain.css; do
+            curl -fsS "${URL}${path}" -o /dev/null
+          done
           curl -fsS "${URL}app/" | grep -q "Material Radicle"
-          curl -fsS "${URL}app/plain.css" -o /dev/null
-          echo "Live at $URL: landing page, plain look and the app under /app/ all load."
+          echo "Live at $URL: the home page, its assets and the app under /app/ all load."
+
+  # The same files on Cloudflare Pages. It needs the organization secret; without it this job says so
+  # and passes, and the GitHub Pages site above is unaffected.
+  cloudflare:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check for the Cloudflare secret
+        id: have
+        env:
+          HUIFLARE_DAY_TEET_HUI: ${{ secrets.HUIFLARE_DAY_TEET_HUI }}
+        run: |
+          if [ -n "$HUIFLARE_DAY_TEET_HUI" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::The HUIFLARE_DAY_TEET_HUI secret is not available, so nothing was deployed to Cloudflare Pages."; fi
+      - if: steps.have.outputs.yes
+        uses: actions/checkout@v4
+      - if: steps.have.outputs.yes
+        uses: actions/download-artifact@v4
+        with: { name: github-pages }
+      - if: steps.have.outputs.yes
+        uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - if: steps.have.outputs.yes
+        name: Deploy to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.HUIFLARE_DAY_TEET_HUI }}
+        run: |
+          # Not "site": the checkout has a folder with that name.
+          mkdir "$RUNNER_TEMP/built"
+          tar -xf artifact.tar -C "$RUNNER_TEMP/built"
+          test -f "$RUNNER_TEMP/built/index.html"
+          node scripts/site/cloudflare.mjs "$RUNNER_TEMP/built" material-radicle

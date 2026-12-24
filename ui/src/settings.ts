@@ -1,4 +1,5 @@
 // Persisted, versioned settings. Every value here is a user choice; nothing is sent anywhere.
+import { DEFAULT_MOTION, MotionPrefs, sanitizeMotion } from './motion-model';
 
 export type LanguageMode = 'en' | 'yue' | 'both';
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -7,6 +8,7 @@ export type Density = 'comfortable' | 'compact';
 export interface Settings {
   version: 1;
   look: 'modern' | 'plain';
+  words: 'radicle' | 'github';
   language: LanguageMode;
   funnyEn: number;
   funnyYue: number;
@@ -43,6 +45,11 @@ export interface Settings {
   schedules: ScheduleRule[];
   favourites: string[];
   locks: string[];
+  contrast: boolean;
+  strongFocus: boolean;
+  largeTargets: boolean;
+  accessButton: boolean;
+  motion: MotionPrefs;
 }
 
 export interface ScheduleRule {
@@ -61,6 +68,7 @@ export const STORAGE_KEY = 'material-radicle.settings.v1';
 export const defaults: Settings = {
   version: 1,
   look: 'modern',
+  words: 'radicle',
   language: 'en',
   funnyEn: 5,
   funnyYue: 5,
@@ -97,6 +105,11 @@ export const defaults: Settings = {
   schedules: [],
   favourites: [],
   locks: [],
+  contrast: false,
+  strongFocus: false,
+  largeTargets: false,
+  accessButton: true,
+  motion: DEFAULT_MOTION,
 };
 
 type Listener = (s: Settings, changed: (keyof Settings)[]) => void;
@@ -117,6 +130,7 @@ export function sanitize(raw: unknown): Settings {
   return {
     version: 1,
     look: pick(r.look, ['modern', 'plain'] as const, defaults.look),
+    words: pick(r.words, ['radicle', 'github'] as const, 'radicle'),
     language: pick(r.language, ['en', 'yue', 'both'] as const, defaults.language),
     funnyEn: Math.round(clamp(r.funnyEn, 1, 5, defaults.funnyEn)),
     funnyYue: Math.round(clamp(r.funnyYue, 1, 5, defaults.funnyYue)),
@@ -159,6 +173,11 @@ export function sanitize(raw: unknown): Settings {
     schedules: Array.isArray(r.schedules) ? r.schedules.filter(validRule).slice(0, 50) : [],
     favourites: strList(r.favourites),
     locks: strList(r.locks),
+    contrast: bool(r.contrast, false),
+    strongFocus: bool(r.strongFocus, false),
+    largeTargets: bool(r.largeTargets, false),
+    accessButton: bool(r.accessButton, true),
+    motion: sanitizeMotion(r.motion),
   };
 }
 

@@ -280,4 +280,23 @@ export async function stackResources(ctx, account, name) {
   return Object.fromEntries((found.StackResources ?? []).map((r) => [r.LogicalResourceId, r.PhysicalResourceId]));
 }
 
+// What the person agrees to pay for, each line in both languages with its price page.
+export const costFacts = (values, creates) => [`${values.account} / ${values.region}`, ...creates.map((c) => {
+  const say = (part, lang) => (typeof part === 'string' ? part : part[lang]);
+  return L(`${c.kind.en}: ${say(c.name, 'en')} (${c.cost.en})`, `${c.kind['zh-HK']}：${say(c.name, 'zh-HK')}（${c.cost['zh-HK']}）`);
+})];
+
 export const listResources = (resources = {}) => Object.entries(resources).map(([kind, name]) => ({ kind, name }));
+
+// "What will be made" while the person is still choosing. Reads nothing from AWS.
+export function awsPreview(values, runsOn) {
+  return {
+    suggested: {},
+    stops: [
+      { icon: 'badge', label: L('Account', '帳戶'), value: values.account || L('Not confirmed yet', '未確認'), detail: L('You confirm this first', '要你先確認'), step: 'confirm' },
+      { icon: 'public', label: L('Region', '區域'), value: values.region || L('Not chosen yet', '未揀'), step: 'stack' },
+      { icon: 'cloud', label: L('Runs on', '執行位置'), value: runsOn, detail: L('Billed until you remove it', '移除之前一直收費'), step: 'stack' },
+      { icon: 'link', label: L('You open', '開啟位址'), value: L('An address found after it starts', '啟動後先搵到嘅位址'), step: 'address', pending: true },
+    ],
+  };
+}

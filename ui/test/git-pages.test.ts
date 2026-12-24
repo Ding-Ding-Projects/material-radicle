@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import { diffLines, keepBoth, lanes, parseBranches, parseDiff, parseLog, parseRemotes, parseShow, parseStatus, parseWorktrees, splitRows } from '../src/views/git/parse';
 import { suggestMessage } from '../src/views/git/changes';
 import { matches } from '../src/views/git/log';
+import { blocked, steps, NewRepo } from '../src/views/git/new';
+import { tabKey } from '../src/tabs';
 
 const patch = 'diff --git a/a b.txt b/a b.txt\n--- a/a b.txt\t\n+++ b/a b.txt\t\n@@ -1,3 +1,3 @@\n keep\n-old\r\n+new\r\n+more\ndiff --git a/x.png b/x.png\nnew file mode 100644\nBinary files /dev/null and b/x.png differ\n';
 
@@ -53,5 +55,25 @@ describe('git page readers', () => {
     expect(suggestMessage([])).toBe('');
     const c = parseLog('abcdef\x1f\x1fAnn\x1fann@x\x1f1\x1fmain\x1fFix the thing')[0];
     expect([matches(c, 'ann'), matches(c, 'abcd'), matches(c, 'THING'), matches(c, 'zzz')]).toEqual([true, true, true, false]);
+  });
+});
+
+describe('new repository', () => {
+  const form: NewRepo = { from: 'empty', name: 'garden', folder: '', description: 'd', private: true };
+  it('makes the folder first, then shares it', () => {
+    expect(steps(form)).toEqual([{ op: 'git-init', name: 'garden', readme: true }, { op: 'git-rad-init', dir: 'garden', name: 'garden', description: 'd', private: true }]);
+    expect(steps({ ...form, from: 'folder', folder: 'old' }).map((s) => [s.op, s.dir])).toEqual([['git-rad-init', 'old']]);
+  });
+  it('says what is missing', () => {
+    expect(blocked(form, true)).toBe('');
+    expect(blocked({ ...form, name: 'my garden' }, true)).toMatch(/without spaces/);
+    expect(blocked({ ...form, from: 'folder' }, true)).toMatch(/folder/);
+    expect(blocked(form, false)).not.toBe('');
+    expect(blocked(form, true, true)).toMatch(/update/);
+    expect(blocked({ ...form, from: 'folder', folder: 'old' }, true, true)).toBe('');
+  });
+  it('stays in the Git tab, unlike a working copy called new', () => {
+    expect(tabKey({ name: 'git', params: ['new'] })).toBe('git');
+    expect(tabKey({ name: 'git', params: ['new', 'changes'] })).toBe('git/new');
   });
 });

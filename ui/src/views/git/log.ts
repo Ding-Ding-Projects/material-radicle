@@ -1,11 +1,12 @@
 // The history graph, search, and one commit with its changes and actions.
-import { html, nothing, svg, TemplateResult } from 'lit';
+import { nothing, svg, TemplateResult } from 'lit';
 import { btn, icon, textField } from '../../c';
 import { card, empty, when } from '../parts';
 import { confirm, copy, dialog, superConfirm } from '../../ui';
 import { LogEntry, Row, lanes, parseLog, parseRefs, parseShow, Commit } from './parse';
 import { act, ask, read } from './ops';
 import { patchView, viewToggle } from './diffview';
+import { html } from '../../words';
 
 let query = '';
 let serverQuery = '';

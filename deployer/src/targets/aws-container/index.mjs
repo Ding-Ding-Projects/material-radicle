@@ -112,14 +112,14 @@ export async function deploy(ctx, thePlan, values) {
   const yes = await ctx.confirm({
     title: L('Create these AWS resources?', '建立呢啲 AWS 資源？'),
     body: L('They cost money until you remove the instance. Prices are on the AWS pricing pages.', '移除執行個體之前會一直收費。價錢見 AWS 收費頁。'),
-    facts: [`${values.account} / ${values.region}`, ...thePlan.creates.map((c) => `${c.kind.en}: ${typeof c.name === 'string' ? c.name : c.name.en}`)],
+    facts: aws.costFacts(values, thePlan.creates),
     confirmLabel: L('Create and pay AWS', '建立並向 AWS 付款'),
   });
   if (!yes) throw new StepError(L('Not confirmed, so nothing was created.', '冇確認，所以乜都冇建立。'));
   ctx.step('confirm', 'done');
 
   const record = {
-    id: instance, target: id, name: values.name, status: 'incomplete', account: values.account, profile: values.profile, region: values.region,
+    id: instance, target: id, name: values.name, status: 'incomplete', awsAccount: values.account, profile: values.profile, region: values.region,
     stack, repository, access: values.access, certificate: values.certificate || undefined, resources: {},
   };
 
@@ -195,7 +195,7 @@ export async function deploy(ctx, thePlan, values) {
 
 async function open(ctx, record) {
   const account = { profile: record.profile, region: record.region };
-  await aws.requireAccount(ctx, account, record.account);
+  await aws.requireAccount(ctx, account, record.awsAccount);
   return account;
 }
 
@@ -264,7 +264,7 @@ export const actions = {
     return { record: { ...record, image: next, version: `${tag} (${image.digest.slice(7, 19)})` }, detail: L('Updated. The health check passed.', '已更新，健康檢查通過。') };
   },
   async duplicate(ctx, record) {
-    return { values: { profile: record.profile, account: record.account, region: record.region, name: `${record.name}-2`.slice(0, 31), access: record.access === 'public' ? '' : record.access } };
+    return { values: { profile: record.profile, account: record.awsAccount, region: record.region, name: `${record.name}-2`.slice(0, 31), access: record.access === 'public' ? '' : record.access } };
   },
   // Saves the workflow for review. Nothing is committed or pushed.
   async workflow(ctx, record) {
@@ -313,3 +313,4 @@ export function removal(ctx, record) {
     data: [{ kind: 'File system with /radicle', name: record.fileSystem ?? 'found by its tag' }],
   };
 }
+export const preview = (ctx, values) => aws.awsPreview(values, L('One container task behind a load balancer', '負載平衡器後面一個容器工作'));

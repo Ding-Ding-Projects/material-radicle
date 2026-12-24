@@ -315,3 +315,36 @@ test('templates keep the data, open only what was chosen and use no stored keys'
   assert.match(seedUserData('ssh-ed25519 AAAA x'), /ssh_authorized_keys:\n {2}- ssh-ed25519 AAAA x\n/);
   assert.doesNotMatch(JSON.stringify(importPolicy('b')), /s3:\*/);
 });
+
+test('the question before paying names every price page in both languages', async () => {
+  for (const [id, values] of [['aws-container', container()], ['aws-appliance', appliance()]]) {
+    const asked = [];
+    const t = setup({ confirm: (question) => { asked.push(question); return false; } });
+    await t.deploy(id, values);
+    const lines = asked[0].facts.slice(1);
+    assert.ok(lines.every((l) => l.en && l['zh-HK']), id);
+    assert.ok(lines.some((l) => l.en.includes('https://aws.amazon.com/') && l['zh-HK'].includes('https://aws.amazon.com/')), id);
+  }
+});
+
+test('an appliance update asks before it adds anything billed', async () => {
+  let allow = true;
+  const t = setup({ confirm: () => allow });
+  const { record } = (await t.deploy('aws-appliance', appliance())).result;
+  t.web.state.tag = 'appliance-3-abcabcabcabc';
+  t.base.registry.update(record.id, { version: 'appliance-1-000000000000' });
+  const before = t.fake.ops().length;
+  allow = false;
+  const end = await t.act(record.id, 'update');
+  assert.match(end.result.detail.en, /nothing was changed/);
+  assert.ok(!t.fake.ops().slice(before).some((op) => /create|import|register|cp|start-snapshot|replace/.test(op)));
+});
+
+test('removing an interrupted deployment also deletes the snapshot of an import that had finished', async () => {
+  const t = setup();
+  const { record } = (await t.deploy('aws-appliance', appliance())).result;
+  t.base.registry.update(record.id, { importTask: 'import-snap-0late' });
+  await t.act(record.id, 'remove', { deleteData: true });
+  assert.ok(t.fake.ops().includes('ec2 cancel-import-task'));
+  assert.equal(t.fake.state.snapshots.size, 0);
+});

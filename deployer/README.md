@@ -22,11 +22,17 @@ app) on a target you choose and gives back a link that was checked. It is not th
 | `docker-ssh` | Docker on another machine through your own `ssh` |
 | `vmware`, `virtualbox` | the published appliance in a virtual machine on this computer, see below |
 | `aws-container`, `aws-appliance` | your own AWS account through the AWS CLI, see below |
-| `usb`, `raspberry-pi` | replaced one by one; a placeholder says "Not built yet" |
+| `usb`, `raspberry-pi` | a removable drive or a Raspberry Pi card, written from this computer, see below |
 
 The Docker targets use `docker run` with a named volume and a label that marks the instance. Docker
 Compose is reported when present but not required. A checked address means this computer reached
 it; a firewall can still block other devices, and the app says so.
+
+## USB drive and Raspberry Pi
+
+Only removable USB and SD drives can be chosen, nothing is preselected, and the disk number has to be typed. The writer runs elevated through the native Windows prompt, checks the drive again before erasing it and reads every byte back. Screens: `scripts/capture-flash.mjs`.
+
+The Raspberry Pi image is built by `appliance/build-arm64.sh` in the appliance workflow and booted in QEMU on a generic machine before it is published. That boot does not cover the Raspberry Pi firmware, kernel or hardware.
 
 ## Layout
 
@@ -85,6 +91,18 @@ parts and checking `APPLIANCE-SHA256SUMS.txt`: `fetchAppliance(ctx, 'qcow2' | 'r
 `duplicate` returns `{ values }` to prefill the wizard. `remove` receives `{ deleteData }` and
 returns `{ forget: false, record }` when something is kept. Throw `StepError(text, { command, code,
 tail, recovery })`; a recovery entry is text, or `{ text, values }` to offer another try.
+
+### Optional fields the window can use
+
+All of these may be left out; the window then shows less, never something made up.
+
+- A plan step may carry `commands` (strings), shown on the review screen behind a switch. Never put a secret in one.
+- A target may export `preview(ctx, values, fields)` returning `{ stops: [{ icon, label, value, detail?, step?, pending? }], suggested: {} }` for the "What will be made" column. Without it a general one is worked out from the fields.
+- A host object may set `commandPrefix` (for example `['ssh', 'user@host']`) so shown commands match what runs.
+- A health answer may set `state: 'stopped'`, so the list says "Stopped" rather than "No answer".
+- A select option may carry `detail`. Choices of three or fewer become radio cards, longer lists use the shared searchable dropdown.
+
+The window keeps three related settings: `reach` and `imageSource` (first choices for new deployments) and `openOwner` (open the new host after success, because the first person to register owns it).
 
 ### A complete small target
 

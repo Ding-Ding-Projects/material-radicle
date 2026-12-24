@@ -13,6 +13,7 @@ import { createSecrets } from './core/secrets.mjs';
 import { createSource } from './core/source.mjs';
 import { installCommand, uninstallCommand } from './core/userpath.mjs';
 import { createHandlers } from './ipc.mjs';
+import { appVersion } from './core/version.mjs';
 import { textOf } from './core/text.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -37,7 +38,7 @@ function handleSquirrel() {
 }
 
 // Everything that does not need the window; the capture script uses this with fake tools.
-export function createApp({ dataDir, sourceDir, overrides = {}, emit, pick }) {
+export function createApp({ dataDir, sourceDir, overrides = {}, emit, pick, chrome, openExternal = (url) => shell.openExternal(url) }) {
   const settings = createSettings(join(dataDir, 'settings.json'), {
     downloads: overrides.downloads ?? app.getPath('downloads'),
     language: /^zh-(hk|tw|mo|hant)/i.test(app.getLocale()) ? 'zh-HK' : 'en',
@@ -57,9 +58,10 @@ export function createApp({ dataDir, sourceDir, overrides = {}, emit, pick }) {
     engine,
     settings,
     source,
-    info: { version: app.getVersion() },
+    info: { version: appVersion() },
     shell: {
-      openExternal: (url) => shell.openExternal(url),
+      openExternal,
+      chrome,
       copy: (value) => clipboard.writeText(value),
       pick,
     },
@@ -91,6 +93,7 @@ export function registerScheme() {
 export function windowOptions() {
   return {
     width: 1180, height: 800, minWidth: 450, minHeight: 320, backgroundColor: '#fcf8ff', show: false, title: 'Material Radicle Deploy', autoHideMenuBar: true,
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#f0ecf6', symbolColor: '#1b1b21', height: 39 },
     webPreferences: { preload: join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   };
 }
@@ -122,6 +125,7 @@ function start() {
           new Notification({ title: event.type === 'result' ? textOf({ en: 'Deployment ready', 'zh-HK': '部署完成' }, lang) : textOf({ en: 'Deployment failed', 'zh-HK': '部署失敗' }, lang), body, silent: true }).show();
         }
       },
+      chrome: (colors) => { if (win && !win.isDestroyed() && process.platform === 'win32') win.setTitleBarOverlay({ ...colors, height: 39 }); },
       pick: async (kind) => {
         const chosen = await dialog.showOpenDialog(win, { properties: [kind === 'folder' ? 'openDirectory' : 'openFile'] });
         return chosen.canceled ? null : chosen.filePaths[0];

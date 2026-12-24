@@ -36,4 +36,19 @@ describe('mr-select', () => {
     expect(el.hasAttribute('open')).toBe(false);
     expect(el.getAttribute('id')).toBeNull();
   });
+  it('shows the words its page passes in', () => {
+    const el = document.createElement('mr-select') as any;
+    document.body.append(el);
+    el.options = OPTS;
+    el.words = { search: '搜尋', choose: '請揀', regex: '正規表示式', bad: '用唔到', nothing: '冇符合', choices: (n: number) => `${n} 個選項`, match: (n: number, total: number) => `${n}/${total}` };
+    el.open();
+    const pop = [...document.body.children].filter((n) => n.shadowRoot?.querySelector('.pop')).pop() as HTMLElement;
+    const input = pop.shadowRoot!.querySelector('input')!;
+    expect(input.getAttribute('placeholder')).toBe('搜尋');
+    expect(pop.shadowRoot!.textContent).toContain('3 個選項');
+    input.value = 'zzz';
+    input.dispatchEvent(new Event('input'));
+    expect(pop.shadowRoot!.textContent).toContain('冇符合');
+    el.close(false);
+  });
 });

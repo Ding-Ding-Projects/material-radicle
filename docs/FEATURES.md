@@ -91,5 +91,5 @@ Run `node scripts/features.mjs` for the counts.
 | `appliance` | Hosts | done | done | Bootable appliance image |
 | `desktop` | Hosts | partial | done | Desktop app with Squirrel installer and portable exe (built and released by CI; not yet installed and opened on a real Windows PC) |
 | `landing` | Hosts | done | done | Landing page with plain look |
-| `deploy-app` | Hosts | partial | missing | Separate deploy app with installer and portable exe: Docker on this computer and over SSH, VMware and VirtualBox are built and tested with stand-in tools only; USB, Raspberry Pi and AWS targets are not built yet; not yet opened on a real Windows PC |
-| `deploy-premade-account` | Hosts | done | missing | Deploy app option to pre make the host sign-in account; tested on a real host start with the option on and off |
+| `deploy-app` | Hosts | partial | done | Separate deploy app with installer and portable exe: Docker on this computer and over SSH, VMware and VirtualBox are built and tested with stand-in tools only; USB, Raspberry Pi and AWS targets are not built yet; not yet opened on a real Windows PC |
+| `deploy-premade-account` | Hosts | done | done | Deploy app option to pre make the host sign-in account; tested on a real host start with the option on and off |

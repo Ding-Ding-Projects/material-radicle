@@ -1,6 +1,7 @@
 // The AWS sign-in panel both AWS targets share: pick a sign-in, sign in through the browser, check
 // which account answers and confirm it. No key or password is ever typed into this app.
 import { html, render, nothing } from 'lit';
+import { badge, button, facts, radio, select } from './common.mjs';
 
 const L = (en, zh) => ({ en, 'zh-HK': zh });
 const KINDS = {
@@ -42,7 +43,10 @@ export function mountAwsAccount(element, api, { certificates = false } = {}) {
       const found = await api.call('whoami', { profile, region });
       if (values().profile === profile) state.identity = found;
     } catch (error) {
-      if (values().profile === profile) state.error = plain(error);
+      // The command's own exit code says nothing to a person; a missing sign-in is by far the usual cause.
+      if (values().profile === profile) state.error = /failed with exit code/.test(plain(error))
+        ? api.t(L('Not signed in, or the sign-in has expired. Sign in, then check again.', '未登入，或者登入已經過期。登入之後再檢查。'))
+        : plain(error);
     }
     state.checking = false;
     draw();
@@ -115,29 +119,33 @@ export function mountAwsAccount(element, api, { certificates = false } = {}) {
     draw();
   };
 
+  const word = (en, zh) => api.t(L(en, zh));
+  const busy = (label) => html`<p role="status">${label}</p><div class="progress busy" role="progressbar" aria-label=${label}><i></i></div>`;
+
   const certificatePicker = () => html`
-    <div class="aws-block">
-      <div class="row"><md-outlined-button type="button" ?disabled=${state.finding || !values().account} @click=${findCertificates}>${api.t(L('Find certificates in this region', '搵呢個區域嘅憑證'))}</md-outlined-button></div>
-      ${state.certs?.length === 0 ? html`<p class="muted" role="status">${api.t(L('No issued certificate here. Request one in AWS Certificate Manager, or leave this empty for plain HTTP.', '呢度冇已簽發嘅憑證。可以喺 AWS Certificate Manager 申請，或者留空用明文 HTTP。'))}</p>` : nothing}
-      ${state.certs?.length ? html`<mr-select block label=${api.t(L('Certificate', '憑證'))}
-        .options=${[{ value: '', label: api.t(L('None (plain HTTP)', '唔用（明文 HTTP）')) }, ...state.certs.map((c) => ({ value: c.arn, label: c.domain, hint: c.arn }))]}
-        .value=${String(values().certificate ?? '')} @change=${(e) => api.setValue('certificate', e.target.value)}></mr-select>` : nothing}
-    </div>`;
+    <section class="aws-block">
+      <div class="row">${button(word('Find certificates in this region', '搵呢個區域嘅憑證'), { kind: 'outlined', off: state.finding || !values().account, on: findCertificates })}</div>
+      ${state.certs?.length === 0 ? html`<p class="muted" role="status">${word('No issued certificate here. Request one in AWS Certificate Manager, or leave this empty for plain HTTP.', '呢度冇已簽發嘅憑證。可以喺 AWS Certificate Manager 申請，或者留空用明文 HTTP。')}</p>` : nothing}
+      ${state.certs?.length ? html`<div class="field">${select(word('Certificate', '憑證'),
+        [['', word('None (plain HTTP)', '唔用（明文 HTTP）')], ...state.certs.map((c) => [c.arn, c.domain])],
+        values().certificate ?? '', (v) => api.setValue('certificate', v))}</div>` : nothing}
+    </section>`;
 
   const identityCard = () => {
     const confirmed = values().account === state.identity.account;
-    return html`<section class="card aws-identity" role="status">
-      <h2>${api.t(L('Signed in as', '而家登入嘅係'))}</h2>
-      <dl>
-        <dt>${api.t(L('Account', '帳戶'))}</dt><dd>${state.identity.account}</dd>
-        <dt>${api.t(L('Identity', '身分'))}</dt><dd>${state.identity.arn}</dd>
-        <dt>${api.t(L('Region', '區域'))}</dt><dd>${state.identity.region}</dd>
-      </dl>
+    return html`<section class="aws-block" role="status">
+      <div class="row"><h2 class="grow">${word('Signed in as', '而家登入嘅係')}</h2>${button(word('Check again', '再檢查'), { kind: 'text', icon: 'refresh', on: check })}</div>
+      <p class="muted">${word('Is this the account that should pay for the server? If not, choose another sign-in.', '伺服器係咪由呢個帳戶付款？唔係就揀另一個登入。')}</p>
+      <div class="box card">${facts([
+        [word('Account', '帳戶'), html`<strong>${state.identity.account}</strong>`],
+        [word('Identity', '身分'), html`<code>${state.identity.arn}</code>`],
+        [word('Region', '區域'), state.identity.region],
+      ])}</div>
       <div class="row">
         ${confirmed
-          ? html`<span class="chip ok"><md-icon aria-hidden="true">check_circle</md-icon>${api.t(L('Using this account', '用緊呢個帳戶'))}</span>`
-          : html`<md-filled-button type="button" @click=${() => { api.setValue('account', state.identity.account); draw(); }}>${api.t(L('Use this account', '用呢個帳戶'))}</md-filled-button>`}
-        <md-text-button type="button" @click=${signOut}>${api.t(L('Sign out', '登出'))}</md-text-button>
+          ? badge(word('Using this account', '用緊呢個帳戶'), 'ok', 'check_circle')
+          : button(word('Use this account', '用呢個帳戶'), { kind: 'tonal', icon: 'check', on: () => { api.setValue('account', state.identity.account); draw(); } })}
+        ${button(word('Sign out', '登出'), { kind: 'text', on: signOut })}
       </div>
     </section>`;
   };
@@ -147,34 +155,30 @@ export function mountAwsAccount(element, api, { certificates = false } = {}) {
     const { profile } = values();
     const typed = state.newName.trim();
     render(html`
-      <fieldset class="programs">
-        <legend>${api.t(L('AWS sign-in', 'AWS 登入'))}</legend>
-        ${state.profiles === null ? html`<p role="status">${api.t(L('Reading your AWS sign-ins…', '讀緊你嘅 AWS 登入設定…'))}</p>` : state.profiles.map((p) => html`
-          <label class="program">
-            <input type="radio" name="aws-profile" .checked=${p.name === profile} ?disabled=${state.waiting} @change=${() => choose(p.name)}>
-            <span><span class="head"><strong>${p.name}</strong></span><span class="muted">${api.t(KINDS[p.kind])}</span></span>
-          </label>`)}
+      <fieldset class="group">
+        <legend>${word('AWS sign-in', 'AWS 登入')}</legend>
+        ${state.profiles === null ? busy(word('Reading your AWS sign-ins…', '讀緊你嘅 AWS 登入設定…')) : state.profiles.map((p) =>
+          radio({ name: 'aws-profile', title: p.name, detail: api.t(KINDS[p.kind]), checked: p.name === profile, off: state.waiting, pick: () => choose(p.name) }))}
       </fieldset>
-      ${state.profiles && !state.waiting ? html`<details class="aws-new" ?open=${state.profiles.length === 0}>
-        <summary>${api.t(L('Sign in with a new name', '用新名稱登入'))}</summary>
-        <div class="pick">
-          <md-outlined-text-field label=${api.t(L('Sign-in name', '登入名稱'))} .value=${state.newName} @input=${(e) => { state.newName = e.target.value; draw(); }}></md-outlined-text-field>
-          <md-outlined-button type="button" ?disabled=${!NAME.test(typed)} @click=${() => signIn(typed)}>${api.t(L('Sign in with the browser', '用瀏覽器登入'))}</md-outlined-button>
-        </div>
-        <p class="muted">${api.t(L('For IAM Identity Center, run "aws configure sso" once, then open this screen again.', '用 IAM Identity Center 嘅話，先行一次「aws configure sso」，再開返呢版。'))}</p>
+      ${state.profiles && !state.waiting ? html`<details class="why aws-new" ?open=${state.profiles.length === 0}>
+        <summary>${word('Sign in with a new name', '用新名稱登入')}</summary>
+        <div class="field"><label for="aws-new-name">${word('Sign-in name', '登入名稱')}</label>
+          <div class="row nowrap"><input id="aws-new-name" spellcheck="false" autocomplete="off" .value=${state.newName} @input=${(e) => { state.newName = e.target.value; draw(); }}
+            @keydown=${(e) => { if (e.key !== 'Enter') return; e.preventDefault(); e.stopPropagation(); if (NAME.test(state.newName.trim())) signIn(state.newName.trim()); }}>
+          ${button(word('Sign in with the browser', '用瀏覽器登入'), { kind: 'outlined', off: !NAME.test(typed), on: () => signIn(typed) })}</div></div>
+        <p class="muted">${word('For IAM Identity Center, run "aws configure sso" once, then open this screen again.', '用 IAM Identity Center 嘅話，先行一次「aws configure sso」，再開返呢版。')}</p>
       </details>` : nothing}
-      ${state.waiting ? html`<section class="card" role="status">
-        <p>${api.t(L('Waiting for you to finish signing in in the browser. Passwords go only into the browser.', '等緊你喺瀏覽器完成登入。密碼只喺瀏覽器輸入。'))}</p>
-        <md-linear-progress indeterminate aria-label=${api.t(L('Waiting', '等緊'))}></md-linear-progress>
+      ${state.waiting ? html`<section class="box card aws-block" role="status">
+        ${busy(word('Waiting for you to finish signing in in the browser. Passwords go only into the browser.', '等緊你喺瀏覽器完成登入。密碼只喺瀏覽器輸入。'))}
         ${state.lines.length ? html`<pre tabindex="0">${state.lines.join('\n')}</pre>` : nothing}
-        <div class="row"><md-outlined-button type="button" @click=${cancel}>${api.t(L('Cancel sign-in', '取消登入'))}</md-outlined-button></div>
+        <div class="row">${button(word('Cancel sign-in', '取消登入'), { kind: 'outlined', on: cancel })}</div>
       </section>` : nothing}
-      ${state.checking ? html`<p role="status">${api.t(L('Asking AWS who you are…', '問緊 AWS 你係邊個…'))}</p><md-linear-progress indeterminate aria-label=${api.t(L('Checking', '檢查緊'))}></md-linear-progress>` : nothing}
+      ${state.checking ? busy(word('Asking AWS who you are…', '問緊 AWS 你係邊個…')) : nothing}
       ${state.note ? html`<p role="status">${state.note}</p>` : nothing}
-      ${state.error ? html`<section class="card error" role="alert"><p>${state.error}</p></section>` : nothing}
-      ${profile && !state.waiting && !state.checking ? html`<div class="row aws-actions">
-        ${state.identity ? nothing : html`<md-outlined-button type="button" @click=${check}>${api.t(L('Check sign-in', '檢查登入'))}</md-outlined-button>`}
-        ${!state.identity && kindOf(profile) !== 'keys' ? html`<md-filled-button type="button" @click=${() => signIn(profile)}>${api.t(L('Sign in with the browser', '用瀏覽器登入'))}</md-filled-button>` : nothing}
+      ${state.error ? html`<div class="note bad" role="alert"><span class="grow">${state.error}</span></div>` : nothing}
+      ${profile && !state.identity && !state.waiting && !state.checking ? html`<div class="row">
+        ${button(word('Check sign-in', '檢查登入'), { kind: 'outlined', on: check })}
+        ${kindOf(profile) !== 'keys' ? button(word('Sign in with the browser', '用瀏覽器登入'), { kind: 'tonal', icon: 'open_in_new', on: () => signIn(profile) }) : nothing}
       </div>` : nothing}
       ${state.identity && !state.waiting ? identityCard() : nothing}
       ${certificates && values().access === 'public' ? certificatePicker() : nothing}`, element);

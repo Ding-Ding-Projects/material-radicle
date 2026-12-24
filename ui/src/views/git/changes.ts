@@ -1,5 +1,5 @@
 // What changed, what will be committed, and the commit itself.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { btn, icon, textField, toggle } from '../../c';
 import { card } from '../parts';
 import { confirm } from '../../ui';
@@ -7,6 +7,7 @@ import { FileChange, Status, parseStatus, parseDiff, Hunk } from './parse';
 import { act, read } from './ops';
 import { fileDiff, viewToggle } from './diffview';
 import { RepoState, stateBanner, withState } from './conflicts';
+import { html } from '../../words';
 
 type Area = 'staged' | 'unstaged' | 'untracked';
 const picked = new Set<string>();

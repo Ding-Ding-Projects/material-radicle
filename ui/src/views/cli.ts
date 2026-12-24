@@ -1,9 +1,9 @@
 // A panel that runs one read-only rad command on the host and shows its output.
-import { html } from 'lit';
 import { load, refresh } from '../load';
 import { btn, disabledWhy } from '../c';
 import { card } from './parts';
 import { runBridge, BridgeOp, WHY_NO_BRIDGE } from '../bridge';
+import { html } from '../words';
 
 export function cliPanel(title: string, help: string, op: BridgeOp, can: boolean, key: string) {
   if (!can) return card(html`<h2 class="md-typescale-title-large">${title}</h2><p class="help">${help}</p>${disabledWhy(WHY_NO_BRIDGE)}`);

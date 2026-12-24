@@ -28,11 +28,12 @@ jobs:
           docker run -d --name mr -p 8080:8080 material-radicle:test
           ok=0
           for i in $(seq 1 60); do
-            if curl -fsS http://127.0.0.1:8080/api/v1/node -o node.json; then ok=1; break; fi
+            # The web part answers even when the node died, so the node has to say it is running.
+            if curl -fsS http://127.0.0.1:8080/api/v1/node -o node.json && grep -q '"state":"running"' node.json; then ok=1; break; fi
             sleep 3
           done
           docker logs mr | tail -60
-          test "$ok" = 1 || { echo "::error::The node did not answer through the app within 3 minutes."; exit 1; }
+          test "$ok" = 1 || { echo "::error::The node was not running within 3 minutes. The log above says why."; exit 1; }
           cat node.json; echo
           curl -fsS http://127.0.0.1:8080/api/v1 ; echo
           curl -fsS http://127.0.0.1:8080/ | grep -q "Material Radicle"

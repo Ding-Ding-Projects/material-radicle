@@ -1,7 +1,7 @@
-// Draws every page off screen, with a fake Docker engine, and saves a PNG of each.
+// Draws every screen off screen, with a fake Docker engine, and saves a PNG of each at 1440 and
+// 360 pixels wide. No window is shown, no real tool or host is touched and no browser is opened.
 //   npm run captures -w deployer            (writes into the system temp folder)
 //   MRD_OUT=<folder> npm run captures -w deployer
-// No window is shown and no real tool or host is touched.
 import { app, BrowserWindow } from 'electron';
 import { mkdirSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,96 +18,168 @@ process.on('uncaughtException', (error) => { console.error(error); process.exit(
 const data = mkdtempSync(join(tmpdir(), 'mrd-capture-'));
 app.setPath('userData', data);
 app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('force-device-scale-factor', '1');
 registerScheme();
 const problems = [];
 
 async function main() {
   mkdirSync(out, { recursive: true });
   serveUi();
-  let failPull = false;
-  const good = fakeDocker({ delay: 1500 });
-  const bad = fakeDocker({ failPull: true });
+  let engine = 'good';
+  const engines = { good: fakeDocker({ delay: 900 }), bad: fakeDocker({ failPull: true }), down: fakeDocker({ engineDown: true }) };
+  const opened = [];
   let win;
   createApp({
     dataDir: data,
     sourceDir: fileURLToPath(new URL('../resources', import.meta.url)),
     emit: (event) => win?.webContents.send('deployer:event', event),
     pick: async () => null,
+    openExternal: async (url) => { opened.push(url); },
     overrides: {
-      run: (tool, args, opts) => (failPull ? bad : good).run(tool, args, opts),
+      run: (tool, args, opts) => engines[engine].run(tool, args, opts),
       fetch: fakeFetch(),
       probe: async () => true,
-      lan: () => [{ address: '192.168.1.10', name: 'Ethernet', public: false }],
+      lan: () => [{ address: '192.168.1.20', name: 'Ethernet', public: false }],
       downloads: join(data, 'downloads'),
     },
   });
-  win = new BrowserWindow({ ...windowOptions(), width: 900, height: 640, useContentSize: true, webPreferences: { ...windowOptions().webPreferences, offscreen: true } });
+  win = new BrowserWindow({ ...windowOptions(), width: 1440, height: 900, minWidth: 0, minHeight: 0, useContentSize: true, webPreferences: { ...windowOptions().webPreferences, offscreen: true } });
   win.webContents.on('console-message', (_e, level, message) => { if (level >= 2) problems.push(message); });
   const js = (code) => win.webContents.executeJavaScript(code);
-  const wait = (ms = 700) => sleep(ms);
-  const shot = async (name) => { await wait(); writeFileSync(join(out, `${name}.png`), (await win.webContents.capturePage()).toPNG()); console.log(`captured ${name}`); };
-  const click = (text, nth = 0) => js(`(() => { const all = [...document.querySelectorAll('md-filled-button,md-outlined-button,md-text-button,md-filled-tonal-button')].filter((b) => b.textContent.trim() === ${JSON.stringify(text)} && !b.closest('[inert]')); if (!all[${nth}]) return false; all[${nth}].click(); return true; })()`).then((ok) => { if (!ok) problems.push(`button not found: ${text}`); });
-  const nav = (hash) => js(`location.hash = ${JSON.stringify(hash)}`);
+  const wait = (ms = 600) => sleep(ms);
+  const size = async (width, height) => { win.setContentSize(width, height); await wait(400); };
+  // Every screen at the wide size, then at the narrow one. A page that scrolls sideways is a fault.
+  const shot = async (name, { sizes = [[1440, 900], [360, 780]] } = {}) => {
+    for (const [width, height] of sizes) {
+      await size(width, height);
+      const wide = await js('[...document.querySelectorAll("html, main, .scroll, .side")].some((e) => e.scrollWidth > e.clientWidth + 1)');
+      if (wide) problems.push(`${name} at ${width}: something scrolls sideways`);
+      writeFileSync(join(out, `${name}-${width}.png`), (await win.webContents.capturePage()).toPNG());
+    }
+    await size(1440, 900);
+    console.log(`captured ${name}`);
+  };
+  // The words of a control, without the icon ligatures inside it.
+  const click = async (selector, text) => {
+    const found = await js(`(() => {
+      const words = (el) => { const copy = el.cloneNode(true); copy.querySelectorAll('.ms').forEach((i) => i.remove()); return copy.textContent.trim(); };
+      const want = ${JSON.stringify(text ?? null)};
+      const hit = [...document.querySelectorAll(${JSON.stringify(selector)})].find((el) => !el.closest('[inert]') && (want === null || words(el) === want));
+      if (hit) hit.click();
+      return !!hit;
+    })()`);
+    if (!found) problems.push(`not found: ${selector} ${text ?? ''}`);
+    await wait(350);
+  };
+  const press = (text) => click('button', text);
+  const nav = async (hash) => { await js(`location.hash = ${JSON.stringify(hash)}`); await wait(); };
   const escape = () => js(`dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
+  const settings = async (patch) => { await js(`window.deployer.settingsSet(${JSON.stringify(patch)})`); win.webContents.reload(); await wait(2200); };
 
   await win.loadURL('app://ui/index.html');
-  await wait(1500);
-  await shot('01-home');
-  await click('Set up');
-  await shot('02-options');
-  await click('Review plan');
-  await shot('03-review');
-  await click('Deploy');
+  await wait(800);
+  await settings({ dimSum: false, cleanReminder: false, language: 'en' });
+  await shot('01-target');
+  await nav('#/instances');
+  await shot('02-instances-empty');
+  await nav('#/home');
+  await press('Continue with Docker on this computer');
+  await wait(600);
+  await shot('03-options');
+  await press('Review the plan');
+  await shot('04-review');
+  await press('Show commands');
+  await shot('05-review-commands');
+  await press('Deploy');
   await wait(100);
-  await shot('04-progress');
-  await wait(2500);
-  await shot('05-success-moment');
+  await shot('06-progress', { sizes: [[1440, 900]] });
+  await wait(5000);
+  await shot('07-success-moment');
   await escape();
-  await shot('06-result');
+  await wait();
+  await shot('08-success');
+  if (opened.length !== 1) problems.push(`the new host should open once, opened ${opened.length} times`);
+  await nav('#/instances');
+  await shot('09-instances');
+  await click('.menu-wrap > button');
+  await shot('10-row-menu', { sizes: [[1440, 900]] });
+  await escape();
+  await click('td a');
+  await wait(800);
+  await shot('11-details');
+  await press('Remove instance');
+  await wait();
+  await shot('12-remove');
+  await js(`document.querySelectorAll('input[name=data]')[1].click()`);
+  await wait(300);
+  await shot('13-remove-data');
+  await press('Cancel');
+  await nav('#/settings');
+  await shot('14-settings');
+  await js(`document.querySelector('mr-select').open()`);
+  await wait(300);
+  await shot('15-dropdown', { sizes: [[1440, 900]] });
+  await escape();
+  await js(`document.querySelector('mr-select').close(false)`);
+  await nav('#/source');
+  await press('Check now');
+  await shot('16-source');
+  await nav('#/confusion');
+  await shot('17-confusion');
+  engine = 'bad';
+  await nav('#/home');
+  await nav('#/home');
+  await press('Continue with Docker on this computer');
+  await wait(600);
+  await press('Review the plan');
+  await press('Deploy');
+  await wait(1500);
+  await shot('18-failure-moment');
+  await press('Dismiss');
+  await wait();
+  await shot('19-failure');
+  engine = 'down';
+  await nav('#/home');
+  await press('Check again');
+  await wait(600);
+  await click('input[name=target]');
+  await press('See what is needed');
+  await shot('20-tool-missing');
+  engine = 'good';
+  // Every other choice on the first screen: its options, or what it still needs.
+  await nav('#/home');
+  await press('Check again');
+  await wait(1200);
+  const count = await js(`document.querySelectorAll('input[name=target]').length`);
+  for (let i = 1; i < count; i += 1) {
+    await nav('#/home');
+    await js(`document.querySelectorAll('input[name=target]')[${i}].click()`);
+    await wait(300);
+    await click('.foot .btn.filled');
+    await wait(1200);
+    await shot(`27-choice-${i}`);
+  }
+  await settings({ theme: 'dark', language: 'both', motion: 'reduced' });
+  await nav('#/home');
+  await shot('21-target-both-dark');
   await nav('#/instances');
   await wait(800);
-  await shot('07-instances');
-  await click('Logs');
-  await shot('08-logs');
-  await click('Close');
-  await click('Remove');
-  await shot('09-remove');
-  await click('Cancel');
-  await nav('#/settings');
-  await shot('10-settings');
-  await nav('#/source');
-  await click('Check the included source');
-  await shot('11-source');
-  failPull = true;
+  await shot('22-instances-both-dark');
+  await settings({ language: 'zh-HK', theme: 'light', motion: 'system' });
   await nav('#/home');
-  await wait();
-  await click('Set up');
-  await wait(300);
-  await click('Review plan');
-  await wait(300);
-  await click('Deploy');
-  await wait(1200);
-  await shot('12-failure-moment');
-  await click('Dismiss');
-  await shot('13-failure-result');
-  failPull = false;
+  await click('.foot .btn.filled');
+  await wait(600);
+  await shot('23-options-zh');
+  await settings({ language: 'en', look: 'plain' });
+  await nav('#/home');
+  await shot('24-target-plain');
+  await settings({ look: 'modern' });
+  await nav('#/home');
+  await shot('25-small', { sizes: [[900, 640]] });
   // 200% scale: the same window shows half as many CSS pixels.
   win.webContents.setZoomFactor(2);
-  await nav('#/home');
-  await shot('14-home-200');
-  await nav('#/instances');
-  await shot('15-instances-200');
-  win.webContents.setZoomFactor(1);
-  await js(`window.deployer.settingsSet({ language: 'zh-HK', theme: 'dark', motion: 'reduced' })`);
-  await nav('#/home');
-  win.webContents.reload();
-  await wait(2500);
-  await shot('16-home-zh-dark');
-  await click('開始設定');
-  await shot('17-options-zh-dark');
-  await nav('#/instances');
-  await shot('18-instances-zh-dark');
-  console.log(problems.length ? `PROBLEMS:\n${problems.join('\n')}` : 'No console errors.');
+  await shot('26-zoom-200', { sizes: [[1180, 800]] });
+  console.log(problems.length ? `PROBLEMS:\n${problems.join('\n')}` : 'No console errors and nothing scrolls sideways.');
   console.log(`Saved to ${out}`);
   app.exit(problems.length ? 1 : 0);
 }

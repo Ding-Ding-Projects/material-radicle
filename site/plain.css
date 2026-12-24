@@ -1,3 +1,0 @@
-body { font-family: system-ui, sans-serif; margin: 8px; }
-.top nav { display: inline; } .top nav a { margin-right: 8px; }
-.mock { display: none; } .dim-sum { position: fixed; right: 8px; bottom: 8px; background: Canvas; border: 1px solid; padding: 6px; }

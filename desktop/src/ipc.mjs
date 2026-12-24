@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { LOCAL } from './hosts.mjs';
 import { VOLUME } from './docker-host.mjs';
 
-export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow }) {
+export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn }) {
   const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => {
     if (!event.senderFrame?.url.startsWith('app://ui/')) throw new Error('Refused.');
     return fn(event, ...args);
@@ -33,6 +33,8 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
   });
   handle('hosts:sign-out', (_e, id) => hosts.signOut(id));
   handle('hosts:set-require-sign-in', (_e, id, on) => hosts.setRequireSignIn(id, on));
+  handle('hosts:copy-sign-in', (_e, id) => copySignIn(id));
+  handle('setup:run', (event) => setup.run((line) => { if (!event.sender.isDestroyed()) event.sender.send('setup:progress', line); }));
   handle('hosts:api', (_e, path) => hosts.api(path));
 
   // New hosts are made with the separate Material Radicle Deploy app. Opens it when it is installed,

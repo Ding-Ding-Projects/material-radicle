@@ -4,12 +4,13 @@
 // Use: const state = newSearch();
 //      searchBox({ label, state, onChange: redraw })
 //      const { items } = filterBy(state, list, (x) => x.name, redraw);
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { t } from '../i18n';
 import { chip, btn, textField } from '../c';
 import { FLAGS, patternError, cleanFlags, RegexAnswer } from './engine';
 import { PIECES } from './pieces';
 import { runWithLimit, WorkerFactory } from './runner';
+import { html } from '../words';
 
 export interface SearchState {
   text: string;

@@ -117,14 +117,14 @@ export async function deploy(ctx, thePlan, values) {
   const yes = await ctx.confirm({
     title: L('Create these AWS resources?', '建立呢啲 AWS 資源？'),
     body: L('They cost money until you remove the instance. Prices are on the AWS pricing pages.', '移除執行個體之前會一直收費。價錢見 AWS 收費頁。'),
-    facts: [`${values.account} / ${values.region}`, ...thePlan.creates.map((c) => `${c.kind.en}: ${typeof c.name === 'string' ? c.name : c.name.en}`)],
+    facts: aws.costFacts(values, thePlan.creates),
     confirmLabel: L('Create and pay AWS', '建立並向 AWS 付款'),
   });
   if (!yes) throw new StepError(L('Not confirmed, so nothing was created.', '冇確認，所以乜都冇建立。'));
   ctx.step('confirm', 'done');
 
   const record = {
-    id: instance, target: id, name: values.name, status: 'incomplete', account: values.account, profile: values.profile, region: values.region,
+    id: instance, target: id, name: values.name, status: 'incomplete', awsAccount: values.account, profile: values.profile, region: values.region,
     stack: `mrd-${instance}`, access: values.access, size: values.size, dataGb: values.dataGb, folder, resources: {},
   };
   if (values.access === 'tunnel') record.tunnelPort = await ctx.ports.free(18080, { taken: ctx.registry.list().map((r) => r.tunnelPort).filter(Boolean) });
@@ -193,7 +193,7 @@ export async function deploy(ctx, thePlan, values) {
 
 async function open(ctx, record) {
   const account = { profile: record.profile, region: record.region };
-  await aws.requireAccount(ctx, account, record.account);
+  await aws.requireAccount(ctx, account, record.awsAccount);
   return account;
 }
 
@@ -299,6 +299,13 @@ export const actions = {
     if (release.tag === record.version) return { detail: L('Already on this version.', '已經係呢個版本。') };
     const server = await refresh(ctx, account, record);
     if (server.state !== 'running') throw new StepError(L('Start the server first.', '請先開機。'));
+    const yes = await ctx.confirm({
+      title: L('Upload a new system disk to AWS?', '上載新嘅系統碟去 AWS？'),
+      body: L('This adds a temporary S3 copy and a new snapshot that AWS bills, then restarts the server. The data disk is kept.', '會加一份暫存 S3 副本同一個新快照（AWS 收費），之後重啟伺服器。資料碟保留。'),
+      facts: [`${record.awsAccount} / ${record.region}`, release.tag, L(`Storage prices: ${aws.PRICING.storage}`, `儲存收費：${aws.PRICING.storage}`), L(`Snapshot prices: ${aws.PRICING.disk}`, `快照收費：${aws.PRICING.disk}`)],
+      confirmLabel: L('Update and pay AWS', '更新並向 AWS 付款'),
+    });
+    if (!yes) return { detail: L('Not confirmed, so nothing was changed.', '冇確認，所以乜都冇改。') };
     const old = record.images.at(-1);
     await mkdir(record.folder, { recursive: true });
     const snapshot = await importImage(ctx, account, record, release, record.folder);
@@ -322,12 +329,18 @@ export const actions = {
     return { record, detail: L('Updated; the data disk was kept and the node answered.', '已更新；資料碟保留，節點有回應。') };
   },
   async duplicate(ctx, record) {
-    return { values: { profile: record.profile, account: record.account, region: record.region, name: `${record.name}-2`.slice(0, 31), size: record.size, dataGb: record.dataGb, access: record.access === 'public' ? 'tunnel' : record.access } };
+    return { values: { profile: record.profile, account: record.awsAccount, region: record.region, name: `${record.name}-2`.slice(0, 31), size: record.size, dataGb: record.dataGb, access: record.access === 'public' ? 'tunnel' : record.access } };
   },
   async remove(ctx, record, { deleteData }) {
     const account = await open(ctx, record);
     ssh.closeTunnel(record.id);
-    if (record.importTask) await aws.maybe(ctx, account, ['ec2', 'cancel-import-task', '--import-task-id', record.importTask]);
+    // An import that already finished cannot be cancelled; its snapshot is billed, so it is collected.
+    if (record.importTask) {
+      await aws.run(ctx, account, ['ec2', 'cancel-import-task', '--import-task-id', record.importTask], { allowFail: true });
+      const task = await aws.maybe(ctx, account, ['ec2', 'describe-import-snapshot-tasks', '--import-task-ids', record.importTask]);
+      const made = task?.ImportSnapshotTasks?.[0]?.SnapshotTaskDetail?.SnapshotId;
+      if (made && !record.snapshots?.includes(made)) record.snapshots = [...(record.snapshots ?? []), made];
+    }
     await aws.deleteStack(ctx, account, record.stack, record.id);
     for (const image of [...(record.images ?? [])]) await dropImage(ctx, account, record, image);
     for (const snapshot of record.snapshots ?? []) await aws.maybe(ctx, account, ['ec2', 'delete-snapshot', '--snapshot-id', snapshot]);
@@ -357,3 +370,4 @@ export function removal(ctx, record) {
     data: [{ kind: 'Data disk', name: record.dataVolume ?? 'found by its tag' }],
   };
 }
+export const preview = (ctx, values) => aws.awsPreview(values, L('One new server', '一部新伺服器'));
