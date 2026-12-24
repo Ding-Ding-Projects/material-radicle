@@ -1,7 +1,7 @@
 // The instances table, one instance with its log, and removal as its own screen.
 import { html, nothing } from 'lit';
 import { statusOf, STATUS_LOOK, filterInstances } from '../format.mjs';
-import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, screen, spacer, safely, copy, open, clock, stamp, titleOf, busy, radio, focusHeading } from '../common.mjs';
+import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, screen, spacer, safely, copy, open, clock, stamp, titleOf, busy, radio, focusHeading, errorText } from '../common.mjs';
 
 export async function loadInstances() {
   state.instances = (await safely(() => api.instances())) ?? [];
@@ -76,7 +76,7 @@ export function instancesScreen() {
   const searching = (e) => { state.search = e.target.value; draw(); };
   return screen({
     top: head(tr('instances'), '', html`${button(tr('checkAll'), { kind: 'outlined', icon: 'refresh', on: loadInstances })}${button(tr('newDeployment'), { kind: 'filled', icon: 'add', on: () => go('home') })}`),
-    body: html`<div class="row"><label class="search">${icon('search')}<input type="search" aria-label=${tr('findInstances')} placeholder=${tr('findInstances')} .value=${state.search} @input=${searching}></label>
+    body: html`<div class="row findrow"><label class="search">${icon('search')}<input type="search" aria-label=${tr('findInstances')} placeholder=${tr('findInstances')} .value=${state.search} @input=${searching}></label>
         <button type="button" class="rx" aria-pressed=${state.regex ? 'true' : 'false'} title=${tr('selRegex')} aria-label=${tr('selRegex')} @click=${() => { state.regex = !state.regex; draw(); }}>.*</button>
         <span class="muted" role="status">${found.error ? '' : state.search ? tr('selMatch', found.list.length, items.length) : tr('instanceCount', items.length)}</span></div>
       ${found.error ? html`<p class="error-text" role="alert">${tr('selBad')}: ${found.error}</p>` : nothing}
@@ -136,8 +136,11 @@ export async function openRemoval(id) {
   if (!state.instances.length) state.instances = (await safely(() => api.instances())) ?? [];
   const item = state.instances.find((i) => i.id === id);
   if (!item) return;
-  const preview = await safely(() => api.removal(id));
-  if (!preview) return;
+  let preview;
+  try { preview = await api.removal(id); } catch (error) {
+    state.removal = { item, failed: errorText(error) };
+    return draw();
+  }
   state.removal = { item, preview, deleteData: !preview.removes.length, typed: '' };
   draw();
 }
@@ -146,6 +149,8 @@ export function removeScreen(id) {
   const r = state.removal?.item.id === id ? state.removal : null;
   if (!r) return screen({ top: head(tr('removeTitle')), body: html`<p role="status">${tr('checking')}</p>`, foot: button(tr('cancel'), { kind: 'text', on: () => go('instances') }) });
   const { item, preview } = r;
+  if (r.failed) return screen({ top: head(tr('removeName', item.name), where(item)), body: html`<div class="note bad" role="alert">${icon('error')}<span class="grow">${r.failed}</span></div>`,
+    foot: html`${button(tr('cancel'), { kind: 'text', on: () => go('instances') })}${spacer()}${button(tr('checkAgain'), { kind: 'filled', icon: 'refresh', on: () => openRemoval(id) })}` });
   const hasData = preview.data.length > 0;
   const locked = r.deleteData ? r.typed !== item.name : !preview.removes.length;
   const list = (rows) => facts(rows.map((x) => [tx(x.kind), tx(x.name)]));
