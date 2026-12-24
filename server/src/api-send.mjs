@@ -19,17 +19,23 @@ export function blockedAddress(address) {
   const ip = String(address).toLowerCase().split('%')[0];
   if (isIP(ip) === 4) {
     const [a, b] = ip.split('.').map(Number);
-    return a === 0 || (a === 169 && b === 254) || a >= 224 || ip === '100.100.100.200';
+    return a === 0 || (a === 169 && b === 254) || a >= 224 || ip === '100.100.100.200' || ip === '192.0.0.192';
   }
   // Every spelling of an IPv6 address is brought to one form first.
   let v6;
   try { v6 = new URL(`http://[${ip}]`).hostname.slice(1, -1); } catch { return true; }
-  const mapped = /^::(?:ffff:)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v6) ?? /^64:ff9b::([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v6);
+  const mapped = /^::(?:ffff:(?:0:)?)?([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v6) ?? /^64:ff9b::([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v6);
   if (mapped) {
     const n = parseInt(mapped[1], 16) * 65536 + parseInt(mapped[2], 16);
     return blockedAddress([n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.'));
   }
-  return v6 === '::' || /^fe[89ab]/.test(v6) || v6.startsWith('ff') || v6 === 'fd00:ec2::254';
+  // 6to4 carries an IPv4 address in its second and third groups.
+  const six = /^2002:([0-9a-f]{1,4}):([0-9a-f]{1,4})?:/.exec(v6);
+  if (six) {
+    const n = parseInt(six[1], 16) * 65536 + parseInt(six[2] ?? '0', 16);
+    if (blockedAddress([n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join('.'))) return true;
+  }
+  return v6 === '::' || /^fe[89ab]/.test(v6) || v6.startsWith('ff') || v6 === 'fd00:ec2::254' || v6 === 'fd20:ce::254';
 }
 
 /** "https://api.example.org:8443" for a web address, or null. */
@@ -170,7 +176,7 @@ export function createSender({ dir, resolve = (host) => lookup(host, { all: true
         const binary = res.data.includes(0);
         return {
           status: res.status,
-          statusText: res.statusText,
+          statusText: shown(res.statusText),
           ms: Date.now() - started,
           size: res.size,
           truncated: res.truncated,
@@ -181,7 +187,7 @@ export function createSender({ dir, resolve = (host) => lookup(host, { all: true
         };
       }
     } catch (e) {
-      throw Object.assign(new Error(shown(e.message)), { origin: e.origin });
+      throw Object.assign(new Error(shown(e.message)), { origin: e.origin && shown(e.origin) });
     }
   }
 

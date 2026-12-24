@@ -59,12 +59,43 @@ export function buildRequest(spec, vars = {}) {
   return { method, url, headers, body: data, missing: [...missing] };
 }
 
+/** The ways a value can come back from a server that echoes what it was sent. */
+function forms(value) {
+  const encoded = encodeURIComponent(value);
+  const b64 = base64(value);
+  return [
+    value,
+    encoded,
+    encoded.replace(/'/g, '%27'),
+    new URLSearchParams({ v: value }).toString().slice(2),
+    encodeURI(value),
+    JSON.stringify(value).slice(1, -1),
+    JSON.stringify(value).slice(1, -1).replace(/\//g, '\\/'),
+    b64,
+    b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''),
+  ];
+}
+
+const decoded = (token) => {
+  try {
+    const binary = atob(token.replace(/-/g, '+').replace(/_/g, '/'));
+    return new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
+  } catch { return ''; }
+};
+
 /** Replaces every secret value, plain or encoded, so an echoing server cannot put it on screen. */
 export function mask(text, secrets) {
   let out = String(text ?? '');
-  for (const [name, value] of Object.entries(secrets)) {
-    if (!value || value.length < 3) continue;
-    for (const form of new Set([value, encodeURIComponent(value), base64(value)])) out = out.split(form).join(`{{${name}}}`);
+  // The longest first, so a secret that starts with another one is not left half shown.
+  const list = Object.entries(secrets).filter(([, v]) => v && v.length >= 3).sort((a, b) => b[1].length - a[1].length);
+  if (!list.length) return out;
+  for (const [name, value] of list) {
+    for (const form of new Set(forms(value))) if (form) out = out.split(form).join(`{{${name}}}`);
   }
-  return out;
+  // A secret inside a longer encoded value, such as a Basic sign-in, only shows once it is decoded.
+  return out.replace(/[A-Za-z0-9+/_-]{6,}={0,2}/g, (token) => {
+    const plain = decoded(token);
+    const found = list.find(([, value]) => plain.includes(value));
+    return found ? `{{${found[0]}}}` : token;
+  });
 }

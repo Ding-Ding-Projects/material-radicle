@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { blockedAddress, createSender, originOf } from '../src/api-send.mjs';
 import { createOllama } from '../src/ollama.mjs';
 import { runAction } from '../src/actions.mjs';
+import { mask } from '../src/api-build.mjs';
+import { createServer } from '../src/server.mjs';
 
 async function listen(handler, t) {
   const server = http.createServer(handler);
@@ -132,4 +134,42 @@ test('local models: status, a download with progress, and a chat', async (t) => 
   assert.deepEqual([c.text, c.done, c.tokens], ['Hello', true, 2]);
   const gone = createOllama({ url: 'http://127.0.0.1:1' });
   assert.equal(answer(await gone.run({ op: 'ollama-status' })).running, false);
+});
+
+test('a secret does not come back encoded, inside a sign-in or in the status line', async (t) => {
+  const base = await listen((q, res) => {
+    res.statusMessage = 'saw very-secret/va"lue';
+    res.end(JSON.stringify({ sent: q.headers.authorization, path: q.url, say: 'very-secret/va"lue' }));
+  }, t);
+  const s = await sender(t);
+  await s.run({ op: 'api-allow', address: base });
+  await s.run({ op: 'api-secret-set', name: 'pw', value: 'very-secret/va"lue' });
+  const r = answer(await s.run(get(`${base}/?k={{pw}}`, { auth: { type: 'basic', username: 'u', password: '{{pw}}' } })));
+  const everything = JSON.stringify(r);
+  assert.ok(!everything.includes('very-secret'), everything);
+  assert.ok(!everything.includes(Buffer.from('u:very-secret/va"lue').toString('base64')));
+  assert.equal(r.statusText, 'saw {{pw}}');
+  assert.equal(mask('abc abcdef', { a: 'abc', b: 'abcdef' }), '{{a}} {{b}}');
+});
+
+test('more spellings of metadata addresses are refused', () => {
+  for (const a of ['192.0.0.192', 'fd20:ce::254', '::ffff:0:a9fe:a9fe', '2002:a9fe:a9fe::1']) assert.ok(blockedAddress(a), a);
+  assert.ok(!blockedAddress('2002:c0a8:0101::1'));
+});
+
+test('only the signed-in owner can ask the host to send a request', async (t) => {
+  let hits = 0;
+  const target = await listen((_q, res) => { hits++; res.end('private'); }, t);
+  const dataDir = await mkdtemp(join(tmpdir(), 'mr-own-'));
+  const host = createServer({ dataDir });
+  await new Promise((r) => host.listen(0, '127.0.0.1', r));
+  t.after(async () => { host.closeAllConnections(); host.close(); await rm(dataDir, { recursive: true, force: true }); });
+  const at = `http://127.0.0.1:${host.address().port}`;
+  for (const origin of [at, 'http://elsewhere.example']) {
+    for (const op of [{ op: 'api-allow', address: target }, get(target), { op: 'api-settings' }, { op: 'ollama-status' }]) {
+      const res = await fetch(`${at}/bridge/run`, { method: 'POST', headers: { 'content-type': 'application/json', origin }, body: JSON.stringify(op) });
+      assert.equal(res.status, origin === at ? 401 : 403);
+    }
+  }
+  assert.equal(hits, 0);
 });
