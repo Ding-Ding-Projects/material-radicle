@@ -20,7 +20,7 @@ jobs:
       - name: Install Radicle
         run: sudo sh docker/fetch-radicle.sh /usr/local/bin && rad --version && git --version
 
-      - name: Make a throwaway identity and start a node
+      - name: Make a throwaway identity
         run: |
           echo "RAD_HOME=$RUNNER_TEMP/rad" >> "$GITHUB_ENV"
           pass=$(openssl rand -base64 24)
@@ -28,17 +28,6 @@ jobs:
           echo "RAD_PASSPHRASE=$pass" >> "$GITHUB_ENV"
           export RAD_HOME="$RUNNER_TEMP/rad" RAD_PASSPHRASE="$pass"
           rad auth --alias material-radicle-sample
-          rad node start
-          # The node is busy connecting at first, so its control socket can be slow to answer.
-          for i in $(seq 1 20); do rad node status && break; sleep 6; done
-          rad node status
-          # The seeds take their peer port on 8776; show whether this runner can reach them.
-          for h in iris.radicle.network rosa.radicle.network; do timeout 10 bash -c "</dev/tcp/$h/8776" && echo "$h:8776 reachable" || echo "$h:8776 not reachable"; done
-          # Connect to the seeds straight away rather than waiting for the node to get round to it.
-          rad node connect z6MkrLMMsiPWUcNPHcRajuMi9mDfYckSoJyPwwnknocNYPm7@iris.radicle.network:8776 --timeout 60s || true
-          rad node connect z6Mkmqogy2qEM2ummccUthFEaaHvyYmYBYh3dbe9W4ebScxo@rosa.radicle.network:8776 --timeout 60s || true
-          for i in $(seq 1 90); do rad node status | grep -E "radicle.network:8776 +✓" -q && break; sleep 10; done
-          rad node status
 
       - name: Create the sample repository
         run: |
@@ -52,6 +41,19 @@ jobs:
           rid=$(rad inspect)
           echo "RID=$rid" >> "$GITHUB_ENV"
           echo "Repository id: $rid"
+
+      - name: Start a node and connect to the public seeds
+        run: |
+          rad node start
+          # The node is busy connecting at first, so its control socket can be slow to answer.
+          for i in $(seq 1 20); do rad node status && break; sleep 6; done
+          # The seeds take their peer port on 8776; show whether this runner can reach them.
+          for h in iris.radicle.network rosa.radicle.network; do timeout 10 bash -c "</dev/tcp/$h/8776" && echo "$h:8776 reachable" || echo "$h:8776 not reachable"; done
+          # Connect to the seeds straight away rather than waiting for the node to get round to it.
+          rad node connect z6MkrLMMsiPWUcNPHcRajuMi9mDfYckSoJyPwwnknocNYPm7@iris.radicle.network:8776 --timeout 60s || true
+          rad node connect z6Mkmqogy2qEM2ummccUthFEaaHvyYmYBYh3dbe9W4ebScxo@rosa.radicle.network:8776 --timeout 60s || true
+          for i in $(seq 1 90); do rad node status | grep -E "radicle.network:8776 +✓" -q && break; sleep 10; done
+          rad node status || true
 
       - name: Announce it and wait for a public seed to serve it
         run: |
