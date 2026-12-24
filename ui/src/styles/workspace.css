@@ -98,3 +98,10 @@ main.dock-main { flex: 1; min-height: 0; padding: 0; position: relative; animati
 }
 .plain-field input { min-height: 40px; padding: 0 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 8px; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font: inherit; }
 .palette-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+/* On a phone a result that holds a control takes the whole row, so nothing is squeezed. */
+@media (max-width: 700px) {
+  .palette li:has(.palette-control) { flex-wrap: wrap; }
+  .palette li:has(.palette-control) .palette-control { flex: 1 1 100%; }
+  .palette li:has(.palette-control) .detail { display: none; }
+  .palette ul { overflow-x: hidden; }
+}
