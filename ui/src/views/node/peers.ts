@@ -70,10 +70,10 @@ function inventory(output: string) {
 const plainText = (output: string) => html`<pre class="cli-output" tabindex="0">${output || 'Nothing to show.'}</pre>`;
 const localRepos = () => load('people:ls', () => runBridge({ op: 'ls' }), (r) => plainText(r.ok ? r.output : `That did not work: ${r.error}`));
 
-export function connectForm() {
+export function connectForm(label = say('Peer address'), button = 'Connect') {
   return html`<form class="row" @submit=${(e: Event) => { e.preventDefault(); void connect(); }}>
-    ${textField(say('Peer address'), address, (v) => (address = v.trim()), { placeholder: 'z6Mk…@seed.example.org:8776' })}
-    ${btn('Connect', () => connect(), { kind: 'tonal', icon: 'link', disabled: !canAct() })}</form>`;
+    ${textField(label, address, (v) => (address = v.trim()), { placeholder: 'z6Mk…@seed.example.org:8776' })}
+    ${btn(button, () => connect(), { kind: 'tonal', icon: 'link', disabled: !canAct() })}</form>`;
 }
 
 export function overviewSection() {
