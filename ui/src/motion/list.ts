@@ -9,16 +9,22 @@ export interface Placed { key: string; area: string }
 
 /** Pairs what was there with what is there now. An item in the same area wins over one elsewhere. */
 export function match<A extends Placed, B extends Placed>(before: A[], after: B[]): { moved: [A, B][]; entered: B[]; left: A[] } {
-  const free = new Set(before);
+  const free = new Map<string, A[]>();
+  for (const a of before) free.get(a.key)?.push(a) ?? free.set(a.key, [a]);
   const pairs = new Map<B, A>();
+  const taken = new Set<A>();
   for (const sameArea of [true, false]) {
     for (const b of after) {
       if (pairs.has(b)) continue;
-      const a = [...free].find((x) => x.key === b.key && (!sameArea || x.area === b.area));
-      if (a) { pairs.set(b, a); free.delete(a); }
+      const list = free.get(b.key);
+      const at = list ? list.findIndex((x) => !sameArea || x.area === b.area) : -1;
+      if (at < 0) continue;
+      const [a] = list!.splice(at, 1);
+      pairs.set(b, a);
+      taken.add(a);
     }
   }
-  return { moved: after.filter((b) => pairs.has(b)).map((b) => [pairs.get(b)!, b]), entered: after.filter((b) => !pairs.has(b)), left: [...free] };
+  return { moved: after.filter((b) => pairs.has(b)).map((b) => [pairs.get(b)!, b]), entered: after.filter((b) => !pairs.has(b)), left: before.filter((a) => !taken.has(a)) };
 }
 
 interface Item extends Placed { el: HTMLElement; rect: DOMRect; copy?: Element; parent?: Element | null; group: string }

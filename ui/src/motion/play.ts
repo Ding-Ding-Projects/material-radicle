@@ -21,17 +21,26 @@ export function play(el: Element | null | undefined, kind: Kind, frames: Keyfram
   if (!t || !el || typeof el.animate !== 'function') { o.done?.(); return null; }
   const id = o.id ?? `mr-${kind}`;
   stop(el, id);
+  const mine = started.get(el) ?? new Map<string, Animation>();
+  started.set(el, mine);
   const a = el.animate(frames, {
     duration: o.duration ?? t.duration, delay: t.delay + (o.delay ?? 0), easing: o.easing ?? t.easing, fill: 'backwards',
     ...(o.pseudoElement ? { pseudoElement: o.pseudoElement } : {}),
   });
   a.id = id;
+  mine.set(id, a);
   if (o.done) a.finished.then(o.done, o.done);
   return a;
 }
 
+// Kept here rather than asked of the element: getAnimations() recalculates styles, which on a long
+// list costs far more than the movement itself.
+const started = new WeakMap<Element, Map<string, Animation>>();
+
+export const running = (el: Element, id: string): boolean => started.get(el)?.get(id)?.playState === 'running';
+
 export function stop(el: Element, id: string): void {
-  for (const a of el.getAnimations?.() ?? []) if (a.id === id) a.cancel();
+  started.get(el)?.get(id)?.cancel();
 }
 
 /** Only what can be seen is worth moving. */
