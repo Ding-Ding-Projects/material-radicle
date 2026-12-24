@@ -36,6 +36,8 @@ export function createMachines({ run = runProgram, platform = process.platform, 
     'vm-stop': ({ path }) => vms.stop(path),
     'vm-snapshots': ({ path }) => vms.snapshots(path),
     'vm-snapshot': ({ path, name }) => vms.snapshot(path, name),
+    'vm-restore': ({ path, name }) => vms.restore(path, name),
+    'vm-delete-snapshot': ({ path, name }) => vms.deleteSnapshot(path, name),
   };
 
   return async function machines(request) {

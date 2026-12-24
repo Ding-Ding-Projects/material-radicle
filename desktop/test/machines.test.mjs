@@ -118,3 +118,28 @@ test('away from Windows, or without VMware, it says what is missing', async (t) 
   assert.match((await none({ op: 'vm-list' })).error, /not installed/);
   assert.equal((await none({ op: '__proto__' })).ok, false);
 });
+
+test('a snapshot is restored or deleted only when VMware lists exactly that name', async (t) => {
+  const dir = await folder(t);
+  await mkdir(join(dir, 'Virtual Machines', 'demo'), { recursive: true });
+  const vmx = join(dir, 'Virtual Machines', 'demo', 'demo.vmx');
+  await writeFile(vmx, 'displayName = "demo"\n');
+  let names = ['Clean install', 'twin', 'twin'];
+  const calls = [];
+  const run = async (file, args) => {
+    calls.push(args);
+    if (args[2] === 'deleteSnapshot') names = names.filter((n) => n !== args[4]);
+    return { ok: true, output: args[2] === 'listSnapshots' ? `Total snapshots: ${names.length}\n${names.join('\n')}\n` : '' };
+  };
+  const machines = createMachines({ run, platform: 'win32', appData: dir, documents: dir, vmrun: () => 'vmrun.exe' });
+  const changes = () => calls.filter((c) => c[2] !== 'listSnapshots');
+  for (const op of ['vm-restore', 'vm-delete-snapshot']) {
+    for (const name of ['missing', 'twin', undefined]) assert.equal((await machines({ op, path: vmx, name })).ok, false, `${op} ${name}`);
+    assert.equal((await machines({ op, path: join(dir, 'other.vmx'), name: 'Clean install' })).ok, false, op);
+  }
+  assert.equal(changes().length, 0);
+  assert.equal((await machines({ op: 'vm-restore', path: vmx, name: 'Clean install' })).ok, true);
+  assert.deepEqual(calls.at(-1), ['-T', 'ws', 'revertToSnapshot', vmx, 'Clean install']);
+  assert.equal((await machines({ op: 'vm-delete-snapshot', path: vmx, name: 'Clean install' })).ok, true);
+  assert.deepEqual(changes().at(-1), ['-T', 'ws', 'deleteSnapshot', vmx, 'Clean install']);
+});

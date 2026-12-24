@@ -57,6 +57,16 @@ export function createVms({ run, vmrun = findVmrun, files }) {
     return hit;
   };
 
+  const snapshotNames = async (vmx) => lines(await call(['listSnapshots', vmx]));
+  // Only a snapshot VMware lists for this machine, and only when the name points to exactly one.
+  const oneSnapshot = async (path, name) => {
+    const vmx = await known(path);
+    const hits = (await snapshotNames(vmx)).filter((n) => n === name).length;
+    if (!hits) throw problem('That machine has no snapshot with this name.', '呢部機冇叫呢個名嘅快照。');
+    if (hits > 1) throw problem('Two snapshots have this name. Use VMware Workstation to pick the right one.', '有兩個快照同名，喺 VMware Workstation 揀返啱嗰個。');
+    return vmx;
+  };
+
   return {
     async list() {
       const running = new Set(lines(await call(['list'])).map(key));
@@ -69,7 +79,13 @@ export function createVms({ run, vmrun = findVmrun, files }) {
     },
     async start(path) { await call(['start', await known(path), 'nogui'], 300_000); },
     async stop(path) { await call(['stop', await known(path), 'soft'], 300_000); },
-    async snapshots(path) { return lines(await call(['listSnapshots', await known(path)])); },
+    async snapshots(path) { return snapshotNames(await known(path)); },
+    async restore(path, name) { await call(['revertToSnapshot', await oneSnapshot(path, name), name], 600_000); },
+    async deleteSnapshot(path, name) {
+      const vmx = await oneSnapshot(path, name);
+      await call(['deleteSnapshot', vmx, name], 30 * 60_000);
+      if ((await snapshotNames(vmx)).includes(name)) throw problem('VMware still lists that snapshot.', 'VMware 仲見到嗰個快照。');
+    },
     async snapshot(path, name) {
       if (typeof name !== 'string' || !/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,59}$/u.test(name)) throw problem('Use letters, numbers, spaces, dots or dashes, up to 60.', '淨係可以用字母、數字、空格、點同橫線，最多 60 個。');
       await call(['snapshot', await known(path), name], 600_000);

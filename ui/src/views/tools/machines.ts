@@ -3,7 +3,8 @@
 import { TemplateResult, nothing } from 'lit';
 import { html } from '../../words';
 import { tp } from '../../i18n';
-import { btn, icon, textField } from '../../c';
+import { btn, icon, iconBtn, textField } from '../../c';
+import { confirm } from '../../ui';
 import { load, redraw, refresh } from '../../load';
 import { pathField } from '../../pathfield';
 import { newSearch, searchBox, filterBy } from '../../regex/search-box';
@@ -144,6 +145,24 @@ const vmSearch = newSearch();
 let snaps = '';
 let snapName = '';
 
+/** Both changes are final, so each one names the machine and the snapshot before anything runs. */
+async function changeSnapshot(m: Machine, name: string, what: 'restore' | 'delete'): Promise<void> {
+  if (busy) return;
+  const restore = what === 'restore';
+  const yes = await confirm(
+    restore ? tp(`Go ${m.name} back to "${name}"?`, `將 ${m.name} 還原去「${name}」？`) : tp(`Delete "${name}" from ${m.name}?`, `由 ${m.name} 刪走「${name}」？`),
+    restore
+      ? tp(`Everything changed inside ${m.name} since the snapshot "${name}" is lost, and a running machine stops. Take a snapshot first to keep it. This PC and other machines do not change.`,
+        `${m.name} 入面由快照「${name}」之後改過嘅嘢全部會冇，行緊嘅話會停。想留就先影多張快照。呢部電腦同其他虛擬機唔受影響。`)
+      : tp(`The snapshot "${name}" of ${m.name} is removed for good. ${m.name} can no longer go back to it. The machine itself stays as it is now.`,
+        `${m.name} 嘅快照「${name}」會永久移除，之後返唔到去嗰刻。部機而家嘅狀態唔變。`),
+    restore ? tp('Go back', '還原') : tp('Delete snapshot', '刪除快照'));
+  if (!yes) return;
+  await act(restore ? tp(`Going back to ${name}`, `還原緊去 ${name}`) : tp(`Deleting ${name}`, `刪緊 ${name}`),
+    { op: restore ? 'vm-restore' : 'vm-delete-snapshot', path: m.path, name },
+    () => restore ? tp(`${m.name} is back at "${name}".`, `${m.name} 返咗去「${name}」。`) : tp(`"${name}" is deleted from ${m.name}.`, `${m.name} 嘅「${name}」刪咗。`));
+}
+
 function machineRow(m: Machine): TemplateResult {
   const go = (op: 'vm-start' | 'vm-stop') => void act(op === 'vm-start' ? tp(`Starting ${m.name}`, `開緊 ${m.name}`) : tp(`Shutting down ${m.name}`, `熄緊 ${m.name}`), { op, path: m.path },
     () => op === 'vm-start' ? tp(`${m.name} is started, without a window.`, `${m.name} 開咗，冇彈窗。`) : tp(`${m.name} is shut down.`, `${m.name} 熄咗。`));
@@ -155,7 +174,9 @@ function machineRow(m: Machine): TemplateResult {
       ${btn(tp('Snapshots', '快照'), () => { snaps = snaps === m.path ? '' : m.path; snapName = ''; redraw(); }, { kind: 'text', icon: 'photo_camera' })}
     </div>
     ${snaps === m.path ? html`<div class="m-snaps">
-      ${load<string[]>(`machines:snaps:${m.path}`, () => ask({ op: 'vm-snapshots', path: m.path }), (names) => names.length ? html`<ul>${names.map((n) => html`<li>${n}</li>`)}</ul>` : html`<p class="muted">${tp('No snapshots yet.', '未影過快照。')}</p>`)}
+      ${load<string[]>(`machines:snaps:${m.path}`, () => ask({ op: 'vm-snapshots', path: m.path }), (names) => names.length ? html`<ul>${names.map((n) => html`<li>${icon('photo_camera')}<span class="t-grow">${n}</span>
+        ${btn(tp('Go back to it', '還原去呢度'), () => void changeSnapshot(m, n, 'restore'), { kind: 'text', icon: 'history', disabled: !!busy })}
+        ${iconBtn('delete', tp(`Delete ${n} from ${m.name}`, `由 ${m.name} 刪走 ${n}`), () => void changeSnapshot(m, n, 'delete'), !!busy)}</li>`)}</ul>` : html`<p class="muted">${tp('No snapshots yet.', '未影過快照。')}</p>`)}
       <div class="row">${textField(tp('New snapshot name', '新快照個名'), snapName, (v) => { snapName = v; redraw(); })}
         ${btn(tp('Take snapshot', '影快照'), () => void act(tp('Taking the snapshot', '影緊快照'), { op: 'vm-snapshot', path: m.path, name: snapName.trim() }, () => { snapName = ''; return tp('Snapshot taken.', '快照影好喇。'); }), { kind: 'tonal', disabled: !snapName.trim() || !!busy })}</div></div>` : nothing}
   </li>`;
