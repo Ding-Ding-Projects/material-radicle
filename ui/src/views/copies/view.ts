@@ -116,11 +116,12 @@ export function copyStrip(rid: string): TemplateResult | typeof nothing {
 }
 
 function overall(p: Picture): TemplateResult | typeof nothing {
-  const repos = p.repos.filter((r) => r.mine && waitedFor(r).length);
+  const owned = p.repos.filter((r) => r.mine && !r.leftOut);
+  const repos = owned.filter((r) => waitedFor(r).length);
   if (!repos.length) return nothing;
   const total = repos.reduce((n, r) => n + waitedFor(r).length, 0);
   const done = repos.reduce((n, r) => n + doneCount(r), 0);
-  return html`<div class="copy-all"><p><strong>${tf('copies.all.count', { done, total })}</strong> · ${tf('copies.all.safe', { done: repos.filter((r) => doneCount(r) === waitedFor(r).length).length, total: repos.length })}</p>
+  return html`<div class="copy-all"><p><strong>${tf('copies.all.count', { done, total })}</strong> · ${tf('copies.all.safe', { done: repos.filter((r) => doneCount(r) === waitedFor(r).length).length, total: owned.length })}</p>
     <div class="eat-groups" role="progressbar" aria-label=${t('copies.all.title')} aria-valuemin="0" aria-valuemax=${total} aria-valuenow=${done} aria-valuetext=${tf('copies.all.aria', { done, total })}>
       ${repos.map((r) => html`<div class="eat-group" style="flex:${waitedFor(r).length}"><div class="eat sm" aria-hidden="true">${waitedFor(r).map((n) => html`<span class="es" data-s=${n.state}><i class="cr"></i></span>`)}</div><a href=${ridPath(r.rid, 'network')} data-user-text>${r.name}</a></div>`)}</div></div>`;
 }
@@ -130,6 +131,8 @@ const jobName = (op: string) => `rad ${op.replace(/^git-/, 'git ')}`;
 function blockerRow(b: Blocker): TemplateResult {
   if (b.kind === 'job') return html`<li><span class="grow">${tf('safe.block.job', { job: jobName(b.job!.op) })}</span>${btn(t('safe.openJob'), () => { location.hash = '#/confusion'; }, { kind: 'text' })}</li>`;
   const r = b.repo!;
+  if (b.kind === 'unpushed') return html`<li><span class="grow">${tf('safe.block.unpushed', { repo: r.name, copies: list(r.unpushed!) })}</span>
+    ${btn(t('safe.openCopy'), () => { location.hash = `#/git/${encodeURIComponent(r.unpushed![0])}/changes`; }, { kind: 'text' })}</li>`;
   const text = b.kind === 'copying' ? tf('safe.block.copying', { repo: r.name, done: doneCount(r), total: waitedFor(r).length })
     : b.kind === 'offline' ? tf('safe.block.offline', { repo: r.name, done: doneCount(r) }) : tf(`safe.block.${b.kind}`, { repo: r.name });
   return html`<li><span class="grow">${text}</span>
@@ -163,7 +166,7 @@ export function safePanel(): TemplateResult | typeof nothing {
     ${overall(p)}
     ${downloads(p)}
     ${s.leftOut.length ? html`<p class="help">${tf('safe.leftOut', { repos: s.leftOut.map((r) => r.name).join(', ') })} ${s.leftOut.map((r) => btn(`${t('safe.countAgain')}: ${r.name}`, () => choose({ op: 'copies-leave-out', rid: r.rid, out: false }), { kind: 'text' }))}</p>` : nothing}
-    <p class="help">${remote ? nothing : html`${t('safe.off')} `}${t('safe.promise')} ${t('safe.never')}</p>
+    <p class="help">${t('safe.off')} ${t('safe.promise')} ${t('safe.never')}</p>
     <div class="row">${questionsLink()}</div>`, 'copy-card safe-card');
 }
 
@@ -181,7 +184,7 @@ export function safeFact(): string {
 interface Question { id: string; answer: (p: Picture) => string; action?: (p: Picture) => TemplateResult | typeof nothing }
 const list = (names: string[]) => names.join(', ');
 const mine = (p: Picture) => p.repos.filter((r) => r.mine);
-const firstBlocker = (p: Picture) => switchOff(p).blockers.find((b) => b.repo);
+const firstBlocker = (p: Picture) => switchOff(p).blockers.find((b) => b.repo && b.kind !== 'unpushed');
 const syncFirst = (p: Picture) => { const b = firstBlocker(p); return b ? btn(`${t('copies.sync')}: ${b.repo!.name}`, () => syncNow(b.repo!.rid), { kind: 'tonal', icon: 'sync' }) : nothing; };
 
 /** Every node holding the newest version of something of yours, with what it holds. */
@@ -199,7 +202,7 @@ function holders(p: Picture): { name: string; online: boolean; repos: CopyRepo[]
 export const QUESTIONS: Question[] = [
   {
     id: 'off',
-    answer: (p) => { const s = switchOff(p); const a = answerWords(p); const first = s.blockers.find((b) => b.repo); return [a.title, a.text, first ? tf(`safe.block.${first.kind}`, { repo: first.repo!.name, done: doneCount(first.repo!), total: waitedFor(first.repo!).length }) : ''].filter(Boolean).map((x) => (/[.。]$/.test(x) ? x : x + t('copies.stop.mark'))).join(' '); },
+    answer: (p) => { const s = switchOff(p); const a = answerWords(p); const first = s.blockers.find((b) => b.repo); return [a.title, a.text, first ? tf(`safe.block.${first.kind}`, { repo: first.repo!.name, done: doneCount(first.repo!), total: waitedFor(first.repo!).length, copies: list(first.repo!.unpushed ?? []) }) : ''].filter(Boolean).map((x) => (/[.。]$/.test(x) ? x : x + t('copies.stop.mark'))).join(' '); },
     action: syncFirst,
   },
   {
@@ -271,6 +274,15 @@ export function matching(): Question[] {
   return QUESTIONS.filter((q) => score(q) > 0).sort((a, b) => score(b) - score(a));
 }
 
+/** A question's answer, never passing an old or partly read picture off as current. */
+export function answerOf(q: Question, p: Picture): string {
+  const text = q.answer(p);
+  if (q.id === 'off') return text;
+  if (p.node !== 'running') return tf('qa.old', { time: clock(p.checkedAt), text });
+  const unread = p.repos.filter((r) => !r.known);
+  return unread.length ? `${tf('qa.unread', { repos: list(unread.map((r) => r.name)) })} ${text}` : text;
+}
+
 export function questions(update: () => void): TemplateResult {
   const p = canAct() ? copies() : null;
   const found = matching();
@@ -278,7 +290,7 @@ export function questions(update: () => void): TemplateResult {
     <p class="help">${t('copies.explain')}</p>
     ${searchBox(t('qa.search'), search, update)}
     ${found.length ? found.map((q, i) => html`<details class="qa" ?open=${i === 0 && !!search.text}><summary>${t(`qa.q.${q.id}`)}</summary>
-      <p class="qa-answer" aria-live="polite">${p ? q.answer(p) : t('copies.unavailable')}</p>
+      <p class="qa-answer" aria-live="polite">${p ? answerOf(q, p) : t('copies.unavailable')}</p>
       ${p && q.action ? html`<div class="row">${q.action(p)}</div>` : nothing}
       <p class="help">${t(`qa.e.${q.id}`)}</p></details>`) : html`<p>${t('qa.none')}</p>`}`, 'copy-card');
 }

@@ -4,7 +4,7 @@ import { readFile, stat, mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { buildArgs } from './bridge.mjs';
-import { runGit, workingCopies, run, WORKSPACE } from './git.mjs';
+import { runGit, workingCopies, unpushedCopies, run, WORKSPACE } from './git.mjs';
 import { mergePatch } from './merge.mjs';
 import { createCopies } from './copies.mjs';
 import { runExtensions } from './extensions.mjs';
@@ -54,7 +54,7 @@ export async function auth(op) {
 }
 
 // Jobs that are still moving data: while one runs, the host computer should not be switched off.
-const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge']);
+const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge', 'git-rad-init', 'fork', 'lfs-pin', 'lfs-materialize']);
 const running = new Map();
 let jobId = 0;
 export const runningJobs = () => [...running.values()];
@@ -63,7 +63,7 @@ let copies = null;
 /** The one tracker of copies on this host. It retries by itself, with or without a page open. */
 export function startCopies() {
   if (!copies) {
-    copies = createCopies({ jobs: runningJobs });
+    copies = createCopies({ jobs: runningJobs, work: unpushedCopies });
     setInterval(() => { copies.tick().catch((e) => console.error(`Copy check failed: ${e.message}`)); }, 5000).unref();
   }
   return copies;
@@ -87,10 +87,12 @@ async function copiesAction(op) {
 export async function runAction(op, rad = (args) => run(RAD, args, undefined, undefined, 60_000)) {
   if (typeof op?.op !== 'string') return { ok: false, output: '', error: 'That action is not allowed.' };
   if (op.op === 'copies' || op.op.startsWith('copies-')) return copiesAction(op);
-  if (!MOVES.has(op.op)) return perform(op, rad);
+  if (!MOVES.has(op.op)) {
+    try { return await perform(op, rad); } finally { copies?.changed(); }
+  }
   const id = ++jobId;
   running.set(id, { id, op: op.op, rid: RID.test(op.rid ?? '') ? op.rid : null, since: Date.now() });
-  try { return await perform(op, rad); } finally { running.delete(id); }
+  try { return await perform(op, rad); } finally { running.delete(id); copies?.changed(); }
 }
 
 async function perform(op, rad) {

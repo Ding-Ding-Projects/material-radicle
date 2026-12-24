@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'lit';
-import { CopyNode, CopyRepo, Picture, remoteHost, statusOf, switchOff, take, copies } from '../src/copies';
-import { eatBar, matching, QUESTIONS, safePanel, statusText } from '../src/views/copies/view';
+import { CopyNode, CopyRepo, Picture, remoteHost, statusOf, switchOff, take, copies, STALE } from '../src/copies';
+import { answerOf, eatBar, matching, QUESTIONS, safePanel, statusText } from '../src/views/copies/view';
 import { defaults, settings } from '../src/settings';
 import { bridgeCapabilities } from '../src/bridge';
 import { html } from 'lit';
@@ -77,5 +77,31 @@ describe('questions', () => {
     expect(off.answer(picture([repo([node('eating')])]))).toContain('demo-garden is still being eaten, 0 of 1 nodes done');
     expect(QUESTIONS[1].answer(picture([repo([node('done')])]))).toBe('done-node has the newest version of demo-garden (Online now).');
     expect(matching()).toHaveLength(QUESTIONS.length);
+  });
+});
+
+describe('never a wrong yes', () => {
+  it('counts a repository that cannot be read, and commits that are not pushed', () => {
+    expect(switchOff(picture([repo([], { known: false, mine: false })])).answer).toBe('no');
+    const p = picture([repo([node('done')], { unpushed: ['garden'] })]);
+    expect(switchOff(p).blockers.map((b) => b.kind)).toEqual(['unpushed']);
+    expect(QUESTIONS[0].answer(p)).toContain('demo-garden has commits that are not pushed yet, in garden');
+  });
+
+  it('shows an answer as old once the host stops answering', () => {
+    vi.useFakeTimers();
+    take(picture([repo([node('done')])]));
+    expect(copies()!.node).toBe('running');
+    vi.advanceTimersByTime(STALE + 1);
+    expect(copies()!.node).toBe('unreachable');
+    expect(switchOff(copies()!).answer).toBe('unknown');
+    expect(answerOf(QUESTIONS[3], copies()!)).toMatch(/^Last known, from .*not current: Yes for demo-garden/);
+    vi.useRealTimers();
+  });
+
+  it('reads the host’s times on this computer’s clock', () => {
+    const now = Date.now();
+    take(picture([repo([node('done')], { since: now - 3_600_000 - 5000 })], { checkedAt: now - 3_600_000 }));
+    expect(Math.abs(copies()!.repos[0].since! - (now - 5000))).toBeLessThan(1000);
   });
 });
