@@ -35,7 +35,7 @@ export function notificationsView(update: () => void) {
         ${btn(t('notices.markAll'), () => { notifications.markAllRead(); update(); }, { kind: 'tonal', disabled: sample || !notifications.unread(), why: t('notices.noUnread') })}
         ${btn(t('notices.clear'), async () => { if (await confirm(t('notices.clear'), t('notices.clear.lost'), t('notices.clear'))) { notifications.clear(); update(); } }, { kind: 'text', disabled: !stored.length, why: t('notices.nothing') })}
       </div>
-      ${found.pending ? html`<p aria-busy="true">${t('regex.running')}</p>` : found.items.length ? html`<ul class="notices">${found.items.map((n) => html`<li class="notice ${n.tone} ${n.read ? '' : 'unread'}">
+      ${found.pending ? html`<p aria-busy="true">${t('regex.running')}</p>` : found.items.length ? html`<ul class="notices">${found.items.map((n) => html`<li data-m="notice:${n.id}" class="notice ${n.tone} ${n.read ? '' : 'unread'}">
           <div><strong>${n.read ? nothing : html`<span class="badge">${t('notices.new')}</span> `}${jobName(n.title)}</strong>
           ${n.detail ? html`<span class="help">${n.detail}</span>` : nothing}
           <span class="help">${t(`notices.source.${n.source}`)} · ${formatTime(n.at)}</span></div>

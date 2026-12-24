@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outlines become the content</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,300..900&amp;family=Roboto+Mono:wght@400;500;600&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&amp;display=block">
+<style>
+body{margin:0}
+.mr{--accent:#4d4fc5;--md-sys-color-primary:var(--accent);--md-sys-color-on-primary:#fff;--md-sys-color-primary-container:color-mix(in srgb,var(--accent) 18%,#fff);--md-sys-color-on-primary-container:color-mix(in oklab,var(--accent) 55%,#000);--md-sys-color-secondary-container:color-mix(in srgb,var(--accent) 15%,#f4f2f8);--md-sys-color-on-secondary-container:color-mix(in oklab,var(--accent) 30%,#14141c);--md-sys-color-tertiary-container:#ffd8e9;--md-sys-color-on-tertiary-container:#5c1e44;--md-sys-color-surface:#fcf8ff;--md-sys-color-surface-container-low:#f6f2fc;--md-sys-color-surface-container:#f0ecf6;--md-sys-color-surface-container-high:#eae6f0;--md-sys-color-surface-container-highest:#e5e1eb;--md-sys-color-on-surface:#1b1b21;--md-sys-color-on-surface-variant:#47464f;--md-sys-color-outline:#777680;--md-sys-color-outline-variant:#c8c5d0;--md-sys-color-error:#ba1a1a;--md-sys-color-on-error:#fff;--md-sys-color-error-container:#ffdad6;--md-sys-color-on-error-container:#690005;--md-sys-color-inverse-surface:#303036;--md-sys-color-inverse-on-surface:#f3eff7;--add:#1a5e2a;--add-bg:#d9f0dc;--del:#a3140f;--del-bg:#ffe3e0;--warn:#6b4a00;--warn-bg:#ffe9b8}
+.mr[data-dark="on"]{color-scheme:dark;--md-sys-color-primary:color-mix(in oklab,var(--accent) 42%,#fff);--md-sys-color-on-primary:color-mix(in oklab,var(--accent) 45%,#000);--md-sys-color-primary-container:color-mix(in oklab,var(--accent) 70%,#000);--md-sys-color-on-primary-container:color-mix(in oklab,var(--accent) 18%,#fff);--md-sys-color-secondary-container:color-mix(in oklab,var(--accent) 34%,#2a2933);--md-sys-color-on-secondary-container:#e6e2f4;--md-sys-color-tertiary-container:#5c1e44;--md-sys-color-on-tertiary-container:#ffd8e9;--md-sys-color-surface:#131318;--md-sys-color-surface-container-low:#1b1b21;--md-sys-color-surface-container:#1f1f25;--md-sys-color-surface-container-high:#2a292f;--md-sys-color-surface-container-highest:#35343a;--md-sys-color-on-surface:#e5e1e9;--md-sys-color-on-surface-variant:#c8c5d0;--md-sys-color-outline:#928f9a;--md-sys-color-outline-variant:#47464f;--md-sys-color-error:#ffb4ab;--md-sys-color-on-error:#690005;--md-sys-color-error-container:#93000a;--md-sys-color-on-error-container:#ffdad6;--md-sys-color-inverse-surface:#e5e1e9;--md-sys-color-inverse-on-surface:#303036;--add:#a5dcae;--add-bg:#17351d;--del:#ffb4ab;--del-bg:#4a1512;--warn:#f5cf7a;--warn-bg:#4a3500}
+.mr *{box-sizing:border-box}
+.mr a{color:var(--md-sys-color-primary)}.mr a:hover{color:var(--md-sys-color-on-surface)}
+.ms{font-family:'Material Symbols Rounded';font-weight:500;line-height:1;font-feature-settings:'liga';display:inline-block;width:1em;height:1em;overflow:hidden;flex:none;white-space:nowrap}
+.mr button,.mr summary,.mr label{-webkit-tap-highlight-color:transparent}
+.mr button:not(:disabled),.mr summary{cursor:pointer}
+.mr button:disabled{opacity:.55;cursor:not-allowed}
+.mr :focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
+.mr button:not(:disabled):hover,.mr .row:hover{filter:brightness(.97)}.mr[data-dark="on"] button:hover,.mr[data-dark="on"] .row:hover{filter:brightness(1.12)}
+.mr [aria-pressed="true"],.mr [aria-selected="true"],.mr .row[data-on="true"]{background:var(--md-sys-color-secondary-container)!important;color:var(--md-sys-color-on-secondary-container)!important}
+.mr button,.mr .row,.mr .bar{transition:background .18s cubic-bezier(.2,0,0,1),width .5s cubic-bezier(.2,0,0,1),transform .25s cubic-bezier(.2,0,0,1)}
+/* The main action: a glow that breathes, a sheen over the label kept faint enough to read through, and a bright rim. */
+.shine{position:relative;overflow:hidden;animation:glow 2.6s ease-in-out infinite}.shine:not(:disabled):hover{transform:translateY(-1px)}.shine:not(:disabled):active{transform:scale(.98)}
+.shine::after{content:'';position:absolute;inset:0 auto 0 0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);transform:translateX(-160%) skewX(-20deg);animation:shine 3.6s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none}
+.shine::before{content:'';position:absolute;inset:0;padding:1.5px;border-radius:inherit;background:linear-gradient(110deg,transparent 42%,rgba(255,255,255,.75) 50%,transparent 58%) 100% 0/300% 100% no-repeat;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:rim 3.6s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none}
+.shine:disabled,.shine:disabled::before,.shine:disabled::after{animation:none}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{opacity:0;transform:scale(.95)}}
+@keyframes sheet{from{transform:translateY(40%);opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.7);opacity:.45}}
+@keyframes shine{0%{transform:translateX(-160%) skewX(-20deg)}56%,100%{transform:translateX(330%) skewX(-20deg)}}
+@keyframes rim{0%{background-position:100% 0}56%,100%{background-position:0 0}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--md-sys-color-primary) 0%,transparent)}50%{box-shadow:0 2px 14px 1px color-mix(in srgb,var(--md-sys-color-primary) 42%,transparent)}}
+.strip{scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.mr[data-motion="off"] *,.mr[data-motion="off"] *::before,.mr[data-motion="off"] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.mr *,.mr *::before,.mr *::after{animation:none!important;transition:none!important}}
+.mr-narrow{display:none!important}@media (max-width:700px){.mr-narrow{display:grid!important}.c-main{flex:1 1 calc(100% - 100px)!important}.c-end{width:auto!important;text-align:left!important}.c-end[data-l]::after{content:' ' attr(data-l)}.c-two{display:grid;grid-template-columns:1fr 1fr}}
+.mr-more{display:none!important}
+@media (max-width:700px){.mr-more{display:flex!important}.mr-rail a:not(.mr-four,.mr-more){display:none!important}.mr:has(>.mr-over) .mr-shell{display:none!important}.mr-over{position:static!important;flex:1;padding:12px!important}.mr-shell{flex-direction:column-reverse!important}.mr-rail{position:sticky;bottom:0;z-index:3;width:100%!important;flex-direction:row!important;overflow-x:auto;padding:4px!important;border-right:0!important;border-top:1px solid var(--md-sys-color-outline-variant)}.mr-rail a{flex:1;width:auto!important;min-width:0!important;min-height:52px}.mr-wide{display:none!important}.mr-main{padding:16px!important}.mr button,.mr select,.mr input:not([type=checkbox]),.mr nav a,.mr header a,.mr a[style*="border-radius:999px"],.mr .hit{min-height:48px!important}.mr header a,.mr button[aria-label]{min-width:48px}.mr .inline{min-height:0!important}}
+.sw{width:44px;height:26px;border-radius:999px;flex:none;position:relative;background:var(--md-sys-color-surface-container-highest);border:2px solid var(--md-sys-color-outline);transition:background .2s}.sw::after{content:'';position:absolute;left:4px;top:4px;width:14px;height:14px;border-radius:999px;background:var(--md-sys-color-outline);transition:transform .2s cubic-bezier(.2,0,0,1)}[aria-checked="true"]>.sw{background:var(--md-sys-color-primary);border-color:var(--md-sys-color-primary)}[aria-checked="true"]>.sw::after{transform:translateX(18px);background:var(--md-sys-color-on-primary)}
+.rd{width:18px;height:18px;margin-top:1px;flex:none;border-radius:999px;border:2px solid var(--md-sys-color-outline)}.opt[aria-checked="true"]{border-color:var(--md-sys-color-primary)!important;background:var(--md-sys-color-secondary-container)!important}.opt[aria-checked="true"]>.rd{border:6px solid var(--md-sys-color-primary)}
+.mr-main section{animation:none!important}
+.mlayer{position:absolute;top:0;left:0;right:0;overflow:hidden;pointer-events:none;z-index:60;font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px;color:var(--md-sys-color-on-surface)}.mlayer *{animation:none!important;transition:none!important}
+.mtap{border-radius:99px;background:color-mix(in srgb,var(--accent) 45%,transparent);border:2px solid var(--accent)}
+.pbg{position:absolute;inset:0;border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;background:var(--md-sys-color-surface-container-low);pointer-events:none}
+.mp{position:relative;min-width:0}.mp>:not(.pbg){position:relative}.mp ul{list-style:none;margin:0;padding:0}[data-up]{z-index:4}.mrow[data-over]{z-index:2}.mp ul:last-child>.mrow:last-child{border-radius:0 0 11px 11px;margin-bottom:1px}.bare .mrow:first-child{border-top-color:transparent;border-radius:11px 11px 0 0}.bare ul{padding-top:1px}
+.mrow{position:relative;margin:0 1px;background:var(--md-sys-color-surface-container-low);display:flex;align-items:center;gap:12px;padding:6px 16px;border-top:1px solid var(--md-sys-color-outline-variant)}
+.mrow[data-fly]{z-index:5;background:var(--md-sys-color-surface-container-low);border-radius:8px}
+.mrow[data-fly]::after{content:'';position:absolute;inset:0;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.2);pointer-events:none;animation:lift var(--fly,320ms) ease-in-out both}
+@keyframes lift{0%,100%{opacity:0}40%{opacity:1}}
+.mlayer .mrow[data-gone]{background:var(--md-sys-color-surface-container-low);border-radius:8px}
+.tint{position:absolute!important;inset:0;border-radius:12px;background:var(--md-sys-color-secondary-container);opacity:0;z-index:-1;pointer-events:none}
+.tl{border:0;padding:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:left;min-height:24px}.tl:hover{text-decoration:underline}
+[data-n]{display:inline-block;font-variant-numeric:tabular-nums}
+[data-pop]{position:absolute;z-index:22}[data-skin]{position:absolute;inset:0;border-radius:20px;background:var(--md-sys-color-surface-container-high);box-shadow:0 12px 36px rgba(0,0,0,.24)}[data-inner]{position:relative}
+[data-scrim]{position:absolute;inset:0;z-index:21;background:rgba(10,10,20,.42)}
+.mtoast{position:absolute;left:0;right:0;bottom:20px;z-index:19;display:flex;justify-content:center;pointer-events:none}.mtoast>div{pointer-events:auto;display:flex;align-items:center;gap:4px;min-height:48px;padding:0 6px 0 16px;border-radius:12px;background:var(--md-sys-color-inverse-surface);color:var(--md-sys-color-inverse-on-surface);font-size:14px;animation:toast .22s cubic-bezier(.2,0,0,1) backwards}.mtoast button{min-height:40px;border:0;background:transparent;color:inherit;font:inherit;font-weight:650;text-decoration:underline;padding:0 10px}
+@keyframes toast{from{transform:translateY(16px);opacity:0}}
+.spec{width:100%;min-width:980px;border-collapse:collapse;font-size:13px;line-height:1.4}.spec th{font-size:12px;font-weight:600;text-align:left;padding:6px 12px 6px 0;color:var(--md-sys-color-on-surface-variant)}.spec td{padding:7px 12px 7px 0;border-top:1px solid var(--md-sys-color-outline-variant);vertical-align:top}
+@media (max-width:700px){.spec-box{padding:16px!important}.mrow{flex-wrap:wrap}}
+.ph{position:relative;display:grid;align-items:center}.ph>*{grid-area:1/1}.ph .bone{pointer-events:none}.lbar{height:6px;border-radius:3px;background:var(--md-sys-color-surface-container-highest);overflow:hidden}.lbar>div{height:100%;border-radius:3px;background:var(--md-sys-color-primary);transform-origin:0 0}</style>
+</helmet>
+<div class="mr" ref="{{ rootRef }}" data-motion="{{ motionState }}" data-dark="{{ darkState }}" style="min-height:860px;position:relative;display:flex;flex-direction:column;background:var(--md-sys-color-surface);color:var(--md-sys-color-on-surface);font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
+<div style="position:relative;flex:1 0 auto;min-height:780px;display:flex;flex-direction:column;overflow:hidden"><header style="min-height:48px;display:flex;align-items:center;gap:12px;padding:0 6px 0 16px;background:var(--md-sys-color-surface-container)">
+<span style="display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;white-space:nowrap"><span class="ms" aria-hidden="true" style="font-size:22px;font-variation-settings:'FILL' 0;color:var(--md-sys-color-primary)">hub</span>Material Radicle</span><span class="mr-wide"><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;background:var(--md-sys-color-tertiary-container);color:var(--md-sys-color-on-tertiary-container)">Sample data</span></span>
+<a class="mr-wide" href="Command-Palette.dc.html" style="flex:1;max-width:560px;margin:0 auto;height:34px;border-radius:999px;background:var(--md-sys-color-surface-container-highest);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--md-sys-color-on-surface-variant);text-decoration:none;font-size:13.5px"><span class="ms" aria-hidden="true" style="font-size:18px;font-variation-settings:'FILL' 0;">search</span><span style="flex:1">Search pages, settings, repositories and actions</span><kbd style="font-family:'Roboto Mono',ui-monospace,monospace;font-size:12px;padding:1px 6px;border-radius:5px;background:var(--md-sys-color-surface-container-highest);border:1px solid var(--md-sys-color-outline-variant)">Ctrl+Shift+F</kbd></a>
+<span style="margin-left:auto;display:flex;align-items:center;gap:2px"><a href="Confusion.dc.html" class="mr-wide" style="display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13px;color:var(--md-sys-color-on-surface-variant);text-decoration:none;white-space:nowrap"><span class="ms" aria-hidden="true" style="font-size:18px;font-variation-settings:'FILL' 0;color:var(--md-sys-color-primary);animation:spin 1.4s linear infinite">progress_activity</span>{{ busyText }}</a><a class="mr-narrow" href="Command-Palette.dc.html" aria-label="Search" style="width:48px;height:48px;place-items:center;color:var(--md-sys-color-on-surface-variant)"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">search</span></a><a href="Accessibility-Tools.dc.html" aria-label="Accessibility tools" style="width:38px;height:38px;display:grid;place-items:center;color:var(--md-sys-color-on-surface-variant)"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">accessibility_new</span></a><a href="Notification-Centre.dc.html" aria-label="Notifications, 3 unread" style="width:38px;height:38px;display:grid;place-items:center;color:var(--md-sys-color-on-surface-variant);position:relative"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">notifications</span><span aria-hidden="true" style="position:absolute;top:4px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--md-sys-color-error);color:var(--md-sys-color-on-error);font-size:11px;font-weight:700;line-height:16px;text-align:center">3</span></a>
+<span class="mr-wide" style="display:flex"><button type="button" aria-label="Minimise" style="width:38px;height:38px;border:0;border-radius:999px;background:transparent;color:var(--md-sys-color-on-surface-variant);display:inline-grid;place-items:center;flex:none;padding:0"><span class="ms" aria-hidden="true" style="font-size:18px;font-variation-settings:'FILL' 0;">remove</span></button><button type="button" aria-label="Maximise" style="width:38px;height:38px;border:0;border-radius:999px;background:transparent;color:var(--md-sys-color-on-surface-variant);display:inline-grid;place-items:center;flex:none;padding:0"><span class="ms" aria-hidden="true" style="font-size:16px;font-variation-settings:'FILL' 0;">crop_square</span></button><button type="button" aria-label="Close window" style="width:38px;height:38px;border:0;border-radius:999px;background:transparent;color:var(--md-sys-color-on-surface-variant);display:inline-grid;place-items:center;flex:none;padding:0"><span class="ms" aria-hidden="true" style="font-size:18px;font-variation-settings:'FILL' 0;">close</span></button></span></span></header>
+<div class="mr-shell" style="flex:1;display:flex;min-height:0"><nav class="mr-rail" aria-label="Main" style="width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;background:var(--md-sys-color-surface-container);border-right:1px solid var(--md-sys-color-outline-variant)"><a class="mr-four" href="Main.dc.html" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">home</span></span>Home</a><a class="mr-four" href="Repositories.dc.html" aria-current="page" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:650;color:var(--md-sys-color-on-surface)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container)"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 1;">folder_open</span></span>Repositories</a><a class="mr-four" href="Inbox.dc.html" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">inbox</span></span>Inbox</a><a class="mr-four" href="Git.dc.html" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">account_tree</span></span>Git</a><a class="" href="Network.dc.html" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">hub</span></span>Nodes</a><a class="" href="Identity.dc.html" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">fingerprint</span></span>Identity</a><a class="" href="Account.dc.html" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">account_circle</span></span>Account</a><a class="" href="Connect-Host.dc.html" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">lan</span></span>Hosts</a><a class="" href="Confusion.dc.html" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">contact_support</span></span>Confusion</a><a class="" href="#" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">history</span></span>History</a><a class="" href="#" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">update</span></span>Changelog</a><a class="" href="#" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">menu_book</span></span>Help</a><a class="" href="Settings.dc.html" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">settings</span></span>Settings</a><a class="mr-more" href="New-Tab-Catalog.dc.html" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:500;color:var(--md-sys-color-on-surface-variant)"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">more_horiz</span></span>More</a></nav>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column"><div style="display:flex;align-items:flex-end;padding:4px 8px 0;background:var(--md-sys-color-surface-container)"><div class="strip" style="display:flex;align-items:flex-end;gap:2px;min-width:0;overflow-x:auto"><span style="display:flex;align-items:center;flex:none;height:38px;padding:0 4px 0 14px;border-radius:10px 10px 0 0;font-size:13.5px;font-weight:500;white-space:nowrap;color:var(--md-sys-color-on-surface-variant);padding-right:14px">Home</span><span style="display:flex;align-items:center;flex:none;height:38px;padding:0 4px 0 14px;border-radius:10px 10px 0 0;font-size:13.5px;font-weight:500;white-space:nowrap;color:var(--md-sys-color-on-surface-variant);padding-right:14px">Repositories</span><span style="display:flex;align-items:center;flex:none;height:38px;padding:0 4px 0 14px;border-radius:10px 10px 0 0;font-size:13.5px;font-weight:500;white-space:nowrap;color:var(--md-sys-color-on-surface-variant);padding-right:14px">Inbox</span><span data-tab-on style="display:flex;align-items:center;flex:none;height:38px;padding:0 4px 0 14px;border-radius:10px 10px 0 0;font-size:13.5px;font-weight:500;white-space:nowrap;background:var(--md-sys-color-surface);color:var(--md-sys-color-primary)">radicle-desktop<button type="button" aria-label="Close radicle-desktop" style="width:28px;height:28px;border:0;border-radius:999px;background:transparent;color:var(--md-sys-color-on-surface-variant);display:inline-grid;place-items:center;flex:none;padding:0"><span class="ms" aria-hidden="true" style="font-size:16px;font-variation-settings:'FILL' 0;">close</span></button></span><span style="display:flex;align-items:center;flex:none;height:38px;padding:0 4px 0 14px;border-radius:10px 10px 0 0;font-size:13.5px;font-weight:500;white-space:nowrap;color:var(--md-sys-color-on-surface-variant);padding-right:14px">Nodes</span><span style="display:flex;align-items:center;flex:none;height:38px;padding:0 4px 0 14px;border-radius:10px 10px 0 0;font-size:13.5px;font-weight:500;white-space:nowrap;color:var(--md-sys-color-on-surface-variant);padding-right:14px">Settings</span></div><a class="hit" href="New-Tab-Catalog.dc.html" aria-label="New tab" style="width:38px;height:38px;flex:none;display:grid;place-items:center;color:var(--md-sys-color-on-surface-variant)"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">add</span></a><a class="hit" href="Shared-Look.dc.html" aria-label="All open tabs" style="width:38px;height:38px;flex:none;display:grid;place-items:center;color:var(--md-sys-color-on-surface-variant)"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">expand_more</span></a></div>
+<main class="mr-main" style="flex:1;padding:18px 24px 32px;display:flex;flex-direction:column;gap:16px;min-width:0"><header style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px"><div style="flex:1 1 320px;min-width:0"><h1 style="margin:0;font-size:26px;line-height:32px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere">radicle-desktop</h1><p style="margin:2px 0 0;font-size:14px;line-height:1.45;color:var(--md-sys-color-on-surface-variant)">Desktop app for Radicle</p></div><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><button type="button" onClick="{{ load }}" style="min-height:38px;padding:0 16px 0 12px;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border:0;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;"><span class="ms" aria-hidden="true" style="font-size:18px;font-variation-settings:'FILL' 0;">refresh</span>Load again</button></div></header>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><button type="button" aria-pressed="{{ isSlow }}" onClick="{{ toSlow }}" style="min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--md-sys-color-outline-variant);background:transparent;color:var(--md-sys-color-on-surface-variant);font:inherit;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">Slow answer</button><button type="button" aria-pressed="{{ isFast }}" onClick="{{ toFast }}" style="min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--md-sys-color-outline-variant);background:transparent;color:var(--md-sys-color-on-surface-variant);font:inherit;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">Fast answer</button><button type="button" aria-pressed="{{ isBad }}" onClick="{{ toBad }}" style="min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--md-sys-color-outline-variant);background:transparent;color:var(--md-sys-color-on-surface-variant);font:inherit;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">Fails</button></div>
+<section class="mp bare" data-m="p-fetch"><span class="pbg" data-m="bg-fetch" data-fit="box"></span><div style="padding:14px 16px;display:grid;gap:10px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:28px"><strong style="font-weight:600">{{ word }}</strong><span style="flex:1"></span><span style="font-size:13px"><span data-n="objects">{{ objects }}</span> of 1,204 objects</span><sc-if value="{{ done }}" hint-placeholder-val="{{ true }}"><span data-tick><span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;background:var(--add-bg);color:var(--add)"><span class="ms" aria-hidden="true" style="font-size:14px;font-variation-settings:'FILL' 0;">check</span>In sync</span></span></sc-if></div><div class="lbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ pct }}" aria-label="Fetching radicle-desktop"><div data-bar style="transform:scaleX({{ part }});background:{{ barColor }}"></div></div></div></section>
+<section class="mp bare" data-m="p-files"><span class="pbg" data-m="bg-files" data-fit="box"></span><ul><sc-for list="{{ rows }}" as="r" hint-placeholder-count="5"><li class="mrow row" style="min-height:48px"><div class="ph" style="flex:1;min-width:0"><div data-real data-i="{{ r.i }}" style="display:flex;align-items:center;gap:12px;visibility:{{ r.real }}"><span class="ms" aria-hidden="true" style="font-size:20px;color:var(--md-sys-color-primary)">{{ r.icon }}</span><strong style="font-weight:600;width:150px">{{ r.n }}</strong><span class="mr-wide" style="flex:1;color:var(--md-sys-color-on-surface-variant);font-size:13px">{{ r.d }}</span><span style="color:var(--md-sys-color-on-surface-variant);font-size:13px;">{{ r.when }}</span></div><sc-if value="{{ r.bone }}" hint-placeholder-val="{{ false }}"><div class="bone" data-bone data-i="{{ r.i }}" aria-hidden="true" style="display:flex;align-items:center;gap:12px"><span style="display:block;width:20px;max-width:100%;height:20px;border-radius:6px;background:var(--md-sys-color-surface-container-highest)"></span><span style="width:150px"><span style="display:block;width:104px;max-width:100%;height:12px;border-radius:6px;background:var(--md-sys-color-surface-container-highest)"></span></span><span class="mr-wide" style="flex:1"><span style="display:block;width:230px;max-width:100%;height:12px;border-radius:6px;background:var(--md-sys-color-surface-container-highest)"></span></span><span style="display:block;width:64px;max-width:100%;height:12px;border-radius:6px;background:var(--md-sys-color-surface-container-highest)"></span></div></sc-if></div></li></sc-for></ul><sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;border-radius:12px;background:var(--md-sys-color-surface-container-low);border:1px solid var(--md-sys-color-outline-variant);display:grid;align-content:center;justify-items:center;gap:8px;padding:16px;text-align:center" data-fail><strong>The files did not arrive</strong><p style="margin:0;font-size:14px;line-height:1.5;color:var(--md-sys-color-on-surface-variant);font-size:13px;">seed.example stopped answering at 746 of 1,204 objects. What arrived is kept.</p><button type="button" onClick="{{ load }}" style="min-height:38px;padding:0 16px 0 16px;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border:0;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;">Try again</button></div></sc-if></section></main></div></div></div>
+<section class="spec-box" aria-label="Timings" style="position:relative;z-index:30;padding:14px 24px 24px;border-top:1px dashed var(--md-sys-color-outline);background:var(--md-sys-color-surface);display:grid;grid-template-columns:minmax(0,1fr);gap:10px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;"><span style="color:var(--md-sys-color-on-surface-variant);font-size:13px;">On this board only</span><button type="button" onClick="{{ replay }}" style="min-height:38px;padding:0 16px 0 12px;border-radius:999px;background:var(--md-sys-color-secondary-container);color:var(--md-sys-color-on-secondary-container);border:0;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;"><span class="ms" aria-hidden="true" style="font-size:18px;font-variation-settings:'FILL' 0;">replay</span>Replay</button><button type="button" aria-pressed="{{ slow }}" onClick="{{ flipSlow }}" style="min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--md-sys-color-outline-variant);background:transparent;color:var(--md-sys-color-on-surface-variant);font:inherit;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">Slow, 4 times</button></div>
+<div style="overflow-x:auto"><table class="spec"><thead><tr><th scope="col">Movement</th><th scope="col">Starts when</th><th scope="col">Animation in Settings</th><th scope="col">Length</th><th scope="col">Delay, row by row</th><th scope="col">Curve</th><th scope="col">What changes</th></tr></thead><tbody><tr><td style="font-weight:600">Outline appears</td><td>Nothing has arrived after 150 ms</td><td style="white-space:nowrap">Outline to content <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)">New</span></td><td style="white-space:nowrap">160 ms</td><td>150 ms</td><td>Linear<br><span style="color:var(--md-sys-color-on-surface-variant);font-size:13px;font-size:12px;white-space:nowrap">0, 0, 1, 1</span></td><td>Fades in, at the size and place of the real rows. An answer within 150 ms never shows one.</td></tr><tr><td style="font-weight:600">Outline becomes content</td><td>The rows arrive</td><td style="white-space:nowrap">Outline to content <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)">New</span></td><td style="white-space:nowrap">200 ms</td><td>25 ms each, 8 at most</td><td>Standard<br><span style="color:var(--md-sys-color-on-surface-variant);font-size:13px;font-size:12px;white-space:nowrap">0.2, 0, 0, 1</span></td><td>Words fade in as the bars fade out in the same place. Nothing changes height. Once shown, an outline stays at least 300 ms.</td></tr><tr><td style="font-weight:600">Bar moves</td><td>A report arrives</td><td style="white-space:nowrap">Progress</td><td style="white-space:nowrap">The time between the last two reports, 200 to 800 ms</td><td>None</td><td>Linear<br><span style="color:var(--md-sys-color-on-surface-variant);font-size:13px;font-size:12px;white-space:nowrap">0, 0, 1, 1</span></td><td>The fill scales from the left to the reported part. It never goes past a report and never goes back.</td></tr><tr><td style="font-weight:600">Numbers</td><td>A report arrives</td><td style="white-space:nowrap">Numbers <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)">New</span></td><td style="white-space:nowrap">200 ms</td><td>None</td><td>Standard<br><span style="color:var(--md-sys-color-on-surface-variant);font-size:13px;font-size:12px;white-space:nowrap">0.2, 0, 0, 1</span></td><td>Rolls to the reported number.</td></tr><tr><td style="font-weight:600">Finished</td><td>The last report</td><td style="white-space:nowrap">Progress</td><td style="white-space:nowrap">260 ms</td><td>None</td><td>Spring<br><span style="color:var(--md-sys-color-on-surface-variant);font-size:13px;font-size:12px;white-space:nowrap">0.34, 1.56, 0.64, 1</span></td><td>In sync grows from 80 percent at the end of the line.</td></tr><tr><td style="font-weight:600">Failed</td><td>The answer is an error</td><td style="white-space:nowrap">Outline to content <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)">New</span></td><td style="white-space:nowrap">200 ms</td><td>None</td><td>Standard<br><span style="color:var(--md-sys-color-on-surface-variant);font-size:13px;font-size:12px;white-space:nowrap">0.2, 0, 0, 1</span></td><td>The bar stops where it was and changes colour. The outlines fade into the reason, in the same box.</td></tr></tbody></table></div>
+<p style="margin:0;font-size:14px;line-height:1.5;color:var(--md-sys-color-on-surface-variant);font-size:13px;">An outline does not shimmer. The bar beside it says that work goes on. If nothing arrives for 5 seconds the line says since when, instead of moving something. Screen readers hear Loading once and then the result.</p></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4d4fc5","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  state = { at: 'done', how: 'slow', pct: 100, n: 1204 };
+  rootRef = (el) => { this.root = el; this.paint(); };
+  paint() { if (this.root) this.root.style.setProperty('--accent', this.state.tint || (this.props.accent ?? '#4d4fc5')); }
+  componentDidMount() { this.paint(); this.root?.querySelectorAll('[data-tab-on]').forEach((t) => { const s = t.parentElement; s.scrollLeft = t.offsetLeft - s.offsetLeft - (s.clientWidth - t.offsetWidth) / 2; }); }
+  componentDidUpdate() { this.paint(); this.settle(); }
+  ease = { std: 'cubic-bezier(.2,0,0,1)', emph: 'cubic-bezier(.3,0,.1,1)', spring: 'cubic-bezier(.34,1.56,.64,1)', line: 'linear' };
+  tempo() { return this.film ?? (this.state.slow ? 4 : 1); }
+  still() { return !(this.props.motion ?? true) || matchMedia('(prefers-reduced-motion:reduce)').matches; }
+  play(el, frames, ms, o = {}) {
+    if (!el || this.still()) return null;
+    const t = this.tempo(), a = el.animate(frames, { duration: ms * t, delay: (o.delay ?? 0) * t, easing: o.ease ?? this.ease.std, fill: 'both' });
+    a.id = o.id ?? 'move';
+    a.finished.then(() => { a.cancel(); o.end?.(); }, () => o.end?.());
+    return a;
+  }
+  /* Copies of things that have left are drawn here, above the page. They take no clicks. */
+  layer() {
+    if (!this.over?.isConnected) { this.over = document.createElement('div'); this.over.className = 'mr mlayer'; this.over.setAttribute('aria-hidden', 'true'); this.over.inert = true; document.body.append(this.over); }
+    this.over.dataset.dark = this.root.dataset.dark; this.over.style.setProperty('--accent', this.root.style.getPropertyValue('--accent')); this.over.style.height = this.root.offsetHeight + 'px';
+    return this.over;
+  }
+  place(copy, r) { Object.assign(copy.style, { position: 'absolute', margin: 0, left: r.left + scrollX + 'px', top: r.top + scrollY + 'px', width: r.width + 'px', height: r.height + 'px' }); this.layer().append(copy); return copy; }
+  ghost(el) { return this.place(el.cloneNode(true), el.getBoundingClientRect()); }
+  seen(r) { return r.bottom > -60 && r.top < innerHeight + 60; }
+  delta(from, to, fit) {
+    if (fit === 'text') return 'translate(' + (from.left - to.left) + 'px,' + (from.top + from.height / 2 - to.top - to.height / 2) + 'px) scale(' + from.width / to.width + ')';
+    return 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px)' + (fit === 'box' ? ' scale(' + from.width / to.width + ',' + from.height / to.height + ')' : '');
+  }
+  fly(el, from, to, ms, o = {}) {
+    const fit = el.dataset.fit, origin = fit === 'text' ? '0 50%' : '0 0';
+    return this.play(el, [{ transform: this.delta(from, to, fit), transformOrigin: origin, ...(o.from ?? {}) }, { transform: 'none', transformOrigin: origin, ...(o.to ?? {}) }], ms, o);
+  }
+  /* First, last, invert, play. Boxes are read where they are drawn now, so a new move starts from the middle of an old one. */
+  move(patch, plan = {}) {
+    if (this.still()) { this.setState(patch); return; }
+    const was = new Map();
+    this.root.querySelectorAll('[data-m],[data-n],[data-s]').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !this.seen(r)) return;
+      const key = el.dataset.m ? 'm' + el.dataset.m : el.dataset.n ? 'n' + el.dataset.n : 's' + el.dataset.s;
+      if (key[0] === 's' && !(plan.share && el.dataset.s.startsWith(plan.share))) return;
+      was.set(key, { r, text: el.textContent, alpha: getComputedStyle(el).opacity, copy: key[0] === 'n' || el.hasAttribute('data-row') ? el.cloneNode(true) : null });
+    });
+    plan.before?.();
+    this.plan = { was, ...plan };
+    this.setState(patch);
+  }
+  settle() {
+    const p = this.plan;
+    if (!p) return;
+    this.plan = null;
+    this.root.getAnimations({ subtree: true }).filter((a) => a.id === 'move').forEach((a) => a.cancel());
+    clearTimeout(this.down); this.down = setTimeout(() => this.root.querySelectorAll('[data-over]').forEach((x) => x.removeAttribute('data-over')), 340 * this.tempo());
+    const now = [...this.root.querySelectorAll('[data-m],[data-n],[data-s]')].map((el) => ({ el, r: el.getBoundingClientRect() })), shift = new Map();
+    const into = p.into ? this.root.querySelector(p.into)?.getBoundingClientRect() : null;
+    let n = 0;
+    for (const { el, r } of now) {
+      const key = el.dataset.m ? 'm' + el.dataset.m : el.dataset.n ? 'n' + el.dataset.n : 's' + el.dataset.s, old = p.was.get(key);
+      p.was.delete(key);
+      if (!r.width || (!this.seen(r) && !(old && this.seen(old.r)))) continue;
+      if (key[0] === 'n') { if (old && old.text !== el.textContent) this.roll(el, old, r); continue; }
+      if (key[0] === 's') { if (old) this.fly(el, old.r, r, p.ms ?? 320, { ease: this.ease.emph, from: el.dataset.tint === undefined ? {} : { opacity: 1 }, to: el.dataset.tint === undefined ? {} : { opacity: 0 } }); continue; }
+      const up = shift.get(el.parentElement?.closest('[data-m]')) ?? [0, 0];
+      if (old) {
+        const from = { left: old.r.left - up[0], top: old.r.top - up[1], width: old.r.width, height: old.r.height };
+        shift.set(el, el.dataset.fit ? up : [old.r.left - r.left, old.r.top - r.top]);
+        const same = Math.abs(from.left - r.left) + Math.abs(from.top - r.top) < 1 && (!el.dataset.fit || Math.abs(old.r.width - r.width) + Math.abs(old.r.height - r.height) < 1);
+        const flying = p.flying?.includes(el.dataset.m);
+        if (flying) { el.setAttribute('data-fly', ''); el.closest('section')?.setAttribute('data-up', ''); el.style.setProperty('--fly', (p.ms ?? 260) * this.tempo() + 'ms'); }
+        el.toggleAttribute('data-over', !flying && el.hasAttribute('data-row') && from.top > r.top + 1);
+        if (!same || old.alpha < 1) this.fly(el, from, r, p.flying ? p.flyMs ?? 320 : p.ms ?? 260, { ease: p.flying ? this.ease.emph : p.ease ?? this.ease.std, from: { opacity: old.alpha }, to: { opacity: 1 }, end: flying ? () => { el.removeAttribute('data-fly'); if (!this.root.querySelector('[data-fly]')) this.root.querySelectorAll('[data-up]').forEach((x) => x.removeAttribute('data-up')); } : undefined });
+      } else if (!p.quiet && !el.dataset.fit) {
+        const from = p.outof ? { transform: this.delta(p.outof, r) + ' scale(1,' + Math.min(1, p.outof.height / r.height) + ')', opacity: 0 } : { transform: 'translateY(-8px)', opacity: 0 };
+        this.play(el, [from, { transform: 'none', opacity: 1 }], p.outof ? 320 : 200, { delay: Math.min(n++, 6) * 30 + (p.outof ? 0 : 60), ease: p.outof ? this.ease.emph : this.ease.std });
+      }
+    }
+    let g = 0;
+    for (const [key, old] of p.was) {
+      if (key[0] !== 'm' || !old.copy || p.quiet) continue;
+      const c = this.place(old.copy, old.r); c.setAttribute('data-gone', '');
+      if (into) { c.querySelectorAll('button').forEach((x) => x.remove()); [...c.children].slice(2).forEach((x) => x.remove()); [...c.children].forEach((x) => { x.style.flex = 'none'; }); c.style.width = 'auto'; c.style.whiteSpace = 'nowrap'; }
+      if (into) this.play(c, [{ transform: 'none', transformOrigin: '0 50%', opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: 'translate(' + (into.left + 36 - old.r.left) + 'px,' + (into.top + into.height / 2 - old.r.top - old.r.height / 2) + 'px) scale(.8)', transformOrigin: '0 50%', opacity: 0 }], 320, { ease: this.ease.emph, delay: g++ * 30, end: () => c.remove() });
+      else this.play(c, [{ opacity: 1 }, { opacity: 0 }], 120, { end: () => c.remove() });
+    }
+    if (p.pop) this.grow(p.pop);
+    p.after?.();
+  }
+  /* A changed number: the old one leaves upwards when it grew, downwards when it shrank. */
+  roll(el, old, r) {
+    const up = parseFloat(el.textContent.replace(/[^\d.]/g, '')) >= parseFloat(old.text.replace(/[^\d.]/g, '')) ? 1 : -1, c = this.place(old.copy, old.r);
+    this.play(c, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(' + -10 * up + 'px)', opacity: 0 }], 200, { end: () => c.remove() });
+    this.play(el, [{ transform: 'translateY(' + 10 * up + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 200);
+  }
+  /* A list row becomes the header of the page it opens, and the other way round. */
+  open(key, patch, back) {
+    let page, near = 0;
+    this.move(patch, { share: key + ':', ms: back ? 280 : 320, quiet: true,
+      before: () => {
+        const el = this.root.querySelector('[data-page]');
+        near = el.querySelector('[data-s="' + key + ':title"]')?.getBoundingClientRect().top ?? 0;
+        page = this.ghost(el);
+        page.querySelectorAll('[data-s^="' + key + ':"]').forEach((x) => { x.style.visibility = 'hidden'; });
+        if (!back) page.querySelectorAll('[data-row]').forEach((x) => { const y = x.getBoundingClientRect().top; if (x.dataset.m !== key) this.play(x, [{ transform: 'none' }, { transform: 'translateY(' + (y < near ? -20 : 20) + 'px)' }], 140); });
+        this.play(page, [{ opacity: 1 }, { opacity: 0 }], back ? 90 : 140, { ease: 'linear', end: () => page.remove() });
+      },
+      after: () => {
+        const el = this.root.querySelector('[data-page]'), row = el.querySelector('[data-row][data-m="' + key + '"]'), top = row?.getBoundingClientRect().top;
+        if (back && row) {
+          row.setAttribute('data-fly', ''); setTimeout(() => row.removeAttribute('data-fly'), 300 * this.tempo());
+          el.querySelectorAll('[data-row]').forEach((x) => { const y = x.getBoundingClientRect().top; if (x !== row && this.seen(x.getBoundingClientRect())) this.play(x, [{ transform: 'translateY(' + (y < top ? -20 : 20) + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 240, { delay: 60 }); });
+          row.querySelectorAll('[data-rest]').forEach((x) => this.play(x, [{ opacity: 0 }, { opacity: 1 }], 160, { delay: 120 }));
+        }
+        [...el.querySelectorAll('[data-b]')].filter((x) => !row || !x.contains(row)).forEach((x, i) => this.play(x, [{ transform: back ? 'none' : 'translateY(12px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220, { delay: 'late' in x.dataset ? 200 : 40 + Math.min(i, 5) * 30 }));
+      } });
+  }
+  /* Neighbouring pages: the old one leaves against the direction of travel and the new one follows it in. */
+  slide(sel, patch, dir, far = 40) {
+    let c;
+    this.move(patch, { ms: 260, ease: this.ease.emph, quiet: true,
+      before: () => { const box = this.root.querySelector(sel); c = this.ghost(box); this.play(c, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(' + -dir * far * 0.6 + 'px)', opacity: 0 }], 110, { end: () => c.remove() }); },
+      after: () => this.play(this.root.querySelector(sel), [{ transform: 'translateX(' + dir * far + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220, { delay: 50 }) });
+  }
+  /* A surface grows out of the control that opened it and goes back into it. */
+  from = {};
+  show(name, e, patch) { const el = e?.currentTarget ?? e?.target; this.from[name] = { el, r: el?.getBoundingClientRect(), t: el?.getAttribute?.('aria-label') }; this.move(patch, { pop: name }); }
+  grow(name) {
+    const el = this.root.querySelector('[data-pop="' + name + '"]'), f = this.from[name];
+    if (!el) return;
+    const ms = +el.dataset.ms || 260, skin = el.querySelector('[data-skin]'), r = skin.getBoundingClientRect();
+    if (f?.r) this.play(skin, [{ transform: this.delta(f.r, r, 'box'), transformOrigin: '0 0', opacity: 0 }, { opacity: 1, offset: 0.25 }, { transform: 'none', transformOrigin: '0 0', opacity: 1 }], ms, { ease: this.ease.emph });
+    this.play(el.querySelector('[data-inner]'), [{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], ms * 0.5, { delay: ms * 0.6 });
+    this.play(this.root.querySelector('[data-scrim="' + name + '"]'), [{ opacity: 0 }, { opacity: 1 }], ms * 0.7, { ease: 'linear' });
+  }
+  hide(name, patch, plan = {}) {
+    const f = this.from[name], el = this.root.querySelector('[data-pop="' + name + '"]');
+    this.move(patch, { ...plan, before: () => {
+      if (!el) return;
+      const scrim = this.root.querySelector('[data-scrim="' + name + '"]'), to = f?.el?.isConnected ? f.el.getBoundingClientRect() : f?.r;
+      if (scrim) { const s = scrim.cloneNode(false); this.place(s, scrim.getBoundingClientRect()); this.play(s, [{ opacity: 1 }, { opacity: 0 }], 160, { ease: 'linear', end: () => s.remove() }); }
+      const c = this.ghost(el), skin = c.querySelector('[data-skin]'), r = skin.getBoundingClientRect();
+      this.play(c.querySelector('[data-inner]'), [{ opacity: 1 }, { opacity: 0 }], 50, { ease: 'linear', end: () => { c.querySelector('[data-inner]').style.visibility = 'hidden'; } });
+      this.play(skin, [{ transform: 'none', transformOrigin: '0 0', opacity: 1 }, { opacity: 1, offset: 0.6 }, { transform: to ? this.delta(to, r, 'box') : 'none', transformOrigin: '0 0', opacity: 0 }], 180, { delay: 30, ease: this.ease.emph, end: () => c.remove() });
+    } });
+    if (f?.el?.isConnected) f.el.focus?.({ preventScroll: true });
+  }
+  /* Replay presses the real controls. A ring shows where. */
+  find(name) { return [...this.root.querySelectorAll('button,a')].find((b) => { if (b.getAttribute('aria-label') === name) return true; const c = b.cloneNode(true); c.querySelectorAll('.ms').forEach((x) => x.remove()); return c.textContent.trim() === name; }); }
+  tap(name) {
+    const b = this.find(name);
+    if (!b) return;
+    const r = b.getBoundingClientRect();
+    if (!this.still()) { const d = document.createElement('i'); d.className = 'mtap'; this.place(d, { left: r.left + r.width / 2 - 17, top: r.top + r.height / 2 - 17, width: 34, height: 34 }); this.play(d, [{ transform: 'scale(.5)', opacity: 0.9 }, { transform: 'scale(1.25)', opacity: 0 }], 420, { id: 'ring', end: () => d.remove() }); }
+    b.click();
+  }
+  /* Any press by a person takes over from Replay. */
+  async run(steps) {
+    const take = (this.take = {});
+    if (!this.watching) { this.watching = true; addEventListener('pointerdown', (e) => { if (e.isTrusted) this.take = null; }, true); }
+    for (const [ms, what] of steps) { await new Promise((r) => setTimeout(r, ms * this.tempo())); if (this.take !== take) return; typeof what === 'string' ? this.tap(what) : what(); }
+  }
+  /* Clears the page back to its start with nothing moving. */
+  reset(state) { this.take = null; this.plan = null; this.root.getAnimations({ subtree: true }).filter((a) => a.id === 'move').forEach((a) => a.cancel()); this.over?.replaceChildren(); this.setState(state); }
+  replay() { this.reset({ how: 'slow' }); this.run([[300, 'Load again'], [2900, 'Fast answer'], [300, 'Load again'], [900, 'Fails'], [300, 'Load again']]); }
+  wait(ms) { return new Promise((r) => setTimeout(r, ms * this.tempo())); }
+  bar(from, to, ms) { this.play(this.root.querySelector('[data-bar]'), [{ transform: 'scaleX(' + from + ')' }, { transform: 'scaleX(' + to + ')' }], ms, { id: 'bar', ease: 'linear' }); }
+  bones() { return [...this.root.querySelectorAll('[data-bone]')]; }
+  async load() {
+    const job = (this.job = {}), how = this.state.how, same = () => this.job === job;
+    this.setState({ at: 'wait', pct: 0, n: 0 });
+    if (how === 'fast') { await this.wait(110); if (same()) this.fill(false); return; }
+    await this.wait(150); if (!same()) return;
+    this.setState({ at: 'bones' }); this.bones().forEach((b) => this.play(b, [{ opacity: 0 }, { opacity: 1 }], 160, { ease: 'linear' }));
+    let was = 0;
+    for (const [ms, pct] of [[250, 18], [420, 41], [360, 62], [520, 83], [300, 100]]) {
+      await this.wait(ms); if (!same()) return;
+      if (how === 'bad' && pct > 62) { this.move({ at: 'failed' }, { after: () => this.play(this.root.querySelector('[data-fail]'), [{ opacity: 0 }, { opacity: 1 }], 200) }); return; }
+      this.move({ pct, n: Math.round(12.04 * pct) }); this.bar(was / 100, pct / 100, ms); was = pct;
+    }
+    await this.wait(200); if (same()) this.fill(true);
+  }
+  fill(outlines) {
+    const old = outlines && !this.still() ? this.bones().map((b) => this.ghost(b)) : [];
+    this.move({ at: 'done', pct: 100, n: 1204 }, { after: () => {
+      old.forEach((g, i) => this.play(g, [{ opacity: 1 }, { opacity: 0 }], 200, { delay: Math.min(i, 8) * 25, end: () => g.remove() }));
+      this.root.querySelectorAll('[data-real]').forEach((x, i) => this.play(x, [{ opacity: 0 }, { opacity: 1 }], outlines ? 200 : 120, { delay: outlines ? Math.min(i, 8) * 25 : 0 }));
+      this.play(this.root.querySelector('[data-tick]'), [{ transform: 'scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], 260, { ease: this.ease.spring });
+    } });
+  }
+  renderVals() {
+    const s = this.state;
+    const set = (patch) => () => this.setState(patch);
+    const flip = (key) => () => this.setState({ [key]: !this.state[key] });
+    return {
+      rootRef: this.rootRef,
+      motionState: (this.props.motion ?? true) ? 'on' : 'off',
+      darkState: (this.props.dark ?? false) ? 'on' : 'off',
+      slow: !!s.slow, flipSlow: flip('slow'), hasToast: !!s.toast, toastText: s.toast ?? '', undo: () => this.undoing?.(),
+      ...(() => { const T = [["folder","src","Add seeding policy screen","2 days ago"],["folder","assets","Keep the focus ring in the dark theme","12 days ago"],["description","CHANGELOG.md","Explain what each scope keeps","3 hours ago"],["description","Cargo.toml","Read very long files in parts","9 days ago"],["description","README.md","Initial commit","3 weeks ago"]], bad = s.at === 'failed', done = s.at === 'done';
+      return { done, failed: bad, word: done ? 'Fetched from seed.example' : bad ? 'Stopped' : 'Fetching from seed.example', busyText: done || bad ? '1 working' : '2 working', objects: (s.n ?? 1204).toLocaleString('en'), pct: s.pct ?? 100, part: (s.pct ?? 100) / 100, barColor: bad ? 'var(--del)' : 'var(--md-sys-color-primary)',
+      rows: T.map(([icon, n, d, when], i) => ({ i, icon, n, d, when, real: done ? 'visible' : 'hidden', bone: s.at === 'bones' })), isSlow: s.how === 'slow', isFast: s.how === 'fast', isBad: s.how === 'bad', toSlow: set({ how: 'slow' }), toFast: set({ how: 'fast' }), toBad: set({ how: 'bad' }), load: () => { this.load(); }, replay: () => { this.job = null; this.reset({ at: 'done', pct: 100, n: 1204 }); this.replay(); } }; })(),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,4 +1,6 @@
 // Shared feedback: snackbars, dialogs, sounds, narration, clipboard and context menus.
+import { growFrom, opener, shrinkTo } from './motion/grow';
+import { timing } from './motion/play';
 import { render, nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { plain } from './c';
@@ -30,10 +32,11 @@ const EMOJI: Record<string, string> = { confirm: '🤔', danger: '⚠️', info:
 
 export function dialog(title: string, body: TemplateResult | string, actions: { label: string; value: string; primary?: boolean }[], kind: keyof typeof EMOJI = 'info'): Promise<string> {
   return new Promise((resolve) => {
+    const from = opener();
     const host = document.createElement('div');
     document.body.append(host);
     const emoji = settings.effective().dialogEmoji && !settings.effective().schoolMode ? html`<span class="dialog-emoji" aria-hidden="true">${EMOJI[kind]}</span>` : nothing;
-    const close = (v: string) => { resolve(v); host.remove(); };
+    const close = (v: string) => { resolve(v); if (plain()) shrinkTo(host.querySelector('dialog'), 'dialogs', from); host.remove(); };
     if (plain()) {
       render(html`<dialog open class="plain-dialog" @cancel=${() => close('cancel')}><h2>${emoji}${title}</h2><div>${body}</div><div class="actions">${actions.map((a) => html`<button class="plain-btn" @click=${() => close(a.value)}>${a.label}</button>`)}</div></dialog>`, host);
       (host.querySelector('dialog') as HTMLDialogElement)?.focus();
@@ -46,7 +49,23 @@ export function dialog(title: string, body: TemplateResult | string, actions: { 
         ? html`<md-filled-button class=${kind === 'info' ? 'shine' : ''} form="dlg-form" value=${a.value}>${a.label}</md-filled-button>`
         : html`<md-text-button form="dlg-form" value=${a.value}>${a.label}</md-text-button>`)}</div>
     </md-dialog>`, host);
+    growDialog(host.querySelector('md-dialog'), from);
   });
+}
+
+/** md-dialog runs its own script animation, so it is told what to play. */
+function growDialog(el: any, from: DOMRect | null): void {
+  if (!el) return;
+  const t = timing('dialogs');
+  // Without motion md-dialog must not animate either.
+  if (!t) { el.quick = true; return; }
+  const dx = from ? from.left + from.width / 2 - innerWidth / 2 : 0;
+  const dy = from ? from.top + from.height / 2 - innerHeight / 2 : 24;
+  const away = `translate(${dx}px, ${dy}px) scale(.3)`;
+  const o = { duration: t.duration, easing: t.easing };
+  const fade = { duration: t.duration * 0.7, easing: 'linear' };
+  el.getOpenAnimation = () => ({ dialog: [[[{ transform: away }, { transform: 'none' }], o]], scrim: [[[{ opacity: 0 }, { opacity: 0.32 }], fade]], container: [[[{ opacity: 0 }, { opacity: 1 }], fade]] });
+  el.getCloseAnimation = () => ({ dialog: [[[{ transform: 'none' }, { transform: away }], o]], scrim: [[[{ opacity: 0.32 }, { opacity: 0 }], fade]], container: [[[{ opacity: 1 }, { opacity: 0 }], o]], headline: [[[{ opacity: 1 }, { opacity: 0 }], fade]], content: [[[{ opacity: 1 }, { opacity: 0 }], fade]], actions: [[[{ opacity: 1 }, { opacity: 0 }], fade]] });
 }
 
 export async function confirm(title: string, body: string, yes = t('action.continue')): Promise<boolean> {
@@ -145,21 +164,28 @@ export interface MenuItem { label: string; shortcut?: string; run: () => void; d
 let menuHost: HTMLElement | null = null;
 export function contextMenu(x: number, y: number, items: MenuItem[]): void {
   menuHost?.remove();
+  const from = opener() ?? new DOMRect(x, y, 1, 1);
+  /** The menu goes back where it came from. */
+  const dismiss = () => { if (menuHost?.isConnected) { shrinkTo(menuHost, 'menus', from); menuHost.remove(); } };
   menuHost = document.createElement('div');
   menuHost.className = 'context-menu';
   menuHost.setAttribute('role', 'menu');
   const w = 260;
   menuHost.style.left = `${Math.min(x, innerWidth - w - 8)}px`;
   menuHost.style.top = `${Math.max(8, Math.min(y, innerHeight - items.length * 40 - 16))}px`;
-  render(html`${items.map((i) => html`<button role="menuitem" ?disabled=${!!i.disabled} title=${i.disabled ?? nothing} @click=${() => { menuHost?.remove(); i.run(); }}><span>${i.label}</span>${i.shortcut ? html`<kbd>${i.shortcut}</kbd>` : nothing}</button>`)}`, menuHost);
+  render(html`${items.map((i) => html`<button role="menuitem" ?disabled=${!!i.disabled} title=${i.disabled ?? nothing} @click=${() => { dismiss(); i.run(); }}><span>${i.label}</span>${i.shortcut ? html`<kbd>${i.shortcut}</kbd>` : nothing}</button>`)}`, menuHost);
   document.body.append(menuHost);
+  // Wrapped labels make some menus taller than estimated, so keep the drawn one inside the window.
+  menuHost.style.top = `${Math.max(8, Math.min(y, innerHeight - menuHost.offsetHeight - 8))}px`;
+  Object.assign(menuHost.style, { maxHeight: 'calc(100vh - 16px)', overflowY: 'auto' });
+  growFrom(menuHost, 'menus', from);
   (menuHost.querySelector('button:not([disabled])') as HTMLElement | null)?.focus();
-  const off = (e: Event) => { if (!menuHost?.contains(e.target as Node)) { menuHost?.remove(); document.removeEventListener('pointerdown', off, true); } };
+  const off = (e: Event) => { if (!menuHost?.contains(e.target as Node)) { dismiss(); document.removeEventListener('pointerdown', off, true); } };
   document.addEventListener('pointerdown', off, true);
   menuHost.addEventListener('keydown', (e) => {
     const btns = [...menuHost!.querySelectorAll('button:not([disabled])')] as HTMLElement[];
     const i = btns.indexOf(document.activeElement as HTMLElement);
-    if (e.key === 'Escape') menuHost?.remove();
+    if (e.key === 'Escape') dismiss();
     if (e.key === 'ArrowDown') { btns[(i + 1) % btns.length]?.focus(); e.preventDefault(); }
     if (e.key === 'ArrowUp') { btns[(i - 1 + btns.length) % btns.length]?.focus(); e.preventDefault(); }
   });

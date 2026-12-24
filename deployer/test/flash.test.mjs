@@ -120,12 +120,17 @@ test('cancel while writing says the disk is incomplete', { skip }, async () => {
   disk.done();
 });
 
-test('a refused permission question changes nothing and leaves no temporary files', { skip: !windows && 'Windows only' }, async () => {
-  const before = readdirSync(tmpdir()).filter((n) => n.startsWith('mrd-flash-')).length;
+test('a refused permission question changes nothing and leaves no temporary files', { skip: !windows && 'Windows only' }, async (t) => {
+  // Its own temporary folder: another run of these tests may be using the shared one.
+  const own = mkdtempSync(join(tmpdir(), 'mrd-test-'));
+  const saved = { TEMP: process.env.TEMP, TMP: process.env.TMP };
+  Object.assign(process.env, { TEMP: own, TMP: own });
+  t.after(() => { Object.assign(process.env, saved); rmSync(own, { recursive: true, force: true }); });
   const out = await flash(context(), { image: { path: 'x', sha256: '0', bytes: 1 }, target: { kind: 'disk', number: 9 } }, { launch: async () => ({ code: 1223, stdout: 'The operation was canceled by the user.', stderr: '' }) });
   assert.equal(out.status, 'denied');
   assert.equal(out.erased, false);
-  assert.equal(readdirSync(tmpdir()).filter((n) => n.startsWith('mrd-flash-')).length, before);
+  assert.equal(tmpdir(), own);
+  assert.deepEqual(readdirSync(own), []);
 });
 
 test('permission is asked through the Windows prompt only', () => {

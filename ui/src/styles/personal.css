@@ -45,7 +45,7 @@
 .active-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .85rem; }
 .active-filter { border: 0; border-radius: 999px; padding: 4px 12px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .drumroll, .drumroll-card { text-align: center; } .drumroll-sheet { max-width: min(520px, 94vw); }
-.drum { display: block; font-size: 4rem; animation: drum calc(.25s * var(--motion-scale, 1)) ease-in-out infinite alternate; } .drum.still { animation: none; }
+.drum { display: block; font-size: 4rem; animation: drum calc(var(--m-result-dur) * .28 * var(--motion-scale, 1)) ease-in-out infinite alternate; } .drum.still { animation: none; }
 .drum-details { text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; } .drum-account { color: var(--md-sys-color-error); overflow-wrap: anywhere; }
 @keyframes drum { to { transform: scale(1.18) rotate(6deg); } }
 :root[data-motion="reduced"] .drum { animation: none; }
