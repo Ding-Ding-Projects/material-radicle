@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { settings } from '../src/settings';
 import { lockStore, createLock, tryUnlock, waitFor, lockable, installLockGuard, MAX_WAIT_MS } from '../src/personal/locks';
 import { selectorFor, pageOf, withoutPage, SAFE_SELECTOR } from '../src/personal/appearance';
+import { onScreen } from '../src/personal/authenticator';
 import { elementMenu } from '../src/personal/install';
 import { setVault, Vault } from '../src/personal/vault';
 import { saveToken, tokenFor } from '../src/personal/schedule-sources';
@@ -88,5 +89,14 @@ describe('secrets', () => {
     expect(await saveToken(rule, 'abc')).toBe(true);
     expect(await tokenFor(rule)).toBe('abc');
     expect(await tokenFor({ ...rule, url: 'https://elsewhere.example' })).toBeUndefined();
+  });
+});
+
+describe('the authenticator beside another page', () => {
+  it('counts as on screen while its panel is drawn', () => {
+    document.documentElement.dataset.page = 'home';
+    expect(onScreen()).toBe(false);
+    document.body.innerHTML = '<div class="dock-page" data-route="authenticator"></div>';
+    expect(onScreen()).toBe(true);
   });
 });

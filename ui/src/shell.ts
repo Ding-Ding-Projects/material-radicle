@@ -37,7 +37,7 @@ import { connectView } from './views/connect';
 import { html } from './words';
 import { appearanceView, locksView } from './personal/pages';
 import { ticketsView } from './personal/tickets';
-import { authenticatorView, stopCamera } from './personal/authenticator';
+import { authenticatorView, stopCamera, onScreen as authenticatorOnScreen } from './personal/authenticator';
 import { installPersonal, elementMenu } from './personal/install';
 import { aidStrip } from './personal/aids';
 import { logoSrc } from './personal/logo';
@@ -174,8 +174,8 @@ export function startShell(el: HTMLElement): void {
   addEventListener('hashchange', () => {
     const left = current.raw;
     arrive();
-    if (current.name !== 'authenticator') stopCamera();
     draw();
+    if (!authenticatorOnScreen()) stopCamera();
     // Nothing to say while the page with the unsent text is still on screen in another panel.
     const onScreen = [...root.querySelectorAll<HTMLElement>('.dock-page')].some((p) => p.dataset.route === left);
     if (left !== current.raw && !onScreen && drafts.has(`${left}::`)) toast(t('draft.kept'));
