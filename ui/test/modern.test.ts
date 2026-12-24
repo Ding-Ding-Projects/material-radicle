@@ -119,7 +119,7 @@ describe('quick entries beside a pointer to Settings', () => {
 
 describe('motion', () => {
   it('lists every kind, each tied to a rule in the stylesheet that switches it off', () => {
-    expect([...KINDS]).toEqual(['page', 'list', 'cards', 'dialogs', 'menus', 'sheets', 'tooltips', 'toasts', 'switches', 'tabs', 'charts', 'progress', 'pulses', 'hover', 'shine', 'result']);
+    expect([...KINDS]).toEqual(['page', 'list', 'cards', 'dialogs', 'menus', 'sheets', 'tooltips', 'toasts', 'switches', 'tabs', 'charts', 'progress', 'pulses', 'hover', 'shine', 'result', 'open', 'glide', 'counts', 'graph', 'travel', 'reveal']);
     const css = source('styles/modern.css');
     for (const k of KINDS) {
       expect(css, k).toContain(`[data-m-off~="${k}"]`);
@@ -181,7 +181,7 @@ describe('important button shine', () => {
   });
   it('breathes, sheens and stops for reduced motion and on a disabled button', () => {
     const css = source('styles/modern.css');
-    expect(css).toContain('animation: glow calc(2.6s');
+    expect(css).toContain('animation: glow calc(var(--m-shine-dur) * .72');
     expect(css).toContain('var(--m-shine-dur, 3600ms)');
     expect(css).toContain('.shine[disabled] { animation: none; }');
     expect(css).toContain(':root[data-motion="reduced"] .shine, :root[data-motion="reduced"] .shine::after { animation: none !important; }');

@@ -106,7 +106,18 @@
   ["Copies-Questions","Questions, answered live"],
   ["Copies-Unreachable","Questions: the host does not answer"],
   ["Phone-Copies","Phone: not yet"],
-  ["Phone-Questions","Phone: questions, in Cantonese"]
+  ["Phone-Questions","Phone: questions, in Cantonese"],
+  ["Motion-Graph","The commit graph draws, and a merge joins two lines"],
+  ["Motion-Network","A change travels to the peers that take it"],
+  ["Motion-Loading","Outlines become the content"],
+  ["Motion-Moments","A few big moments"],
+  ["Motion-Phone-Open","Phone: a row becomes the page"],
+  ["Motion-Phone-Sheet","Phone: staging and the commit sheet"],
+  ["Motion-Open","A row becomes the page it opens"],
+  ["Motion-Tabs","Moving between tabs"],
+  ["Motion-Staging","Staging, committing and undo"],
+  ["Motion-Lists","Filtering, sorting and changing a list"],
+  ["Motion-Grow","Dialogs, menus and sheets grow from their control"]
  ]},
  {"id": "deploy", "en": "The deploy app", "yue": "部署程式", "dir": "design/deploy", "boards": [
   ["Main","Choose a target"],

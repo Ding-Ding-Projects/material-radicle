@@ -1,4 +1,5 @@
 // What changed, what will be committed, and the commit itself.
+import { sendRemovedInto } from '../../motion/list';
 import { extensionBar } from '../extensions';
 import { presetBar } from '../../presets';
 import { nothing, TemplateResult } from 'lit';
@@ -70,7 +71,7 @@ function group(dir: string, title: string, files: FileChange[], staged: boolean,
   // Unstaging a rename has to name the old file as well.
   const withOld = (list: FileChange[]) => list.flatMap((f) => (f.from ? [f.path, f.from] : [f.path]));
   return html`<section aria-label=${title}>
-    <div class="row git-group-head"><h2 class="md-typescale-title-large">${title} (${files.length})</h2>
+    <div class="row git-group-head" data-m="grouphead:${staged ? 'staged' : 'unstaged'}"><h2 class="md-typescale-title-large">${title} (<span data-n="${staged ? 'staged' : 'unstaged'}">${files.length}</span>)</h2>
       ${staged
         ? btn(chosen.length ? `Unstage ${chosen.length} chosen` : 'Unstage all', () => act({ op: 'git-unstage', dir, files: withOld(target) }, 'Unstaged'), { kind: 'text', icon: 'remove' })
         : html`${btn(chosen.length ? `Stage ${chosen.length} chosen` : 'Stage all', () => act({ op: 'git-stage', dir, files: paths(target) }, 'Staged'), { kind: 'text', icon: 'add' })}
@@ -81,7 +82,7 @@ function group(dir: string, title: string, files: FileChange[], staged: boolean,
       const k = key(area, f.path);
       const letter = f.untracked ? '?' : staged ? f.index : f.work;
       const meaning = ({ M: 'modified', A: 'added', D: 'deleted', R: 'renamed', C: 'copied', T: 'type changed', '?': 'new, not tracked' } as Record<string, string>)[letter] ?? 'changed';
-      return html`<li class=${c.shown && c.shown.path === f.path && c.shown.area === area ? 'active' : ''}>
+      return html`<li data-m="file:${f.path}" data-area=${area} class=${c.shown && c.shown.path === f.path && c.shown.area === area ? 'active' : ''}>
         <label class="git-check"><input type="checkbox" aria-label="Choose ${f.path}" .checked=${c.picked.has(k)} @change=${() => { c.picked.has(k) ? c.picked.delete(k) : c.picked.add(k); update(); }}></label>
         <button class="git-path" aria-pressed=${String(!!c.shown && c.shown.path === f.path && c.shown.area === area)} @click=${() => { c.shown = { path: f.path, area }; c.lines.clear(); update(); }}>
           <span class="git-letter" title=${meaning}>${letter}</span><code>${f.from ? `${f.from} → ${f.path}` : f.path}</code><span class="git-sr">, ${meaning}</span></button>
@@ -133,7 +134,7 @@ function commitCard(dir: string, staged: FileChange[], state: RepoState, update:
   const [summary = '', second = ''] = c.message.split('\n');
   const hint = summary.length > 72 ? 'The first line is long. 50 to 72 characters read best.' : second.trim() ? 'Leave the second line empty, then give the details.' : `First line: ${summary.length} characters. Then an empty line and the details.`;
   const merging = state.operation === 'merge';
-  return card(html`<h2 class="md-typescale-title-large">Commit</h2>
+  return card(html`<h2 class="md-typescale-title-large commit-target">Commit</h2>
     <p class="muted">${staged.length} staged file(s) will be committed.</p>
     ${presetBar('commit', () => ({ message: c.message }), (v) => { c.message = v.message; update(); })}
     ${extensionBar('commit.message', () => ({ message: c.message }), (v) => { c.message = String(v.message); update(); }, update)}
@@ -143,6 +144,6 @@ function commitCard(dir: string, staged: FileChange[], state: RepoState, update:
       ${state.preparedMessage ? btn('Use the prepared message', () => { c.message = state.preparedMessage; update(); }, { kind: 'text' }) : nothing}
     </div>
     ${toggle('Amend the last commit', c.amend, (v) => { c.amend = v; if (v && !c.message.trim()) c.message = state.lastMessage; update(); }, 'Replaces the last commit. If it is already pushed, others will see history change.')}
-    <div class="row">${btn(c.amend ? 'Amend' : `Commit ${staged.length} file(s)`, async () => { if (await act({ op: 'git-commit', dir, message: c.message, amend: c.amend }, 'Committed')) { c.message = ''; c.amend = false; update(); } },
+    <div class="row">${btn(c.amend ? 'Amend' : `Commit ${staged.length} file(s)`, async () => { sendRemovedInto('.commit-target'); if (await act({ op: 'git-commit', dir, message: c.message, amend: c.amend }, 'Committed')) { c.message = ''; c.amend = false; update(); } },
       { icon: 'check', important: true, disabled: !c.message.trim() || (!staged.length && !c.amend && !merging) || state.conflicts.length > 0, why: state.conflicts.length ? 'Resolve the conflicts first.' : !c.message.trim() ? 'Write a commit message first.' : 'Stage at least one file first.' })}</div>`);
 }

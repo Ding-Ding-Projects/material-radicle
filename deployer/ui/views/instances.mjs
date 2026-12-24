@@ -97,7 +97,7 @@ export function instancesScreen() {
       <div class="box table-box"><table><thead><tr><th>${tr('name')}</th><th>${tr('status')}</th><th>${tr('address')}</th><th>${tr('version')}</th><th>${tr('actions')}</th></tr></thead>
         <tbody>${found.list.map((item) => {
           const health = state.health[item.id];
-          return html`<tr>
+          return html`<tr data-m="instance:${item.id}">
           <td data-label=${tr('name')}><a href="#/instance/${item.id}">${item.name}</a><span class="muted block">${where(item)}</span></td>
           <td data-label=${tr('status')}>${status(item)}${busy(item.id) ? html`<span class="muted block">${tr('working')}</span>` : health?.checkedAt ? html`<span class="muted block">${tr('checkedShort', clock(health.checkedAt, false))}</span>` : nothing}</td>
           <td data-label=${tr('address')}><code>${address(item) || tr('noAddress')}</code><span class="muted block">${reachWord(item)}</span></td>

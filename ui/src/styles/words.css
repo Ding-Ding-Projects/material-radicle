@@ -6,7 +6,7 @@
 .words-choice.on { border-color: var(--md-sys-color-primary); background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .words-choice input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--md-sys-color-primary); flex: none; }
 .words-choice small { display: block; }
-.words-banner { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; padding: 8px 16px; border-radius: 10px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); animation: words-in 0.2s ease-out; }
+.words-banner { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; padding: 8px 16px; border-radius: 10px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); animation: words-in calc(var(--m-page-dur) * .67 * var(--motion-scale, 1)) var(--m-page-ease); }
 .words-undo, .words-lang button { min-height: 44px; min-width: 64px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
 .words-lang { display: flex; gap: 8px; justify-content: flex-end; }
 .words-lang button[aria-pressed='true'] { background: var(--md-sys-color-secondary-container); }

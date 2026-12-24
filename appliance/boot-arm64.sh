@@ -43,12 +43,14 @@ qemu-system-aarch64 -machine virt -cpu max,pauth-impdef=on -smp 4 -m 2048 -displ
   -drive file="$IMG",format=raw,if=virtio -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:18080-:8080
 
 i=0
-while [ "$i" -lt 90 ]; do
-  if curl -fsS --max-time 10 http://127.0.0.1:18080/api/v1/node -o "$WORK/node.json" && grep -q '"state":"running"' "$WORK/node.json"; then
-    echo "Answered after about $((i * 20)) s:"; cat "$WORK/node.json"; echo; exit 0
+# At most about 35 minutes, so the console is printed before the step itself is stopped.
+while [ "$i" -lt 70 ]; do
+  if [ $((i % 10)) -eq 9 ]; then echo "--- console after about $((i / 2)) min"; tail -5 "$WORK/console.log"; fi
+  if curl -fsS --max-time 10 2>/dev/null http://127.0.0.1:18080/api/v1/node -o "$WORK/node.json" && grep -q '"state":"running"' "$WORK/node.json"; then
+    echo "Answered after about $((i / 2)) min:"; cat "$WORK/node.json"; echo; exit 0
   fi
   i=$((i + 1)); sleep 20
 done
-echo "::error::The appliance did not answer within about 30 minutes."
-tail -80 "$WORK/console.log"
+echo "::error::The appliance did not answer within about 35 minutes."
+tail -150 "$WORK/console.log"
 exit 1

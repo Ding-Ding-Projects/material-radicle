@@ -3,13 +3,13 @@
 .copy-card p { margin: 0; }
 .copy-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .live-mark { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; color: var(--md-sys-color-on-surface-variant); }
-.live-mark i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: blink 1.6s ease-in-out infinite; }
+.live-mark i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: blink calc(var(--m-pulses-dur) * .89 * var(--motion-scale, 1)) ease-in-out infinite; }
 .copy-state, .safe-title { font-size: 1.15rem; font-weight: 600; }
 .eat { display: flex; gap: 4px; height: 44px; }
-.eat[data-full="yes"] { animation: settle .5s cubic-bezier(.2, 0, 0, 1); }
+.eat[data-full="yes"] { animation: settle calc(var(--m-result-dur) * .55 * var(--motion-scale, 1)) var(--m-result-ease); }
 .es { flex: 1 1 0; min-width: 0; position: relative; overflow: hidden; border-radius: 6px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 14px; font-size: .875rem; font-weight: 600; background-color: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); }
 .es > * { position: relative; }
-.es::before { content: ''; position: absolute; inset: 0; background: var(--md-sys-color-primary); transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(.3, 0, .1, 1); }
+.es::before { content: ''; position: absolute; inset: 0; background: var(--md-sys-color-primary); transform: scaleX(0); transform-origin: left; transition: transform calc(var(--m-progress-dur) * .5 * var(--motion-scale, 1)) var(--m-progress-ease); }
 .es[data-s="done"] { color: var(--md-sys-color-on-primary); }
 .es[data-s="done"]::before { transform: none; }
 .es[data-s="waiting"] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--md-sys-color-outline-variant); color: var(--md-sys-color-on-surface-variant); }
@@ -18,10 +18,10 @@
 .es[data-s="stalled"] .nm, .es[data-s="old"] .nm { background: var(--md-sys-color-surface-container-highest); padding: 1px 6px; margin-left: -6px; border-radius: 5px; }
 .es .nm { flex: 0 1 auto; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .es .cr { flex: 1; height: 8px; min-width: 0; }
-.es[data-s="eating"] .cr { background: radial-gradient(circle, var(--md-sys-color-primary) 2.6px, transparent 3.1px) 0 50% / 18px 8px repeat-x; animation: crumbs .7s linear infinite; }
+.es[data-s="eating"] .cr { background: radial-gradient(circle, var(--md-sys-color-primary) 2.6px, transparent 3.1px) 0 50% / 18px 8px repeat-x; animation: crumbs calc(var(--m-pulses-dur) * .39 * var(--motion-scale, 1)) linear infinite; }
 .es .mo { flex: none; display: grid; place-items: center; width: 24px; height: 24px; }
-.es[data-s="eating"] .mo { animation: chew .7s ease-in-out infinite; }
-.es[data-s="done"] .mo { animation: gulp .45s cubic-bezier(.2, 0, 0, 1); }
+.es[data-s="eating"] .mo { animation: chew calc(var(--m-pulses-dur) * .39 * var(--motion-scale, 1)) ease-in-out infinite; }
+.es[data-s="done"] .mo { animation: gulp calc(var(--m-result-dur) * .5 * var(--motion-scale, 1)) var(--m-result-ease); }
 .eat.sm { height: 10px; gap: 3px; }
 .eat.sm .es { padding: 0; border-radius: 4px; }
 .eat.sm .es .nm, .eat.sm .es .mo { display: none; }

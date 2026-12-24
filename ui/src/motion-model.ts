@@ -1,6 +1,6 @@
 // The kinds of movement in the app and what a person may tune about each. Pure data and checks,
 // so the settings store, the editor and the tests share one definition.
-export const KINDS = ['page', 'list', 'cards', 'dialogs', 'menus', 'sheets', 'tooltips', 'toasts', 'switches', 'tabs', 'charts', 'progress', 'pulses', 'hover', 'shine', 'result'] as const;
+export const KINDS = ['page', 'list', 'cards', 'dialogs', 'menus', 'sheets', 'tooltips', 'toasts', 'switches', 'tabs', 'charts', 'progress', 'pulses', 'hover', 'shine', 'result', 'open', 'glide', 'counts', 'graph', 'travel', 'reveal'] as const;
 export type Kind = (typeof KINDS)[number];
 export type Curve = [number, number, number, number];
 
@@ -20,9 +20,9 @@ export const CURVES: Record<'standard' | 'emphasized' | 'spring' | 'linear', Cur
   linear: [0, 0, 1, 1],
 };
 
-const DURATION: Record<Kind, number> = { page: 300, list: 240, cards: 260, dialogs: 220, menus: 160, sheets: 280, tooltips: 120, toasts: 220, switches: 200, tabs: 200, charts: 700, progress: 1200, pulses: 1800, hover: 140, shine: 3600, result: 900 };
+const DURATION: Record<Kind, number> = { page: 300, list: 240, cards: 260, dialogs: 220, menus: 160, sheets: 280, tooltips: 120, toasts: 220, switches: 200, tabs: 200, charts: 700, progress: 1200, pulses: 1800, hover: 140, shine: 3600, result: 900, open: 320, glide: 260, counts: 200, graph: 520, travel: 520, reveal: 200 };
 
-export const shipped = (k: Kind): KindPrefs => ({ on: true, duration: DURATION[k], delay: 0, stagger: k === 'list' || k === 'cards' ? 40 : 0, curve: [...(k === 'dialogs' || k === 'result' ? CURVES.spring : CURVES.standard)] as Curve, amount: 1 });
+export const shipped = (k: Kind): KindPrefs => ({ on: true, duration: DURATION[k], delay: 0, stagger: k === 'list' || k === 'cards' ? 40 : 0, curve: [...(k === 'dialogs' || k === 'result' ? CURVES.spring : k === 'open' || k === 'travel' ? CURVES.emphasized : CURVES.standard)] as Curve, amount: 1 });
 export const DEFAULT_MOTION: MotionPrefs = { on: true, profile: 'standard', kinds: {}, saved: [] };
 
 export const kindPrefs = (m: MotionPrefs, k: Kind): KindPrefs => m.kinds[k] ?? shipped(k);
