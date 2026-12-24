@@ -214,7 +214,10 @@ export function createGithubSync({ dir = defaultDataDir(), fetch: fetchFn = glob
   };
 
   async function splitOrStop(item, wd) {
-    const r = await split({ fullName: item.fullName, name: item.name, private: item.private, defaultBranch: item.defaultBranch, bytes: item.bytes }, wd);
+    const { settings } = await read();
+    item.split ??= {};
+    const r = await split({ fullName: item.fullName, name: item.name, private: item.private, defaultBranch: item.defaultBranch, bytes: item.bytes }, wd, { state: item.split, save, allow: (settings.allow ?? []).filter((d) => DID.test(d)), limit });
+    if (r?.fits) return { note: 'Fetched from GitHub.' };
     if (r?.handled) { item.rid = r.rid ?? item.rid; return { stop: 'split', note: `Split into ${r.parts ?? 'several'} parts.` }; }
     return { stop: 'needs-split', note: r?.reason ?? 'Too big for one fetch.' };
   }
@@ -223,14 +226,6 @@ export function createGithubSync({ dir = defaultDataDir(), fetch: fetchFn = glob
     const s = await read();
     if (item.private && !s.settings.syncPrivate) { item.state = 'skipped'; item.error = 'Private repositories are switched off in the settings.'; await save(); return; }
     if (item.private && s.settings.askPrivate && !s.approved.includes(item.id)) { item.state = 'needs-approval'; say(`${item.fullName}  waits for your yes (private)`); await save(); return; }
-    if (item.steps[0].state !== 'done' && needsSplit(item.bytes, limit)) {
-      const r = await splitOrStop(item, null);
-      item.state = r.stop === 'split' ? 'done' : 'needs-split';
-      item.error = r.stop === 'split' ? '' : r.note;
-      say(`${item.fullName}  ${r.stop}`);
-      await save();
-      return;
-    }
     await mkdir(work, { recursive: true, mode: 0o700 });
     const wd = join(work, folderFor(item));
     item.state = 'running';

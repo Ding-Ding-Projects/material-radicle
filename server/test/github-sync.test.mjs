@@ -88,20 +88,25 @@ test('public repositories are pushed and announced; a private one waits for a ye
   assert.equal(Object.keys(s.synced).length, 3);
 });
 
-test('a repository over the fetch limit is marked "needs split" and handed to the splitter hook', async () => {
-  const repos = githubRepos();
-  repos[0].size = 600 * 1024; // 600 MiB in KiB
+test('a repository over the fetch limit is fetched, then handed to the splitter with its journal entry', async () => {
   const handed = [];
-  const { sync, world } = await setUp(repos, { split: async (repo) => { handed.push(repo.fullName); return splitRepository(repo); } });
+  const { sync, world } = await setUp(githubRepos(), { limit: 1, split: async (repo, wd, ctx) => {
+    handed.push(repo.fullName);
+    assert.ok(wd, 'the copy is fetched before it is split');
+    assert.equal(typeof ctx.save, 'function');
+    if (repo.fullName.endsWith('-0')) return splitRepository(repo, null); // the real hook refuses without a copy
+    ctx.state.parts = ['p1', 'p2'];
+    return { handled: true, rid: 'rad:z3gqcJUoA1n9HaHKufZs5FCSGazv5', parts: 2 };
+  } });
   out(await sync.handle({ op: 'gh-sync-settings', askPrivate: false }));
   const ids = out(await sync.handle({ op: 'gh-sync-state' })).repos.map((r) => r.id);
   out(await sync.handle({ op: 'gh-sync-start', ids }));
   await sync.idle();
   const s = out(await sync.handle({ op: 'gh-sync-state' }));
   assert.deepEqual(s.queue.items.map((i) => i.state), ['needs-split', 'done', 'done']);
-  assert.match(s.queue.items[0].error, /not built yet/);
-  assert.deepEqual(handed, ['demo-org/repo-0']);
-  assert.equal(readWorld(world).counts.fetch, 2);
+  assert.match(s.queue.items[0].error, /fetched before it can be split/);
+  assert.equal(handed.length, 3);
+  assert.equal(readWorld(world).counts.fetch, 3);
   assert.equal(needsSplit(FETCH_LIMIT + 1), true);
   assert.equal(needsSplit(FETCH_LIMIT), false);
 });

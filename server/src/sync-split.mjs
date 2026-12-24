@@ -14,11 +14,23 @@ export const FETCH_LIMIT = (() => {
 export const needsSplit = (bytes, limit = FETCH_LIMIT) => Number.isFinite(bytes) && bytes > limit;
 
 /**
- * Splits one repository into part repositories under the fetch limit, with a master repository.
- * `repo` is { fullName, name, private, defaultBranch, bytes }, `dir` the local Git copy.
- * Answers { handled: true, rid, parts } once the splitter exists; for now it always answers
- * { handled: false, reason } and the sync leaves the repository marked "needs split".
+ * Splits one repository into part repositories under the fetch limit, with a master repository
+ * that lists them (publishGitSplit in split-git.mjs). `repo` is { fullName, name, private,
+ * defaultBranch, bytes }, `dir` the local Git copy. `ctx.state` is the queue entry's own record and
+ * `ctx.save` writes the queue, so a crash part way resumes at the part that did not finish.
+ * Private repositories make private parts and a private master, shared only with `ctx.allow`.
+ * Answers { handled: true, rid, parts } or { handled: false, reason }.
  */
-export async function splitRepository(repo, dir) { // eslint-disable-line no-unused-vars
-  return { handled: false, reason: 'Splitting big repositories is not built yet. This one waits until it is.' };
+export async function splitRepository(repo, dir, ctx = {}) {
+  if (!dir) return { handled: false, reason: 'The repository has to be fetched before it can be split.' };
+  const { publishGitSplit } = await import('./split-git.mjs');
+  const { join } = await import('node:path');
+  const state = ctx.state ?? {};
+  try {
+    const r = await publishGitSplit({ dir, name: repo.name, visibility: repo.private ? 'private' : 'public', allow: ctx.allow ?? [], workRoot: join(dir, '..', `${repo.name}.split`), state, save: ctx.save ?? (async () => {}), limit: ctx.limit });
+    if (!r.split) return { handled: false, fits: true, reason: 'It fits in one fetch after all.' };
+    return { handled: true, rid: r.master, parts: r.parts.length };
+  } catch (e) {
+    return { handled: false, reason: `Splitting stopped: ${String(e.message ?? e).slice(0, 300)}` };
+  }
 }
