@@ -7,6 +7,7 @@ import { load, redraw } from '../../load';
 import { newSearch, searchBox, filterBy } from '../../regex/search-box';
 import { record } from '../../tools/record';
 import { TOOLS } from './registry';
+import { say } from './messages';
 
 const search = newSearch();
 const when = (at: number) => new Date(at).toLocaleString(undefined, { hour12: false, month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -27,7 +28,7 @@ function home(): TemplateResult {
       </div>
       <div class="t-col">
         <section class="t-panel"><header><h2>${tp('Your last files', '最近整過嘅嘢')}</h2></header>
-          ${last.length ? html`<ul class="t-list">${last.map((e) => html`<li><a href="#/tools/${e.tool}">${icon(e.tool === 'base64' ? 'code' : e.tool === 'types' ? 'data_object' : 'draft')}<span class="t-grow"><strong>${e.name}</strong><span class="muted">${e.what}, ${when(e.at)}</span></span></a></li>`)}</ul>` : html`<p class="t-pad muted">${tp('Nothing yet. What you convert is listed here, on this device only.', '未有嘢。你轉過嘅嘢會列喺度，淨係喺呢部機。')}</p>`}
+          ${last.length ? html`<ul class="t-list">${last.map((e) => html`<li><a href="#/tools/${e.tool}">${icon(e.tool === 'base64' ? 'code' : e.tool === 'types' ? 'data_object' : 'draft')}<span class="t-grow"><strong>${e.name}</strong><span class="muted">${say(e.what)}, ${when(e.at)}</span></span></a></li>`)}</ul>` : html`<p class="t-pad muted">${tp('Nothing yet. What you convert is listed here, on this device only.', '未有嘢。你轉過嘅嘢會列喺度，淨係喺呢部機。')}</p>`}
         </section>
         <section class="t-panel"><header><h2>${tp('Private by design', '天生保密')}</h2></header><p class="t-pad muted">${tp('These tools never send a file anywhere. The work runs on this device, and every tool has a size limit.', '呢啲工具唔會將檔案送去任何地方，全部喺呢部機做，每樣都有大小上限。')}</p></section>
       </div>

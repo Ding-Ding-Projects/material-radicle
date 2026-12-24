@@ -14,6 +14,7 @@ import { sha256, size } from '../../tools/bytes';
 import { record } from '../../tools/record';
 import { start, Running, Cancelled } from '../../tools/run';
 import { drop, head, note, panel, saveBytes, seg, tabs } from './parts';
+import { named, say } from './messages';
 
 export const FILE_LIMIT = 200_000_000;
 type State = 'ready' | 'pick' | 'working' | 'done' | 'failed';
@@ -32,7 +33,7 @@ const kinds = (): [Kind, string, string][] => [
   ['documents', 'description', tp('Documents and PDF', '文件同 PDF')], ['images', 'image', tp('Images', '圖片')], ['audio', 'music_note', tp('Audio', '聲音')],
   ['video', 'movie', tp('Video', '影片')], ['archives', 'folder_zip', tp('Archives', '壓縮檔')], ['data', 'table', tp('Tables and data', '表格同資料')],
   ['code', 'code', tp('Code and text', '程式碼同文字')], ['binary', 'memory', tp('Binary encodings', '二進制編碼')]];
-const why = (missing: string) => tp(`Needs ${missing}, which is not in the app`, `要 ${missing}，程式冇帶`);
+const why = (missing: string) => tp(`Needs ${missing}, which is not in the app`, `要 ${named(missing)}，程式冇帶`);
 
 /** A first choice that is a real conversion, not the Base64 every file offers. */
 const firstTarget = (from: string) => { const f = byId(from); return f.to.find((x) => x !== 'base64' && x !== from) ?? (f.kind === 'binary' ? f.to[0] : ''); };
@@ -45,7 +46,8 @@ export async function add(files: File[]): Promise<void> {
     if (f.size > FILE_LIMIT) { item.state = 'failed'; item.error = tp('Over the 200 MB limit. Nothing was read.', '大過 200 MB 上限，一啲都冇讀。'); continue; }
     try {
       item.bytes = new Uint8Array(await f.arrayBuffer());
-      Object.assign(item, detect(item.bytes, f.name));
+      const found = detect(item.bytes, f.name);
+      Object.assign(item, { from: found.id, misnamed: found.misnamed });
       item.to = firstTarget(item.from);
       item.state = item.to ? 'ready' : 'pick';
     } catch { item.state = 'failed'; item.error = tp('The file could not be read.', '讀唔到個檔。'); }
@@ -88,11 +90,11 @@ function targets(item: Item): TemplateResult {
   const { items: shown } = filterBy(find, list, (x) => `${x.name} ${x.en} ${x.yue}`, redraw);
   const target = TARGETS[item.to];
   return panel(item.name, html`<div class="t-pad t-stack">
-    <p class="muted">${format.name}, ${size(item.size)}</p>
-    ${item.misnamed ? note('warn', tp(`The name says something else. The content is ${format.name}.`, `個名講大話，內容其實係 ${format.name}。`)) : nothing}
+    <p class="muted">${named(format.name)}, ${size(item.size)}</p>
+    ${item.misnamed ? note('warn', tp(`The name says something else. The content is ${format.name}.`, `個名講大話，內容其實係 ${named(format.name)}。`)) : nothing}
     ${format.missing ? note('warn', why(format.missing)) : html`
       ${searchBox({ label: tp('Find a format', '搵格式'), state: find, onChange: redraw, id: 'convert-find' })}
-      <div class="t-choices" role="radiogroup" aria-label=${tp('Convert to', '轉做')}>${shown.map((x) => html`<button type="button" role="radio" aria-checked=${String(item.to === x.id)} ?disabled=${busy} @click=${() => { item.to = x.id; item.state = 'ready'; item.out = undefined; item.error = undefined; redraw(); }}><strong>${x.name}</strong><span class="muted">${tp(x.en, x.yue)}</span></button>`)}</div>
+      <div class="t-choices" role="radiogroup" aria-label=${tp('Convert to', '轉做')}>${shown.map((x) => html`<button type="button" role="radio" aria-checked=${String(item.to === x.id)} ?disabled=${busy} @click=${() => { item.to = x.id; item.state = 'ready'; item.out = undefined; item.error = undefined; redraw(); }}><strong>${named(x.name)}</strong><span class="muted">${tp(x.en, x.yue)}</span></button>`)}</div>
       ${!shown.length ? html`<p class="muted">${tp('No format here has that name.', '冇格式叫呢個名。')}</p>` : nothing}
       <div><h3>${tp('What is lost', '會冇咗乜')}</h3><p class="muted">${!target ? tp('Pick a format first.', '揀個格式先。') : target.lost ? tp(...target.lost) : tp('Nothing.', '冇。')}</p></div>`}
   </div>`);
@@ -102,11 +104,11 @@ function queue(): TemplateResult {
   const ready = items.filter((i) => i.state === 'ready').length, done = items.filter((i) => i.state === 'done').length, failed = items.filter((i) => i.state === 'failed').length;
   const item = items.find((i) => i.id === picked) ?? items[0];
   const choose = drop({ title: tp('Drop files here', '拖啲檔案落嚟'), sub: tp('Any number of files, up to 200 MB each. Each file is looked at first, so a wrong name does not matter.', '幾多個都得，每個最多 200 MB。每個都會先睇清楚，改錯名都唔緊要。'), button: tp('Choose files', '揀檔案'), multiple: true, files: (f) => void add(f) });
-  if (!items.length) return html`${choose}${panel(tp('What works on this device', '呢部機做到啲乜'), html`<ul class="t-list">${kinds().map(([k, ic, name]) => html`<li><div>${icon(ic)}<span class="t-grow"><strong>${name}</strong><span class="muted">${FORMATS.filter((f) => f.kind === k && f.to.length).map((f) => f.name).join(', ')}</span></span></div></li>`)}</ul>`, btn(tp('See every format', '睇晒所有格式'), () => go('#/tools/converter/formats'), { kind: 'text' }))}`;
+  if (!items.length) return html`${choose}${panel(tp('What works on this device', '呢部機做到啲乜'), html`<ul class="t-list">${kinds().map(([k, ic, name]) => html`<li><div>${icon(ic)}<span class="t-grow"><strong>${name}</strong><span class="muted">${FORMATS.filter((f) => f.kind === k && f.to.length).map((f) => named(f.name)).join(', ')}</span></span></div></li>`)}</ul>`, btn(tp('See every format', '睇晒所有格式'), () => go('#/tools/converter/formats'), { kind: 'text' }))}`;
   return html`${choose}<div class="t-split">
     <div class="t-col">
       ${panel(tp('Files', '檔案'), html`<p class="t-pad muted" role="status">${tp(`${ready} ready, ${done} done, ${failed} failed, ${items.length} in all`, `${ready} 個準備好，${done} 個做好，${failed} 個失敗，共 ${items.length} 個`)}</p>
-        <ul class="t-list">${items.map((i) => html`<li class=${i === item ? 'on' : ''}><button type="button" aria-pressed=${String(i === item)} @click=${() => { picked = i.id; redraw(); }}>${icon(kinds().find(([k]) => k === byId(i.from).kind)![1])}<span class="t-grow"><strong>${i.out?.name ?? i.name}</strong><span class="muted">${byId(i.from).name}${i.to ? ` → ${TARGETS[i.to].name}` : ''}, ${size(i.out ? i.out.bytes.length : i.size)}</span>${i.error ? html`<span class="t-err">${i.error}</span>` : nothing}</span><span class="t-badge ${i.state}">${tone[i.state]()}</span></button>
+        <ul class="t-list">${items.map((i) => html`<li class=${i === item ? 'on' : ''}><button type="button" aria-pressed=${String(i === item)} @click=${() => { picked = i.id; redraw(); }}>${icon(kinds().find(([k]) => k === byId(i.from).kind)![1])}<span class="t-grow"><strong>${i.out?.name ?? i.name}</strong><span class="muted">${named(byId(i.from).name)}${i.to ? ` → ${named(TARGETS[i.to].name)}` : ''}, ${size(i.out ? i.out.bytes.length : i.size)}</span>${i.error ? html`<span class="t-err">${say(i.error)}</span>` : nothing}</span><span class="t-badge ${i.state}">${byId(i.from).missing ? tp('Cannot convert', '轉唔到') : tone[i.state]()}</span></button>
           ${i.out ? iconBtn('download', tp(`Save ${i.out.name}`, `儲存 ${i.out.name}`), () => saveBytes(i.out!.name, i.out!.bytes)) : nothing}${iconBtn('close', tp(`Take ${i.name} out`, `攞走 ${i.name}`), () => { items = items.filter((x) => x !== i); redraw(); }, i.state === 'working')}</li>`)}</ul>`,
         btn(tp('Take all out', '清晒'), () => { cancel(); items = []; picked = 0; taken.clear(); redraw(); }, { kind: 'text' }))}
       <div class="row">${busy ? btn(tp('Cancel', '取消'), cancel, { kind: 'outlined' }) : btn(tp(`Convert ${ready} ${ready === 1 ? 'file' : 'files'}`, `轉 ${ready} 個檔`), () => void convertAll(), { icon: 'sync_alt', disabled: !ready, important: true })}
@@ -125,7 +127,7 @@ function formats(): TemplateResult {
     ${panel(tp('Kinds', '類別'), html`<ul class="t-list">${kinds().map(([k, ic, name]) => { const all = FORMATS.filter((f) => f.kind === k && f.id !== 'binary'); return html`<li class=${k === kind ? 'on' : ''}><button type="button" aria-pressed=${String(k === kind)} @click=${() => { kind = k; redraw(); }}>${icon(ic)}<span class="t-grow"><strong>${name}</strong><span class="muted">${tp(`${all.filter((f) => f.to.length).length} of ${all.length} work`, `${all.length} 樣入面 ${all.filter((f) => f.to.length).length} 樣做到`)}</span></span></button></li>`; })}</ul>`)}
     <div class="t-col">
       ${panel(kinds().find(([k]) => k === kind)![2], html`<div class="t-pad t-stack">${searchBox({ label: tp('Find in this kind', '喺呢類搵'), state: kindSearch, onChange: redraw, id: 'formats-find' })}${seg(tp('Show', '顯示'), only, [['all', tp('All', '全部')], ['yes', tp('Works', '做到')], ['no', tp('Does not work', '做唔到')]], (v) => { only = v; redraw(); })}</div>
-        <ul class="t-list">${rows.map((f) => html`<li><div>${icon(f.to.length ? 'check_circle' : 'block')}<span class="t-grow"><strong>${f.name}</strong> <code>${f.reads}</code><span class="muted">${f.to.length ? tp(`to ${f.to.map((x) => TARGETS[x].name).join(', ')}`, `轉做 ${f.to.map((x) => TARGETS[x].name).join('、')}`) : why(f.missing!)}</span></span></div></li>`)}</ul>
+        <ul class="t-list">${rows.map((f) => html`<li><div>${icon(f.to.length ? 'check_circle' : 'block')}<span class="t-grow"><strong>${named(f.name)}</strong> <code>${f.reads}</code><span class="muted">${f.to.length ? tp(`to ${f.to.map((x) => TARGETS[x].name).join(', ')}`, `轉做 ${f.to.map((x) => named(TARGETS[x].name)).join('、')}`) : why(f.missing!)}</span></span></div></li>`)}</ul>
         ${!rows.length ? html`<p class="t-pad">${tp('Nothing here matches.', '冇嘢啱。')}</p>` : nothing}`)}
       ${note('plain', tp('A program you already have, such as FFmpeg, is not picked up. A format works only when its converter is inside the app.', '你部機有 FFmpeg 之類都唔會自動用；要程式自己帶住個轉換器先做到。'))}
     </div>
@@ -177,7 +179,7 @@ function pdfPage(): TemplateResult {
   const chooser = drop({ title: tp('Drop a PDF here', '拖個 PDF 落嚟'), sub: tp('Up to 2,000 pages or 200 MB', '最多 2,000 頁或者 200 MB'), button: tp('Choose a PDF', '揀 PDF'), accept: '.pdf,application/pdf', files: ([f]) => void openPdf(f) });
   const p = pdf;
   if (!p) return chooser;
-  if (p.state.state !== 'open') return html`${note('bad', p.error || (p.state.state === 'locked'
+  if (p.state.state !== 'open') return html`${note('bad', say(p.error) || (p.state.state === 'locked'
     ? tp(`${p.name} is locked with a password. This app cannot open locked PDFs; remove the password in the program that made it.`, `${p.name} 上咗密碼鎖。呢個程式開唔到，要用整佢嗰個程式解鎖先。`)
     : tp(`${p.name} cannot be opened. It may have been cut short while copying. Nothing was changed.`, `${p.name} 開唔到，可能複製時斷咗。乜都冇改。`)))}${chooser}`;
   const info = p.state.info;
@@ -189,7 +191,7 @@ function pdfPage(): TemplateResult {
   };
   const ops: [string, string][] = [['arrange', tp('Arrange', '排頁')], ['extract', tp('Keep picked pages', '淨係留揀咗嘅')], ['split', tp('Split', '拆開')], ['merge', tp('Join', '合併')], ['meta', tp('Details', '資料')]];
   return html`${info.signed ? note('warn', tp('This PDF is signed. A changed copy no longer carries the signature; the original keeps it.', '呢個 PDF 簽咗名。改過嘅副本唔再帶簽名，原檔就仲有。')) : nothing}
-    ${p.said ? note('ok', p.said) : nothing}${p.error ? note('bad', p.error) : nothing}
+    ${p.said ? note('ok', p.said) : nothing}${p.error ? note('bad', say(p.error)) : nothing}
     <div class="t-split">
       ${panel(p.name, html`<div class="row t-pad">${btn(tp('Turn', '轉'), () => { p.sel.forEach((i) => { p.refs[i] = { ...p.refs[i], turn: (p.refs[i].turn + 90) % 360 }; }); p.said = ''; redraw(); }, { kind: 'text', icon: 'rotate_right', disabled: !p.sel.size })}
           ${btn(tp('Earlier', '移前'), () => reorder(-1), { kind: 'text', icon: 'arrow_back', disabled: !p.sel.size })}${btn(tp('Later', '移後'), () => reorder(1), { kind: 'text', icon: 'arrow_forward', disabled: !p.sel.size })}

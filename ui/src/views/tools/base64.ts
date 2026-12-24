@@ -11,6 +11,7 @@ import { record, Entry } from '../../tools/record';
 import { start, Running, Cancelled } from '../../tools/run';
 import { FILE_LIMIT } from '../../tools/files';
 import { area, drop, head, note, panel, saveBytes, seg, tabs } from './parts';
+import { named, say } from './messages';
 
 const TEXT_LIMIT = 2_000_000;
 const t = { dir: 'enc' as 'enc' | 'dec', kind: 'std' as B64Kind, pad: true, strict: true, te: 'utf-8' as TextEncodingId, plain: '', coded: '' };
@@ -26,7 +27,7 @@ export function convertText(input: string, o: typeof t): TextResult {
     const text = bytesToText(b, o.te);
     return text === null ? { out: '', bytes: b.length, error: tp('These bytes are not text. Open them under Files.', '呢堆 bytes 唔係文字，去「檔案」嗰版開。') } : { out: text, bytes: b.length };
   } catch (e) {
-    if (!(e instanceof Base64Error)) return { out: '', bytes: 0, error: e instanceof Error ? e.message : String(e) };
+    if (!(e instanceof Base64Error)) return { out: '', bytes: 0, error: say(e instanceof Error ? e.message : String(e)) };
     if (e.code === 'char') return { out: '', bytes: 0, at: e.at, error: tp(`"${e.char}" is not a Base64 character, at place ${e.at + 1}.`, `第 ${e.at + 1} 個位嘅「${e.char}」唔係 Base64 字元。`) };
     return { out: '', bytes: 0, error: e.code === 'short' ? tp('The text is cut off, or its = signs are missing.', '段字斷咗，或者少咗 = 號。') : tp('The = signs are wrong for this length.', '呢個長度唔應該有咁多 = 號。') };
   }
@@ -115,7 +116,7 @@ function filesPage(): TemplateResult {
     ${!jobs.length ? html`<p class="muted">${tp('Nothing here yet. Encoding uses the kind chosen under Text.', '未有嘢。編碼會用「文字」版揀咗嘅種類。')}</p>` : html`<div class="t-split">
       ${panel(tp('Files', '檔案'), html`<ul class="t-list">${jobs.map((j) => html`<li class=${j.id === picked ? 'on' : ''}><button type="button" aria-pressed=${String(j.id === picked)} @click=${() => { picked = j.id; redraw(); }}>${icon(j.dir === 'enc' ? 'text_snippet' : 'draft')}<span class="t-grow"><strong>${j.name}</strong><span class="muted">${size(j.size)}${j.out ? ` → ${size(j.out.length)}` : ''}</span></span><span class="t-badge ${j.state}">${j.state === 'done' ? tp('Done, checked', '做好，核對咗') : j.state === 'failed' ? tp('Failed', '失敗') : j.state === 'stopped' ? tp('Stopped', '停咗') : `${j.pct}%`}</span></button>${j.state === 'working' ? iconBtn('close', tp('Cancel', '取消'), () => j.run?.cancel()) : nothing}</li>`)}</ul>`)}
       ${job ? panel(job.outName, html`<div class="t-pad t-stack">
-        ${job.error ? note('bad', job.error) : nothing}
+        ${job.error ? note('bad', say(job.error)) : nothing}
         ${job.out ? html`${seg(tp('Look as', '睇法'), look, [['pic', tp('Content', '內容')], ['hex', 'Hex']], (v) => { look = v as 'pic'; redraw(); })}${preview(job)}
           <dl class="t-facts"><dt>${tp('Size', '大小')}</dt><dd>${size(job.out.length)}</dd><dt>SHA-256</dt><dd class="mono">${job.sha}</dd></dl>
           <div class="row">${btn(tp('Save the result', '儲存結果'), () => saveBytes(job.outName, job.out!), { icon: 'download' })}</div>` : nothing}</div>`) : nothing}
@@ -141,7 +142,7 @@ function dataUrlPage(): TemplateResult {
       <div class="row">${btn(tp('Copy the address', '複製地址'), () => void copy(made, 'Address'), { icon: 'content_copy', disabled: !made })}${btn(tp('Copy as CSS', '複製做 CSS'), () => void copy(`url("${made}")`, 'CSS'), { kind: 'text', disabled: !made })}</div></div>`)}
     ${panel(tp('Take one apart', '拆開一個'), html`<div class="t-pad t-stack">
       ${area(tp('Data address', 'Data 地址'), u.url, (v) => { u.url = v; redraw(); }, { rows: 5, id: 'b64-url' })}
-      ${error ? note('bad', error) : nothing}
+      ${error ? note('bad', say(error)) : nothing}
       ${parsed ? html`<dl class="t-facts"><dt>${tp('Type', '類型')}</dt><dd>${parsed.type}</dd><dt>${tp('Extra', '其他')}</dt><dd>${parsed.extra || tp('None', '冇')}</dd><dt>${tp('Written as', '寫法')}</dt><dd>${parsed.base64 ? 'Base64' : tp('Plain, with % signs', '純文字，用 % 號')}</dd><dt>${tp('Content', '內容')}</dt><dd>${size(parsed.bytes.length)}</dd></dl>
         <pre class="t-pre">${content === null ? tp('Not text. Save it to look at it.', '唔係文字，存低先睇到。') : content.slice(0, 4000)}</pre>
         <div class="row">${btn(tp('Save the content', '儲存內容'), () => saveBytes(`content.${ext}`, parsed!.bytes), { kind: 'tonal', icon: 'download' })}</div>` : nothing}</div>`)}
@@ -157,10 +158,10 @@ function historyPage(): TemplateResult {
     <div class="row">${btn(tp('Clear history', '清除紀錄'), () => { void superConfirm(tp('the conversion history', '轉換紀錄'), 'history', tp('Clear', '清除')).then((yes) => { if (yes) { record.clear(); redraw(); } }); }, { kind: 'outlined', icon: 'delete', disabled: !s.list.length })}</div></div>`);
   if (!list.length) return html`${note('plain', tp('No conversions yet. Copy, save or convert a file and it is listed here.', '仲未轉過嘢。複製、儲存或者轉一個檔，就會列喺度。'))}${keep}`;
   return html`<div class="t-split">
-    ${panel(tp('Conversions', '轉換紀錄'), html`<ul class="t-list">${list.map(({ e: x, i }) => html`<li class=${x === e ? 'on' : ''}><button type="button" aria-pressed=${String(x === e)} @click=${() => { chosen = i; redraw(); }}><span class="t-grow ${i < s.cut ? 'undone' : ''}"><strong>${x.what} ${x.name}</strong><span class="muted">${size(x.before)} → ${size(x.after)}, ${new Date(x.at).toLocaleString(undefined, { hour12: false })}</span></span>${i < s.cut ? html`<span class="t-badge">${tp('Undone', '復原咗')}</span>` : nothing}</button></li>`)}</ul>`,
+    ${panel(tp('Conversions', '轉換紀錄'), html`<ul class="t-list">${list.map(({ e: x, i }) => html`<li class=${x === e ? 'on' : ''}><button type="button" aria-pressed=${String(x === e)} @click=${() => { chosen = i; redraw(); }}><span class="t-grow ${i < s.cut ? 'undone' : ''}"><strong>${say(x.what)} ${x.name}</strong><span class="muted">${size(x.before)} → ${size(x.after)}, ${new Date(x.at).toLocaleString(undefined, { hour12: false })}</span></span>${i < s.cut ? html`<span class="t-badge">${tp('Undone', '復原咗')}</span>` : nothing}</button></li>`)}</ul>`,
       html`${btn(tp('Undo', '復原'), () => { record.undo(); redraw(); }, { kind: 'text', icon: 'undo', disabled: s.cut >= s.list.length })}${btn(tp('Redo', '重做'), () => { record.redo(); redraw(); }, { kind: 'text', icon: 'redo', disabled: !s.cut })}`)}
     <div class="t-col">
-      ${e ? panel(e.name, html`<div class="t-pad t-stack"><dl class="t-facts"><dt>${tp('Done', '做咗')}</dt><dd>${e.what}</dd><dt>${tp('Kind', '種類')}</dt><dd>${e.kind}</dd><dt>SHA-256</dt><dd class="mono">${e.sha}</dd><dt>${tp('Content', '內容')}</dt><dd>${e.content === undefined ? tp('Not kept', '冇留') : tp('Kept on this device', '留喺呢部機')}</dd></dl>
+      ${e ? panel(e.name, html`<div class="t-pad t-stack"><dl class="t-facts"><dt>${tp('Done', '做咗')}</dt><dd>${say(e.what)}</dd><dt>${tp('Kind', '種類')}</dt><dd>${named(e.kind)}</dd><dt>SHA-256</dt><dd class="mono">${e.sha}</dd><dt>${tp('Content', '內容')}</dt><dd>${e.content === undefined ? tp('Not kept', '冇留') : tp('Kept on this device', '留喺呢部機')}</dd></dl>
         <div class="row">${e.content !== undefined ? btn(tp('Do it again', '再做一次'), () => { if (e.what === 'Encoded') { t.dir = 'enc'; t.plain = e.content!; } else { t.dir = 'dec'; t.coded = e.content!; } go('#/tools/base64'); }, { icon: 'replay' }) : nothing}${btn(tp('Save the record', '儲存紀錄'), () => saveBytes('base64-record.json', JSON.stringify(e, null, 2), 'application/json'), { kind: 'text' })}</div></div>`) : nothing}
       ${keep}
     </div>

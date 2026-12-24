@@ -10,6 +10,7 @@ import { newSearch, searchBox, filterBy } from '../../regex/search-box';
 import { size } from '../../tools/bytes';
 import { DOC_LIMIT, Json, Path, Problem, ValueKind, addTo, check, dropEmpty, getAt, inferSchema, kindOf, move, parseJson, pathText, pointerText, query, remove, rename, setValue, sortNames, stats, turnInto, walk } from '../../tools/json/doc';
 import { area, drop, head, note, panel, saveBytes, seg, tabs } from './parts';
+import { say } from './messages';
 
 const START: Json = { name: 'Demo garden', open: true, plots: [{ id: 1, crop: 'beans', size: 12.5 }, { id: 2, crop: 'peas', size: 8 }, { id: 3, crop: 'kale', size: 10, note: 'water twice' }], contact: { name: 'Robin', phone: null } };
 
@@ -32,7 +33,7 @@ let fixedNote = '';
 async function openFile(f: File): Promise<void> {
   openError = ''; fixedNote = '';
   const r = f.size > DOC_LIMIT ? { error: tp('The file is over the 5 MB limit.', '個檔大過 5 MB。'), line: 1, col: 1 } : parseJson(await f.text(), true);
-  if ('error' in r) openError = `${f.name}: ${tp('line', '第')} ${r.line}, ${tp('column', '欄')} ${r.col}: ${r.error}`;
+  if ('error' in r) openError = `${f.name}: ${tp('line', '第')} ${r.line}, ${tp('column', '欄')} ${r.col}: ${say(r.error)}`;
   else { open(f.name, r.value); if (r.fixed.length) fixedNote = tp(`This file had ${r.fixed.join(' and ')}, which JSON does not allow. They were read past; saving writes clean JSON.`, '個檔有註解或者多餘逗號，JSON 唔准。已經跳過，儲存時會寫返乾淨嘅 JSON。'); }
   redraw();
 }
@@ -96,7 +97,7 @@ function textPanel(): TemplateResult {
   const text = state.text ?? JSON.stringify(doc(), null, 2);
   const parsed = parseJson(text);
   return panel(tp('Text', '文字'), html`<div class="t-pad t-stack">${area(tp('JSON text', 'JSON 文字'), text, (v) => { state.text = v; const r = parseJson(v); if ('value' in r) push(r.value, 'Changed the text', v); else redraw(); }, { rows: 20, id: 'json-text' })}
-    ${'error' in parsed ? note('bad', tp(`Line ${parsed.line}, column ${parsed.col}: ${parsed.error} The tree keeps the last good version.`, `第 ${parsed.line} 行第 ${parsed.col} 欄：${parsed.error} 樹狀圖保留上一個好嘅版本。`)) : nothing}</div>`);
+    ${'error' in parsed ? note('bad', tp(`Line ${parsed.line}, column ${parsed.col}: ${parsed.error} The tree keeps the last good version.`, `第 ${parsed.line} 行第 ${parsed.col} 欄：${say(parsed.error)} 樹狀圖保留上一個好嘅版本。`)) : nothing}</div>`);
 }
 
 function table(): TemplateResult {
@@ -127,7 +128,7 @@ function editor(): TemplateResult {
     <div class="t-split">
       <div class="${mode === 'both' ? 't-two' : 't-col'}">${mode === 'tree' || mode === 'both' ? tree() : nothing}${mode === 'text' || mode === 'both' ? textPanel() : nothing}${mode === 'table' ? table() : nothing}</div>
       <div class="t-col">${fields()}
-        ${panel(tp('Changes', '改動'), html`<ol class="t-steps">${state.steps.map((step, i) => html`<li><button type="button" class=${i === state.at ? 'on' : ''} aria-current=${i === state.at ? 'step' : 'false'} @click=${() => jump(i)}>${step.label}</button></li>`).reverse()}</ol>`, html`<span class="muted">${state.at === state.saved ? tp('Saved', '儲咗') : tp('Not saved', '未儲')}</span>`)}
+        ${panel(tp('Changes', '改動'), html`<ol class="t-steps">${state.steps.map((step, i) => html`<li><button type="button" class=${i === state.at ? 'on' : ''} aria-current=${i === state.at ? 'step' : 'false'} @click=${() => jump(i)}>${say(step.label)}</button></li>`).reverse()}</ol>`, html`<span class="muted">${state.at === state.saved ? tp('Saved', '儲咗') : tp('Not saved', '未儲')}</span>`)}
       </div>
     </div>`;
 }
@@ -139,7 +140,7 @@ function checkPage(): TemplateResult {
   const broken = 'error' in parsed;
   let problems: Problem[] = [], schemaError = '';
   if (!broken && state.schema.trim()) {
-    try { const sc = parseJson(state.schema, true); if ('error' in sc) throw new Error(`${tp('line', '第')} ${sc.line}: ${sc.error}`); problems = check(doc(), sc.value); }
+    try { const sc = parseJson(state.schema, true); if ('error' in sc) throw new Error(`${tp('line', '第')} ${sc.line}: ${say(sc.error)}`); problems = check(doc(), sc.value); }
     catch (e) { schemaError = e instanceof Error ? e.message : String(e); }
   }
   const s = stats(doc());
@@ -154,11 +155,11 @@ function checkPage(): TemplateResult {
     </div>
     <div class="t-col">
       ${panel(tp('Shape', '形狀'), html`<div class="t-pad t-stack">
-        ${broken ? note('bad', `${tp('Line', '行')} ${(parsed as { line: number }).line}, ${tp('column', '欄')} ${(parsed as { col: number }).col}: ${(parsed as { error: string }).error}`)
-          : schemaError ? note('bad', tp(`The schema cannot be used: ${schemaError} The document was not checked.`, `呢個 schema 用唔到：${schemaError} 份文件冇查過。`))
+        ${broken ? note('bad', `${tp('Line', '行')} ${(parsed as { line: number }).line}, ${tp('column', '欄')} ${(parsed as { col: number }).col}: ${say((parsed as { error: string }).error)}`)
+          : schemaError ? note('bad', tp(`The schema cannot be used: ${say(schemaError)} The document was not checked.`, `呢個 schema 用唔到：${say(schemaError)} 份文件冇查過。`))
           : !state.schema.trim() ? html`<p class="muted">${tp('A shape (JSON Schema) says which fields must be there and what kind they are.', '形狀（JSON Schema）講明要有邊啲欄、每欄係乜。')}</p>`
-          : problems.length ? note('warn', `${problems.length} ${tp('problems', '個問題')}`) : note('ok', tp('Everything keeps to the shape.', '全部啱晒形狀。'))}
-        ${problems.length ? html`<ul class="t-list">${problems.map((p) => html`<li><button type="button" aria-pressed=${String(problemAt !== null && pathText(problemAt) === pathText(p.path))} @click=${() => { problemAt = p.path; state.sel = p.path; redraw(); }}><span class="t-grow"><strong>${p.text}</strong><span class="muted">${pathText(p.path)} ${getAt(doc(), p.path) !== undefined ? short(getAt(doc(), p.path)!).slice(0, 40) : ''}</span></span></button></li>`)}</ul>` : nothing}
+          : problems.length ? note('warn', `${problems.length} ${problems.length === 1 ? tp('problem', '個問題') : tp('problems', '個問題')}`) : note('ok', tp('Everything keeps to the shape.', '全部啱晒形狀。'))}
+        ${problems.length ? html`<ul class="t-list">${problems.map((p) => html`<li><button type="button" aria-pressed=${String(problemAt !== null && pathText(problemAt) === pathText(p.path))} @click=${() => { problemAt = p.path; state.sel = p.path; redraw(); }}><span class="t-grow"><strong>${say(p.text)}</strong><span class="muted">${pathText(p.path)} ${getAt(doc(), p.path) !== undefined ? short(getAt(doc(), p.path)!).slice(0, 40) : ''}</span></span></button></li>`)}</ul>` : nothing}
         ${area(tp('Schema', 'Schema'), state.schema, (v) => { state.schema = v; redraw(); }, { rows: 8, id: 'check-schema' })}
         <div class="row">${btn(tp('Lock the shape it has now', '鎖住而家嘅形狀'), () => { state.schema = JSON.stringify(inferSchema(doc()), null, 2); redraw(); }, { kind: 'outlined', icon: 'lock', disabled: broken })}${btn(tp('Save the schema', '儲存 schema'), () => saveBytes(state.name.replace(/\.json$/i, '') + '.schema.json', state.schema, 'application/json'), { kind: 'text', disabled: !state.schema })}</div></div>`)}
       ${broken ? nothing : panel(tp('What is in it', '入面有乜'), html`<dl class="t-facts t-pad"><dt>${tp('Size', '大小')}</dt><dd>${size(new TextEncoder().encode(text).length)}, ${text.split('\n').length} ${tp('lines', '行')}</dd><dt>${tp('Fields', '欄')}</dt><dd>${s.fields}</dd><dt>${tp('Deepest', '最深')}</dt><dd>${s.deep}</dd><dt>${tp('Longest list', '最長清單')}</dt><dd>${s.longest}</dd><dt>${tp('Empty values', '空值')}</dt><dd>${s.empty}</dd></dl>`)}

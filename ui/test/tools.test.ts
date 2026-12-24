@@ -15,6 +15,7 @@ import { writeWav, wrapIco } from '../src/tools/convert/media';
 import { addTo, check, inferSchema, move, parseJson, query, remove, rename, sortNames, dropEmpty, pointerText } from '../src/tools/json/doc';
 import { makeTypes, optionsFor, startingOptions, LANGUAGES } from '../src/tools/types';
 import { record, RECORD_KEY } from '../src/tools/record';
+import { add, _items, _reset } from '../src/views/tools/converter';
 import { TOOLS } from '../src/views/tools/registry';
 import { PAGES } from '../src/pages';
 import { buildCommands } from '../src/commands';
@@ -118,6 +119,18 @@ describe('converter', () => {
     expect(state.state === 'open' && state.info.pages.map((p) => p.turn)).toEqual([90, 0]);
     expect((await inspectPdf(bytes.slice(0, 40))).state).toBe('damaged');
     expect(splitRefs(3, 2).map((g) => g.length)).toEqual([2, 1]);
+  });
+});
+
+describe('converter queue', () => {
+  it('records what each file really is and offers a real conversion', async () => {
+    _reset();
+    // jsdom's File has no arrayBuffer(), which every browser has.
+    const file = (bytes: Uint8Array, name: string) => Object.assign(new File([bytes as BlobPart], name), { arrayBuffer: async () => bytes.slice().buffer });
+    await add([file(enc('a,b\n1,2\n'), 'table.csv'), file(Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10), 'photo.jpg')]);
+    expect(_items().map((i) => [i.from, i.to, i.state, i.misnamed])).toEqual([['csv', 'json', 'ready', false], ['png', 'jpeg', 'ready', true]]);
+    expect(new Set(_items().map((i) => i.id)).size).toBe(2);
+    _reset();
   });
 });
 

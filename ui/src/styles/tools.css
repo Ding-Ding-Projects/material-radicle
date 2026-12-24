@@ -14,6 +14,7 @@
 .t-pad { margin: 0; padding: 8px 16px 14px; }
 .t-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .t-stack h3 { margin: 0; font-size: .875rem; }
+.t-stack > .seg { justify-self: start; }
 .t-stack p { margin: 0; }
 .t-bar { margin-bottom: 12px; }
 .t-grow { flex: 1 1 0; min-width: 0; }
@@ -70,7 +71,7 @@
 .t-node.found { box-shadow: inset 3px 0 0 var(--md-sys-color-primary); }
 .t-node button { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .t-node .fold { flex: none; width: 28px; align-self: stretch; }
-.t-node .name { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; padding: 4px 8px 4px 0; text-align: left; font-size: .875rem; }
+.t-node .name { flex: 1; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 10px; padding: 4px 8px 4px 0; text-align: left; font-size: .875rem; }
 .t-node .v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: .8125rem var(--mono); color: var(--md-sys-color-on-surface-variant); }
 .t-node .v.text { color: var(--md-sys-color-tertiary); }
 .t-node .v.number, .t-node .v.boolean { color: var(--md-sys-color-primary); }

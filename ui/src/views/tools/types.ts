@@ -12,6 +12,7 @@ import { record } from '../../tools/record';
 import { sha256, size } from '../../tools/bytes';
 import { start, Running } from '../../tools/run';
 import { area, drop, head, note, panel, saveBytes } from './parts';
+import { say } from './messages';
 import { jsonTabs } from './json';
 
 export const SAMPLE = JSON.stringify({ name: 'Demo garden', open: true, opened: '2024-04-12', plots: [{ id: 1, crop: 'beans', size: 12.5, soil: 'loam' }, { id: 2, crop: 'peas', size: 8, soil: 'loam' }, { id: 3, crop: 'kale', size: 10, soil: 'clay', note: 'water twice' }], contact: { name: 'Robin', phone: null } }, null, 2);
@@ -60,7 +61,7 @@ export function view(): TemplateResult {
         ${drop({ title: tp('Open a file', '開檔'), sub: '.json', button: tp('Choose', '揀檔'), accept: '.json,application/json', files: ([f]) => { if (f.size <= SOURCE_LIMIT) void f.text().then((x) => set({ source: x })); else result = { key: JSON.stringify(s), error: tp('The source is over the 2 MB limit.', '來源大過 2 MB。') }; redraw(); } })}</div>`,
         btn(tp('Add a sample', '加個樣本'), () => set({ source: SAMPLE, from: 'json' }), { kind: 'text', icon: 'add' }))}
       ${panel(lang.name, html`<div class="t-pad t-stack">
-        ${result.error ? note('bad', result.error) : busy ? html`<p class="muted" role="status" aria-busy="true">${tp('Reading. You can keep typing.', '讀緊，你可以繼續打。')}</p>` : result.code ? html`<pre class="t-pre tall" tabindex="0" aria-label=${tp('Types', '類型')}><code>${unsafeHTML((result.lines ?? []).join('\n'))}</code></pre>` : html`<p class="muted">${tp('Put sample data on the left.', '喺左邊放啲樣本資料。')}</p>`}</div>`,
+        ${result.error ? note('bad', say(result.error)) : busy ? html`<p class="muted" role="status" aria-busy="true">${tp('Reading. You can keep typing.', '讀緊，你可以繼續打。')}</p>` : result.code ? html`<pre class="t-pre tall" tabindex="0" aria-label=${tp('Types', '類型')}><code>${unsafeHTML((result.lines ?? []).join('\n'))}</code></pre>` : html`<p class="muted">${tp('Put sample data on the left.', '喺左邊放啲樣本資料。')}</p>`}</div>`,
         html`${btn(tp('Copy', '複製'), () => { saved(); void copy(result.code!, 'Types'); }, { kind: 'tonal', icon: 'content_copy', disabled: !result.code || !!result.error })}${btn(tp('Save', '儲存'), () => { saved(); saveBytes(`${s.name || 'Root'}.${lang.ext}`, result.code!, 'text/plain'); }, { kind: 'text', icon: 'download', disabled: !result.code || !!result.error })}`)}
     </div>
     <div class="t-three">
