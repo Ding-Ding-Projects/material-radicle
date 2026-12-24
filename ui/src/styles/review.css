@@ -10,7 +10,7 @@
 .tree-row.active { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .rev-row { margin-bottom: 12px; }
 .rev-switch, .filter-select { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
-.rev-switch select, .filter-select select { min-height: 48px; max-width: min(100%, 420px); padding: 0 12px; border-radius: var(--r-s); border: 1px solid var(--md-sys-color-outline); background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font: inherit; }
+.rev-switch mr-select, .filter-select mr-select { max-width: min(100%, 420px); --mr-select-radius: var(--r-s); }
 .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
 .crumbs { margin-bottom: 8px; overflow-wrap: anywhere; }
 .pinned { padding: 8px 12px; border-radius: var(--r-s); background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
@@ -45,6 +45,9 @@ pre.source-code { margin: 0; padding: 12px 0; line-height: 1.55; }
 .diff-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: .82rem; }
 .diff-table th.hunk-head { text-align: left; font-weight: 400; }
 .diff-table td { vertical-align: top; }
+/* The shared .dl rules are for blocks; inside this table rows and number cells stay table parts. */
+.diff-table tr.dl { display: table-row; }
+.diff-table td.ln { display: table-cell; }
 .diff-table td.ln { width: 3.5em; padding: 0 8px; text-align: right; color: var(--md-sys-color-outline); user-select: none; }
 .diff-table .code-cell { overflow-wrap: anywhere; padding-right: 8px; }
 .diff-table.split .code-cell { width: 50%; }

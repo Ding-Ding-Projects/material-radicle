@@ -10,6 +10,8 @@ export interface SavedHost {
   insecure: boolean;
   signedIn: boolean;
   user?: string;
+  /** Setup saved the name and password for this host, encrypted, on this computer. */
+  savedSignIn?: boolean;
   requireSignInToRead?: boolean;
 }
 export interface HostList { active: string; hosts: SavedHost[] }
@@ -37,9 +39,12 @@ export interface Hosts {
   signOut(id: string): Promise<Outcome>;
   changePassword(id: string): Promise<Outcome>;
   setRequireSignIn(id: string, on: boolean): Promise<Outcome>;
+  copySignIn?(id: string): Promise<Outcome>;
 }
 
 export interface DockerHost {
+  /** Opens the separate deploy app, or its download page. */
+  openDeploy?(): Promise<Outcome>;
   status(): Promise<DockerStatus>;
   start(options: { port: number; lan: boolean }): Promise<Outcome>;
   stop(): Promise<Outcome>;
@@ -55,7 +60,8 @@ export function desktopHosts(): Hosts | undefined {
   return (globalThis as any).materialRadicle?.hosts as Hosts | undefined;
 }
 export function desktopDocker(): DockerHost | undefined {
-  return (globalThis as any).materialRadicle?.docker as DockerHost | undefined;
+  const bridge = (globalThis as any).materialRadicle;
+  return bridge?.docker ? ({ ...bridge.docker, openDeploy: bridge.deploy?.open } as DockerHost) : undefined;
 }
 
 const refused = async (): Promise<Outcome> => ({ ok: false, error: DEMO_REFUSAL });

@@ -3,6 +3,7 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { t } from './i18n';
+import './select-box';
 
 export const plain = () => settings.effective().look === 'plain';
 
@@ -32,8 +33,12 @@ export function btn(label: string, onClick: (e: Event) => void, o: BtnOpts = {})
 
 /** A greyed-out control always says why it is grey and how to make it usable. */
 export function disabledWhy(why: string): TemplateResult {
-  return html`<span class="why" role="note">${why}</span>`;
+  return html`<span class="why" role="note">${why}${wayOut(why)}</span>`;
 }
+
+/** Lets setup.ts offer a button beside the reasons it can fix. */
+let wayOut: (why: string) => TemplateResult | typeof nothing = () => nothing;
+export function setWayOut(fn: typeof wayOut): void { wayOut = fn; }
 
 export function iconBtn(iconName: string, label: string, onClick: (e: Event) => void, disabled = false): TemplateResult {
   if (plain()) return html`<button class="plain-btn" aria-label=${label} title=${label} ?disabled=${disabled} @click=${onClick}>${label}</button>`;
@@ -60,9 +65,8 @@ export function textField(label: string, value: string, onInput: (v: string) => 
 }
 
 export function select(label: string, value: string, options: [string, string][], onChange: (v: string) => void, id?: string): TemplateResult {
-  const handler = (e: Event) => onChange((e.target as HTMLSelectElement).value);
-  if (plain()) return html`<label class="plain-field"><span>${label}</span><select id=${id ?? nothing} @change=${handler}>${options.map(([v, l]) => html`<option value=${v} ?selected=${v === value}>${l}</option>`)}</select></label>`;
-  return html`<md-outlined-select id=${id ?? nothing} label=${label} @change=${handler}>${options.map(([v, l]) => html`<md-select-option value=${v} ?selected=${v === value}><div slot="headline">${l}</div></md-select-option>`)}</md-outlined-select>`;
+  // One custom listbox everywhere, with a search bar and a regex switch; flat in the plain look.
+  return html`<mr-select id=${id ?? nothing} label=${label} ?plain=${plain()} .options=${options} .value=${value} @change=${(e: Event) => onChange((e.target as HTMLElement & { value: string }).value)}></mr-select>`;
 }
 
 export function slider(label: string, value: number, min: number, max: number, step: number, onChange: (v: number) => void, id?: string): TemplateResult {

@@ -57,7 +57,7 @@ export function openPalette(): void {
 function valueControl(c: Command, redraw: () => void) {
   if (!search.text || !c.id.startsWith('setting:')) return undefined;
   const item = ITEMS.find((i) => `setting:${i.id}` === c.id);
-  return item && html`<div class="label palette-control" @click=${(e: Event) => e.stopPropagation()}>${item.control(settings.get(), redraw)}</div>`;
+  return item && html`<div class="label palette-control" @click=${(e: Event) => e.stopPropagation()}><span>${c.label}</span> ${item.control(settings.get(), redraw)}</div>`;
 }
 
 function focusInput(): void {

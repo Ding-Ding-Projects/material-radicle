@@ -1,10 +1,12 @@
 // The requests the app page may make of the main process. Every one checks that it comes from the
 // app's own page.
-import { BrowserWindow, dialog, ipcMain } from 'electron';
+import { BrowserWindow, dialog, ipcMain, shell } from 'electron';
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { LOCAL } from './hosts.mjs';
 import { VOLUME } from './docker-host.mjs';
 
-export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, editors, pathInfo }) {
+export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn, editors, pathInfo }) {
   const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => {
     if (!event.senderFrame?.url.startsWith('app://ui/')) throw new Error('Refused.');
     return fn(event, ...args);
@@ -31,6 +33,8 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
   });
   handle('hosts:sign-out', (_e, id) => hosts.signOut(id));
   handle('hosts:set-require-sign-in', (_e, id, on) => hosts.setRequireSignIn(id, on));
+  handle('hosts:copy-sign-in', (_e, id) => copySignIn(id));
+  handle('setup:run', (event) => setup.run((line) => { if (!event.sender.isDestroyed()) event.sender.send('setup:progress', line); }));
   handle('hosts:api', (_e, path) => hosts.api(path));
 
   // While another host is in use its files are not on this computer, so there is nothing to open.
@@ -50,6 +54,18 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
     return r.canceled ? { exists: false } : pathInfo(r.filePaths[0]);
   });
 
+  // New hosts are made with the separate Material Radicle Deploy app. Opens it when it is installed,
+  // otherwise its download page.
+  handle('deploy:open', async () => {
+    const folder = join(process.env.LOCALAPPDATA ?? '', 'MaterialRadicleDeploy');
+    const exe = existsSync(folder) ? readdirSync(folder).find((f) => f.toLowerCase().endsWith('.exe') && f.toLowerCase() !== 'update.exe') : undefined;
+    if (process.platform === 'win32' && exe) {
+      const error = await shell.openPath(join(folder, exe));
+      if (!error) return { ok: true, message: 'Material Radicle Deploy is opening.' };
+    }
+    await shell.openExternal('https://github.com/Ding-Ding-Projects/material-radicle/releases');
+    return { ok: true, message: 'Material Radicle Deploy is not installed here, so its download page opened. Pick the Material-Radicle-Deploy Setup or portable file.' };
+  });
   handle('docker:status', () => dockerHost.status());
   handle('docker:start', async (event, options) => {
     const r = await dockerHost.start(options ?? {}, (line) => { if (!event.sender.isDestroyed()) event.sender.send('docker:progress', line); });

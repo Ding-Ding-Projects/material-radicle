@@ -208,4 +208,8 @@ Object.assign(WORKSPACE_COPY, {
   'ext.manage': ['Manage extensions', '管理擴充功能'],
   'ext.noneOn': ['No extension for this is on.', '呢度冇開住任何擴充。'],
   'set.extensions': ['Extensions', '擴充功能'],
+  'set.extensions.help': ['Add or remove extra parts of this app.', '加減呢個 app 嘅額外功能。'],
+  'x.layoutStart': ['Keeping your layout brings back the split and floating tabs you left. The default puts every open tab in one group.', '保留版面會接返你上次拆開同浮住嘅分頁。預設就將所有分頁放返一組。'],
+  'x.editor': ['The desktop app looks for code editors already on this computer and opens working copies and exported files in the one you pick. Nothing is opened until you ask.', '桌面版會搵呢部機已經裝咗嘅程式編輯器，用你揀嗰個開工作副本同匯出檔。你唔叫佢就唔會開嘢。'],
+  'x.extensions': ['Extensions add parts to this app on the host. Each one says what it may do and asks before it is turned on.', '擴充功能喺主機度幫呢個 app 加嘢。每個都會講明可以做乜，開之前會問你。'],
 } satisfies Record<string, [Words, Words]>);

@@ -8,6 +8,7 @@ import peopleCss from './styles/people.css?inline';
 import reviewCss from './styles/review.css?inline';
 import gitCss from './styles/git.css?inline';
 import shellCss from './styles/shell.css?inline';
+import lookCss from './styles/modern.css?inline';
 import workspaceCss from './styles/workspace.css?inline';
 import dockviewCss from './styles/dockview.css?inline';
 import { applyTheme, watchSystem } from './theme';
@@ -23,7 +24,7 @@ import { startWatching } from './watch';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
-modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, dockviewCss, workspaceCss].join('\n');
+modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, lookCss, dockviewCss, workspaceCss].join('\n');
 document.head.append(modern);
 applyTheme();
 watchSystem();

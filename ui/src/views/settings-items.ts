@@ -3,9 +3,11 @@
 import { editorSetting } from '../editor';
 import { html, nothing, TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
+import { live } from 'lit/directives/live.js';
 import { settings, Settings, SHIPPED_NAME, defaults } from '../settings';
 import { t, tf } from '../i18n';
-import { btn, toggle, select, slider, textField, info } from '../c';
+import { btn, toggle, textField, plain } from '../c';
+import { kindPrefs, shipped } from '../motion-model';
 import { saveVocabulary, clearVocabulary, loadVocabulary, LIMITS } from '../vocab';
 import { toast, sound, voices, record, superConfirm, confirm, formatTime } from '../ui';
 import { api, apiBase } from '../api';
@@ -17,10 +19,12 @@ import { celebrate } from '../celebrate';
 import { exportSettings, parseSettingsImport } from '../settings-io';
 import { askPin, pinSupported } from '../school-pin';
 import { schedules } from './settings-schedules';
+import { setAccessButton } from '../a11y';
 
 export const SECTIONS = ['connection', 'appearance', 'language', 'wording', 'access', 'sound', 'time', 'schedules', 'school', 'name', 'surprise', 'data'] as const;
 export type SectionId = (typeof SECTIONS)[number];
 export const sectionTitle = (id: SectionId) => t(`settings.section.${id}`);
+export const SECTION_ICONS: Record<SectionId, string> = { connection: 'link', appearance: 'palette', language: 'translate', wording: 'edit_note', access: 'accessibility_new', sound: 'volume_up', time: 'schedule', schedules: 'event_repeat', school: 'school', name: 'badge', surprise: 'redeem', data: 'database' };
 
 export interface SettingItem {
   id: string;
@@ -30,6 +34,14 @@ export interface SettingItem {
   help?: string;
   /** The stored values this setting owns, for reset. `adhd.x` names one focus aid. */
   keys?: string[];
+  /** What else has to happen after the stored value changes, also when it is undone. */
+  after?: () => void;
+  /** Controls too large for one row are drawn under it. */
+  wide?: (s: Settings, update: () => void) => TemplateResult;
+  /** What the provenance line says when the item stores no value of its own. */
+  from?: () => string;
+  /** How a stored value reads in the provenance line. */
+  show?: (value: unknown) => string;
   /** For on/off settings: lets the palette flip it directly. */
   flip?: { get: (s: Settings) => boolean; set: (on: boolean) => void };
   control: (s: Settings, update: () => void) => TemplateResult;
@@ -43,26 +55,50 @@ export const set = (patch: Partial<Settings>, what: string) => {
 
 const read = (s: any, path: string) => path.split('.').reduce((o, k) => o?.[k], s);
 
-export const isChanged = (item: SettingItem, s: Settings) => (item.keys ?? []).some((k) => JSON.stringify(read(s, k)) !== JSON.stringify(read(defaults, k)));
+export const isChanged = (item: SettingItem, s: Settings) => (item.keys ?? []).some((k) => {
+  // The shine stores a whole motion record, so compare what it does, not whether a record exists.
+  if (k === 'motion.kinds.shine') return JSON.stringify(kindPrefs(s.motion, 'shine')) !== JSON.stringify(shipped('shine'));
+  return JSON.stringify(read(s, k)) !== JSON.stringify(read(defaults, k));
+});
 
 export function resetItem(item: SettingItem): void {
   const s = settings.get();
   const patch: Record<string, any> = {};
   for (const k of item.keys ?? []) {
-    if (k.startsWith('workspace.')) patch.workspace = { ...(patch.workspace ?? s.workspace), [k.slice(10)]: (defaults.workspace as any)[k.slice(10)] };
-    else if (k.startsWith('adhd.')) patch.adhd = { ...(patch.adhd ?? s.adhd), [k.slice(5)]: false };
+    if (k.startsWith('workspace.')) { patch.workspace = { ...(patch.workspace ?? s.workspace), [k.slice(10)]: (defaults.workspace as any)[k.slice(10)] }; continue; }
+    if (k === 'motion.kinds.shine') { const { shine: _gone, ...kinds } = s.motion.kinds; patch.motion = { ...s.motion, kinds }; continue; }
+    if (k.startsWith('adhd.')) patch.adhd = { ...(patch.adhd ?? s.adhd), [k.slice(5)]: false };
     else patch[k] = (defaults as any)[k];
   }
   set(patch as Partial<Settings>, `reset ${item.id}`);
+  item.after?.();
 }
 
-type BoolKey = 'dialogEmoji' | 'documentLabel' | 'demo' | 'sounds' | 'narration';
+type BoolKey = 'dialogEmoji' | 'documentLabel' | 'demo' | 'sounds' | 'narration' | 'contrast' | 'strongFocus' | 'largeTargets' | 'accessButton';
+
+// Said on the rows the plain look has no custom style to change.
+const plainNote = () => (plain() ? html`<p class="help">${t('set.plainNote')}</p>` : html``);
+
+// Compact stand-alone controls. The row already shows the label, so each carries it as its name.
+// `live` compares with the switch itself, so a refused or undone change flips it back.
+const sw = (label: string, on: boolean, onChange: (v: boolean) => void) => {
+  const change = (e: Event) => onChange(Boolean((e.target as any).selected ?? (e.target as HTMLInputElement).checked));
+  return plain() ? html`<input type="checkbox" aria-label=${label} .checked=${live(on)} @change=${change}>` : html`<md-switch aria-label=${label} .selected=${live(on)} @change=${change}></md-switch>`;
+};
+// The row already shows the label, so the shared dropdown takes it as its name only.
+const pickOne = (label: string, value: string, options: [string, string][], onChange: (v: string) => void, id: string) =>
+  html`<mr-select class="setting-pick" id=${id} name=${label} ?plain=${plain()} .options=${options} .value=${value} @change=${(e: Event) => onChange((e.target as HTMLElement & { value: string }).value)}></mr-select>`;
+const segmented = (label: string, value: string, options: [string, string][], onChange: (v: string) => void) =>
+  html`<span class="seg" role="group" aria-label=${label}>${options.map(([v, l]) => html`<button type="button" aria-pressed=${String(v === value)} @click=${() => onChange(v)}>${l}</button>`)}</span>`;
+const textBox = (label: string, value: string, onInput: (v: string) => void, extra = '') =>
+  html`<input class="field ${extra}" type="text" aria-label=${label} .value=${value} @input=${(e: Event) => onInput((e.target as HTMLInputElement).value)}>`;
+const onText = (v: unknown) => t(v ? 'value.on' : 'value.off');
 function onOff(id: string, section: SectionId, key: BoolKey, after?: () => void): SettingItem {
   const apply = (on: boolean) => { set({ [key]: on }, id); after?.(); };
   return {
-    id, section, label: `set.${id}`, help: `set.${id}.help`, keys: [key],
-    flip: { get: (s) => s[key], set: apply },
-    control: (s) => toggle(t(`set.${id}`), s[key], apply, t(`set.${id}.help`)),
+    id, section, label: `set.${id}`, help: `set.${id}.help`, keys: [key], after,
+    flip: { get: (s) => s[key], set: apply }, show: onText,
+    control: (s) => sw(t(`set.${id}`), s[key], apply),
   };
 }
 
@@ -71,23 +107,31 @@ function aid(name: keyof Settings['adhd']): SettingItem {
   const apply = (on: boolean) => set({ adhd: { ...settings.get().adhd, [name]: on } }, id);
   return {
     id, section: 'access', label: `set.${id}`, help: `set.${id}.help`, keys: [`adhd.${name}`],
-    flip: { get: (s) => s.adhd[name], set: apply },
-    control: (s) => toggle(t(`set.${id}`), s.adhd[name], apply, t(`set.${id}.help`)),
+    flip: { get: (s) => s.adhd[name], set: apply }, show: onText,
+    control: (s) => sw(t(`set.${id}`), s.adhd[name], apply),
   };
 }
 
-function choice(id: string, section: SectionId, key: keyof Settings, options: () => [string, string][], helpKey?: string): SettingItem {
+function choice(id: string, section: SectionId, key: keyof Settings, options: () => [string, string][], helpKey?: string, style: 'seg' | 'select' = 'seg'): SettingItem {
   return {
-    id, section, label: `set.${id}`, help: helpKey, keys: [key],
-    control: (s) => html`${select(t(`set.${id}`), String(s[key]), options(), (v) => set({ [key]: v } as Partial<Settings>, id), `set-${id}`)}${helpKey ? html`<p class="help">${t(helpKey)}</p>` : nothing}`,
+    id, section, label: `set.${id}`, help: helpKey, keys: [key], show: (v) => options().find(([o]) => o === v)?.[1] ?? String(v),
+    control: (s) => {
+      const onChange = (v: string) => set({ [key]: v } as Partial<Settings>, id);
+      return style === 'seg' && !plain() ? segmented(t(`set.${id}`), String(s[key]), options(), onChange) : pickOne(t(`set.${id}`), String(s[key]), options(), onChange, `set-${id}`);
+    },
   };
 }
 
 function range(id: string, section: SectionId, key: 'fontScale' | 'motionSpeed' | 'funnyEn' | 'funnyYue' | 'narrationRate' | 'narrationPitch', min: number, max: number, step: number, helpKey?: string): SettingItem {
   return {
     id, section, label: `set.${id}`, help: helpKey, keys: [key],
-    control: (s) => html`${slider(t(`set.${id}`), s[key], min, max, step, (v) => set({ [key]: v }, id))}${helpKey ? html`<p class="help">${t(helpKey)}</p>` : nothing}`,
+    control: (s) => html`<span class="range"><input type="range" id="set-${id}" aria-label=${t(`set.${id}`)} min=${min} max=${max} step=${step} .value=${String(s[key])} @change=${(e: Event) => set({ [key]: Number((e.target as HTMLInputElement).value) }, id)}><output>${key === 'fontScale' ? `${Math.round(s[key] * 100)}%` : key === 'motionSpeed' || key === 'narrationRate' ? `${Math.round(s[key] * 10) / 10}x` : Math.round(s[key] * 10) / 10}</output></span>`,
   };
+}
+
+function setShine(on: boolean): void {
+  const m = settings.get().motion;
+  set({ motion: { ...m, kinds: { ...m.kinds, shine: { ...kindPrefs(m, 'shine'), on } } } }, 'shine');
 }
 
 let nameDraft: string | null = null;
@@ -98,7 +142,7 @@ const voiceOptions = (match: RegExp): [string, string][] => [['', t('set.voice.a
 const ZONES = ['America/Toronto', 'device', 'UTC', 'America/Vancouver', 'America/New_York', 'Europe/London', 'Europe/Berlin', 'Asia/Hong_Kong', 'Asia/Tokyo', 'Asia/Kolkata', 'Australia/Sydney'];
 const SEEDS = ['#5b5bd6', '#006a6a', '#b3261e', '#7d5260', '#386a20', '#8b5000', '#0061a4', '#6750a4'];
 
-const validAddress = (v: string) => v === '' || /^https?:\/\/[^\s/]+(\/\S*)?$/i.test(v);
+export const validAddress = (v: string) => v === '' || /^https?:\/\/[^\s/]+(\/\S*)?$/i.test(v);
 
 export async function importSettingsFile(file: File, update: () => void): Promise<void> {
   const r = parseSettingsImport(await file.text());
@@ -108,49 +152,64 @@ export async function importSettingsFile(file: File, update: () => void): Promis
   if (r.unknown.length) notes.push(`${t('set.import.unknown')} ${r.unknown.join(', ')}`);
   if (!(await confirm(t('set.import'), notes.join(' '), t('set.import')))) return;
   set(r.patch, 'import');
+  resetBridgeCache();
+  refresh();
   toast(t('set.import.done'));
   update();
 }
 
 export const ITEMS: SettingItem[] = [
   {
-    id: 'api', section: 'connection', label: 'set.api', help: 'set.api.help', keys: ['apiBase'],
-    control: (s) => html`${textField(t('set.api'), s.apiBase, (v) => set({ apiBase: v.trim() }, 'api address'), { supporting: `${t('set.api.inUse')} ${apiBase() || location.origin}` })}
-      <p class="regex-error" role="status">${validAddress(s.apiBase) ? '' : t('set.api.bad')}</p>
-      <div class="row">${btn(t('set.api.test'), async () => {
+    id: 'api', section: 'connection', label: 'set.api', help: 'set.api.help', keys: ['apiBase'], show: (v) => (v ? String(v) : t('value.empty')),
+    control: (s) => textBox(t('set.api'), s.apiBase, (v) => set({ apiBase: v.trim() }, 'api address'), 'mono'),
+    wide: (s) => html`<p class="help">${t('set.api.inUse')} ${apiBase() || location.origin}</p><p class="regex-error" role="status">${validAddress(s.apiBase) ? '' : t('set.api.bad')}</p>`,
+  },
+  {
+    id: 'test', section: 'connection', label: 'set.test',
+    control: () => html`<span class="row">${btn(t('set.api.test'), async () => {
         try { await api.root(); toast(t('set.api.ok')); }
         catch (e) { toast(e instanceof Error && e.message ? e.message : t('set.api.none'), { tone: 'error' }); }
-      }, { kind: 'tonal', icon: 'network_check' })}${btn(t('set.api.reload'), () => { resetBridgeCache(); refresh(); }, { kind: 'text', icon: 'refresh' })}${info(t('set.api.help'))}</div>`,
+      }, { kind: 'tonal', icon: 'network_check' })}${btn(t('set.api.reload'), () => { resetBridgeCache(); refresh(); }, { kind: 'text', icon: 'refresh' })}</span>`,
   },
   onOff('demo', 'connection', 'demo', () => { resetBridgeCache(); refresh(); }),
-  choice('look', 'appearance', 'look', () => [['modern', t('set.look.modern')], ['plain', t('set.look.plain')]], 'set.look.help'),
+  choice('look', 'appearance', 'look', () => [['modern', t('set.look.modern')], ['plain', t('set.look.plain')]], 'set.look.help', 'select'),
   choice('theme', 'appearance', 'theme', () => [['system', t('set.system')], ['light', t('set.theme.light')], ['dark', t('set.theme.dark')]]),
   {
     id: 'colour', section: 'appearance', label: 'set.colour', help: 'set.colour.help', keys: ['seedColor'],
-    control: (s) => html`<label class="row-control"><span class="text"><span class="label">${t('set.colour')}</span><span class="help">${t('set.colour.help')} ${s.seedColor}</span></span><input type="color" .value=${s.seedColor} @change=${(e: Event) => set({ seedColor: (e.target as HTMLInputElement).value }, 'seed colour')}></label>
-      <div class="swatches" role="group" aria-label=${t('set.colour')}>${SEEDS.map((c) => html`<button class="swatch" style="background:${c}" aria-label="${t('set.colour')} ${c}" aria-pressed=${String(c === s.seedColor)} @click=${() => set({ seedColor: c }, 'seed colour')}></button>`)}</div>`,
+    control: (s) => html`<input type="color" aria-label=${t('set.colour')} .value=${s.seedColor} @change=${(e: Event) => set({ seedColor: (e.target as HTMLInputElement).value }, 'seed colour')}>`,
+    wide: (s) => html`<div class="swatches" role="group" aria-label=${t('set.colour')}>${SEEDS.map((c) => html`<button class="swatch" style="--swatch:${c}" aria-label="${t('set.colour')} ${c}" aria-pressed=${String(c === s.seedColor)} @click=${() => set({ seedColor: c }, 'seed colour')}></button>`)}</div>${plainNote()}`,
   },
   {
     id: 'layoutStart', section: 'appearance', label: 'set.layoutStart', help: 'set.layoutStart.help', keys: ['workspace.start'],
-    control: (s) => select(t('set.layoutStart'), s.workspace.start, [['restore', t('layouts.startRestore')], ['default', t('layouts.startDefault')]], (v) => set({ workspace: { ...settings.get().workspace, start: v === 'default' ? 'default' : 'restore' } }, 'layout at start')),
+    control: (s) => pickOne(t('set.layoutStart'), s.workspace.start, [['restore', t('layouts.startRestore')], ['default', t('layouts.startDefault')]], (v) => set({ workspace: { ...settings.get().workspace, start: v === 'default' ? 'default' : 'restore' } }, 'layout at start'), 'set-layoutStart'),
   },
-  { id: 'editor', section: 'data', label: 'set.editor', help: 'set.editor.help', control: (_s, update) => editorSetting(update) },
-  { id: 'extensions', section: 'data', label: 'set.extensions', control: () => html`<p><a href="#/extensions">${t('ext.manage')}</a></p>` },
-  choice('density', 'appearance', 'density', () => [['comfortable', t('set.density.comfortable')], ['compact', t('set.density.compact')]]),
+  { id: 'editor', section: 'data', label: 'set.editor', help: 'set.editor.help', control: () => html``, show: () => t('value.none'), wide: (_s, update) => editorSetting(update) },
+  { id: 'extensions', section: 'data', label: 'set.extensions', help: 'set.extensions.help', control: () => html`<a href="#/extensions">${t('ext.manage')}</a>` },
+  { ...choice('density', 'appearance', 'density', () => [['comfortable', t('set.density.comfortable')], ['compact', t('set.density.compact')]]), wide: plainNote },
   range('textSize', 'appearance', 'fontScale', 0.8, 1.6, 0.1),
   choice('motion', 'appearance', 'reducedMotion', () => [['system', t('set.system')], ['on', t('set.motion.reduce')], ['off', t('set.motion.full')]]),
   range('motionSpeed', 'appearance', 'motionSpeed', 0.5, 2, 0.1, 'set.motionSpeed.help'),
+  {
+    id: 'motionEach', section: 'appearance', label: 'set.motionEach',
+    control: () => btn(t('set.motionEach.open'), () => { location.hash = '#/settings/motion'; }, { kind: 'tonal', icon: 'animation' }),
+  },
+  {
+    id: 'shine', section: 'appearance', label: 'set.shine', keys: ['motion.kinds.shine'], show: () => t('value.on'),
+    flip: { get: (s) => kindPrefs(s.motion, 'shine').on, set: (on) => setShine(on) },
+    control: (s) => sw(t('set.shine'), kindPrefs(s.motion, 'shine').on, setShine),
+    wide: plainNote,
+  },
   choice('language', 'language', 'language', () => [['en', 'English'], ['yue', '廣東話（香港繁體中文）'], ['both', 'Both · 雙語']], 'set.language.help'),
   range('funnyEn', 'language', 'funnyEn', 1, 5, 1, 'set.funny.help'),
   range('funnyYue', 'language', 'funnyYue', 1, 5, 1, 'set.funny.help'),
   onOff('dialogEmoji', 'language', 'dialogEmoji'),
   onOff('documentLabel', 'language', 'documentLabel'),
   {
-    id: 'wording', section: 'wording', label: 'set.wording', help: 'set.wording.help',
-    control: (_s, update) => {
+    id: 'wording', section: 'wording', label: 'set.wording', help: 'set.wording.help', from: () => t(loadVocabulary() ? 'from.wordingLoaded' : 'from.wording'),
+    control: () => html``,
+    wide: (_s, update) => {
       const v = loadVocabulary();
-      return html`<p>${t('set.wording.help')}</p>
-        <p class="help">${tf('set.wording.limits', { kb: LIMITS.bytes / 1024, depth: LIMITS.depth, key: LIMITS.keyLength, value: LIMITS.valueLength })}</p>
+      return html`<p class="help">${tf('set.wording.limits', { kb: LIMITS.bytes / 1024, depth: LIMITS.depth, key: LIMITS.keyLength, value: LIMITS.valueLength })}</p>
         <p><strong>${v ? tf('set.wording.loaded', { count: Object.keys(v.entries).length }) : t('set.wording.none')}</strong></p>
         <div class="row"><label class="file-btn">${v ? t('set.wording.replace') : t('set.chooseFile')}<input type="file" accept="application/json,.json" @change=${async (e: Event) => {
           const f = (e.target as HTMLInputElement).files?.[0];
@@ -162,54 +221,65 @@ export const ITEMS: SettingItem[] = [
     },
   },
   aid('focus'), aid('lowStimulation'), aid('timeAwareness'), aid('oneThing'), aid('momentum'),
+  onOff('contrast', 'access', 'contrast'),
+  onOff('ring', 'access', 'strongFocus'),
+  onOff('targets', 'access', 'largeTargets'),
+  {
+    ...onOff('accessBtn', 'access', 'accessButton'),
+    control: (s, update) => sw(t('set.accessBtn'), s.accessButton, (on) => { void setAccessButton(on).then(update); }),
+  },
   onOff('sounds', 'sound', 'sounds'),
   onOff('narration', 'sound', 'narration'),
-  { ...choice('voiceEn', 'sound', 'narrationVoiceEn', () => voiceOptions(/^en/i)) },
-  { ...choice('voiceYue', 'sound', 'narrationVoiceYue', () => voiceOptions(/^(yue|zh-HK)/i)) },
+  choice('voiceEn', 'sound', 'narrationVoiceEn', () => voiceOptions(/^en/i), undefined, 'select'),
+  choice('voiceYue', 'sound', 'narrationVoiceYue', () => voiceOptions(/^(yue|zh-HK)/i), undefined, 'select'),
   range('rate', 'sound', 'narrationRate', 0.5, 2, 0.1),
   range('pitch', 'sound', 'narrationPitch', 0, 2, 0.1),
   {
     id: 'zone', section: 'time', label: 'set.zone', help: 'set.zone.help', keys: ['timeZone'],
     control: (s) => {
       const zones = ZONES.includes(s.timeZone) ? ZONES : [...ZONES, s.timeZone];
-      return html`${select(t('set.zone'), s.timeZone, zones.map((z) => [z, z === 'device' ? t('set.zone.device') : z] as [string, string]), (v) => set({ timeZone: v }, 'time zone'), 'set-zone')}
-        <p class="help">${t('set.zone.help')} ${formatTime(Date.now())}</p>`;
+      return pickOne(t('set.zone'), s.timeZone, zones.map((z) => [z, z === 'device' ? t('set.zone.device') : z] as [string, string]), (v) => set({ timeZone: v }, 'time zone'), 'set-zone');
     },
+    wide: () => html`<p class="help">${tf('set.zone.now', { time: formatTime(Date.now()) })}</p>`,
   },
   choice('clock', 'time', 'clock', () => [['24', t('set.clock.24')], ['12', t('set.clock.12')]]),
-  { id: 'schedules', section: 'schedules', label: 'set.schedules', help: 'set.schedules.help', keys: ['schedules'], control: (s, update) => schedules(s, update) },
+  { id: 'schedules', section: 'schedules', label: 'set.schedules', help: 'set.schedules.help', keys: ['schedules'], show: () => t('value.none'), control: () => html``, wide: (s, update) => schedules(s, update) },
   {
-    id: 'school', section: 'school', label: 'set.school', help: 'set.school.help',
-    control: (s, update) => html`${textField(t('set.school.name'), s.schoolModeName, (v) => set({ schoolModeName: v }, 'school name'))}
+    id: 'school', section: 'school', label: 'set.school', help: 'set.school.help', keys: [], from: () => tf(settings.get().schoolMode ? 'from.changed' : 'from.shipped', { value: t('value.off') }),
+    control: () => html``,
+    wide: (s, update) => html`${textField(t('set.school.name'), s.schoolModeName, (v) => set({ schoolModeName: v }, 'school name'))}
       ${pinSupported()
         ? keyed(schoolSwitch, toggle(s.schoolModeName, s.schoolMode, async (v) => {
           if (await askPin(v)) set({ schoolMode: v }, v ? 'school on' : 'school off');
           // Cancelled: the switch already flipped itself, so build a fresh one.
           else schoolSwitch++;
           update();
-        }, t('set.school.help'), 'set-school'))
+        }, undefined, 'set-school'))
         : html`<p class="why">${t('set.school.insecure')}</p>`}`,
   },
   {
     id: 'appName', section: 'name', label: 'set.appName', keys: ['displayName'],
-    control: (s, update) => html`${textField(t('set.appName'), nameDraft ?? s.displayName, (v) => { nameDraft = v; set({ displayName: v }, `rename to ${v}`); }, { supporting: tf('set.appName.help', { name: SHIPPED_NAME }) })}
-      ${btn(t('set.appName.reset'), () => { nameDraft = null; set({ displayName: SHIPPED_NAME }, 'rename reset'); update(); }, { kind: 'text' })}`,
+    // The draft keeps a half typed space; anything that changed the stored name since wins over it.
+    control: (s) => textBox(t('set.appName'), nameDraft !== null && (nameDraft.trim() || SHIPPED_NAME) === s.displayName ? nameDraft : s.displayName, (v) => { nameDraft = v; set({ displayName: v }, `rename to ${v}`); }),
+    wide: () => html`<p class="help">${tf('set.appName.help', { name: SHIPPED_NAME })}</p>`,
   },
   {
     id: 'dimSum', section: 'surprise', label: 'set.dimSum', help: 'set.dimSum.help',
-    control: (_s, update) => html`<p>${t('set.dimSum.help')}</p>${toggle(t('set.dimSum'), true, () => { toast(t('set.dimSum.locked')); update(); }, t('set.dimSum.locked'))}`,
+    from: () => t('from.locked'),
+    control: (_s, update) => sw(t('set.dimSum'), true, () => { toast(t('set.dimSum.locked')); update(); }),
   },
   {
     id: 'backup', section: 'data', label: 'set.backup', help: 'set.backup.help',
-    control: (_s, update) => html`<p>${t('set.backup.help')}</p><div class="row">
+    control: () => html``,
+    wide: (_s, update) => html`<div class="row">
       ${btn(t('set.export'), () => download('material-radicle-settings.json', exportSettings(), 'application/json'), { kind: 'tonal', icon: 'download' })}
       <label class="file-btn">${t('set.import')}<input type="file" accept="application/json,.json" @change=${async (e: Event) => { const input = e.target as HTMLInputElement; const f = input.files?.[0]; if (f) await importSettingsFile(f, update); input.value = ''; }}></label>
       ${btn(t('set.exportHistory'), () => download('material-radicle-history.json', JSON.stringify(history.all(), null, 2), 'application/json'), { kind: 'tonal', icon: 'history' })}</div>`,
   },
   {
     id: 'resetAll', section: 'data', label: 'set.resetAll', help: 'set.resetAll.help',
-    control: (_s, update) => html`<p>${t('set.resetAll.help')}</p><div class="row">${btn(t('set.resetAll'), async () => {
-      if (await superConfirm(t('set.resetAll.what'), 'reset', t('set.resetAll.verb'))) { nameDraft = null; settings.reset(); record('setting', 'reset all'); update(); }
-    }, { kind: 'outlined', icon: 'restart_alt' })}</div>`,
+    control: (_s, update) => btn(t('set.resetAll'), async () => {
+      if (await superConfirm(t('set.resetAll.what'), 'reset', t('set.resetAll.verb'))) { nameDraft = null; settings.reset(); record('setting', 'reset all'); resetBridgeCache(); refresh(); update(); }
+    }, { kind: 'outlined', icon: 'restart_alt' }),
   },
 ];

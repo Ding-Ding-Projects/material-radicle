@@ -85,6 +85,7 @@ function hostCard(hosts: Hosts, list: HostList, h: SavedHost, update: () => void
       ${h.signedIn
         ? btn('Sign out', () => run(h.id, () => hosts.signOut(h.id), 'Signed out', update), { kind: 'text', icon: 'logout', disabled: off })
         : btn('Sign in', () => run(h.id, () => hosts.signIn(h.id), 'Signed in', update), { kind: 'tonal', icon: 'login', disabled: off })}
+      ${h.savedSignIn && hosts.copySignIn ? btn('Copy sign-in details', () => run(h.id, () => hosts.copySignIn!(h.id), '', update, false), { kind: 'text', icon: 'key', disabled: off }) : nothing}
       ${btn('Remove', async () => {
         if (await confirm(`Remove ${h.name}?`, 'The app forgets this address and signs out of it. Nothing on the host itself is deleted.', 'Remove')) await run(h.id, () => hosts.remove(h.id), 'Host removed', update);
       }, { kind: 'text', icon: 'delete', disabled: off })}
@@ -99,6 +100,6 @@ function addCard(hosts: Hosts, update: () => void): TemplateResult {
     }}>
       ${textField('Name', name, (v) => { name = v; }, { placeholder: 'Office server' })}
       ${textField('Address', url, (v) => { url = v; }, { placeholder: 'https://radicle.example.org:8080' })}
-      <div class="row">${btn('Add host', () => {}, { icon: 'add', important: true, disabled: Boolean(busy) })}</div>
+      <div class="row">${btn('Add host', () => {}, { icon: 'add', disabled: Boolean(busy) })}</div>
     </form>${outcome('add')}`);
 }

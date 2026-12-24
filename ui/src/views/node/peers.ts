@@ -65,6 +65,7 @@ function inventory(output: string) {
 }
 
 const plainText = (output: string) => html`<pre class="cli-output" tabindex="0">${output || 'Nothing to show.'}</pre>`;
+const localRepos = () => load('people:ls', () => runBridge({ op: 'ls' }), (r) => plainText(r.ok ? r.output : `That did not work: ${r.error}`));
 
 export function overviewSection() {
   return html`${stateCard()}
@@ -75,6 +76,6 @@ export function overviewSection() {
       ${hostData('sessions', { op: 'node-sessions' }, sessions)}`, 'sessions')}
     ${panel('Routing table', 'Which nodes seed which repositories, as far as your node knows.', hostData('routing', { op: 'node-routing' }, routing), 'routing')}
     ${panel('Inventory', 'Repositories your node announces that it holds.', hostData('inventory', { op: 'node-inventory' }, inventory), 'inventory')}
-    ${panel('Local repositories', 'What is in local storage (rad ls).', canAct() ? load('people:ls', () => runBridge({ op: 'ls' }), (r) => plainText(r.ok ? r.output : `That did not work: ${r.error}`)) : whyNoHost(), 'ls')}
+    ${panel('Local repositories', 'What is in local storage (rad ls).', canAct() ? localRepos() : whyNoHost(), 'ls')}
     ${panel('Where Radicle keeps data', 'The folder with keys, storage and the node database (rad path).', canAct() ? load('people:path', () => runBridge({ op: 'path' }), (r) => r.ok ? copyValue(r.output.trim(), 'folder path') : html`<p>That did not work: ${r.error}</p>`) : whyNoHost(), 'path')}`;
 }

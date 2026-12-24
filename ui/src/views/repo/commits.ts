@@ -7,7 +7,7 @@ import { card, empty, idChip, when } from '../parts';
 import { copy } from '../../ui';
 import { t } from '../../i18n';
 import { exportData } from '../../exports';
-import { paged, ridPath } from './common';
+import { paged, plural, ridPath } from './common';
 import { diffView } from './diff';
 import { headOf, switcher } from './source';
 
@@ -30,6 +30,6 @@ export function commitDetail(repo: RepoSummary, sha: string, update: () => void)
     <p class="muted">${d.commit.author.name} &lt;${d.commit.author.email}&gt; · ${when(d.commit.committer.time)}</p>
     <p class="row">${idChip(d.commit.id, 'Commit id')} ${d.commit.parents.map((p) => html`<span>Parent <a href=${ridPath(repo.rid, 'commit', p)}><code>${p.slice(0, 7)}</code></a></span>`)}</p>
     ${d.branches.length ? html`<p class="muted">On ${d.branches.join(', ')}</p>` : nothing}
-    <p class="diffstat"><span class="add">+${d.stats.insertions}</span> <span class="del">-${d.stats.deletions}</span> in ${d.stats.files} files</p>`)}
+    <p class="diffstat"><span class="add">+${d.stats.insertions}</span> <span class="del">-${d.stats.deletions}</span> in ${plural(d.stats.files, 'file')}</p>`)}
     ${diffView(d.files, { key: `commit:${sha}`, update })}`);
 }

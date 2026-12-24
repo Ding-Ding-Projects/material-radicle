@@ -9,6 +9,7 @@ import { copy, toast, superConfirm } from '../../ui';
 import { isWatching, toggleWatch } from '../../watch';
 import { act, actionBtn, ridPath } from './common';
 import { fileView, folderView } from './source';
+import { pathOf } from './code';
 import { commitDetail, commitsView } from './commits';
 import { issuesView, patchesView } from './lists';
 import { issueDetail, newIssue } from './issue';
@@ -25,17 +26,19 @@ const SECTIONS: [string, string, string, string[]][] = [
 export function repoView(params: string[], update: () => void): TemplateResult {
   const [rid, section = 'source', ...rest] = params;
   if (!rid) return empty('No repository chosen.');
+  // "#/repo/<rid>/tree?at=<commit>" puts the query on the section name.
+  const name = section.replace(/\?.*$/, '');
   return load(`repo:${rid}`, () => api.repo(rid), (repo) => html`
     ${header(repo, update)}
-    <nav class="sub-tabs" aria-label="Repository sections">${SECTIONS.map(([id, key, ic, owns]) => html`<a href=${ridPath(rid, id)} class=${owns.includes(section) ? 'active' : ''} aria-current=${owns.includes(section) ? 'page' : nothing}>${icon(ic)}${t(key)}${id === 'issues' ? html`<span class="count-pill">${repo.issues.open}</span>` : id === 'patches' ? html`<span class="count-pill">${repo.patches.open}</span>` : nothing}</a>`)}</nav>
-    <div class="repo-body">${body(repo, section, rest, update)}</div>`);
+    <nav class="sub-tabs" aria-label="Repository sections">${SECTIONS.map(([id, key, ic, owns]) => html`<a href=${ridPath(rid, id)} class=${owns.includes(name) ? 'active' : ''} aria-current=${owns.includes(name) ? 'page' : nothing}>${icon(ic)}${t(key)}${id === 'issues' ? html`<span class="count-pill">${repo.issues.open}</span>` : id === 'patches' ? html`<span class="count-pill">${repo.patches.open}</span>` : nothing}</a>`)}</nav>
+    <div class="repo-body">${body(repo, name, rest, update)}</div>`);
 }
 
 function header(repo: RepoSummary, update: () => void): TemplateResult {
   const rid = repo.rid;
   const watching = isWatching(rid);
   return html`${pageHeader(repo.name, repo.description || 'No description', html`
-      ${btn(t('repo.clone'), () => copy(cloneCommand(rid), 'Clone command'), { icon: 'content_copy', important: true, title: cloneCommand(rid) })}
+      ${btn(t('repo.clone'), () => copy(cloneCommand(rid), 'Clone command'), { icon: 'content_copy', kind: 'tonal', title: cloneCommand(rid) })}
       ${actionBtn(t('repo.seed'), () => act({ op: 'seed', rid }, 'Seeding started'), { kind: 'tonal', icon: 'eco' })}
       ${btn(watching ? 'Stop watching' : 'Watch', () => { toggleWatch(rid, repo.name); toast(isWatching(rid) ? 'Watching: you will hear when a peer pushes' : 'Stopped watching'); update(); }, { kind: 'text', icon: watching ? 'notifications_off' : 'notifications_active' })}
       ${actionBtn('Fork', () => act({ op: 'fork', rid }, 'Forked into your namespace'), { kind: 'text', icon: 'fork_right' })}
@@ -47,7 +50,7 @@ function header(repo: RepoSummary, update: () => void): TemplateResult {
 
 function body(repo: RepoSummary, section: string, rest: string[], update: () => void): TemplateResult {
   switch (section) {
-    case 'tree': return folderView(repo, rest.join('/').replace(/\?[^/]*$/, ''), update);
+    case 'tree': return folderView(repo, pathOf(rest.join('/')), update);
     case 'blob': return fileView(repo, rest.join('/'), update);
     case 'commits': return commitsView(repo, update);
     case 'commit': return commitDetail(repo, rest[0], update);

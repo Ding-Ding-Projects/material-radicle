@@ -5,7 +5,7 @@ import { createDockview, DockviewApi, themeLight } from 'dockview-core';
 import { html, render, nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { t, tf } from './i18n';
-import { btn, icon, plain } from './c';
+import { btn, icon, plain, select } from './c';
 import { contextMenu, toast, confirm, formatTime, record, MenuItem } from './ui';
 import { openModal } from './modal';
 import { newSearch, searchBox, filterBy } from './regex/search-box';
@@ -98,7 +98,7 @@ function nameGroup(key: string): void {
   let colour = COLOURS[0];
   const modal = openModal(() => html`<h2>${t('dock.groupTitle')}</h2>
     <label class="plain-field"><span>${t('dock.groupName')}</span><input autofocus maxlength="30" data-no-draft @input=${(e: Event) => (name = (e.target as HTMLInputElement).value)}></label>
-    <label class="plain-field"><span>${t('dock.groupColour')}</span><select @change=${(e: Event) => (colour = (e.target as HTMLSelectElement).value)}>${COLOURS.map((c) => html`<option value=${c}>${c}</option>`)}</select></label>
+    ${select(t('dock.groupColour'), colour, COLOURS.map((c) => [c, c] as [string, string]), (v) => (colour = v), 'dock-group-colour')}
     <div class="actions row">${btn(t('action.cancel'), () => modal.close(), { kind: 'text' })}${btn(t('action.save'), () => {
       if (!name.trim() || !api) return;
       const groupId = panel.group.id;
@@ -117,6 +117,7 @@ export function dockMenu(key: string): MenuItem[] {
   const grouped = !!(panel && api?.getTabGroupForPanel({ groupId: panel.group.id, panelId: key }));
   return [
     ...tabMenu(key, (d) => neighbour(key, d)),
+    ...settings.get().openTabs.filter((k) => k !== key).map((k) => ({ label: tf('tabs.switchTo', { name: tabTitle(k) }), run: () => { location.hash = tabHref(k); } })),
     { label: locked ? t('dock.unlock') : t('dock.lock'), run: () => toggleLock(key) },
     { label: t('dock.right'), shortcut: 'Alt+Shift+R', run: () => place(key, 'right'), disabled: off },
     { label: t('dock.below'), shortcut: 'Alt+Shift+B', run: () => place(key, 'below'), disabled: off },
@@ -230,8 +231,7 @@ export function openLayouts(): void {
           if (await confirm(t('layouts.delete'), tf('layouts.deleteAsk', { name: s.name }), t('layouts.delete'))) save({ saved: prefs().saved.filter((x) => x.name !== s.name) });
           openLayouts();
         }, { kind: 'text' })}</li>`)}</ul>` : html`<p>${t('layouts.none')}</p>`}
-      <label class="plain-field"><span>${t('layouts.start')}</span><select @change=${(e: Event) => { save({ start: (e.target as HTMLSelectElement).value === 'default' ? 'default' : 'restore' }); modal.redraw(); }}>
-        <option value="restore" ?selected=${p.start === 'restore'}>${t('layouts.startRestore')}</option><option value="default" ?selected=${p.start === 'default'}>${t('layouts.startDefault')}</option></select></label>
+      ${select(t('layouts.start'), p.start, [['restore', t('layouts.startRestore')], ['default', t('layouts.startDefault')]], (v) => { save({ start: v === 'default' ? 'default' : 'restore' }); modal.redraw(); }, 'layouts-start')}
       <div class="row">${btn(t('dock.reset'), () => { modal.close(); resetLayout(); }, { kind: 'outlined', icon: 'restart_alt' })}</div>
       <p class="help">${t('layouts.keys')}</p>`;
   }, { label: t('dock.layouts'), className: 'sheet layouts' });

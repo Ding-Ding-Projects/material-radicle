@@ -25,6 +25,15 @@ export function parseSuffix(hash: string): { at?: string; range?: Range; suffix:
   return { at: /^[0-9a-f]{7,64}$/.test(at) ? at : undefined, range, suffix: m[0] };
 }
 
+/**
+ * The path in a route, without the "?at=...&L=..." an address may carry. The route is read when the
+ * address changes, but selecting a line rewrites the address without reading it again, so the path
+ * must not be cut by looking at the current address.
+ */
+export function pathOf(fromRoute: string): string {
+  return fromRoute.replace(/\?(?=at=|L=)(?:at=[0-9a-f]{7,64})?(?:&?L=\d{1,7}(?:-\d{1,7})?)?$/, '');
+}
+
 /** The address with a new line range, keeping the commit it was made on. */
 export function lineAddress(hash: string, sha: string, range: Range): string {
   const base = hash.slice(0, hash.length - parseSuffix(hash).suffix.length);

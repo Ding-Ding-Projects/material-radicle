@@ -1,5 +1,6 @@
 // Persisted, versioned settings. Every value here is a user choice; nothing is sent anywhere.
 import { WorkspacePrefs, workspaceDefaults, sanitizeWorkspace } from './workspace-prefs';
+import { DEFAULT_MOTION, MotionPrefs, sanitizeMotion } from './motion-model';
 
 export type LanguageMode = 'en' | 'yue' | 'both';
 export type ThemeMode = 'system' | 'light' | 'dark';
@@ -45,6 +46,11 @@ export interface Settings {
   favourites: string[];
   locks: string[];
   workspace: WorkspacePrefs;
+  contrast: boolean;
+  strongFocus: boolean;
+  largeTargets: boolean;
+  accessButton: boolean;
+  motion: MotionPrefs;
 }
 
 export interface ScheduleRule {
@@ -100,6 +106,11 @@ export const defaults: Settings = {
   favourites: [],
   locks: [],
   workspace: workspaceDefaults,
+  contrast: false,
+  strongFocus: false,
+  largeTargets: false,
+  accessButton: true,
+  motion: DEFAULT_MOTION,
 };
 
 type Listener = (s: Settings, changed: (keyof Settings)[]) => void;
@@ -163,6 +174,11 @@ export function sanitize(raw: unknown): Settings {
     favourites: strList(r.favourites),
     locks: strList(r.locks),
     workspace: sanitizeWorkspace(r.workspace),
+    contrast: bool(r.contrast, false),
+    strongFocus: bool(r.strongFocus, false),
+    largeTargets: bool(r.largeTargets, false),
+    accessButton: bool(r.accessButton, true),
+    motion: sanitizeMotion(r.motion),
   };
 }
 

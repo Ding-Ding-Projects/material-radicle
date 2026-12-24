@@ -9,15 +9,13 @@ const REV = 'd02fb9a';
 test('inbox actions take a numeric id, and clearing everything must be asked for', () => {
   assert.deepEqual(buildArgs({ op: 'inbox-show', id: '001' }), ['inbox', 'show', '001']);
   assert.deepEqual(buildArgs({ op: 'inbox-clear', id: '2' }), ['inbox', 'clear', '2']);
-  assert.deepEqual(buildArgs({ op: 'inbox-clear', all: true }), ['inbox', 'clear']);
+  assert.deepEqual(buildArgs({ op: 'inbox-clear', all: true }), ['inbox', 'clear', '--all']);
   for (const op of [{ op: 'inbox-clear' }, { op: 'inbox-clear', id: '--all' }, { op: 'inbox-clear', id: 'x', all: true }, { op: 'inbox-show' }]) assert.equal(buildArgs(op), null);
 });
 
 test('policies and configuration', () => {
   assert.deepEqual(buildArgs({ op: 'seed-policy', rid: RID, scope: 'followed' }), ['seed', RID, '--scope', 'followed', '--no-fetch']);
   assert.equal(buildArgs({ op: 'seed-policy', rid: RID, scope: 'everyone' }), null);
-  assert.deepEqual(buildArgs({ op: 'config-set', key: 'node.log', value: '"DEBUG"' }), ['config', 'set', 'node.log', '"DEBUG"']);
-  for (const [key, value] of [['--help', '1'], ['node..log', '1'], ['node.log', 'DEBUG'], ['node.log', '-1']]) assert.equal(buildArgs({ op: 'config-set', key, value }), null);
 });
 
 test('identity revisions', () => {

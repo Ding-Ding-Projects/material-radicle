@@ -53,6 +53,8 @@ export function moveBy(s: TabState, key: string, delta: -1 | 1): TabState {
 
 export function tabKey(l: { name: string; params: string[] }): string {
   if (l.name === 'repo') return `repo/${l.params[0]}`;
+  // "#/git/new" is a page of Git, not a working copy.
+  if (l.name === 'git' && l.params[0] === 'new' && l.params.length === 1) return 'git';
   if (l.name === 'git' && l.params[0]) return `git/${l.params[0]}`;
   return l.name;
 }
