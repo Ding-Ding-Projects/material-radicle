@@ -20,6 +20,7 @@
 .verb { flex: none; min-width: 36px; font: 600 .75rem 'Roboto Mono Variable', ui-monospace, monospace; color: var(--md-sys-color-primary); }
 .api-pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 16px; }
 .api-pair > * { flex: 1 1 380px; min-width: 0; }
+.api-pair > :first-child { flex-basis: 500px; }
 .run-list > .unsent > md-icon { color: var(--md-sys-color-on-surface-variant); }
 .api-title { margin-bottom: 8px; } .api-title h2 { margin: 0; font-size: 1.125rem; } .api-title .spacer { flex: 1; }
 .api-title md-outlined-text-field { flex: 1 1 220px; }

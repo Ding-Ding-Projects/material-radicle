@@ -350,7 +350,7 @@ function runsPage(d: Data): TemplateResult {
   return html`<section class="card"><div class="api-add">${select(t('api.runs.what'), target, options, (v) => { target = v; results = []; draw(); })}
       ${running ? btn(t('api.runs.stop'), () => { stopped = true; }, { kind: 'outlined', icon: 'stop' }) : btn(t('api.runs.start'), () => void run(), { icon: 'play_arrow' })}
       ${results.length && !running ? btn(t('api.runs.save'), () => download('api-run.json', `${JSON.stringify(results, null, 2)}\n`, 'application/json'), { kind: 'text', icon: 'download' }) : nothing}</div>
-    ${results.length ? html`<p role="status">${tf('api.runs.summary', { passed, failed: results.length - passed - unsent, total: requestsUnder(d, target).length })}${unsent ? ` ${tf('api.runs.unsent', { n: unsent })}` : ''}</p>
+    ${results.length ? html`<p role="status">${tf('api.runs.summary', { passed, failed: results.length - passed - unsent, total: requestsUnder(d, target).length })}</p>${unsent ? html`<p class="muted">${tf('api.runs.unsent', { n: unsent })}</p>` : nothing}
       <ul class="run-list">${results.map((r) => html`<li class=${r.passed ? 'ok' : r.unsent ? 'unsent' : 'bad'}>${icon(r.passed ? 'check_circle' : r.unsent ? 'do_not_disturb_on' : 'cancel')}${methodTag(r.method)}<span data-user-text>${r.name}</span>${r.unsent ? html`<span class="status-pill">${t('api.runs.notSent')}</span>` : html`<span class="status-pill">${r.status || '—'}</span><small>${r.ms} ms</small>`}
         ${r.error ? html`<p>${r.error}</p>` : nothing}${r.checks.length ? html`<ul class="results">${r.checks.map((c) => verdict(c.passed, c.what))}</ul>` : nothing}</li>`)}</ul>`
       : html`<p class="muted">${t('api.runs.none')}</p>`}</section>`;
