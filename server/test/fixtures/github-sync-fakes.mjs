@@ -6,6 +6,7 @@ import { join } from 'node:path';
 export const TOKEN = 'ghp_faketokenfaketokenfaketoken0123';
 export const API = 'http://127.0.0.1:9';
 export const WEB = 'http://127.0.0.1:9';
+const NID = 'z6MknSLrJoTcukLrE435hVNQT4JUhbvWLX4kUzqkEStBU8Vi';
 const oid = (n) => n.toString(16).padStart(40, '0');
 
 /** Repositories as the GitHub API lists them. */
@@ -55,6 +56,12 @@ export function fakeExec(file) {
     const here = w.local[cwd];
     const line = (refs) => Object.entries(refs).map(([r, o]) => `${o}\t${r}`).join('\n');
     if (cmd === 'rad' && args[0] === '--version') return ok('rad 1.0.0');
+    if (cmd === 'rad' && args[0] === 'path') return ok('/fake-rad-home\n');
+    if (cmd === 'rad' && args[0] === 'self') return ok(`${NID}\n`);
+    if (cmd === 'git' && args[0] === '--git-dir') {
+      const rid = `rad:${args[1].split('/').pop()}`;
+      return w.rad[rid] ? ok(Object.entries(w.rad[rid].refs).map(([r, o]) => `${o} refs/namespaces/${NID}/${r}`).join('\n')) : no('no such repository');
+    }
     if (cmd === 'git' && args[0] === 'init') { const wd = args[args.length - 1]; mkdirSync(join(wd, '.git'), { recursive: true }); w.local[wd] = { refs: {}, rid: '' }; return ok(); }
     if (!here) return no(`not a repository: ${cwd}`);
     if (cmd === 'git' && args[0] === 'fetch') {

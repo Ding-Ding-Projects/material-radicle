@@ -12,7 +12,7 @@ import { spawn } from 'node:child_process';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { defaultDataDir } from './auth-store.mjs';
 import { gitEnv, isRef } from './git-safe.mjs';
 import { apiOrigin, cloneAllowed, hide, listRepos, webOrigin, whoAmI } from './github-api.mjs';
@@ -52,6 +52,7 @@ export async function defaultExec(cmd, args, { cwd, config = [], timeout = 30 * 
 
 function sealer(keyFile) {
   async function key() {
+    await mkdir(dirname(keyFile), { recursive: true, mode: 0o700 });
     try { await writeFile(keyFile, randomBytes(32), { mode: 0o600, flag: 'wx' }); } catch (e) { if (e.code !== 'EEXIST') throw e; }
     return readFile(keyFile);
   }
@@ -130,13 +131,30 @@ export function createGithubSync({ dir = defaultDataDir(), fetch: fetchFn = glob
   }
   const must = async (...a) => { const r = await run(...a); if (!r.ok) throw new Error(r.error || 'The command failed.'); return r; };
 
-  /** The branches and tags Radicle lacks or has at another commit, or null when it cannot tell. */
-  async function missingRefs(wd) {
+  // Where Radicle keeps repositories, and this computer's id, asked once.
+  let where = null;
+  async function storage() {
+    if (where) return where;
+    const [path, self] = await Promise.all([run('rad', ['path'], dir), run('rad', ['self', '--nid'], dir)]);
+    const home = path.ok ? path.output.trim().split('\n').pop().trim() : '';
+    const nid = (/z6Mk[1-9A-HJ-NP-Za-km-z]+/.exec(self.output ?? '') ?? [])[0];
+    if (home && nid) where = { home, nid };
+    return where;
+  }
+
+  /**
+   * The branches and tags Radicle lacks or has at another commit, or null when it cannot tell.
+   * Radicle's own copy is read straight from its storage, under this computer's namespace.
+   */
+  async function missingRefs(wd, rid) {
+    const at = await storage();
+    if (!at || !/^rad:z[1-9A-HJ-NP-Za-km-z]+$/.test(rid)) return null;
+    const ns = `refs/namespaces/${at.nid}/`;
     const local = await run('git', ['for-each-ref', '--format=%(objectname) %(refname)', 'refs/heads', 'refs/tags'], wd);
-    const remote = await run('git', ['ls-remote', 'rad'], wd);
+    const remote = await run('git', ['--git-dir', join(at.home, 'storage', rid.slice(4)), 'for-each-ref', '--format=%(objectname) %(refname)', `${ns}refs/heads`, `${ns}refs/tags`], wd);
     if (!local.ok || !remote.ok) return null;
     const mine = refsOf(local.output);
-    const theirs = refsOf(remote.output);
+    const theirs = refsOf(remote.output.split('\n').map((l) => l.replace(` ${ns}`, ' ')).join('\n'));
     return { total: mine.size, missing: [...mine].filter(([ref, oid]) => theirs.get(ref) !== oid).map(([ref]) => ref) };
   }
 
@@ -167,7 +185,7 @@ export function createGithubSync({ dir = defaultDataDir(), fetch: fetchFn = glob
       return { note: item.private ? 'Made a private Radicle repository.' : 'Made a Radicle repository.' };
     },
     async push(item, wd, resumed) {
-      const before = await missingRefs(wd);
+      const before = await missingRefs(wd, item.rid);
       if (before && !before.missing.length) return { note: resumed ? 'Checked after the stop: Radicle already had every branch and tag, nothing was sent again.' : 'Radicle already had every branch and tag.' };
       if (before) {
         // Only what Radicle lacks is sent, so a push cut off halfway is finished, not repeated.
@@ -176,7 +194,7 @@ export function createGithubSync({ dir = defaultDataDir(), fetch: fetchFn = glob
         await must('git', ['push', 'rad', '--all'], wd);
         await must('git', ['push', 'rad', '--tags'], wd);
       }
-      const after = await missingRefs(wd);
+      const after = await missingRefs(wd, item.rid);
       if (after && after.missing.length) throw new Error(`After the push Radicle still lacks ${after.missing.length} branches or tags.`);
       const sent = before ? before.missing.length : 'every';
       return { note: resumed && before ? `Checked after the stop: ${before.total - before.missing.length} of ${before.total} branches and tags were already on Radicle, sent the other ${sent}.` : `Sent ${sent} branches and tags.` };
@@ -250,6 +268,7 @@ export function createGithubSync({ dir = defaultDataDir(), fetch: fetchFn = glob
   }
 
   async function runLoop() {
+    await mkdir(dir, { recursive: true, mode: 0o700 });
     await queue();
     const rad = await exec('rad', ['--version'], { cwd: dir });
     if (!rad.ok) { q.notice = { kind: 'no-rad', at: now() }; await save(); return; }

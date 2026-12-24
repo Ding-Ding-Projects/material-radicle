@@ -3,9 +3,11 @@
 // network with a second node as the peer. Uses throwaway repositories only.
 //
 //   APP=http://127.0.0.1:8080 PEER=http://peer:8080 PEER_HOST=peer node scripts/live-test.mjs
-import { writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir, readFile, rm } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
-import { join } from 'node:path';
+import { join, normalize } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import http from 'node:http';
 
 const APP = process.env.APP ?? 'http://127.0.0.1:8080';
 const PEER = process.env.PEER ?? '';
@@ -119,6 +121,109 @@ async function copiesPhase(phase) {
     await copyStep('up to date again without a press', rid, newest, 300);
   }
   await finish();
+}
+
+// Sync from GitHub, against a stand-in for GitHub served on this computer: its REST API answers
+// for one made-up account, and two throwaway repositories are served over Git's plain HTTP
+// protocol. No real GitHub account or repository is ever touched.
+async function fakeGithub(token) {
+  const root = '/tmp/fake-github';
+  await rm(root, { recursive: true, force: true });
+  const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=Live Test', '-c', 'user.email=live@example.invalid', '-c', 'init.defaultBranch=main', ...args], { cwd, stdio: 'pipe' }).toString();
+  const made = [];
+  for (const [name, priv] of [['sync-public', false], ['sync-private', true]]) {
+    const src = join(root, 'src', name);
+    await mkdir(src, { recursive: true });
+    git(src, 'init', '-q');
+    await writeFile(join(src, 'README.md'), `# ${name}\n\nThrowaway repository for the live test.\n`);
+    git(src, 'add', 'README.md');
+    git(src, 'commit', '-q', '-m', 'First commit');
+    git(src, 'tag', '-a', 'v1.0', '-m', 'First release');
+    git(src, 'checkout', '-q', '-b', 'feature');
+    await writeFile(join(src, 'feature.txt'), 'feature\n');
+    git(src, 'add', 'feature.txt');
+    git(src, 'commit', '-q', '-m', 'A feature');
+    git(src, 'checkout', '-q', 'main');
+    const bare = join(root, 'live-org', `${name}.git`);
+    git(root, 'clone', '-q', '--bare', src, bare);
+    git(bare, 'repack', '-a', '-d', '-q');
+    git(bare, 'update-server-info');
+    made.push({ name, priv });
+  }
+  const headerOk = (req) => { const [scheme, value] = String(req.headers.authorization ?? '').split(' '); return (/^bearer$/i.test(scheme) && value === token) || (/^basic$/i.test(scheme) && value === Buffer.from(`x-access-token:${token}`).toString('base64')); };
+  const seen = { gitWithToken: 0, gitWithout: 0 };
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    const base = `http://127.0.0.1:${server.address().port}`;
+    if (url.pathname === '/user') return headerOk(req) ? res.end(JSON.stringify({ login: 'live-octo' })) : (res.statusCode = 401, res.end('{}'));
+    if (url.pathname === '/user/repos') {
+      if (!headerOk(req)) { res.statusCode = 401; return res.end('{}'); }
+      res.setHeader('content-type', 'application/json');
+      return res.end(JSON.stringify(made.map((m, i) => ({ id: 9000 + i, name: m.name, full_name: `live-org/${m.name}`, owner: { login: 'live-org', type: 'Organization' }, description: 'Live test', language: 'Markdown', size: 1, stargazers_count: 0, private: m.priv, visibility: m.priv ? 'private' : 'public', fork: false, archived: false, is_template: false, topics: ['live'], pushed_at: new Date().toISOString(), default_branch: 'main', clone_url: `${base}/live-org/${m.name}.git`, html_url: `${base}/live-org/${m.name}` }))));
+    }
+    // Git's plain HTTP protocol: the files of the bare repository, read as they are.
+    if (headerOk(req)) seen.gitWithToken++; else { seen.gitWithout++; res.statusCode = 401; res.setHeader('www-authenticate', 'Basic realm="x"'); return res.end(); }
+    const file = normalize(join(root, decodeURIComponent(url.pathname)));
+    if (!file.startsWith(`${root}/live-org/`)) { res.statusCode = 404; return res.end(); }
+    try { res.end(await readFile(file)); } catch { res.statusCode = 404; res.end(); }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return { server, api: `http://127.0.0.1:${server.address().port}`, seen };
+}
+
+/** Asks for the sync state until `fits` says yes. */
+async function syncUntil(label, fits, seconds = 180) {
+  return step('github-sync', label, async () => {
+    const until = Date.now() + seconds * 1000;
+    let state;
+    do {
+      const r = await bridge(APP, { op: 'gh-sync-state' });
+      state = JSON.parse(r.output || '{}');
+      if (fits(state)) return { ok: true, output: JSON.stringify(state.queue?.items?.map((i) => [i.fullName, i.state, i.error])) };
+      await new Promise((r) => setTimeout(r, 2000));
+    } while (Date.now() < until);
+    return { ok: false, output: '', error: `still ${JSON.stringify({ items: state?.queue?.items?.map((i) => [i.fullName, i.state, i.error, i.steps?.map((st) => `${st.name}:${st.state}`)]), notice: state?.queue?.notice })}` };
+  });
+}
+
+async function githubSync() {
+  const token = `ghp_live${randomBytes(16).toString('hex')}`;
+  const gh = await fakeGithub(token);
+  try {
+    await step('github-sync', 'a wrong token is refused', async () => { const r = await bridge(APP, { op: 'gh-sync-account-add', token: 'ghp_wrongwrongwrongwrongwrong0000', api: gh.api }); return { ok: !r.ok && !String(r.error).includes('wrong'), output: r.error }; });
+    await step('github-sync', 'add the stand-in GitHub account', b({ op: 'gh-sync-account-add', token, api: gh.api }), has(/live-octo/));
+    const listed = await step('github-sync', 'list its repositories', b({ op: 'gh-sync-state' }), (r) => { const s = JSON.parse(r.output); return s.repos.length === 2 && !r.output.includes(token) ? true : 'wrong list, or the token was sent back'; });
+    const repos = JSON.parse(listed.output || '{"repos":[]}').repos;
+    await step('github-sync', 'ask before private ones', b({ op: 'gh-sync-settings', syncPrivate: true, askPrivate: true }));
+    await step('github-sync', 'start the sync', b({ op: 'gh-sync-start', ids: repos.map((r) => r.id) }), has(/"added":2/));
+    const pub = repos.find((r) => !r.private)?.id;
+    const priv = repos.find((r) => r.private)?.id;
+    await syncUntil('the public one is synced, the private one waits for a yes', (s) => s.queue?.items?.find((i) => i.id === pub)?.state === 'done' && s.queue.items.find((i) => i.id === priv)?.state === 'needs-approval');
+    await step('github-sync', 'say yes to the private one', b({ op: 'gh-sync-approve', id: priv, yes: true }));
+    const done = await syncUntil('both are synced', (s) => s.queue?.items?.every((i) => i.state === 'done'));
+    const items = JSON.parse((await bridge(APP, { op: 'gh-sync-state' })).output || '{}').queue?.items ?? [];
+    const ridOf = (id) => items.find((i) => i.id === id)?.rid;
+    if (done.ok && ridOf(pub)) {
+      await step('github-sync', 'the public one has every branch and tag', b({ op: 'inspect', rid: ridOf(pub), what: 'refs' }), (r) => (/refs\/heads\/feature/.test(r.output) && /refs\/tags\/v1\.0/.test(r.output) ? true : 'a branch or tag is missing'));
+      await step('github-sync', 'the public one is public', b({ op: 'inspect', rid: ridOf(pub), what: 'identity' }), (r) => (/private/.test(r.output) ? 'it is private' : true));
+      await step('github-sync', 'the private one is private', b({ op: 'inspect', rid: ridOf(priv), what: 'identity' }), has(/private/));
+    }
+    await step('github-sync', 'git sent the token as a header', async () => ({ ok: gh.seen.gitWithToken > 0, output: JSON.stringify(gh.seen) }));
+    await step('github-sync', 'a second sync finds nothing new to send', async () => {
+      await bridge(APP, { op: 'gh-sync-start', ids: [pub] });
+      const until = Date.now() + 120_000;
+      for (;;) {
+        const s = JSON.parse((await bridge(APP, { op: 'gh-sync-state' })).output || '{}');
+        const item = s.queue?.items?.find((i) => i.id === pub);
+        if (item?.state === 'done') return { ok: /already had every branch and tag/.test(item.steps.find((st) => st.name === 'push')?.note ?? ''), output: item.steps.map((st) => st.note).join(' | ') };
+        if (Date.now() > until || item?.state === 'failed') return { ok: false, output: '', error: JSON.stringify(item) };
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+    });
+    await step('github-sync', 'remove the account', b({ op: 'gh-sync-account-remove', login: 'live-octo', api: gh.api }), (r) => (JSON.parse(r.output).accounts.length === 0 ? true : 'still listed'));
+  } finally {
+    gh.server.close();
+  }
 }
 
 async function main() {
@@ -425,6 +530,7 @@ async function main() {
   const privRid = (JSON.parse((await bridge(APP, { op: 'git-workspaces' })).output || '[]').find((w) => w.name === priv) ?? {}).rid;
   if (privRid) await step('rad-publish', 'publish', b({ op: 'publish', rid: privRid }));
 
+  await githubSync();
   await finish();
 }
 

@@ -89,6 +89,12 @@ Run `node scripts/features.mjs` for the counts.
 | `api-client` | Tools | partial | done | API client: collections, environments, secrets, sign in, checks and runs, Postman import and export, code, documentation, history, allowed addresses; scripts, mocks and live connections are not built |
 | `local-models` | Tools | partial | done | Ollama models: state, download, chat and remove; not yet tried with a real Ollama |
 | `cheap-lfs` | Git | done | done | Cheap LFS: pin large files as release assets, pointers in Git, verified restore |
+| `github-sync-list` | GitHub sync | partial | done | Sync from GitHub: list every repository of the added GitHub accounts and organisations (REST API, every page) with description, language, size, stars, visibility, fork, archived and template marks, topics, last push and sync state; search, organisation filter and bulk selection. Unit tested with a fake GitHub API; not yet tried with a real GitHub token |
+| `github-sync-rules` | GitHub sync | done | done | Advanced selection: ordered include and leave-out rules (account, name or regex, topic, language, size, visibility, fork, archived, template, last push) with a live count |
+| `github-sync-queue` | GitHub sync | partial | done | Sync queue kept on disk (each step written and flushed before it starts, atomic rename); after a kill it resumes at the cut-off step, sends only the refs Radicle lacks and shows that it picked up where it stopped. Kill-and-resume is unit tested with fakes; the live node test syncs a stand-in GitHub served on the host |
+| `github-sync-private` | GitHub sync | partial | done | Private GitHub repositories become private Radicle repositories (rad init --private, allow list), never announced, with a yes asked for each new one; checked in the live node test with a stand-in GitHub |
+| `github-sync-big` | GitHub sync | partial | done | Repositories over the 500 MiB fetch limit are marked needs split; the hook for the splitter (server/src/sync-split.mjs) is not filled yet, so they wait |
+| `github-sync-releases` | GitHub sync | missing | done | Hand GitHub release files to encrypted storage: the switch is shown, off, and says it waits for encrypted storage; tags are kept |
 | `docker-host` | Hosts | done | done | Docker host with a real radicle-node, radicle-httpd and the app |
 | `appliance` | Hosts | done | done | Bootable appliance image |
 | `desktop` | Hosts | partial | done | Desktop app with Squirrel installer and portable exe (built and released by CI; not yet installed and opened on a real Windows PC) |
