@@ -119,6 +119,30 @@
    "name": "Local models: use one"
   },
   {
+   "id": "machine-tools",
+   "name": "Machine tools"
+  },
+  {
+   "id": "virtual-disks",
+   "name": "Virtual disks"
+  },
+  {
+   "id": "remote-pack",
+   "name": "Pack on GitHub"
+  },
+  {
+   "id": "test-machines",
+   "name": "Test machines"
+  },
+  {
+   "id": "installer-builder",
+   "name": "Installer builder"
+  },
+  {
+   "id": "container-sites",
+   "name": "Container site builder"
+  },
+  {
    "id": "tools",
    "name": "Tools"
   },
@@ -1208,6 +1232,294 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Machine-Tools.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 931,
+   "title": "Machine tools",
+   "page": "machine-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Windows-Approval.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Before Windows asks",
+   "page": "machine-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Task-Result.dc.html": {
+   "x": 0,
+   "y": 1091,
+   "w": 1440,
+   "h": 720,
+   "title": "How a big task ends",
+   "page": "machine-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Virtual-Disks.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Virtual disks",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "New-Virtual-Disk.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1029,
+   "title": "New virtual disk",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Quick-Pack.dc.html": {
+   "x": 0,
+   "y": 1189,
+   "w": 1440,
+   "h": 860,
+   "title": "Quick pack",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Disk-Change.dc.html": {
+   "x": 1940,
+   "y": 1189,
+   "w": 1440,
+   "h": 860,
+   "title": "Resize, compact and convert",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Disk-Chain.dc.html": {
+   "x": 0,
+   "y": 2209,
+   "w": 1440,
+   "h": 860,
+   "title": "Disks that build on each other",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Disk-Boot.dc.html": {
+   "x": 1940,
+   "y": 2209,
+   "w": 1440,
+   "h": 860,
+   "title": "Dev Drive and starting Windows from a disk",
+   "page": "virtual-disks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pack-Sign-In.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Sign in for packing on GitHub",
+   "page": "remote-pack",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Remote-Pack.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Pack on GitHub",
+   "page": "remote-pack",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Test-Machines.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 876,
+   "title": "Test machines",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "New-Test-Machine.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 991,
+   "title": "New test machine",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Test-Machine.dc.html": {
+   "x": 0,
+   "y": 1151,
+   "w": 1440,
+   "h": 910,
+   "title": "One test machine",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Domain-Controller.dc.html": {
+   "x": 1940,
+   "y": 1151,
+   "w": 1440,
+   "h": 862,
+   "title": "Domain controller",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Machine-Host.dc.html": {
+   "x": 0,
+   "y": 2221,
+   "w": 1440,
+   "h": 860,
+   "title": "What the machines need",
+   "page": "test-machines",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Test-Machines-Phone.dc.html": {
+   "x": 1940,
+   "y": 2221,
+   "w": 360,
+   "h": 780,
+   "title": "Test machines on a small window",
+   "page": "test-machines",
+   "is_interactive": true
+  },
+  "Installer-Studio.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Installer builder",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Files.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 879,
+   "title": "Files in the installer",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Flow.dc.html": {
+   "x": 0,
+   "y": 1039,
+   "w": 1440,
+   "h": 924,
+   "title": "Setup screens",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Convert.dc.html": {
+   "x": 1940,
+   "y": 1039,
+   "w": 1440,
+   "h": 860,
+   "title": "Convert an installer",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Installer-Build.dc.html": {
+   "x": 0,
+   "y": 2123,
+   "w": 1440,
+   "h": 860,
+   "title": "Build and test",
+   "page": "installer-builder",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Projects.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Container sites",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Studio.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Site editor",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Menu.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 809,
+   "title": "The editor menu",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Data.dc.html": {
+   "x": 1940,
+   "y": 1020,
+   "w": 1440,
+   "h": 874,
+   "title": "Connect a site to data",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Compare.dc.html": {
+   "x": 0,
+   "y": 2054,
+   "w": 1440,
+   "h": 886,
+   "title": "Versions of a site",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Deploy.dc.html": {
+   "x": 1940,
+   "y": 2054,
+   "w": 1440,
+   "h": 860,
+   "title": "Put a site online",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Editor-Phone.dc.html": {
+   "x": 0,
+   "y": 3100,
+   "w": 360,
+   "h": 780,
+   "title": "Site editor on a small window",
+   "page": "container-sites",
+   "is_interactive": true
+  },
   "Tools-Home.dc.html": {
    "x": 0,
    "y": 0,
@@ -2046,6 +2358,35 @@
   "Ollama-Downloads.dc.html",
   "Ollama-Chat.dc.html",
   "Ollama-Launch.dc.html",
+  "Machine-Tools.dc.html",
+  "Windows-Approval.dc.html",
+  "Task-Result.dc.html",
+  "Virtual-Disks.dc.html",
+  "New-Virtual-Disk.dc.html",
+  "Quick-Pack.dc.html",
+  "Disk-Change.dc.html",
+  "Disk-Chain.dc.html",
+  "Disk-Boot.dc.html",
+  "Pack-Sign-In.dc.html",
+  "Remote-Pack.dc.html",
+  "Test-Machines.dc.html",
+  "New-Test-Machine.dc.html",
+  "Test-Machine.dc.html",
+  "Domain-Controller.dc.html",
+  "Machine-Host.dc.html",
+  "Test-Machines-Phone.dc.html",
+  "Installer-Studio.dc.html",
+  "Installer-Files.dc.html",
+  "Installer-Flow.dc.html",
+  "Installer-Convert.dc.html",
+  "Installer-Build.dc.html",
+  "Site-Projects.dc.html",
+  "Site-Studio.dc.html",
+  "Site-Menu.dc.html",
+  "Site-Data.dc.html",
+  "Site-Compare.dc.html",
+  "Site-Deploy.dc.html",
+  "Site-Editor-Phone.dc.html",
   "Tools-Home.dc.html",
   "Converter.dc.html",
   "Converter-Formats.dc.html",
@@ -2914,6 +3255,238 @@
    "page": "ollama-use",
    "fill": "blue",
    "text": "Start a program with a local model\n\nShows: Starting a coding tool that is already installed, set up to use a local model, with a way back to its old settings.\n\nTry: Press Start and watch the checks. See what happens when the start fails: the old settings return by themselves.\n\nStill unbuilt: All of it. Only programs on a fixed list can be started, and never a line of text as a command."
+  },
+  "note-machine-tools": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "machine-tools",
+   "fill": "blue",
+   "text": "Machine tools\n\nShows: The way in to every Windows machine tool: whether each one can work on this PC, what is running now and what waits behind it.\n\nTry: Switch to \"In a browser\" and \"Mac or Linux\" to read what the app says there. Press Unqueue.\n\nStill unbuilt: All of it. The Tools page, the checks on this PC and the shared queue do not exist yet."
+  },
+  "note-windows-approval": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "machine-tools",
+   "fill": "blue",
+   "text": "Before Windows asks\n\nShows: The step shown before anything that needs administrator permission: the exact command, why it needs it, what changes, and what happens after yes, no or no answer.\n\nTry: Go through all five states. The app never answers for you and never hides the prompt.\n\nStill unbuilt: The whole step, the small helper that runs as administrator and the check of the result afterwards."
+  },
+  "note-task-result": {
+   "x": 1480,
+   "y": 1091,
+   "w": 340,
+   "page": "machine-tools",
+   "fill": "blue",
+   "text": "How a big task ends\n\nShows: What fills the window when an install, a machine or a deployment finishes or fails. Success leaves by itself. A failure stays until you close it.\n\nTry: Switch between Finished and Failed. Turn motion off: the same facts, no movement.\n\nStill unbuilt: The full window ending. The app has small celebrations today, not these."
+  },
+  "note-virtual-disks": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Virtual disks\n\nShows: Every virtual disk this PC has attached or you added, with the chosen one beside the list: its parts, size on disk, identity and actions.\n\nTry: Choose a disk, search for \"lab\", then filter to attached. Look at the empty and file in use states.\n\nStill unbuilt: All of it: reading disks, the file list, folder scan and attach. Double click and dropping a file on the window are new too."
+  },
+  "note-new-virtual-disk": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "New virtual disk\n\nShows: Making a virtual disk: what it is for, the format and its real limits, and optionally a ready drive inside it.\n\nTry: Choose VHD and type 3000 GB. Choose full size with 900 GB. Read the script change as you type.\n\nStill unbuilt: All of it. Copying a physical disk and Dev Drive need administrator permission."
+  },
+  "note-quick-pack": {
+   "x": 1480,
+   "y": 1189,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Quick pack\n\nShows: Dropping files to get one checked VHDX beside them. Express is on by default, so a drop starts at once.\n\nTry: Step through every state. In Packing, see the disk grow by itself when the files do not fit.\n\nStill unbuilt: All of it. The disk step needs one Windows permission. Pause and resume keep the place by file."
+  },
+  "note-disk-change": {
+   "x": 3420,
+   "y": 1189,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Resize, compact and convert\n\nShows: Every change to one disk in one place, with before and after drawn to scale, the state it needs and the same work as a script.\n\nTry: Go through the six changes. In Convert, choose VHD for a disk that is too large.\n\nStill unbuilt: All of it. Compact reports the way that really ran, because Windows can quietly choose another."
+  },
+  "note-disk-chain": {
+   "x": 1480,
+   "y": 2209,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Disks that build on each other\n\nShows: A parent disk, the disks that store only their changes on top of it, checkpoints of a shared set, and merging with everything it breaks named first.\n\nTry: Choose \"Confirm the merge\". Turn both keys, then drag the slider. Look at a parent that was moved.\n\nStill unbuilt: All of it. Merge and reconnect work on detached disks only."
+  },
+  "note-disk-boot": {
+   "x": 3420,
+   "y": 2209,
+   "w": 340,
+   "page": "virtual-disks",
+   "fill": "blue",
+   "text": "Dev Drive and starting Windows from a disk\n\nShows: Two special disks: a fast drive for code, and a disk this PC can start Windows from. Every documented limit is checked before anything runs.\n\nTry: Switch between the two, then choose \"Not possible yet\".\n\nStill unbuilt: All of it. The app never restarts the PC and never turns protection off by itself."
+  },
+  "note-pack-sign-in": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "remote-pack",
+   "fill": "blue",
+   "text": "Sign in for packing on GitHub\n\nShows: Signing in to GitHub with a short code. The password is typed on GitHub, never here.\n\nTry: Go through the eight states. The code sits alone in its box and the link sits apart from it.\n\nStill unbuilt: The whole flow, and getting the GitHub tool when it is missing."
+  },
+  "note-remote-pack": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "remote-pack",
+   "fill": "blue",
+   "text": "Pack on GitHub\n\nShows: Packing on a Windows runner instead of this PC: files are locked first, sent in parts, packed, checked and brought back, then the temporary repository is deleted.\n\nTry: Look at \"Too large\", turn both keys in Confirm, then Failed and \"Not cleaned up\".\n\nStill unbuilt: All of it. No repository has been made and no runner has been used. Sizes and times are examples."
+  },
+  "note-test-machines": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "Test machines\n\nShows: Every machine this app made, in named groups you can fold, with what runs, its address and the room it takes.\n\nTry: Search \"windows\", choose Running, fold a group. Then Remove one: two keys and a slider.\n\nStill unbuilt: All of it. The app lists and touches only machines it made. Your other VMware machines never show here."
+  },
+  "note-new-test-machine": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "New test machine\n\nShows: One page, one button: choose a system and the app downloads it from its maker, checks it, builds the machine and sets it up.\n\nTry: Choose Windows Server, tick the domain controller. Then see a licence and a failed check.\n\nStill unbuilt: All of it. The licence is always yours to accept. The app never does it for you."
+  },
+  "note-test-machine": {
+   "x": 1480,
+   "y": 1151,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "One test machine\n\nShows: One machine: setting up with a live picture of its screen, then running, with snapshots, ports, logs and changes to its size.\n\nTry: Switch to \"Setup stopped\", then \"Go back to a snapshot\".\n\nStill unbuilt: All of it. The picture of the screen is drawn here. In the app it is a real picture taken every few seconds."
+  },
+  "note-domain-controller": {
+   "x": 3420,
+   "y": 1151,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "Domain controller\n\nShows: Turning a test server into the first domain controller of a practice network, with every value explained and checked before it runs.\n\nTry: Type a name without a dot. Then look at Promoting, Failed and Working.\n\nStill unbuilt: All of it. It runs only inside a test machine, never on this PC."
+  },
+  "note-machine-host": {
+   "x": 1480,
+   "y": 2221,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "What the machines need\n\nShows: The programs that run test machines: which are here, where the others come from, and what each needs from you.\n\nTry: See one being fetched, a failed one, and a PC where virtualization is off.\n\nStill unbuilt: All of it. The app explains the firmware setting but never changes it."
+  },
+  "note-test-machines-phone": {
+   "x": 2340,
+   "y": 2221,
+   "w": 340,
+   "page": "test-machines",
+   "fill": "blue",
+   "text": "Test machines on a small window\n\nShows: The same list in a 360 px window. Actions that do not fit sit in a sheet from the bottom.\n\nTry: Press the dots beside demo-win11, then close the sheet.\n\nStill unbuilt: The sheet and the small layout."
+  },
+  "note-installer-studio": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Installer builder\n\nShows: One project that makes every kind of Windows installer. Sections on the left, the chosen one in the middle, which kinds to make on the right.\n\nTry: Go through the sections. Turn on MSIX to read why it cannot be made yet. Break the version number.\n\nStill unbuilt: All of it. Unsigned is the first and default choice. A signature needs your own certificate."
+  },
+  "note-installer-files": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Files in the installer\n\nShows: What goes into the installer, as folders on the person's PC. The same files can be opened in File Explorer as a small virtual disk.\n\nTry: Choose a file to see its rules. See Dropping, then a file that is gone.\n\nStill unbuilt: All of it. Opening as a drive needs one Windows permission. The plain folder way needs none."
+  },
+  "note-installer-flow": {
+   "x": 1480,
+   "y": 1039,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Setup screens\n\nShows: The screens a person goes through, in order. Turn screens on and off, move them and edit the words where they stand.\n\nTry: Go through the six screens. Switch the kind to WiX: screens it does not have are marked.\n\nStill unbuilt: All of it. The picture is a drawing. The real look comes from each kit and is checked in the install test."
+  },
+  "note-installer-convert": {
+   "x": 3420,
+   "y": 1039,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Convert an installer\n\nShows: Reading an existing installer into a project: what came across, what did not, and what to make from it.\n\nTry: See Reading and \"Cannot read it\". The list of what is missing comes before the button.\n\nStill unbuilt: All of it. The installer is only read, never run."
+  },
+  "note-installer-build": {
+   "x": 1480,
+   "y": 2123,
+   "w": 340,
+   "page": "installer-builder",
+   "fill": "blue",
+   "text": "Build and test\n\nShows: Building every chosen kind at once, then a real install test that puts it on, checks it, takes it off and compares.\n\nTry: Go through Building, One failed, Install test and \"Remote build lost\".\n\nStill unbuilt: All of it. A build on GitHub or in a test machine carries on when the app is closed."
+  },
+  "note-site-projects": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Container sites\n\nShows: Every site you made, with a picture of its first page, unsaved changes and whether it is online. Each one is a Git repository.\n\nTry: Search, then sort by name. See Docker is off, and Delete one.\n\nStill unbuilt: All of it. The pictures are drawings here. In the app they are taken from the site itself."
+  },
+  "note-site-studio": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Site editor\n\nShows: The editor: parts and layers, the page itself, and settings for the chosen part. Marks show what differs from the desktop size.\n\nTry: Type a new heading. Switch to Phone: the size is marked as changed there. Turn on Code. See Dragging.\n\nStill unbuilt: All of it. Keyboard moves (Alt and arrows) do the same as dragging."
+  },
+  "note-site-menu": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "The editor menu\n\nShows: What opens on a right click or a long press: first what fits the chosen part, then one way to everything else in the app.\n\nTry: Type \"undo\": it finds it inside the second menu and says where it lives.\n\nStill unbuilt: All of it. Shift and F10 open it from the keyboard."
+  },
+  "note-site-data": {
+   "x": 3420,
+   "y": 1020,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Connect a site to data\n\nShows: Where the page gets its data, a real answer to look at, and which part shows which value.\n\nTry: See \"Answer changed\": the connection that broke is named, with a way to point it somewhere else.\n\nStill unbuilt: All of it. Keys stay on the server side of the site. They are never put in the page."
+  },
+  "note-site-compare": {
+   "x": 1480,
+   "y": 2054,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Versions of a site\n\nShows: Two versions side by side as pages, with every changed part listed in words. Bringing one back makes a new version, so nothing is lost.\n\nTry: Point at a change to see it on both pages. Then \"Bring one back\".\n\nStill unbuilt: All of it. Each version is a Git commit, so other Git tools can read it too."
+  },
+  "note-site-deploy": {
+   "x": 3420,
+   "y": 2054,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Put a site online\n\nShows: Four places a site can run, what each needs, the log while it goes up, and one press back to the version before.\n\nTry: Choose AWS to see what costs money before anything is made. See Failed: the old version keeps running.\n\nStill unbuilt: All of it. No image was published, no server was touched and no AWS account was used."
+  },
+  "note-site-editor-phone": {
+   "x": 400,
+   "y": 3100,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Site editor on a small window\n\nShows: The editor at 360 px: the page fills the window and the chosen part's actions come up from the bottom.\n\nTry: Press \"More from this app\", then Back.\n\nStill unbuilt: The sheet, its two pages and long press."
   },
   "note-tools-home": {
    "x": 1480,

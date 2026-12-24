@@ -1,0 +1,7 @@
+{
+ "Installer-Studio": { "none": { "st": "none" }, "signing": { "at": "sign", "sig": "mine", "msix": true } },
+ "Installer-Files": { "dropping": { "st": "drop", "at": "plants" } },
+ "Installer-Flow": { "parts-wix": { "at": "parts", "kit": "wix" } },
+ "Installer-Convert": { "reading": { "st": "busy" }, "locked": { "st": "bad" } },
+ "Installer-Build": { "failed": { "st": "bad" }, "built": { "st": "done" }, "test": { "st": "test" } }
+}

@@ -1,0 +1,4 @@
+{
+ "Pack-Sign-In": { "signed-in": { "st": "in" }, "tool-missing": { "st": "none" }, "permission": { "st": "scope" } },
+ "Remote-Pack": { "too-large": { "st": "big" }, "confirm": { "st": "ask", "k1": true }, "failed": { "st": "bad" }, "left-behind": { "st": "left" } }
+}
