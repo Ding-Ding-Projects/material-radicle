@@ -26,10 +26,11 @@ import { t } from './i18n';
 import { startWatching } from './watch';
 import { startCopies } from './copies';
 import copiesCss from './styles/copies.css?inline';
+import apiCss from './styles/api.css?inline';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
-modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss].join('\n');
+modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss, apiCss].join('\n');
 document.head.append(modern);
 applyTheme();
 watchSystem();

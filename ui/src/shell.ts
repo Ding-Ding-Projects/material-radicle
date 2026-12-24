@@ -34,6 +34,7 @@ import { setupBanner } from './setup';
 // Host pages: account and connections.
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
+import { toolsView } from './views/tools';
 import { html } from './words';
 import { appearanceView, locksView } from './personal/pages';
 import { ticketsView } from './personal/tickets';
@@ -60,6 +61,7 @@ function content(l: Location): TemplateResult {
     case 'git': return gitView(l.params, draw);
     case 'user': return userView(l.params, draw);
     case 'draw': return drawView(draw);
+    case 'tools': return toolsView(l.params, draw);
     case 'extensions': return extensionsView(draw);
     case 'nodes': return nodesView(draw);
     case 'identity': return identityView(draw);
