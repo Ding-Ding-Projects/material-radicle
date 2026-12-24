@@ -32,6 +32,14 @@ export function editRule(selector: string, page: string, name: string, anchor: E
   const change = (make: (r: Rule) => Rule, what: string) => {
     const before = current();
     const next = cleanRule(make(structuredClone(before)));
+    // A locked value stays as it was through paste, presets, imports and resets made here.
+    if (next) for (const s of STATES) for (const p of PROPERTIES) {
+      if (!lockedAppearance(`${selector}::${p.id}`)) continue;
+      const kept = before.values[s]?.[p.id];
+      const set = { ...(next.values[s] ?? {}) };
+      if (kept === undefined) delete set[p.id]; else set[p.id] = kept;
+      next.values[s] = set;
+    }
     if (!next) { toast(tp('This element cannot be restyled.', '呢件嘢改唔到樣。'), { tone: 'error' }); return; }
     undo.push(JSON.stringify(before)); redo.length = 0;
     write(next); record('appearance', `${name}: ${what}`);

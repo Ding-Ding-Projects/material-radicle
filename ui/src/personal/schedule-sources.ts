@@ -50,6 +50,19 @@ async function read(url: string, token: string | undefined, lan: boolean): Promi
 
 export const outcomeOf = (r: ScheduleRule): Outcome | undefined => { const o = results.get(r.id); return o && o.key === keyOf(r) ? o : undefined; };
 export const tokenId = (ruleId: string) => `ha.${ruleId}`;
+const originOf = (url: string) => { try { return new URL(url).origin; } catch { return ''; } };
+/** A token is stored with the address it was typed for, so that an imported or edited rule cannot
+ * send it anywhere else. */
+export async function saveToken(rule: ScheduleRule, token: string): Promise<boolean> {
+  const origin = originOf(rule.url ?? '');
+  return !!origin && vault().put(tokenId(rule.id), JSON.stringify({ origin, token }));
+}
+export async function tokenFor(rule: ScheduleRule): Promise<string | undefined> {
+  try {
+    const kept = JSON.parse((await vault().get(tokenId(rule.id))) ?? 'null');
+    return kept && kept.origin === originOf(rule.url ?? '') && typeof kept.token === 'string' ? kept.token : undefined;
+  } catch { return undefined; }
+}
 
 export async function refreshSources(onChange: () => void = () => {}): Promise<void> {
   const mine = ++generation;
@@ -60,7 +73,7 @@ export async function refreshSources(onChange: () => void = () => {}): Promise<v
     try {
       const target = targetOf(r);
       if (!target) throw new Error('The address or entity is not usable.');
-      const token = r.source === 'ha' ? (await vault().get(tokenId(r.id))) ?? undefined : undefined;
+      const token = r.source === 'ha' ? await tokenFor(r) : undefined;
       next = { ...parseAnswer(r.source, await read(target.url, token, target.lan)), at: Date.now() };
     } catch (e) {
       next = { on: false, error: e instanceof Error ? e.message : 'It could not be read.', at: Date.now() };

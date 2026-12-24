@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createVault } from '../src/vault.mjs';
@@ -36,4 +36,22 @@ test('an oversized answer is refused', async () => {
   const fetchImpl = async () => new Response('x'.repeat(20000));
   const answer = await scheduleFetch({ url: 'http://127.0.0.1:1/' }, { fetchImpl });
   assert.equal(answer.ok, false);
+});
+
+test('a damaged vault file is set aside, and weak Linux encryption counts as none', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'mr-vault-damaged-'));
+  const file = join(dir, 'vault.json');
+  await writeFile(file, '{not json');
+  const safeStorage = { isEncryptionAvailable: () => true, encryptString: (s) => Buffer.from(s).reverse(), decryptString: (b) => Buffer.from(b).reverse().toString() };
+  const vault = createVault({ file, safeStorage });
+  assert.equal(await vault.put('totp.a', 'ABC'), true);
+  assert.equal(await vault.get('totp.a'), 'ABC');
+  assert.ok((await readdir(dir)).some((n) => n.startsWith('vault.json.damaged-')));
+  const weak = createVault({ file, safeStorage: { ...safeStorage, getSelectedStorageBackend: () => 'basic_text' } });
+  assert.equal(weak.available(), false);
+  assert.equal(await weak.put('totp.b', 'ABC'), false);
+});
+
+test('a metadata address inside an IPv6 one is refused', async () => {
+  await assert.rejects(checkAddress('https://[::ffff:169.254.169.254]/'), /not allowed/);
 });

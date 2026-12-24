@@ -8,9 +8,10 @@ import { appearance, appearanceCss, selectorFor, nameOf } from './appearance';
 import { openAppearanceEditor } from './appearance-editor';
 import { rainbowStore, RAINBOW_SECONDS } from './picker';
 import { applyLogo } from './logo';
-import { installLockGuard, openLockWizard, mark } from './locks';
+import { installLockGuard, openLockWizard, mark, lockable } from './locks';
 import { installExplainer } from './explainer';
 import { checkScreenReader } from './narrator';
+import { checkVault } from './vault';
 import { startScheduleSources } from './schedule-sources';
 
 // The floating panels and cards must stay usable in the plain look, which removes the app styles.
@@ -54,7 +55,7 @@ export function elementMenu(target: Element): MenuItem[] {
   const page = el.closest('main') ? document.documentElement.dataset.page || '*' : '*';
   return [
     { label: tp('Edit appearance…', '改外觀…'), run: () => openAppearanceEditor(el) },
-    { label: tp('Lock…', '鎖住…'), run: () => openLockWizard({ selector: selectorFor(el), page, name: nameOf(el), kind: 'element' }, el) },
+    ...(lockable(el) ? [{ label: tp('Lock…', '鎖住…'), run: () => openLockWizard({ selector: selectorFor(el), page, name: nameOf(el), kind: 'element' }, el) }] : []),
   ];
 }
 
@@ -76,5 +77,6 @@ export function installPersonal(redraw: () => void): void {
   addEventListener('hashchange', () => queueMicrotask(mark));
   installExplainer();
   void checkScreenReader();
+  void checkVault().then(redraw);
   startScheduleSources(() => { applyTheme(); redraw(); });
 }

@@ -63,8 +63,10 @@ function open(lock: Lock) {
   mark();
 }
 
-/** Seconds still to wait after too many wrong tries, or 0. */
-export const waitFor = (id: string) => Math.max(0, Math.ceil(((lockStore.get().attempts[id]?.until ?? 0) - Date.now()) / 1000));
+/** The longest a wrong-try wait ever gets. A toy lock must never shut its owner out for years. */
+export const MAX_WAIT_MS = 15 * 60_000;
+/** Seconds still to wait after too many wrong tries, or 0. Also capped, in case the clock was moved. */
+export const waitFor = (id: string) => Math.min(MAX_WAIT_MS / 1000, Math.max(0, Math.ceil(((lockStore.get().attempts[id]?.until ?? 0) - Date.now()) / 1000)));
 const setAttempts = (id: string, a: { count: number; until: number; strikes: number }) => lockStore.update((s) => ({ ...s, attempts: { ...s.attempts, [id]: a } }));
 
 export interface Given { pin?: string; password?: string; code?: string }
@@ -74,11 +76,11 @@ export async function tryUnlock(lock: Lock, given: Given): Promise<'open' | 'wro
   const before = lockStore.get().attempts[lock.id] ?? { count: 0, until: 0, strikes: 0 };
   const count = before.count + 1;
   // Count before checking, so parallel guesses cannot slip through. Each fifth miss doubles the wait.
-  setAttempts(lock.id, count >= 5 ? { count: 0, until: Date.now() + 30_000 * 2 ** before.strikes, strikes: before.strikes + 1 } : { ...before, count });
+  setAttempts(lock.id, count >= 5 ? { count: 0, until: Date.now() + Math.min(MAX_WAIT_MS, 30_000 * 2 ** before.strikes), strikes: before.strikes + 1 } : { ...before, count });
   let ok = true;
   if (needs(lock.policy, 'pin')) ok = (await hashSecret(given.pin ?? '', lock.pin!.salt)).hash === lock.pin!.hash && ok;
   if (needs(lock.policy, 'password')) ok = (await hashSecret(given.password ?? '', lock.password!.salt)).hash === lock.password!.hash && ok;
-  if (needs(lock.policy, 'totp')) { const secret = await vault().get(`lock.${lock.id}`); ok = !!secret && (await checkTotp(secret, given.code ?? '')) && ok; }
+  if (needs(lock.policy, 'totp')) { const secret = await vault().get(`lock.${lock.id}`).catch(() => null); ok = !!secret && (await checkTotp(secret, given.code ?? '')) && ok; }
   if (!ok) return waitFor(lock.id) ? 'wait' : 'wrong';
   setAttempts(lock.id, { count: 0, until: 0, strikes: 0 });
   open(lock);
@@ -86,7 +88,7 @@ export async function tryUnlock(lock: Lock, given: Given): Promise<'open' | 'wro
 }
 
 export async function createLock(target: Target, policy: Policy, secrets: { pin?: string; password?: string; totp?: string }, duration: Duration, id = newId()): Promise<Lock | null> {
-  if (needs(policy, 'totp') && !(secrets.totp && (await vault().put(`lock.${id}`, secrets.totp)))) return null;
+  if (needs(policy, 'totp') && !(secrets.totp && (await vault().put(`lock.${id}`, secrets.totp).catch(() => false)))) return null;
   const lock: Lock = { id, ...target, policy, duration, createdAt: Date.now(), ...(needs(policy, 'pin') ? { pin: await hashSecret(secrets.pin!) } : {}), ...(needs(policy, 'password') ? { password: await hashSecret(secrets.password!) } : {}) };
   lockStore.update((s) => ({ ...s, locks: [...s.locks.filter((l) => !(l.selector === lock.selector && l.page === lock.page)), lock] }));
   record('lock', `locked ${lock.name}`);
@@ -111,9 +113,18 @@ export const lockedSetting = (itemId: string) => locks().find((l) => l.kind === 
 export const lockedRoute = (hash: string) => locks().find((l) => l.href && (hash === l.href || hash.startsWith(`${l.href}/`)) && !isUnlocked(l.id));
 
 // ---- Enforcement ----
+/** The pages that lead back in are never locked: without them a forgotten secret would be a dead end. */
+export const ESCAPE_PAGES = ['tickets', 'locks'];
+const onEscapePage = (path: EventTarget[]) => ESCAPE_PAGES.includes(document.documentElement.dataset.page ?? '') && path.some((n) => n instanceof Element && n.tagName === 'MAIN');
+/** A lock on the whole window, or anything on a way-out page, is refused. */
+export function lockable(el: Element): boolean {
+  if (el === document.body || el === document.documentElement || el.id === 'app') return false;
+  if (el.tagName !== 'MAIN' && el.querySelector('main')) return false;
+  return !(ESCAPE_PAGES.includes(document.documentElement.dataset.page ?? '') && el.closest('main'));
+}
 const find = (l: Lock): Element | null => {
   if (l.kind !== 'element' || (l.page !== '*' && document.documentElement.dataset.page !== l.page)) return null;
-  try { return document.querySelector(l.selector); } catch { return null; }
+  try { const el = document.querySelector(l.selector); return el && lockable(el) ? el : null; } catch { return null; }
 };
 const lockedElement = (path: EventTarget[]): Lock | undefined => locks().find((l) => !isUnlocked(l.id) && (() => { const el = find(l); return !!el && path.includes(el); })());
 
@@ -127,7 +138,9 @@ export function mark(): void {
 
 const EVENTS = ['click', 'auxclick', 'dblclick', 'pointerdown', 'mousedown', 'keydown', 'keyup', 'keypress', 'beforeinput', 'input', 'change', 'submit', 'paste', 'drop'];
 function guard(e: Event) {
-  const lock = lockedElement(e.composedPath());
+  const path = e.composedPath();
+  if (onEscapePage(path)) return;
+  const lock = lockedElement(path);
   if (!lock) return;
   if (e.type.startsWith('key')) {
     const k = e as KeyboardEvent;

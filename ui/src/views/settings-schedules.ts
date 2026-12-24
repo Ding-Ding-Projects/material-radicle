@@ -3,9 +3,9 @@ import { html } from '../words';
 import { settings, Settings, ScheduleRule, RULE_KEYS } from '../settings';
 import { btn, toggle, select } from '../c';
 import { t, tf, tp } from '../i18n';
-import { record, sound, formatTime } from '../ui';
+import { record, sound, formatTime, toast } from '../ui';
 import { vault, vaultKind } from '../personal/vault';
-import { outcomeOf, refreshSources, tokenId } from '../personal/schedule-sources';
+import { outcomeOf, refreshSources, tokenId, saveToken } from '../personal/schedule-sources';
 
 type Key = ScheduleRule['key'];
 const VALUES: Partial<Record<Key, string[]>> = {
@@ -48,7 +48,7 @@ export function schedules(s: Settings, update: () => void) {
       ${r.source === 'api' ? html`${text(tp('HTTPS address', 'HTTPS 網址'), r.url ?? '', (v) => edit(r.id, { url: v.trim() }), 'url', 'https://example.org/on.json')}<p class="help">${tp('It must answer {"version":1,"active":true}. A "value" text may override the value above.', '要回 {"version":1,"active":true}。可以用 "value" 蓋過上面個值。')}</p>` : nothing}
       ${r.source === 'ha' ? html`${text(tp('Home Assistant address', 'Home Assistant 網址'), r.url ?? '', (v) => edit(r.id, { url: v.trim() }), 'url', 'http://homeassistant.local:8123')}
         ${text(tp('Entity', '實體'), r.entity ?? '', (v) => edit(r.id, { entity: v.trim() }), 'text', 'input_boolean.evening')}
-        ${text(tp('Access token', '存取金鑰'), '', (v) => { if (v) void vault().put(tokenId(r.id), v).then(() => refreshSources(update)); }, 'password', tp('saved tokens are never shown', '儲咗就唔會再顯示'))}
+        ${text(tp('Access token', '存取金鑰'), '', (v) => { if (v) void saveToken(r, v).then((ok) => { if (!ok) toast(tp('The token was not saved. Type the Home Assistant address first.', '金鑰冇儲到，要先打 Home Assistant 網址。'), { tone: 'error' }); return refreshSources(update); }); }, 'password', tp('saved tokens are never shown', '儲咗就唔會再顯示'))}
         <p class="help">${vaultKind() === 'os' ? tp('The token is encrypted by the operating system.', '金鑰由作業系統加密。') : tp('In a browser the token is kept in browser storage, encrypted with a browser key, and Home Assistant must allow this page (CORS).', '喺瀏覽器，金鑰用瀏覽器密匙加密存放，而且 Home Assistant 要准呢頁讀（CORS）。')}</p>` : nothing}
       ${r.source && r.source !== 'time' ? html`<p role="status" class=${outcome?.error ? 'regex-error' : 'help'}>${!outcome ? tp('Not read yet.', '未讀。') : outcome.error ? `${tp('Failed, so the saved setting stays', '讀唔到，沿用原本設定')}: ${outcome.error}` : `${outcome.on ? tp('Says yes', '話得') : tp('Says no', '話唔得')} · ${formatTime(outcome.at)}`}</p>` : nothing}
       ${toggle(t('set.schedules.on'), r.enabled, (v) => edit(r.id, { enabled: v }))}

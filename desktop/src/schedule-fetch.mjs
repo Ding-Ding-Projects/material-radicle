@@ -4,6 +4,13 @@ import { lookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
 
 export const MAX_BYTES = 16 * 1024;
+// An IPv4 address written inside an IPv6 one, dotted or as two hex groups, is judged as IPv4.
+export const unmapped = (ip) => {
+  const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(ip);
+  if (!hex) return ip.replace(/^::ffff:/i, '');
+  const [a, b] = [parseInt(hex[1], 16), parseInt(hex[2], 16)];
+  return [a >> 8, a & 255, b >> 8, b & 255].join('.');
+};
 const loopback = (ip) => ip === '::1' || /^127\./.test(ip);
 const linkLocal = (ip) => /^169\.254\./.test(ip) || /^fe[89ab]/i.test(ip) || ip === '0.0.0.0' || ip === '::' || ip === 'fd00:ec2::254';
 const privateRange = (ip) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(ip) || /^f[cd]/i.test(ip);
@@ -17,7 +24,7 @@ export async function checkAddress(address, { lan = false, resolve = lookup } = 
   const host = url.hostname.replace(/^\[|\]$/g, '');
   const ips = isIP(host) ? [host] : (await resolve(host, { all: true })).map((a) => a.address);
   if (!ips.length) throw new Error('The name did not resolve.');
-  const plain = ips.map((ip) => ip.replace(/^::ffff:/i, ''));
+  const plain = ips.map(unmapped);
   if (plain.some(linkLocal)) throw new Error('That address is not allowed.');
   if (!lan && plain.some((ip) => privateRange(ip))) throw new Error('Addresses on the local network are only allowed for Home Assistant.');
   if (url.protocol === 'http:' && !plain.every((ip) => loopback(ip) || (lan && privateRange(ip)))) throw new Error('Plain http is only allowed for this computer, or Home Assistant on the local network.');

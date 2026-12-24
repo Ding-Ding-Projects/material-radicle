@@ -7,19 +7,26 @@ const ID = /^[A-Za-z0-9._:-]{1,120}$/;
 export function createVault({ file, safeStorage }) {
   let queue = Promise.resolve();
   const read = async () => {
-    try { const data = JSON.parse(await readFile(file, 'utf8')); return data && typeof data === 'object' ? data : {}; }
-    catch (e) { if (e.code === 'ENOENT') return {}; throw e; }
+    let text;
+    try { text = await readFile(file, 'utf8'); } catch (e) { if (e.code === 'ENOENT') return {}; throw e; }
+    try { const data = JSON.parse(text); if (data && typeof data === 'object' && !Array.isArray(data)) return data; } catch { /* damaged */ }
+    // A damaged file is kept aside under another name, so that new secrets can still be stored.
+    await rename(file, `${file}.damaged-${Date.now()}`);
+    return {};
   };
+  // On Linux without a secret service Electron "encrypts" with a password written in its own code,
+  // which is as good as plain text, so that counts as not available.
+  const usable = () => safeStorage.isEncryptionAvailable() && safeStorage.getSelectedStorageBackend?.() !== 'basic_text';
   const write = async (data) => { await writeFile(`${file}.tmp`, JSON.stringify(data), { mode: 0o600 }); await rename(`${file}.tmp`, file); };
   const serial = (fn) => { const next = queue.then(fn, fn); queue = next.catch(() => {}); return next; };
   const check = (id) => { if (typeof id !== 'string' || !ID.test(id)) throw new Error('Refused.'); };
 
   return {
-    available: () => safeStorage.isEncryptionAvailable(),
+    available: () => usable(),
     put: (id, secret) => serial(async () => {
       check(id);
       if (typeof secret !== 'string' || secret.length > 1024) throw new Error('Refused.');
-      if (!safeStorage.isEncryptionAvailable()) return false;
+      if (!usable()) return false;
       await write({ ...(await read()), [id]: safeStorage.encryptString(secret).toString('base64') });
       return true;
     }),

@@ -7,7 +7,14 @@ export interface Vault { kind: VaultKind; put(id: string, secret: string): Promi
 const PREFIX = 'material-radicle.secret.';
 const native = () => (globalThis as any).window?.materialRadicle?.vault;
 
-const osVault = (api: any): Vault => ({ kind: 'os', put: (id, s) => api.put(id, s), get: (id) => api.get(id), remove: async (id) => { await api.remove(id); } });
+// A failed request reads as "not stored" or "not there", so no screen is left hanging.
+const osVault = (api: any): Vault => ({ kind: 'os', put: async (id, s) => { try { return await api.put(id, s); } catch { return false; } }, get: async (id) => { try { return await api.get(id); } catch { return null; } }, remove: async (id) => { try { await api.remove(id); } catch { /* nothing to remove */ } } });
+let osUsable = true;
+/** Asks the desktop app once whether the operating system can really encrypt. */
+export async function checkVault(): Promise<void> {
+  const api = native();
+  if (api?.available) osUsable = (await api.available().catch(() => false)) === true;
+}
 
 function database(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -57,7 +64,7 @@ let override: Vault | null = null;
 export const setVault = (v: Vault | null) => { override = v; };
 export function vault(): Vault {
   if (override) return override;
-  if (native()) return osVault(native());
+  if (native()) return osUsable ? osVault(native()) : noVault;
   return typeof indexedDB !== 'undefined' && globalThis.crypto?.subtle ? browserVault : noVault;
 }
 export const vaultKind = () => vault().kind;

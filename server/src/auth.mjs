@@ -175,14 +175,14 @@ export function createAuth({ dataDir, send, readBody, allowedOrigins = process.e
     json(res, 200, { ok: true, requireSignInToRead: body.requireSignInToRead });
   }
 
-  /** A game instead of waiting. Clears this address's sign-in wait only; it signs nobody in. */
+  /** A game instead of waiting. Ends this address's sign-in wait by borrowing from the next one. */
   async function game(req, res) {
     const body = await anonymousBody(req, res);
     if (!body) return;
     const client = req.socket.remoteAddress ?? 'unknown';
     if (typeof body.nonce !== 'string') return json(res, 200, { ok: true, challenge: ladder.start(client, { school: body.school === true }) });
     const result = ladder.answer(client, body.nonce, body.answer);
-    if (result.cleared) perClient.clear(client);
+    if (result.cleared && !perClient.borrow(client)) return json(res, 200, { ok: false, cleared: false, error: 'This wait already includes a skipped one, so please wait for the clock.' });
     json(res, 200, result);
   }
 
