@@ -4,7 +4,7 @@ import { html } from '../../words';
 import { tp } from '../../i18n';
 import { btn, icon, iconBtn, select, textField, toggle } from '../../c';
 import { redraw } from '../../load';
-import { copy } from '../../ui';
+import { copy, superConfirm } from '../../ui';
 import { go } from '../../router';
 import { newSearch, searchBox, filterBy } from '../../regex/search-box';
 import { size } from '../../tools/bytes';
@@ -15,29 +15,40 @@ import { say } from './messages';
 const START: Json = { name: 'Demo garden', open: true, plots: [{ id: 1, crop: 'beans', size: 12.5 }, { id: 2, crop: 'peas', size: 8 }, { id: 3, crop: 'kale', size: 10, note: 'water twice' }], contact: { name: 'Robin', phone: null } };
 
 interface Step { doc: Json; label: string }
-const state = { steps: [{ doc: START, label: 'Opened' }] as Step[], at: 0, saved: 0, name: 'garden.json', text: null as string | null, mode: 'tree' as 'tree' | 'text' | 'both' | 'table', sel: [] as Path, closed: new Set<string>(), path: '', schema: '' };
+const state = { steps: [{ doc: START, label: 'Opened' }] as Step[], at: 0, saved: START as Json, name: 'garden.json', text: null as string | null, mode: 'tree' as 'tree' | 'text' | 'both' | 'table', sel: [] as Path, closed: new Set<string>(), path: '', schema: '' };
 const search = newSearch();
 export const doc = (): Json => state.steps[state.at].doc;
 
 export function push(next: Json, label: string, text: string | null = null): void {
   if (next === doc()) return;
-  state.steps = [...state.steps.slice(0, state.at + 1), { doc: next, label }].slice(-200);
+  // Every step is a whole copy of the document, so a large one keeps fewer of them.
+  const keep = Math.max(5, Math.min(200, Math.floor(40_000_000 / JSON.stringify(next).length)));
+  state.steps = [...state.steps.slice(0, state.at + 1), { doc: next, label }].slice(-keep);
   state.at = state.steps.length - 1;
   state.text = text;
   redraw();
 }
 const jump = (at: number) => { state.at = Math.max(0, Math.min(state.steps.length - 1, at)); state.text = null; redraw(); };
-export function open(name: string, value: Json): void { Object.assign(state, { steps: [{ doc: value, label: 'Opened' }], at: 0, saved: 0, name, text: null, sel: [], path: '' }); state.closed.clear(); redraw(); }
+export function open(name: string, value: Json): void { Object.assign(state, { steps: [{ doc: value, label: 'Opened' }], at: 0, saved: value, name, text: null, sel: [], path: '' }); state.closed.clear(); redraw(); }
 let openError = '';
 let fixedNote = '';
+/** Bytes that are not UTF-8 are refused: reading them loosely would change them on the next save. */
+export async function readDoc(f: File): Promise<ReturnType<typeof parseJson>> {
+  if (f.size > DOC_LIMIT) return { error: 'The document is over the 5 MB limit.', line: 1, col: 1 };
+  let text: string;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(await f.arrayBuffer()); }
+  catch { return { error: 'This file is not UTF-8 or UTF-16 text.', line: 1, col: 1 }; }
+  return parseJson(text, true);
+}
 async function openFile(f: File): Promise<void> {
   openError = ''; fixedNote = '';
-  const r = f.size > DOC_LIMIT ? { error: tp('The file is over the 5 MB limit.', '個檔大過 5 MB。'), line: 1, col: 1 } : parseJson(await f.text(), true);
+  if (doc() !== state.saved && !(await superConfirm(tp('the unsaved changes', '未儲嘅改動'), 'discard', tp('Discard', '唔要')))) return;
+  const r = await readDoc(f);
   if ('error' in r) openError = `${f.name}: ${tp('line', '第')} ${r.line}, ${tp('column', '欄')} ${r.col}: ${say(r.error)}`;
   else { open(f.name, r.value); if (r.fixed.length) fixedNote = tp(`This file had ${r.fixed.join(' and ')}, which JSON does not allow. They were read past; saving writes clean JSON.`, '個檔有註解或者多餘逗號，JSON 唔准。已經跳過，儲存時會寫返乾淨嘅 JSON。'); }
   redraw();
 }
-const save = () => { saveBytes(state.name, JSON.stringify(doc(), null, 2) + '\n', 'application/json'); state.saved = state.at; redraw(); };
+const save = () => { saveBytes(state.name, JSON.stringify(doc(), null, 2) + '\n', 'application/json'); state.saved = doc(); redraw(); };
 
 export function jsonTabs(current: string): TemplateResult {
   return tabs(tp('Types and JSON sections', '類型同 JSON 分頁'), current, [['types', '#/tools/types', tp('Make types', '整類型')], ['editor', '#/tools/json', tp('Editor', '編輯器')], ['check', '#/tools/json/check', tp('Check and tidy', '查同執')]]);
@@ -128,7 +139,7 @@ function editor(): TemplateResult {
     <div class="t-split">
       <div class="${mode === 'both' ? 't-two' : 't-col'}">${mode === 'tree' || mode === 'both' ? tree() : nothing}${mode === 'text' || mode === 'both' ? textPanel() : nothing}${mode === 'table' ? table() : nothing}</div>
       <div class="t-col">${fields()}
-        ${panel(tp('Changes', '改動'), html`<ol class="t-steps">${state.steps.map((step, i) => html`<li><button type="button" class=${i === state.at ? 'on' : ''} aria-current=${i === state.at ? 'step' : 'false'} @click=${() => jump(i)}>${say(step.label)}</button></li>`).reverse()}</ol>`, html`<span class="muted">${state.at === state.saved ? tp('Saved', '儲咗') : tp('Not saved', '未儲')}</span>`)}
+        ${panel(tp('Changes', '改動'), html`<ol class="t-steps">${state.steps.map((step, i) => html`<li><button type="button" class=${i === state.at ? 'on' : ''} aria-current=${i === state.at ? 'step' : 'false'} @click=${() => jump(i)}>${say(step.label)}</button></li>`).reverse()}</ol>`, html`<span class="muted">${doc() === state.saved ? tp('Saved', '儲咗') : tp('Not saved', '未儲')}</span>`)}
       </div>
     </div>`;
 }

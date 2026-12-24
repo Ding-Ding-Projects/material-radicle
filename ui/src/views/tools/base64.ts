@@ -66,7 +66,7 @@ function textPage(): TemplateResult {
     ${panel(tp('How', '點做'), html`<div class="t-pad">${options()}</div>`)}`;
 }
 
-interface Job { id: number; name: string; dir: 'enc' | 'dec'; size: number; pct: number; state: 'working' | 'done' | 'failed' | 'stopped'; out?: Uint8Array; outName: string; sha?: string; error?: string; run?: Running<unknown> }
+interface Job { id: number; name: string; dir: 'enc' | 'dec'; size: number; pct: number; state: 'working' | 'done' | 'failed' | 'stopped'; out?: Uint8Array; outName: string; sha?: string; error?: string; run?: Running<unknown>; stop?: boolean }
 const jobs: Job[] = [];
 let picked = 0, look: 'pic' | 'hex' = 'pic', nextId = 1;
 
@@ -76,8 +76,16 @@ export async function addFile(file: File, dir: 'enc' | 'dec'): Promise<void> {
   jobs.unshift(job); picked = job.id;
   if (file.size > FILE_LIMIT) { job.state = 'failed'; job.error = tp('This file is over the 200 MB limit. Nothing was read.', '個檔大過 200 MB 上限，一啲都冇讀。'); redraw(); return; }
   redraw();
+  // One file at a time: many large files read at once would run the device out of memory.
+  queue = queue.then(() => work(job, file, dir));
+  await queue;
+}
+let queue: Promise<void> = Promise.resolve();
+async function work(job: Job, file: File, dir: 'enc' | 'dec'): Promise<void> {
   try {
+    if (job.stop) throw new Cancelled('Stopped.');
     const bytes = new Uint8Array(await file.arrayBuffer());
+    if (job.stop) throw new Cancelled('Stopped.');
     const running = start(dir === 'enc' ? 'encodeFile' : 'decodeFile', [bytes, { kind: t.kind, pad: t.pad, strict: false }], (p) => { job.pct = Math.round(p * 100); redraw(); });
     job.run = running;
     const r = (await running.done) as { data: Uint8Array; sha: string; checked: boolean };
@@ -100,7 +108,10 @@ function preview(job: Job): TemplateResult {
     if (!urls.has(job.id)) urls.set(job.id, URL.createObjectURL(new Blob([out as BlobPart], { type: picture })));
     return html`<img class="t-preview" src=${urls.get(job.id)!} alt=${job.outName}>`;
   }
-  const text = look === 'pic' ? bytesToText(out.subarray(0, 4000), 'utf-8') : null;
+  // The cut is moved back off the middle of a letter, or good text would look like bytes.
+  let cut = Math.min(4000, out.length);
+  while (cut < out.length && cut > 0 && (out[cut] & 0xc0) === 0x80) cut--;
+  const text = look === 'pic' ? bytesToText(out.subarray(0, cut), 'utf-8') : null;
   // Shown as text, never as a page: a web page inside the file cannot run here.
   if (text !== null) return html`<pre class="t-pre">${text}${out.length > 4000 ? '\n…' : ''}</pre>`;
   const rows = Array.from({ length: Math.min(16, Math.ceil(out.length / 8)) }, (_, i) => { const row = out.subarray(i * 8, i * 8 + 8); return `${(i * 8).toString(16).padStart(4, '0')}  ${(toHex(row).match(/../g) ?? []).join(' ').padEnd(23)}  ${Array.from(row, (b) => (b > 31 && b < 127 ? String.fromCharCode(b) : '.')).join('')}`; });
@@ -116,7 +127,7 @@ function filesPage(): TemplateResult {
       ${drop({ title: tp('Decode files', '解碼檔案'), sub: tp('Gives back the file with its own name.', '還返原本個檔，名都一樣。'), button: tp('Choose', '揀檔'), multiple: true, files: (f) => f.forEach((x) => void addFile(x, 'dec')) })}
     </div>
     ${!jobs.length ? html`<p class="muted">${tp('Nothing here yet. Encoding uses the kind chosen under Text.', '未有嘢。編碼會用「文字」版揀咗嘅種類。')}</p>` : html`<div class="t-split">
-      ${panel(tp('Files', '檔案'), html`<ul class="t-list">${jobs.map((j) => html`<li class=${j.id === picked ? 'on' : ''}><button type="button" aria-pressed=${String(j.id === picked)} @click=${() => { picked = j.id; redraw(); }}>${icon(j.dir === 'enc' ? 'text_snippet' : 'draft')}<span class="t-grow"><strong>${j.name}</strong><span class="muted">${size(j.size)}${j.out ? ` → ${size(j.out.length)}` : ''}</span></span><span class="t-badge ${j.state}">${j.state === 'done' ? tp('Done, checked', '做好，核對咗') : j.state === 'failed' ? tp('Failed', '失敗') : j.state === 'stopped' ? tp('Stopped', '停咗') : `${j.pct}%`}</span></button>${j.state === 'working' ? iconBtn('close', tp('Cancel', '取消'), () => j.run?.cancel()) : nothing}</li>`)}</ul>`, btn(tp('Save all as ZIP', '全部存做 ZIP'), () => { const taken = new Set<string>(); saveBytes('base64-results.zip', writeZip(Object.fromEntries(jobs.filter((j) => j.out).map((j) => [freeName(j.outName, taken), j.out!]))), 'application/zip'); }, { kind: 'text', icon: 'folder_zip', disabled: jobs.filter((j) => j.out).length < 2 }))}
+      ${panel(tp('Files', '檔案'), html`<ul class="t-list">${jobs.map((j) => html`<li class=${j.id === picked ? 'on' : ''}><button type="button" aria-pressed=${String(j.id === picked)} @click=${() => { picked = j.id; redraw(); }}>${icon(j.dir === 'enc' ? 'text_snippet' : 'draft')}<span class="t-grow"><strong>${j.name}</strong><span class="muted">${size(j.size)}${j.out ? ` → ${size(j.out.length)}` : ''}</span></span><span class="t-badge ${j.state}">${j.state === 'done' ? tp('Done, checked', '做好，核對咗') : j.state === 'failed' ? tp('Failed', '失敗') : j.state === 'stopped' ? tp('Stopped', '停咗') : `${j.pct}%`}</span></button>${j.state === 'working' ? iconBtn('close', tp('Cancel', '取消'), () => { j.stop = true; if (j.run) j.run.cancel(); else { j.state = 'stopped'; redraw(); } }) : iconBtn('delete', tp(`Take ${j.name} out`, `攞走 ${j.name}`), () => { jobs.splice(jobs.indexOf(j), 1); URL.revokeObjectURL(urls.get(j.id) ?? ''); urls.delete(j.id); redraw(); })}</li>`)}</ul>`, btn(tp('Save all as ZIP', '全部存做 ZIP'), () => { const taken = new Set<string>(); saveBytes('base64-results.zip', writeZip(Object.fromEntries(jobs.filter((j) => j.out).map((j) => [freeName(j.outName, taken), j.out!]))), 'application/zip'); }, { kind: 'text', icon: 'folder_zip', disabled: jobs.filter((j) => j.out).length < 2 }))}
       ${job ? panel(job.outName, html`<div class="t-pad t-stack">
         ${job.error ? note('bad', say(job.error)) : nothing}
         ${job.out ? html`${seg(tp('Look as', '睇法'), look, [['pic', tp('Content', '內容')], ['hex', 'Hex']], (v) => { look = v as 'pic'; redraw(); })}${preview(job)}
@@ -125,19 +136,20 @@ function filesPage(): TemplateResult {
     </div>`}`;
 }
 
-const u = { type: 'text/plain', src: '', url: '' };
+const u = { type: 'text/plain', src: '', url: '', file: '', note: '' };
 function dataUrlPage(): TemplateResult {
   const okType = /^[\w.+-]+\/[\w.+-]+$/.test(u.type);
-  const made = okType && u.src && u.src.length <= TEXT_LIMIT ? `data:${u.type}${u.type.startsWith('text/') || /svg|json|xml/.test(u.type) ? ';charset=utf-8' : ''};base64,${encodeBase64(textToBytes(u.src, 'utf-8'))}` : '';
+  const made = u.file || (okType && u.src && u.src.length <= TEXT_LIMIT ? `data:${u.type}${u.type.startsWith('text/') || /svg|json|xml/.test(u.type) ? ';charset=utf-8' : ''};base64,${encodeBase64(textToBytes(u.src, 'utf-8'))}` : '');
   let parsed: ReturnType<typeof parseDataUrl> | undefined, error = '';
   if (u.url.trim()) { try { parsed = parseDataUrl(u.url); } catch (e) { error = e instanceof Error ? e.message : String(e); } }
   const content = parsed ? bytesToText(parsed.bytes, 'utf-8') : null;
   const ext = ({ 'text/plain': 'txt', 'image/svg+xml': 'svg', 'image/png': 'png', 'image/jpeg': 'jpg', 'text/html': 'html', 'application/json': 'json' } as Record<string, string>)[parsed?.type ?? ''] ?? 'bin';
   return html`<div class="t-two">
     ${panel(tp('Make one', '整一個'), html`<div class="t-pad t-stack">
-      ${textField(tp('Type', '類型'), u.type, (v) => { u.type = v.trim(); redraw(); })}
-      ${area(tp('Content', '內容'), u.src, (v) => { u.src = v; redraw(); }, { rows: 5 })}
-      ${drop({ title: tp('Or take a file', '或者用檔案'), sub: tp('Up to 2 MB', '最多 2 MB'), button: tp('Choose', '揀檔'), files: ([f]) => { if (f.size > TEXT_LIMIT) return; void f.arrayBuffer().then((b) => { u.type = f.type || 'application/octet-stream'; u.url = `data:${u.type};base64,${encodeBase64(new Uint8Array(b))}`; redraw(); }); } })}
+      ${textField(tp('Type', '類型'), u.type, (v) => { u.type = v.trim(); u.file = ''; redraw(); })}
+      ${area(tp('Content', '內容'), u.src, (v) => { u.src = v; u.file = ''; redraw(); }, { rows: 5 })}
+      ${drop({ title: tp('Or take a file', '或者用檔案'), sub: tp('Up to 2 MB', '最多 2 MB'), button: tp('Choose', '揀檔'), files: ([f]) => { u.note = ''; if (f.size > TEXT_LIMIT) { u.note = tp(`${f.name} is over 2 MB, so no address was made.`, `${f.name} 大過 2 MB，冇整地址。`); redraw(); return; } void f.arrayBuffer().then((b) => { u.type = f.type || 'application/octet-stream'; u.file = `data:${u.type};base64,${encodeBase64(new Uint8Array(b))}`; u.url = u.file; redraw(); }); } })}
+      ${u.note ? note('bad', u.note) : nothing}
       ${!okType ? note('bad', tp('A type looks like image/png or text/plain.', '類型要好似 image/png 或者 text/plain 咁。')) : nothing}
       ${area(tp('The address', '個地址'), made, () => {}, { rows: 4, readonly: true })}
       ${made.length > 32_000 ? note('warn', tp('Over 32 kB. Some places cut long addresses.', '過咗 32 kB，有啲地方會斬短長地址。')) : nothing}
