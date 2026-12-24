@@ -23,7 +23,7 @@ export function start<N extends JobName>(name: N, args: unknown[], progress?: (d
       end();
       if (e.data.error !== undefined) reject(new Error(e.data.error)); else resolve(e.data.value as Out);
     };
-    worker.onerror = () => { end(); reject(new Error('The background worker could not start. Reload the page and try again.')); };
+    worker.onerror = worker.onmessageerror = () => { end(); reject(new Error('The background work stopped. The file may be too large for this device. Reload the page and try again.')); };
     worker.postMessage({ id, name, args });
   });
   return { done, cancel: () => stop() };

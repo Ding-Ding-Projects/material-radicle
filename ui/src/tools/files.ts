@@ -34,12 +34,15 @@ export function encodeFile(input: Uint8Array, o: B64Options = B64_DEFAULT, progr
   return { data: join(parts), sha, checked: sha === after.hex() };
 }
 
-/** Decodes Base64 text held as bytes. Loose about line breaks; strict about everything else if asked. */
-export function decodeFile(input: Uint8Array, o: B64Options = B64_DEFAULT, progress?: Progress): Coded {
+/** Decodes Base64 text held as bytes. Line breaks and either alphabet are fine; anything else stops
+ *  it, because skipping a stray character would hand back a damaged file as a good one. */
+export function decodeFile(input: Uint8Array, _o: B64Options = B64_DEFAULT, progress?: Progress): Coded {
   if (input.length > FILE_LIMIT) throw new Error('This file is over the 200 MB limit.');
-  const text = new TextDecoder('latin1').decode(input).replace(/\s+/g, '');
+  const bom = input[0] === 0xef && input[1] === 0xbb && input[2] === 0xbf ? 3 : 0;
+  const text = new TextDecoder('latin1').decode(input.subarray(bom)).replace(/\s+/g, '');
   const comma = text.startsWith('data:') ? text.indexOf(',') : -1;
-  const data = decodeBase64(comma >= 0 ? text.slice(comma + 1) : text, o);
+  const body = (comma >= 0 ? text.slice(comma + 1) : text).replace(/-/g, '+').replace(/_/g, '/');
+  const data = decodeBase64(body, { kind: 'std', pad: false, strict: true });
   progress?.(1);
   const again = decodeBase64(encodeBase64(data), B64_DEFAULT);
   const sha = sha256(data);

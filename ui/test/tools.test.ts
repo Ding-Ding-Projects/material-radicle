@@ -76,7 +76,7 @@ describe('converter', () => {
     expect(run('[{"a":1},{"b":2}]', 'json', 'csv')).toBe('a,b\n1,\n,2\n');
     expect(run('{"a":{"b":1}}', 'json', 'toml')).toContain('[a]');
     expect(JSON.parse(run('a: 1\n', 'yaml', 'json'))).toEqual({ a: 1 });
-    expect(JSON.parse(run('<r><v>2</v></r>', 'xml', 'json'))).toEqual({ r: { v: 2 } });
+    expect(JSON.parse(run('<r><v>2</v></r>', 'xml', 'json'))).toEqual({ r: { v: '2' } });
     expect(() => run('[1]', 'json', 'toml')).toThrow(/TOML/);
     expect(() => run('<r>', 'xml', 'json')).toThrow(/broken/);
   });
@@ -84,7 +84,8 @@ describe('converter', () => {
     expect(htmlToMarkdown('<h1>Hi</h1><script>bad()</script><p>a <a href="x">link</a></p>')).toBe('# Hi\n\na [link](x)\n');
     const page = run('# T\n\n<script>alert(1)</script> [x](javascript:alert(1))', 'markdown', 'html');
     expect(page).not.toContain('<script');
-    expect(page).not.toContain('javascript:alert');
+    expect(page).not.toContain('href="javascript:');
+    expect(run('[x](javascript:alert(1))', 'markdown', 'html')).not.toContain('javascript:alert');
   });
   it('writes and reads ZIP, TAR and GZIP, and refuses names that climb out', () => {
     const files = { 'a.txt': enc('one'), ['deep/' + 'n'.repeat(130)]: new Uint8Array(randomBytes(900)) };

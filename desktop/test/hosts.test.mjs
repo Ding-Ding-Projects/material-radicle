@@ -18,6 +18,8 @@ test('the app scheme never serves a file outside its folder', () => {
   assert.equal(resolveInside(root, '/%E0%A4%A'), null);
   assert.equal(resolveInside(root, '/a%00b'), null);
   assert.match(POLICIES.prompt, /default-src 'none'/);
+  // The tools draw pictures and take video stills from files held in memory, which have blob: addresses.
+  for (const kind of ['img-src', 'media-src']) assert.match(POLICIES.ui, new RegExp(`${kind} [^;]*blob:`), kind);
 });
 
 test('host addresses are reduced to an http origin without credentials', () => {
