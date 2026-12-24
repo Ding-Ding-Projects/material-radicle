@@ -29,7 +29,8 @@ jobs:
           export RAD_HOME="$RUNNER_TEMP/rad" RAD_PASSPHRASE="$pass"
           rad auth --alias material-radicle-sample
           rad node start
-          sleep 15
+          # The node is busy connecting at first, so its control socket can be slow to answer.
+          for i in $(seq 1 20); do rad node status && break; sleep 6; done
           rad node status
 
       - name: Create the sample repository
