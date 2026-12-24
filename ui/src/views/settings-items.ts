@@ -12,6 +12,7 @@ import { choose, copies } from '../copies';
 import { change as syncChange, refreshSync, syncState } from './github-sync/state';
 import { ci, refreshCi, ciAction } from '../ci';
 import { showCi } from './ci';
+import { storageAction, storageDisks, refreshStorage } from './storage/state';
 import { btn, toggle, textField, plain, info } from '../c';
 import { kindPrefs, shipped } from '../motion-model';
 import { saveVocabulary, clearVocabulary, loadVocabulary, LIMITS } from '../vocab';
@@ -220,6 +221,27 @@ export const ITEMS: SettingItem[] = [
       const on = !!(ci.status?.enabled && ci.status.running);
       return html`<span class="row">${sw(t('set.ci'), on, (v) => { void ciAction({ op: 'ci-on', on: v }).then(() => refreshCi()).then(update); })}${btn(t('set.ci.open'), () => { showCi('settings'); location.hash = '#/ci'; }, { kind: 'text', icon: 'fact_check' })}</span>`;
     },
+  },
+  // Encrypted storage keeps its settings per disk on its page; these rows lead there.
+  {
+    id: 'storage-open', section: 'connection', label: 'set.storage-open', help: 'set.storage-open.help',
+    from: () => t('nav.storage'),
+    control: () => btn(t('nav.storage'), () => { location.hash = '#/storage'; }, { kind: 'tonal', icon: 'enhanced_encryption' }),
+  },
+  {
+    id: 'storage-upload', section: 'connection', label: 'set.storage-upload', help: 'set.storage-upload.help',
+    from: () => t('nav.storage'),
+    control: () => btn(t('set.storage-upload'), () => { location.hash = '#/storage/upload'; }, { kind: 'tonal', icon: 'call_split' }),
+  },
+  {
+    id: 'storage-lock-all', section: 'connection', label: 'set.storage-lock-all', help: 'set.storage-lock-all.help',
+    from: () => t('nav.storage'),
+    control: () => btn(t('set.storage-lock-all'), async () => {
+      if (!storageDisks()) await refreshStorage();
+      const open = (storageDisks() ?? []).filter((d) => !d.locked);
+      for (const d of open) await storageAction({ op: 'storage-lock', name: d.name });
+      toast(open.length ? t('set.storage-lock-all.done') : t('set.storage-lock-all.none'));
+    }, { kind: 'tonal', icon: 'lock' }),
   },
   onOff('demo', 'connection', 'demo', () => { resetBridgeCache(); refresh(); }),
   choice('look', 'appearance', 'look', () => [['modern', t('set.look.modern')], ['plain', t('set.look.plain')]], 'set.look.help', 'select'),

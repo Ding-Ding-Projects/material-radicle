@@ -26,7 +26,7 @@ const ROWS = [
   'api', 'test', 'demo', 'look', 'theme', 'colour', 'layoutStart', 'editor', 'extensions', 'density', 'textSize', 'motion', 'motionSpeed', 'motionEach', 'shine',
   'language', 'funnyEn', 'funnyYue', 'dialogEmoji', 'documentLabel', 'wording',
   'aid-focus', 'aid-lowStimulation', 'aid-timeAwareness', 'aid-oneThing', 'aid-momentum', 'contrast', 'ring', 'targets', 'accessBtn',
-  'copies-retry', 'gh-sync-private', 'gh-sync-ask', 'gh-sync-open', 'ci', 'sounds', 'narration', 'voiceEn', 'voiceYue', 'rate', 'pitch', 'zone', 'clock', 'schedules', 'school', 'appName', 'autoUpdate', 'tidy', 'tidyHours', 'tidyQuiet', 'tour', 'dimSum', 'backup', 'resetAll', 'words',
+  'copies-retry', 'gh-sync-private', 'gh-sync-ask', 'gh-sync-open', 'ci', 'storage-open', 'storage-upload', 'storage-lock-all', 'sounds', 'narration', 'voiceEn', 'voiceYue', 'rate', 'pitch', 'zone', 'clock', 'schedules', 'school', 'appName', 'autoUpdate', 'tidy', 'tidyHours', 'tidyQuiet', 'tour', 'dimSum', 'backup', 'resetAll', 'words',
 ];
 
 const source = (path: string) => readFileSync(join(__dirname, '..', 'src', path), 'utf8');

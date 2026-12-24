@@ -45,6 +45,7 @@ import { ITEMS } from './views/settings-items';
 import { notificationsView } from './views/notifications';
 import { gitView } from './views/git';
 import { githubSyncView } from './views/github-sync/view';
+import { storageView } from './views/storage/view';
 import { userView } from './views/user';
 import { setupBanner } from './setup';
 // Host pages: account and connections.
@@ -78,6 +79,7 @@ function content(l: Location): TemplateResult {
     case 'notifications': return notificationsView(draw);
     case 'git': return gitView(l.params, draw);
     case 'github-sync': return githubSyncView(draw);
+    case 'storage': return storageView(l.params, draw);
     case 'user': return userView(l.params, draw);
     case 'tools': return toolsView(l.params);
     case 'draw': return drawView(draw);
