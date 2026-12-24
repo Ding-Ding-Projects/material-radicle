@@ -32,7 +32,7 @@ export type BridgeOp =
   // People pages: inbox, policies, configuration and repository identity.
   | { op: 'inbox-show' | 'inbox-clear' | 'seed-list' | 'follow-list' | 'seed-policy' | 'config-set' | 'id-show' | 'id-accept' | 'id-reject' | 'id-redact' | 'id-edit' | 'id-update'; [k: string]: unknown }
   | { op: `git-${string}` | `lfs-${string}`; dir?: string; [k: string]: unknown }
-  | { op: 'issue-label' | 'issue-assign' | 'issue-edit' | 'issue-delete' | 'patch-archive' | 'patch-ready' | 'patch-label' | 'patch-checkout' | 'sync' | 'sync-status' | 'node-routing' | 'node-sessions' | 'node-logs' | 'node-inventory' | 'node-config' | 'inspect' | 'config' | 'path' | 'ls' | 'id-list' | 'block' | 'clean' | 'fork' | 'publish' | 'node-events' | 'cob-list' | 'patch-edit' | 'patch-redact' | 'patch-assign' | 'patch-delete' | 'issue-comment-edit' | 'clone' | 'auth' | 'watch' | 'seeding-default' | 'seeding-scope'; [k: string]: unknown };
+  | { op: 'issue-label' | 'issue-assign' | 'issue-edit' | 'issue-delete' | 'patch-archive' | 'patch-ready' | 'patch-label' | 'patch-checkout' | 'sync' | 'sync-status' | 'node-routing' | 'node-sessions' | 'node-logs' | 'node-inventory' | 'node-config' | 'inspect' | 'config' | 'path' | 'ls' | 'id-list' | 'block' | 'clean' | 'fork' | 'publish' | 'node-events' | 'cob-list' | 'patch-edit' | 'patch-redact' | 'patch-assign' | 'patch-delete' | 'issue-comment-edit' | 'clone' | 'auth' | 'watch' | 'seeding-default' | 'seeding-scope' | 'copies' | 'copies-retry' | 'copies-stop' | 'copies-auto' | 'copies-leave-out'; [k: string]: unknown };
 
 export interface BridgeResult { ok: boolean; output: string; error?: string }
 
@@ -137,6 +137,13 @@ async function runOnHost(op: BridgeOp): Promise<BridgeResult> {
   if (res.status === 403) { await hostStatus().catch(() => null); res = await post(); }
   if (res.status === 401) resetBridgeCache();
   return (await res.json()) as BridgeResult;
+}
+
+/** Like runBridge, for questions asked again and again: no job is listed and nothing is suggested. */
+export async function askBridge(op: BridgeOp): Promise<BridgeResult> {
+  if (isDemo()) return (await import('./demo-bridge')).answerDemo(op);
+  const d = desktop();
+  return d ? d.run(op) : runOnHost(op);
 }
 
 export async function runBridge(op: BridgeOp): Promise<BridgeResult> {

@@ -7,6 +7,7 @@ import { newSearch, searchBox, matcher } from './search';
 import { settings } from '../settings';
 import { exportData } from '../exports';
 import { html, say } from '../words';
+import { copyStrip } from './copies/view';
 
 const search = newSearch();
 let show: 'all' | 'pinned' = 'all';
@@ -42,5 +43,6 @@ function repoCard(r: RepoSummary, update: () => void) {
         const s = settings.get();
         settings.set({ favourites: fav ? s.favourites.filter((x) => x !== r.rid) : [...s.favourites, r.rid] });
         update();
-      }}>${icon(fav ? 'star' : 'star_outline')}</button></div>`, 'repo-card');
+      }}>${icon(fav ? 'star' : 'star_outline')}</button></div>
+    ${copyStrip(r.rid)}`, 'repo-card');
 }

@@ -8,6 +8,7 @@ import { WORDS_COPY } from './i18n-words';
 import { keyed, toGitHub, wordsMode } from './words';
 import { MODERN_COPY } from './i18n-modern';
 import { MOTION_COPY } from './i18n-motion';
+import { COPIES_COPY, COPIES_HUB } from './i18n-copies';
 
 type Variants = string | string[];
 interface Entry { en: Variants; yue: Variants }
@@ -90,7 +91,7 @@ const S: Record<string, Entry> = {
   'update.soon': { en: 'Update coming soon', yue: '更新即將推出' },
 };
 
-for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...MODERN_COPY, ...MOTION_COPY, ...WORDS_COPY })) S[key] = { en, yue };
+for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...MODERN_COPY, ...MOTION_COPY, ...WORDS_COPY, ...COPIES_COPY })) S[key] = { en, yue };
 
 export function level(lang: 'en' | 'yue'): number {
   const s = settings.effective();
@@ -107,6 +108,8 @@ export function tr(key: string, lang: 'en' | 'yue'): string {
   if (!e) return key;
   // The words.* sentences name both sets of words on purpose.
   if (wordsMode() !== 'github' || key.startsWith('words.')) return pickVariant(e[lang], level(lang));
+  const hubOwn = COPIES_HUB[key];
+  if (hubOwn) return hubOwn[lang === 'en' ? 0 : 1];
   const own = keyed[key];
   if (own) return pickVariant(lang === 'en' ? own.en : own.zh, level(lang));
   const text = pickVariant(e[lang], level(lang));

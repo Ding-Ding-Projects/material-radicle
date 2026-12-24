@@ -4,6 +4,7 @@ import { nothing, TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { live } from 'lit/directives/live.js';
 import { settings, Settings, SHIPPED_NAME, defaults } from '../settings';
+import { choose, copies } from '../copies';
 import { t, tf } from '../i18n';
 import { btn, toggle, textField, plain } from '../c';
 import { kindPrefs, shipped } from '../motion-model';
@@ -170,6 +171,11 @@ export const ITEMS: SettingItem[] = [
         try { await api.root(); toast(t('set.api.ok')); }
         catch (e) { toast(e instanceof Error && e.message ? e.message : t('set.api.none'), { tone: 'error' }); }
       }, { kind: 'tonal', icon: 'network_check' })}${btn(t('set.api.reload'), () => { resetBridgeCache(); refresh(); }, { kind: 'text', icon: 'refresh' })}</span>`,
+  },
+  {
+    id: 'copies-retry', section: 'connection', label: 'set.copies-retry', help: 'set.copies-retry.help',
+    from: () => t('copies.from'),
+    control: () => { const auto = copies()?.auto ?? true; return sw(t('set.copies-retry'), auto, (on) => { void choose({ op: 'copies-auto', auto: on }); }); },
   },
   onOff('demo', 'connection', 'demo', () => { resetBridgeCache(); refresh(); }),
   choice('look', 'appearance', 'look', () => [['modern', t('set.look.modern')], ['plain', t('set.look.plain')]], 'set.look.help', 'select'),
