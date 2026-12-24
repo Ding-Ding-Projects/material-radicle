@@ -8,6 +8,8 @@ import { go } from '../../router';
 import { copy, superConfirm } from '../../ui';
 import { B64Kind, Base64Error, TextEncodingId, bytesToText, decodeBase64, encodeBase64, parseDataUrl, sha256, size, textToBytes, toHex } from '../../tools/bytes';
 import { record, Entry } from '../../tools/record';
+import { writeZip } from '../../tools/convert/archive';
+import { freeName } from '../../tools/convert/catalog';
 import { start, Running, Cancelled } from '../../tools/run';
 import { FILE_LIMIT } from '../../tools/files';
 import { area, drop, head, note, panel, saveBytes, seg, tabs } from './parts';
@@ -114,7 +116,7 @@ function filesPage(): TemplateResult {
       ${drop({ title: tp('Decode files', '解碼檔案'), sub: tp('Gives back the file with its own name.', '還返原本個檔，名都一樣。'), button: tp('Choose', '揀檔'), multiple: true, files: (f) => f.forEach((x) => void addFile(x, 'dec')) })}
     </div>
     ${!jobs.length ? html`<p class="muted">${tp('Nothing here yet. Encoding uses the kind chosen under Text.', '未有嘢。編碼會用「文字」版揀咗嘅種類。')}</p>` : html`<div class="t-split">
-      ${panel(tp('Files', '檔案'), html`<ul class="t-list">${jobs.map((j) => html`<li class=${j.id === picked ? 'on' : ''}><button type="button" aria-pressed=${String(j.id === picked)} @click=${() => { picked = j.id; redraw(); }}>${icon(j.dir === 'enc' ? 'text_snippet' : 'draft')}<span class="t-grow"><strong>${j.name}</strong><span class="muted">${size(j.size)}${j.out ? ` → ${size(j.out.length)}` : ''}</span></span><span class="t-badge ${j.state}">${j.state === 'done' ? tp('Done, checked', '做好，核對咗') : j.state === 'failed' ? tp('Failed', '失敗') : j.state === 'stopped' ? tp('Stopped', '停咗') : `${j.pct}%`}</span></button>${j.state === 'working' ? iconBtn('close', tp('Cancel', '取消'), () => j.run?.cancel()) : nothing}</li>`)}</ul>`)}
+      ${panel(tp('Files', '檔案'), html`<ul class="t-list">${jobs.map((j) => html`<li class=${j.id === picked ? 'on' : ''}><button type="button" aria-pressed=${String(j.id === picked)} @click=${() => { picked = j.id; redraw(); }}>${icon(j.dir === 'enc' ? 'text_snippet' : 'draft')}<span class="t-grow"><strong>${j.name}</strong><span class="muted">${size(j.size)}${j.out ? ` → ${size(j.out.length)}` : ''}</span></span><span class="t-badge ${j.state}">${j.state === 'done' ? tp('Done, checked', '做好，核對咗') : j.state === 'failed' ? tp('Failed', '失敗') : j.state === 'stopped' ? tp('Stopped', '停咗') : `${j.pct}%`}</span></button>${j.state === 'working' ? iconBtn('close', tp('Cancel', '取消'), () => j.run?.cancel()) : nothing}</li>`)}</ul>`, btn(tp('Save all as ZIP', '全部存做 ZIP'), () => { const taken = new Set<string>(); saveBytes('base64-results.zip', writeZip(Object.fromEntries(jobs.filter((j) => j.out).map((j) => [freeName(j.outName, taken), j.out!]))), 'application/zip'); }, { kind: 'text', icon: 'folder_zip', disabled: jobs.filter((j) => j.out).length < 2 }))}
       ${job ? panel(job.outName, html`<div class="t-pad t-stack">
         ${job.error ? note('bad', say(job.error)) : nothing}
         ${job.out ? html`${seg(tp('Look as', '睇法'), look, [['pic', tp('Content', '內容')], ['hex', 'Hex']], (v) => { look = v as 'pic'; redraw(); })}${preview(job)}

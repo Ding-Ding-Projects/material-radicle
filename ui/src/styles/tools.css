@@ -42,7 +42,9 @@
 .t-stack > .t-drop, .t-col > .t-drop, .t-two > .t-drop { margin: 0; }
 .t-area { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 8px; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font: .8125rem/1.5 var(--mono); resize: vertical; }
 .t-pre, .t-spot { margin: 0; max-height: 280px; overflow: auto; padding: 10px 12px; border-radius: 8px; background: var(--md-sys-color-surface-container-high); font: .75rem/1.6 var(--mono); }
-.t-pre.tall { max-height: 520px; min-height: 200px; }
+.t-pre.tall { max-height: 520px; min-height: 200px; counter-reset: line; }
+.t-line { display: block; counter-increment: line; }
+.t-line::before { content: counter(line); display: inline-block; width: 3ch; margin-right: 1.5ch; text-align: right; color: var(--md-sys-color-on-surface-variant); user-select: none; }
 .t-spot { white-space: pre-wrap; overflow-wrap: anywhere; }
 .t-spot mark { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); font-weight: 700; }
 .t-preview { max-width: 100%; max-height: 280px; justify-self: start; }
@@ -84,4 +86,9 @@
   .t-node { min-height: 48px; }
   .t-node .fold { width: 40px; }
   .t-steps button, .data-table .cell, .t-tree .name { min-height: 48px; }
+}
+@container (max-width: 520px) {
+  .t-list > li > button:has(> .t-badge) { flex-wrap: wrap; row-gap: 4px; }
+  .t-list > li > button:has(> .t-badge) .t-grow { flex-basis: calc(100% - 44px); }
+  .t-list > li > button > .t-badge { margin-left: 36px; }
 }

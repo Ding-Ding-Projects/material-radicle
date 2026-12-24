@@ -125,8 +125,8 @@ describe('converter', () => {
 describe('converter queue', () => {
   it('records what each file really is and offers a real conversion', async () => {
     _reset();
-    // jsdom's File has no arrayBuffer(), which every browser has.
-    const file = (bytes: Uint8Array, name: string) => Object.assign(new File([bytes as BlobPart], name), { arrayBuffer: async () => bytes.slice().buffer });
+    // jsdom's Blob has no arrayBuffer(), which every browser has.
+    const file = (bytes: Uint8Array, name: string) => Object.assign(new File([bytes as BlobPart], name), { slice: () => ({ arrayBuffer: async () => bytes.slice().buffer }) as Blob });
     await add([file(enc('a,b\n1,2\n'), 'table.csv'), file(Uint8Array.of(0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10), 'photo.jpg')]);
     expect(_items().map((i) => [i.from, i.to, i.state, i.misnamed])).toEqual([['csv', 'json', 'ready', false], ['png', 'jpeg', 'ready', true]]);
     expect(new Set(_items().map((i) => i.id)).size).toBe(2);

@@ -18,7 +18,7 @@ import { named, say } from './messages';
 
 export const FILE_LIMIT = 200_000_000;
 type State = 'ready' | 'pick' | 'working' | 'done' | 'failed';
-interface Item { id: number; name: string; size: number; from: string; misnamed: boolean; to: string; state: State; bytes?: Uint8Array; out?: Converted; error?: string }
+interface Item { id: number; name: string; size: number; from: string; misnamed: boolean; to: string; state: State; file?: File; out?: Converted; error?: string }
 
 let items: Item[] = [];
 let picked = 0, next = 1, busy = false, stopping = false;
@@ -45,8 +45,10 @@ export async function add(files: File[]): Promise<void> {
     if (!picked) picked = item.id;
     if (f.size > FILE_LIMIT) { item.state = 'failed'; item.error = tp('Over the 200 MB limit. Nothing was read.', '大過 200 MB 上限，一啲都冇讀。'); continue; }
     try {
-      item.bytes = new Uint8Array(await f.arrayBuffer());
-      const found = detect(item.bytes, f.name);
+      // Only the start is read now: a long queue must not hold every file in memory.
+      const first = new Uint8Array(await f.slice(0, 4096).arrayBuffer());
+      item.file = f;
+      const found = detect(first, f.name);
       Object.assign(item, { from: found.id, misnamed: found.misnamed });
       item.to = firstTarget(item.from);
       item.state = item.to ? 'ready' : 'pick';
@@ -60,13 +62,14 @@ async function convertAll(): Promise<void> {
   busy = true; stopping = false;
   for (const item of items) {
     if (stopping) break;
-    if (item.state !== 'ready' || !item.bytes) continue;
+    if (item.state !== 'ready' || !item.file) continue;
     item.state = 'working'; redraw();
     try {
+      const bytes = new Uint8Array(await item.file.arrayBuffer());
       let out: Converted;
-      if (isMedia(item.from, item.to)) out = await convertMedia(item.bytes, item.name, item.from, item.to);
+      if (isMedia(item.from, item.to)) out = await convertMedia(bytes, item.name, item.from, item.to);
       else {
-        current = start('convert', [item.bytes, item.name, item.from, item.to]);
+        current = start('convert', [bytes, item.name, item.from, item.to]);
         out = (await current.done) as Converted;
       }
       out.name = freeName(out.name, taken);
@@ -111,7 +114,7 @@ function queue(): TemplateResult {
         <ul class="t-list">${items.map((i) => html`<li class=${i === item ? 'on' : ''}><button type="button" aria-pressed=${String(i === item)} @click=${() => { picked = i.id; redraw(); }}>${icon(kinds().find(([k]) => k === byId(i.from).kind)![1])}<span class="t-grow"><strong>${i.out?.name ?? i.name}</strong><span class="muted">${named(byId(i.from).name)}${i.to ? ` → ${named(TARGETS[i.to].name)}` : ''}, ${size(i.out ? i.out.bytes.length : i.size)}</span>${i.error ? html`<span class="t-err">${say(i.error)}</span>` : nothing}</span><span class="t-badge ${i.state}">${byId(i.from).missing ? tp('Cannot convert', '轉唔到') : tone[i.state]()}</span></button>
           ${i.out ? iconBtn('download', tp(`Save ${i.out.name}`, `儲存 ${i.out.name}`), () => saveBytes(i.out!.name, i.out!.bytes)) : nothing}${iconBtn('close', tp(`Take ${i.name} out`, `攞走 ${i.name}`), () => { items = items.filter((x) => x !== i); redraw(); }, i.state === 'working')}</li>`)}</ul>`,
         btn(tp('Take all out', '清晒'), () => { cancel(); items = []; picked = 0; taken.clear(); redraw(); }, { kind: 'text' }))}
-      <div class="row">${busy ? btn(tp('Cancel', '取消'), cancel, { kind: 'outlined' }) : btn(tp(`Convert ${ready} ${ready === 1 ? 'file' : 'files'}`, `轉 ${ready} 個檔`), () => void convertAll(), { icon: 'sync_alt', disabled: !ready, important: true })}
+      <div class="row">${busy ? btn(tp('Cancel', '取消'), cancel, { kind: 'outlined' }) : btn(ready ? tp(`Convert ${ready} ${ready === 1 ? 'file' : 'files'}`, `轉 ${ready} 個檔`) : tp('Convert', '轉換'), () => void convertAll(), { icon: 'sync_alt', disabled: !ready, important: true })}
         ${done > 1 ? btn(tp('Save all results', '儲存晒結果'), () => items.forEach((i) => i.out && saveBytes(i.out.name, i.out.bytes)), { kind: 'tonal', icon: 'download' }) : nothing}
         <span class="muted">${tp('Results are saved to your downloads. Originals stay as they are.', '結果存去下載資料夾，原檔唔郁。')}</span></div>
     </div>
