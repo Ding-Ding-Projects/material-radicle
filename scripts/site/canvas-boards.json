@@ -26,6 +26,7 @@
   ["Appliance","Appliance"],
   ["Installer","Windows installer"],
   ["New-Tab-Catalog","New tab catalog"],
+  ["Short-Navigation","Short rail and one tab row"],
   ["Command-Palette","Search"],
   ["Regex-Builder","Regex builder"],
   ["Confusion","Confusion"],

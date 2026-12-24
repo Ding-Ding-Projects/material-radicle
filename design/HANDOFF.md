@@ -78,6 +78,7 @@ Boards: `tools/boards/navigation.mjs`. Build in: ui/src/shell.ts, ui/src/palette
 
 | Board | Still unbuilt |
 | --- | --- |
+| Short-Navigation | `ui/src/pages.ts` (`RAIL`), `ui/src/shell.ts` and `dock.ts`. Choosing which pages stay on the rail is unbuilt. |
 | New-Tab-Catalog | The plus button opens every tab at once today. This dialog, its search and opening a setting in its own tab are new. |
 | Command-Palette | The palette and its keyboard use exist. Filters by kind and results from inside repositories are new. |
 | Regex-Builder | A short list of pieces exists beside the search boxes. The live test, capture groups, explanation, time limit and saved patterns are new. |
