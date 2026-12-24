@@ -52,7 +52,9 @@ jobs:
           # Connect to the seeds straight away rather than waiting for the node to get round to it.
           rad node connect z6MkrLMMsiPWUcNPHcRajuMi9mDfYckSoJyPwwnknocNYPm7@iris.radicle.network:8776 --timeout 60s || true
           rad node connect z6Mkmqogy2qEM2ummccUthFEaaHvyYmYBYh3dbe9W4ebScxo@rosa.radicle.network:8776 --timeout 60s || true
-          for i in $(seq 1 90); do rad node status | grep -E "radicle.network:8776 +✓" -q && break; sleep 10; done
+          # The seed behind the web address the Radicle site and the older seeds send readers to.
+          rad node connect z6MkmMcXpKKc9GvEsoJnxJVrUJXmQ6mjfFk4MvTZoNuvGyqB@seed1.oak.radicle.garden:8776 --timeout 60s || true
+          for i in $(seq 1 90); do rad node status | grep -E "radicle.(network|garden):8776 +✓" -q && break; sleep 10; done
           rad node status || true
 
       - name: Announce it and wait for a public seed to serve it
@@ -61,8 +63,9 @@ jobs:
           rad sync --announce --timeout 120s || true
           found=""
           for i in $(seq 1 80); do
-            for seed in iris.radicle.network rosa.radicle.network iris.radicle.xyz rosa.radicle.xyz seed.radicle.garden; do
-              code=$(curl -s -o /dev/null -w '%{http_code}' "https://$seed/api/v1/repos/$RID" || true)
+            for seed in oak.radicle.garden iris.radicle.network rosa.radicle.network; do
+              # The older addresses answer with a redirect, so it is followed.
+              code=$(curl -sL -o /dev/null -w '%{http_code}' "https://$seed/api/v1/repos/$RID" || true)
               if [ "$code" = "200" ]; then found=$seed; break 2; fi
             done
             rad sync --announce --timeout 30s >/dev/null 2>&1 || true
@@ -85,4 +88,4 @@ jobs:
           if [ -z "$found" ]; then echo "No public seed served $RID"; rad sync status --sort-by alias || true; rad node status || true; tail -n 80 "$RAD_HOME/node/node.log" || true; exit 1; fi
           echo "Served by $found"
           rad sync status || true
-          case "$found" in *.*) curl -s "https://$found/api/v1/repos/$RID" | head -c 600; echo;; esac
+          case "$found" in *.*) curl -sL "https://$found/api/v1/repos/$RID" | head -c 600; echo;; esac
