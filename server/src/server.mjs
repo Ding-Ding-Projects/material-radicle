@@ -5,7 +5,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, normalize, extname, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
-import { runAction } from './actions.mjs';
+import { runAction, startCopies } from './actions.mjs';
 import { run as runTool } from './git.mjs';
 import { createAuth } from './auth.mjs';
 
@@ -121,4 +121,6 @@ export function createServer(options = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const server = createServer().listen(PORT, HOST, () => console.log(`Material Radicle on http://${HOST}:${server.address().port} (radicle-httpd at ${HTTPD})`));
+  // Copies are watched and retried by the host, also when nobody has the app open.
+  if (BRIDGE) startCopies();
 }

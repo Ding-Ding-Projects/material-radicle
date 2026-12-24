@@ -256,3 +256,30 @@ test('unstaging works before the first commit, and new files show as a diff', as
   ok(await runGit({ op: 'git-unstage', dir: 'fresh', files: ['a file.txt'] }));
   assert.match(ok(await runGit({ op: 'git-diff-file', dir: 'fresh', file: 'a file.txt', area: 'untracked' })).output, /\+hi/);
 });
+
+test('a new repository can start with a README and a first commit', async () => {
+  const start = (name) => runGit({ op: 'git-init', name, readme: true });
+  ok(await start('with-readme'));
+  assert.equal(readFileSync(join(ws, 'with-readme', 'README.md'), 'utf8'), '# with-readme\n');
+  assert.match(ok(await runGit({ op: 'git-log', dir: 'with-readme' })).output, /Initial commit/);
+  // A second try after a failed share changes nothing.
+  ok(await start('with-readme'));
+  assert.equal(ok(await runGit({ op: 'git-log', dir: 'with-readme' })).output.trim().split('\n').length, 1);
+  // A folder with someone's work in it is refused and left alone.
+  mkdirSync(join(ws, 'own-readme'));
+  writeFileSync(join(ws, 'own-readme', 'README.md'), 'mine\n');
+  assert.match((await start('own-readme')).error, /already has files/);
+  assert.equal(existsSync(join(ws, 'own-readme', '.git')), false);
+  assert.equal(readFileSync(join(ws, 'own-readme', 'README.md'), 'utf8'), 'mine\n');
+});
+
+test('the first commit works on a computer where Git has no author', async () => {
+  const before = { ...process.env };
+  Object.assign(process.env, { GIT_CONFIG_GLOBAL: join(root, 'no-config'), GIT_CONFIG_NOSYSTEM: '1' });
+  try {
+    ok(await runGit({ op: 'git-init', name: 'no-author', readme: true }));
+    assert.match(ok(await runGit({ op: 'git-log', dir: 'no-author' })).output, /Material Radicle/);
+  } finally {
+    for (const k of ['GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM']) { if (before[k] === undefined) delete process.env[k]; else process.env[k] = before[k]; }
+  }
+});

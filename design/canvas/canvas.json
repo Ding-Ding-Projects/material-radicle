@@ -27,8 +27,16 @@
    "name": "Navigation and search"
   },
   {
+   "id": "notifications",
+   "name": "Notifications"
+  },
+  {
    "id": "repositories",
    "name": "Repositories"
+  },
+  {
+   "id": "issues",
+   "name": "Issues"
   },
   {
    "id": "patches",
@@ -37,6 +45,30 @@
   {
    "id": "git",
    "name": "Git"
+  },
+  {
+   "id": "network",
+   "name": "Radicle network"
+  },
+  {
+   "id": "copies",
+   "name": "Who holds a copy"
+  },
+  {
+   "id": "identity",
+   "name": "Identity and people"
+  },
+  {
+   "id": "settings",
+   "name": "Settings"
+  },
+  {
+   "id": "access-tools",
+   "name": "Accessibility and motion"
+  },
+  {
+   "id": "look",
+   "name": "Shared look"
   },
   {
    "id": "api-requests",
@@ -71,8 +103,72 @@
    "name": "Local models: use one"
   },
   {
+   "id": "appearance",
+   "name": "Appearance"
+  },
+  {
+   "id": "motion",
+   "name": "Animation"
+  },
+  {
+   "id": "panels",
+   "name": "Panels and filters"
+  },
+  {
+   "id": "schedules",
+   "name": "Schedules"
+  },
+  {
+   "id": "locks",
+   "name": "Locks and recovery"
+  },
+  {
+   "id": "codes",
+   "name": "Sign-in codes"
+  },
+  {
+   "id": "aids",
+   "name": "Focus and speech"
+  },
+  {
+   "id": "blocked",
+   "name": "Why a control is off"
+  },
+  {
+   "id": "actions",
+   "name": "GitHub Actions turned off"
+  },
+  {
+   "id": "controls",
+   "name": "Values and paths"
+  },
+  {
+   "id": "editing",
+   "name": "Editing and drawing"
+  },
+  {
+   "id": "extensions",
+   "name": "Extensions"
+  },
+  {
+   "id": "handoff",
+   "name": "Editors and downloads"
+  },
+  {
+   "id": "publishing",
+   "name": "Publishing elsewhere"
+  },
+  {
+   "id": "workspace",
+   "name": "Workspace and docking"
+  },
+  {
    "id": "phone",
    "name": "Phone, 360px"
+  },
+  {
+   "id": "website",
+   "name": "Website"
   }
  ],
  "boards": {
@@ -100,7 +196,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 777,
+   "h": 720,
    "title": "Create the owner account",
    "page": "access",
    "expand": "fill",
@@ -110,7 +206,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 721,
+   "h": 720,
    "title": "Sign in",
    "page": "access",
    "expand": "fill",
@@ -118,7 +214,7 @@
   },
   "Connect-Host.dc.html": {
    "x": 0,
-   "y": 937,
+   "y": 880,
    "w": 1440,
    "h": 860,
    "title": "Connect to a host",
@@ -128,10 +224,20 @@
   },
   "Onboarding.dc.html": {
    "x": 1940,
-   "y": 937,
+   "y": 880,
    "w": 1440,
    "h": 720,
    "title": "First run",
+   "page": "access",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Account.dc.html": {
+   "x": 0,
+   "y": 1900,
+   "w": 1440,
+   "h": 860,
+   "title": "Your account",
    "page": "access",
    "expand": "fill",
    "is_interactive": true
@@ -216,6 +322,26 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Inbox.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Inbox",
+   "page": "notifications",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Notification-Centre.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Notification centre",
+   "page": "notifications",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Repositories.dc.html": {
    "x": 0,
    "y": 0,
@@ -240,9 +366,29 @@
    "x": 0,
    "y": 1080,
    "w": 1440,
-   "h": 905,
+   "h": 897,
    "title": "Repository network",
    "page": "repositories",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Issues.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 911,
+   "title": "Issues",
+   "page": "issues",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Issue-Edit.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Edit an issue",
+   "page": "issues",
    "expand": "fill",
    "is_interactive": true
   },
@@ -333,6 +479,224 @@
    "h": 860,
    "title": "Large files",
    "page": "git",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Network.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 904,
+   "title": "Nodes",
+   "page": "network",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Seeding-Policies.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Seeding and follow policies",
+   "page": "network",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Node-Tools.dc.html": {
+   "x": 0,
+   "y": 1064,
+   "w": 1440,
+   "h": 860,
+   "title": "Node commands and logs",
+   "page": "network",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Eating-Bar.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1175,
+   "title": "Copy progress bar",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Repository-Copies.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 972,
+   "title": "Repository: who holds a copy",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Eating-Live.dc.html": {
+   "x": 0,
+   "y": 1335,
+   "w": 1440,
+   "h": 1110,
+   "title": "Repository: being eaten, live",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Repositories-Copies.dc.html": {
+   "x": 1940,
+   "y": 1335,
+   "w": 1440,
+   "h": 860,
+   "title": "Repositories: copy marks",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Home-Safe-Off.dc.html": {
+   "x": 0,
+   "y": 2605,
+   "w": 1440,
+   "h": 860,
+   "title": "Home: yes, it can be switched off",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Home-Not-Yet.dc.html": {
+   "x": 1940,
+   "y": 2605,
+   "w": 1440,
+   "h": 860,
+   "title": "Home: not yet, and why",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Copies-Questions.dc.html": {
+   "x": 0,
+   "y": 3625,
+   "w": 1440,
+   "h": 1190,
+   "title": "Questions, answered live",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Copies-Unreachable.dc.html": {
+   "x": 1940,
+   "y": 3625,
+   "w": 1440,
+   "h": 1192,
+   "title": "Questions: the host does not answer",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Copies.dc.html": {
+   "x": 3880,
+   "y": 3625,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: not yet",
+   "page": "copies",
+   "is_interactive": true
+  },
+  "Phone-Questions.dc.html": {
+   "x": 0,
+   "y": 4977,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: questions, in Cantonese",
+   "page": "copies",
+   "is_interactive": true
+  },
+  "Identity.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Your identity",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "People.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "People",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Identity-Tools.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 943,
+   "title": "Keys and identity documents",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Settings",
+   "page": "settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Settings-Quick-Add.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Set it where it is missing",
+   "page": "settings",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Accessibility-Tools.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Accessibility tools",
+   "page": "access-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1059,
+   "title": "Motion",
+   "page": "access-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Install-Result.dc.html": {
+   "x": 0,
+   "y": 1219,
+   "w": 1440,
+   "h": 860,
+   "title": "Host started, or not",
+   "page": "access-tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Shared-Look.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Shared parts",
+   "page": "look",
    "expand": "fill",
    "is_interactive": true
   },
@@ -616,6 +980,345 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Appearance-Editor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Edit the appearance of one thing",
+   "page": "appearance",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Colour-Picker.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1001,
+   "title": "Colour picker",
+   "page": "appearance",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "App-Logo.dc.html": {
+   "x": 0,
+   "y": 1161,
+   "w": 1440,
+   "h": 875,
+   "title": "App logo",
+   "page": "appearance",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Plain-Look-Compare.dc.html": {
+   "x": 1940,
+   "y": 1161,
+   "w": 1440,
+   "h": 860,
+   "title": "Modern and plain, side by side",
+   "page": "appearance",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Editor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 972,
+   "title": "Animation editor",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Floating-Panels.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Panels you can move and resize",
+   "page": "panels",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Folded-Filters.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Filters and statistics that fold away",
+   "page": "panels",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Schedules.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1198,
+   "title": "Settings on a schedule",
+   "page": "schedules",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "School-Mode.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "School mode",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Element-Lock.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Lock one thing, for fun",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Locks.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "All the locks",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Unlock-Ladder.dc.html": {
+   "x": 1940,
+   "y": 1060,
+   "w": 1440,
+   "h": 860,
+   "title": "Play instead of waiting",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Support-Tickets.dc.html": {
+   "x": 0,
+   "y": 2120,
+   "w": 1440,
+   "h": 974,
+   "title": "Support tickets",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Authenticator.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Authenticator",
+   "page": "codes",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pair-Authenticator.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Pair an authenticator",
+   "page": "codes",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Focus-Aids.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Focus aids",
+   "page": "aids",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Narrator.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Narrator voices",
+   "page": "aids",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Why-Off.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Why a button is off",
+   "page": "blocked",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Actions-Off-Drumroll.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 937,
+   "title": "Drumroll before the bad news",
+   "page": "actions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Actions-Off.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Actions is turned off",
+   "page": "actions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Live-Values.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 896,
+   "title": "Change it where you see it",
+   "page": "controls",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Path-Drop.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 925,
+   "title": "Path boxes with a drop target",
+   "page": "controls",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Editor-Presets.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 920,
+   "title": "Start points for empty editors",
+   "page": "editing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Draw-On-Image.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Draw on a picture",
+   "page": "editing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Extensions.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 879,
+   "title": "Extensions",
+   "page": "extensions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Extension-Consent.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "What an extension asks for",
+   "page": "extensions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Open-In-Editor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Editors on this computer",
+   "page": "handoff",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Export-To-Editor.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Export and open",
+   "page": "handoff",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Downloads.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Downloads",
+   "page": "handoff",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Forge-Accounts.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Accounts on other Git hosts",
+   "page": "publishing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Forge-Publish.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Publish a copy",
+   "page": "publishing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Workspace-Layout.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Docked workspace",
+   "page": "workspace",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Workspace-Saved-Layouts.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Saved layouts",
+   "page": "workspace",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Workspace-Phone.dc.html": {
+   "x": 3880,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Workspace on a phone",
+   "page": "workspace",
+   "is_interactive": true
+  },
   "Phone-Api-Request.dc.html": {
    "x": 0,
    "y": 0,
@@ -642,6 +1345,62 @@
    "title": "Chat on a phone",
    "page": "phone",
    "is_interactive": true
+  },
+  "Phone-Navigation.dc.html": {
+   "x": 0,
+   "y": 940,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: navigation",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Patch.dc.html": {
+   "x": 860,
+   "y": 940,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: a patch",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Git.dc.html": {
+   "x": 1720,
+   "y": 940,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: Git",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Phone-Settings.dc.html": {
+   "x": 0,
+   "y": 1880,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: settings",
+   "page": "phone",
+   "is_interactive": true
+  },
+  "Website.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1435,
+   "title": "Website",
+   "page": "website",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Website-Plain-Look.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1214,
+   "title": "Website, plain look",
+   "page": "website",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -651,6 +1410,7 @@
   "Sign-In.dc.html",
   "Connect-Host.dc.html",
   "Onboarding.dc.html",
+  "Account.dc.html",
   "Start-Docker.dc.html",
   "Docker-Host.dc.html",
   "Appliance.dc.html",
@@ -659,9 +1419,13 @@
   "Command-Palette.dc.html",
   "Regex-Builder.dc.html",
   "Confusion.dc.html",
+  "Inbox.dc.html",
+  "Notification-Centre.dc.html",
   "Repositories.dc.html",
   "Source.dc.html",
   "Repository-Network.dc.html",
+  "Issues.dc.html",
+  "Issue-Edit.dc.html",
   "Patches.dc.html",
   "Patch-Review.dc.html",
   "Patch-Revision-Diff.dc.html",
@@ -671,6 +1435,28 @@
   "Hunk-Staging.dc.html",
   "Conflict-Resolver.dc.html",
   "Cheap-LFS.dc.html",
+  "Network.dc.html",
+  "Seeding-Policies.dc.html",
+  "Node-Tools.dc.html",
+  "Eating-Bar.dc.html",
+  "Repository-Copies.dc.html",
+  "Eating-Live.dc.html",
+  "Repositories-Copies.dc.html",
+  "Home-Safe-Off.dc.html",
+  "Home-Not-Yet.dc.html",
+  "Copies-Questions.dc.html",
+  "Copies-Unreachable.dc.html",
+  "Phone-Copies.dc.html",
+  "Phone-Questions.dc.html",
+  "Identity.dc.html",
+  "People.dc.html",
+  "Identity-Tools.dc.html",
+  "Settings.dc.html",
+  "Settings-Quick-Add.dc.html",
+  "Accessibility-Tools.dc.html",
+  "Motion.dc.html",
+  "Install-Result.dc.html",
+  "Shared-Look.dc.html",
   "Api-Start.dc.html",
   "Api-Request.dc.html",
   "Api-Body.dc.html",
@@ -699,9 +1485,49 @@
   "Ollama-Downloads.dc.html",
   "Ollama-Chat.dc.html",
   "Ollama-Launch.dc.html",
+  "Appearance-Editor.dc.html",
+  "Colour-Picker.dc.html",
+  "App-Logo.dc.html",
+  "Plain-Look-Compare.dc.html",
+  "Motion-Editor.dc.html",
+  "Floating-Panels.dc.html",
+  "Folded-Filters.dc.html",
+  "Schedules.dc.html",
+  "School-Mode.dc.html",
+  "Element-Lock.dc.html",
+  "Locks.dc.html",
+  "Unlock-Ladder.dc.html",
+  "Support-Tickets.dc.html",
+  "Authenticator.dc.html",
+  "Pair-Authenticator.dc.html",
+  "Focus-Aids.dc.html",
+  "Narrator.dc.html",
+  "Why-Off.dc.html",
+  "Actions-Off-Drumroll.dc.html",
+  "Actions-Off.dc.html",
+  "Live-Values.dc.html",
+  "Path-Drop.dc.html",
+  "Editor-Presets.dc.html",
+  "Draw-On-Image.dc.html",
+  "Extensions.dc.html",
+  "Extension-Consent.dc.html",
+  "Open-In-Editor.dc.html",
+  "Export-To-Editor.dc.html",
+  "Downloads.dc.html",
+  "Forge-Accounts.dc.html",
+  "Forge-Publish.dc.html",
+  "Workspace-Layout.dc.html",
+  "Workspace-Saved-Layouts.dc.html",
+  "Workspace-Phone.dc.html",
   "Phone-Api-Request.dc.html",
   "Phone-Api-Run.dc.html",
-  "Phone-Ollama-Chat.dc.html"
+  "Phone-Ollama-Chat.dc.html",
+  "Phone-Navigation.dc.html",
+  "Phone-Patch.dc.html",
+  "Phone-Git.dc.html",
+  "Phone-Settings.dc.html",
+  "Website.dc.html",
+  "Website-Plain-Look.dc.html"
  ],
  "notes": {
   "note-main": {
@@ -726,7 +1552,7 @@
    "w": 340,
    "page": "access",
    "fill": "blue",
-   "text": "Create the owner account\n\nShows: The first visit to a host that has no accounts yet. Whoever fills this in owns the host.\n\nTry: Type a short password to see the rule under the field, then fix it. Use the eye button to show it.\n\nStill unbuilt: All of it. The host has no accounts, password or token today, so anyone who can open its address can act with its identity. This board and Sign in are how that ends."
+   "text": "Create the owner account\n\nShows: The first visit to a host that has no owner yet. The first account registered owns the host.\n\nTry: Type a short password to see the rule under the field, then fix it. Use Show to read it.\n\nStill unbuilt: Creating the owner works in the app. The strength bar, Show, and this layout are new."
   },
   "note-sign-in": {
    "x": 3420,
@@ -734,23 +1560,31 @@
    "w": 340,
    "page": "access",
    "fill": "blue",
-   "text": "Sign in\n\nShows: The sign in page of a shared host, with its three states: ready, wrong password and paused after too many tries.\n\nTry: Switch the state above the form.\n\nStill unbuilt: All of it. The host has no sign in today. Passkeys need the host to be reached over HTTPS or localhost, so the button is hidden elsewhere."
+   "text": "Sign in\n\nShows: The sign in page of a shared host, with its three states: ready, wrong password and paused after too many tries.\n\nTry: Switch the state above the form.\n\nStill unbuilt: Signing in with a name and password works, and the host pauses after 10 wrong tries in 15 minutes. Counting down the tries left, choosing to stay signed in, and passkeys are new. Passkeys need HTTPS or localhost, so the button is hidden elsewhere."
   },
   "note-connect-host": {
    "x": 1480,
-   "y": 937,
+   "y": 880,
    "w": 340,
    "page": "access",
    "fill": "blue",
-   "text": "Connect to a host\n\nShows: Pointing the app at a Radicle host: address, access token, the check that runs before saving, and the hosts already saved.\n\nTry: Press Check and watch the four steps. Then choose the host that refuses the token.\n\nStill unbuilt: Settings has one address and a Test connection button. Access tokens do not exist on the host yet. Saved hosts and the step by step check are new."
+   "text": "Connect to a host\n\nShows: Pointing the app at a Radicle host: address, name and password, the check that runs before saving, and the hosts already saved.\n\nTry: Press Check and watch the four steps. Then choose Wrong password.\n\nStill unbuilt: Saved hosts, Test and signing in to each host work in the app. The step by step check, signing in from the same form, and this layout are new."
   },
   "note-onboarding": {
    "x": 3420,
-   "y": 937,
+   "y": 880,
    "w": 340,
    "page": "access",
    "fill": "blue",
    "text": "First run\n\nShows: The four first run steps: what this is, where data comes from, look and language, and what to do next.\n\nTry: Go through it with Next and Back, or jump with the step names.\n\nStill unbuilt: The four steps exist. The check of the chosen host inside step 2 and picking up at the step you left are new."
+  },
+  "note-account": {
+   "x": 1480,
+   "y": 1900,
+   "w": 340,
+   "page": "access",
+   "fill": "blue",
+   "text": "Your account\n\nShows: The account page for this host: who is signed in, who may read, the password, and signing out.\n\nTry: Press Change password with a wrong current password: type wrong. Switch to Signed out and to No host.\n\nStill unbuilt: Everything here works in the app except the end date of the sign in. The layout is new: today it is a stack of large cards with full width boxes."
   },
   "note-start-docker": {
    "x": 1480,
@@ -816,6 +1650,22 @@
    "fill": "blue",
    "text": "Confusion\n\nShows: One page for \"what is it doing and why did that not work\": jobs running now, jobs waiting, recent problems with the next step, and short answers.\n\nTry: Open the output of the failed push. Cancel the running fetch.\n\nStill unbuilt: The page and its five sections exist. Putting the fix on the problem itself, and cancelling a job on the host, are new."
   },
+  "note-inbox": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "notifications",
+   "fill": "blue",
+   "text": "Inbox\n\nShows: What other people did in repositories you keep: patches, issues, branches. It comes from the Radicle node.\n\nTry: Filter by kind. Press Clear all to read what is lost.\n\nStill unbuilt: The inbox list and clearing exist. Grouping by repository, filters and marking one item unread are new; Radicle has no command to mark an item unread, so that would be kept by the app."
+  },
+  "note-notification-centre": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "notifications",
+   "fill": "blue",
+   "text": "Notification centre\n\nShows: The panel behind the bell: messages from the app that would otherwise vanish, with their action still on them, and what may interrupt you.\n\nTry: Turn on Quiet. Dismiss an item. Clear the list to see the empty state.\n\nStill unbuilt: All of it. Messages appear at the bottom for a few seconds today and are then gone. The bell and its count in the title bar are new as well. The bell counts only what failed or needs you, and the list keeps 7 days on this device."
+  },
   "note-repositories": {
    "x": 1480,
    "y": 0,
@@ -839,6 +1689,22 @@
    "page": "repositories",
    "fill": "blue",
    "text": "Repository network\n\nShows: Who has which version of this repository, getting and sending changes, and removing the local copy.\n\nTry: Press Remove local copy to see what the question says and what stays.\n\nStill unbuilt: Sync, fetch, announce, remove and the raw command output exist. The table read from sync status is new."
+  },
+  "note-issues": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "issues",
+   "fill": "blue",
+   "text": "Issues\n\nShows: The issue list beside the open issue, so you can go through several without losing your place.\n\nTry: Choose the other issue. Switch to Closed.\n\nStill unbuilt: List, detail, comments and reactions exist as separate pages. The two beside each other and filters by label and person are new."
+  },
+  "note-issue-edit": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "issues",
+   "fill": "blue",
+   "text": "Edit an issue\n\nShows: Changing an issue: text with preview, labels, people, and closing or deleting with what each one does.\n\nTry: Switch to Preview. Remove a label. Read the delete question.\n\nStill unbuilt: Editing text, labels, people and deleting exist inside a folded section. One form with a preview and a warning before leaving unsaved text is new."
   },
   "note-patches": {
    "x": 1480,
@@ -911,6 +1777,182 @@
    "page": "git",
    "fill": "blue",
    "text": "Large files\n\nShows: Files too large for Git, kept in a store on the host with a small pointer in the repository.\n\nTry: Read the state column: here, missing and damaged each have their own action.\n\nStill unbuilt: The table, pinning and restoring exist. Progress while restoring, checking all files and space used are new."
+  },
+  "note-network": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "network",
+   "fill": "blue",
+   "text": "Nodes\n\nShows: The Radicle node on the host, its peers, and connecting to another one.\n\nTry: Paste an address without a port to see the error. Read what stopping the node does.\n\nStill unbuilt: Status, connect, start and stop exist; peers are shown as raw command output. The table and the address check while typing are new. With no peers, rad node sessions prints nothing, so its columns still need a look at real output."
+  },
+  "note-seeding-policies": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "network",
+   "fill": "blue",
+   "text": "Seeding and follow policies\n\nShows: What this node keeps, from whom, whom it follows and what is blocked, with the meaning of each choice in words.\n\nTry: Press Change on a repository to pick the scope. Press Stop to see what is lost. Switch to People or Blocked.\n\nStill unbuilt: Seed, stop, follow, unfollow and block exist as single buttons. This page and choosing the scope are new. This Radicle version has no unblock command, so that button is off until a safe way is known."
+  },
+  "note-node-tools": {
+   "x": 1480,
+   "y": 1064,
+   "w": 340,
+   "page": "network",
+   "fill": "blue",
+   "text": "Node commands and logs\n\nShows: The read-only node commands, one at a time, with their real output, a copy button and a live log.\n\nTry: Choose a command. Events shows the state when nothing arrives in time.\n\nStill unbuilt: Each command exists as its own panel. One list with one output area, filtering the log and Follow are new."
+  },
+  "note-eating-bar": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Copy progress bar\n\nShows: The bar that shows a repository being copied to other nodes. One segment per node. A segment fills only when that node has confirmed the newest version. A moving segment has no percentage, because the node only reports how much was sent, not how much is left. Below it are all the states side by side, and the download on this host, which does have real numbers.\n\nTry: Go through the states from Waiting to New version. Watch a segment fill. Turn motion off: the words and icons still say everything.\n\nStill unbuilt: All of it. The bytes sent come from the upload events of the node and need to be passed on by the host."
+  },
+  "note-repository-copies": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Repository: who holds a copy\n\nShows: The panel on a repository page that names every node holding a copy, which version it has, whether it is online and when it was last seen.\n\nTry: Go through the six states. Compare Only on this host with Not known: a copy that was not confirmed is never counted.\n\nStill unbuilt: All six states and the table. Today the Network section shows the plain output of the sync command."
+  },
+  "note-eating-live": {
+   "x": 1480,
+   "y": 1335,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Repository: being eaten, live\n\nShows: A push from the first moment to the last node. A copy travels along a line only while that node is really fetching. The first time another node has the newest version, one message says so.\n\nTry: Press Play the whole copy. Watch demo-bo go offline and come back without a press.\n\nStill unbuilt: All of it. The app must take each step from the events of the node, never from a timer as this board does."
+  },
+  "note-repositories-copies": {
+   "x": 3420,
+   "y": 1335,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Repositories: copy marks\n\nShows: The repository list with a small bar on each row and the state in words above it.\n\nTry: Read down the third column: every row can be understood without the colours. Make the board narrow.\n\nStill unbuilt: The copy column. The list exists today without it."
+  },
+  "note-home-safe-off": {
+   "x": 1480,
+   "y": 2605,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Home: yes, it can be switched off\n\nShows: Home when everything you own is on another node that is online and nothing is running. The same answer is on the host card at the side.\n\nTry: Switch to Host on another computer: this computer can then be switched off at any time, whatever the host is doing.\n\nStill unbuilt: The answer, the list of your repositories with their copies, and the line on the host card."
+  },
+  "note-home-not-yet": {
+   "x": 3420,
+   "y": 2605,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Home: not yet, and why\n\nShows: Home while something is still in the way. Each reason has one button that helps. The bar above them adds up all your repositories.\n\nTry: Read the reasons only. Each one names the repository or job, not a general problem.\n\nStill unbuilt: All of it. Leaving a private repository out of the answer is a new choice that the person makes per repository."
+  },
+  "note-copies-questions": {
+   "x": 1480,
+   "y": 3625,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Questions, answered live\n\nShows: Nine questions in Help. The bold line is worked out from your own node now and changes while you look. The general explanation opens under it.\n\nTry: Press Play: the first answer goes from Not yet to Yes. Type a question, for example \"how long is my copy kept\", and then something unrelated.\n\nStill unbuilt: All of it. The search here compares words; the app uses its own search. A changed answer is announced once to screen readers."
+  },
+  "note-copies-unreachable": {
+   "x": 3420,
+   "y": 3625,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Questions: the host does not answer\n\nShows: The same page when the node cannot be reached. The last answers stay readable, marked as old, with the time. The switch-off answer becomes Not known, never Yes.\n\nTry: Compare with the live page: no green mark, no moving parts, no buttons that need the node.\n\nStill unbuilt: All of it. The page keeps the last facts it got and their time."
+  },
+  "note-phone-copies": {
+   "x": 4280,
+   "y": 3625,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Phone: not yet\n\nShows: Home on a phone while a repository is still being eaten. The answer comes first, then what is in the way, then the bar with the nodes as rows.\n\nTry: Compare with Home: not yet. Nothing was removed; the node names moved under the bar.\n\nStill unbuilt: All of it."
+  },
+  "note-phone-questions": {
+   "x": 400,
+   "y": 4977,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Phone: questions, in Cantonese\n\nShows: The live questions on a phone, in written Hong Kong Cantonese. The short answer is always visible; the explanation opens under it.\n\nTry: Check that the Cantonese lines fit: they are shorter than the English but break in other places.\n\nStill unbuilt: All of it. The words are in the hand-off table."
+  },
+  "note-identity": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "Your identity\n\nShows: Who you are on Radicle: name, id, key and fingerprint, what you may decide, and what you did lately.\n\nTry: Copy the id. Read the key warning.\n\nStill unbuilt: The facts exist as command output. Repositories where you are a delegate and your recent work are new. How to rename an identity that already exists has not been checked against the installed Radicle version."
+  },
+  "note-people": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "People\n\nShows: Finding a person by id, following them with your own name for them, and what they share.\n\nTry: Choose a person in the list. Change your name for them.\n\nStill unbuilt: Look up, follow, unfollow and block exist. The list with details beside it and private notes are new."
+  },
+  "note-identity-tools": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "Keys and identity documents\n\nShows: The document that says who decides in a repository, proposed changes to it, and voting on them.\n\nTry: Accept the proposal and see the count change.\n\nStill unbuilt: The document and its history are shown as command output. Proposing, accepting and rejecting a change from a form is new."
+  },
+  "note-settings": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "settings",
+   "fill": "blue",
+   "text": "Settings\n\nShows: All settings, one section at a time. Every row has a name, one line of help, a control on the right and an info button. The undo icon is there only on a row you changed.\n\nTry: Change the theme or colour, then press undo. Press an info button to read what a setting does and where its value comes from. Search for \"voice\", or turn on the pattern button. Make the window narrow: the list of sections becomes one picker.\n\nStill unbuilt: All of the look: the page today is one long scroll of large empty boxes. New as well: the info text with the source of each value, More contrast, Strong focus ring, Larger targets, Show accessibility button and Each animation. The board is in English only; the app also has Cantonese and backwards."
+  },
+  "note-settings-quick-add": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "settings",
+   "fill": "blue",
+   "text": "Set it where it is missing\n\nShows: Places that used to say \"go to Settings\". Each now has the input and a Save button right there, and writes the same value as Settings.\n\nTry: Save an address that ends in 9 and it stays silent. Save one without http and it is refused. Watch the other places change with it. Turn on Read events aloud and choose a voice beside it.\n\nStill unbuilt: All of it. Today the error page, Help and Confusion only link to Settings."
+  },
+  "note-accessibility-tools": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "access-tools",
+   "fill": "blue",
+   "text": "Accessibility tools\n\nShows: The accessibility button in the title bar and its menu, open over a page. The same button is on every page, on the sign-in page and in dialogs.\n\nTry: Change the text size and contrast and watch the page behind. Start reading, pause, and stop. Hide the button, then bring it back.\n\nStill unbuilt: All of it, except text size and reduced motion, which are only in Settings today."
+  },
+  "note-motion": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "access-tools",
+   "fill": "blue",
+   "text": "Motion\n\nShows: Every kind of animation in the app, each with a preview and its own length, delay, distance and curve. Important button shine is one of them.\n\nTry: Choose Important button shine, then change its length. Choose List rows and press Spring. Switch the profile to Playful. Then switch on System asks for less motion.\n\nStill unbuilt: All of it. Today there is one Motion choice and one speed for the whole app."
+  },
+  "note-install-result": {
+   "x": 1480,
+   "y": 1219,
+   "w": 340,
+   "page": "access-tools",
+   "fill": "blue",
+   "text": "Host started, or not\n\nShows: The full window result of starting a host with Docker: the steps while it runs, then a tick or a cross. The first button is the next thing to do.\n\nTry: Press Start the host. Then choose Did not start above the button.\n\nStill unbuilt: All of the animation. Today the result is a line in the page. With less motion the tick or cross is simply there."
+  },
+  "note-shared-look": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "look",
+   "fill": "blue",
+   "text": "Shared parts\n\nShows: The parts every page is made of: the tab strip when it is full, the sample data line, a list in its four states, a form, and unsaved text that was thrown away.\n\nTry: Press the arrow at the end of the tabs to see all fourteen. Choose one that is off the screen: the strip moves to it. Switch the list between its states. Discard the text, then bring it back.\n\nStill unbuilt: The look. Today titles are 48 px, cards have a border and a shadow with 28 px corners, the tab strip has a visible scrollbar, and an empty list is one grey line with nothing to press."
   },
   "note-api-start": {
    "x": 1480,
@@ -1136,6 +2178,278 @@
    "fill": "blue",
    "text": "Start a program with a local model\n\nShows: Starting a coding tool that is already installed, set up to use a local model, with a way back to its old settings.\n\nTry: Press Start and watch the checks. See what happens when the start fails: the old settings return by themselves.\n\nStill unbuilt: All of it. Only programs on a fixed list can be started, and never a line of text as a command."
   },
+  "note-appearance-editor": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "appearance",
+   "fill": "blue",
+   "text": "Edit the appearance of one thing\n\nShows: The editor that opens beside the thing you right-clicked. The outlined panel on the left is the real target and follows every change.\n\nTry: Move the sliders, switch to Hover or Disabled, hide a layer, then undo. Pick a light text colour to see the contrast warning.\n\nStill unbuilt: All of it. Only the colour of the whole app, density and text size can be changed today, and the right-click menu has no Edit appearance."
+  },
+  "note-colour-picker": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "appearance",
+   "fill": "blue",
+   "text": "Colour picker\n\nShows: The one colour picker every colour in the app opens: a field, a hue line, opacity, typed values, the same colour in eleven notations, contrast, and the moving rainbow.\n\nTry: Drag in the field or use the arrow keys on it. Type rebeccapurple, #0a7 or oklch(0.8 0.3 150). Turn on Rainbow.\n\nStill unbuilt: All of it. The app uses the browser’s own colour box and eight swatches, and has no opacity, translator, contrast or rainbow."
+  },
+  "note-app-logo": {
+   "x": 1480,
+   "y": 1161,
+   "w": 340,
+   "page": "appearance",
+   "fill": "blue",
+   "text": "App logo\n\nShows: Choosing a mark for the app, or using your own picture: crop, fit, background, the safe area and how it looks at every size it is used.\n\nTry: Pick a mark. Switch to your own picture and move the sliders. Use the dashed row to see the checking and refused states.\n\nStill unbuilt: All of it. The app ships one mark and it cannot be changed."
+  },
+  "note-plain-look-compare": {
+   "x": 3420,
+   "y": 1161,
+   "w": 340,
+   "page": "appearance",
+   "fill": "blue",
+   "text": "Modern and plain, side by side\n\nShows: The same list in both looks, what the plain look switches off, and the memory each one uses as measured on this computer.\n\nTry: Switch the look. Measure again. Press a button on either side: both do the same thing.\n\nStill unbuilt: The plain look, its switch in Settings, the first run step, the palette action and the schedule exist. Measuring memory and this comparison are new."
+  },
+  "note-motion-editor": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Animation editor\n\nShows: Every kind of movement in the app, each with its own switch, times, distance, size and curve, and the four ready profiles.\n\nTry: Choose a kind and press Play. Drag the two dots on the curve. Pick Playful, then change one thing. Paste broken JSON and import it.\n\nStill unbuilt: All of it. Settings has one reduced motion choice and one speed slider today."
+  },
+  "note-floating-panels": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "panels",
+   "fill": "blue",
+   "text": "Panels you can move and resize\n\nShows: A panel beside the page that can be made wider, a floating panel that can be moved and resized, and a long menu that scrolls and says so.\n\nTry: Drag the header of Node details, or focus its handle and use the arrow keys. Drag the line left of the side panel. Open the branch menu.\n\nStill unbuilt: Panels cannot be moved or resized today, and a long right-click menu runs past the bottom of the window."
+  },
+  "note-folded-filters": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "panels",
+   "fill": "blue",
+   "text": "Filters and statistics that fold away\n\nShows: A list whose filters and numbers are folded. The folded bar still says which filters are on and how many rows they hide.\n\nTry: Remove a filter from the folded bar. Open the filters. Choose filters that match nothing.\n\nStill unbuilt: The repository filters fold today, but they start open, forget their state, and do not say what is active when folded."
+  },
+  "note-schedules": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "schedules",
+   "fill": "blue",
+   "text": "Settings on a schedule\n\nShows: Rules that change how the app looks or sounds at certain times. The bars show a Friday, and the line across shows the time you are looking at.\n\nTry: Move the time to see which rule wins. Move a rule up. Open the third rule and switch its Home Assistant answer.\n\nStill unbuilt: Schedules exist for four settings, with a time and weekdays. Dates, names, order, the day view, more settings and outside sources do not."
+  },
+  "note-school-mode": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "School mode\n\nShows: One switch every app of yours on this computer follows. With it on, some parts of the app are simply not there, and the page does not say which.\n\nTry: Turn it on, then off with the PIN 2468. Rename it. Try the states in the dashed row.\n\nStill unbuilt: A switch, a name and a PIN exist, but only inside one browser. Following other apps live, one shared record, saying when it cannot be read, and leaving parts out everywhere do not."
+  },
+  "note-element-lock": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "Lock one thing, for fun\n\nShows: Any one thing can be locked from its right-click menu. The wizard opens beside it, and a locked thing asks for its own PIN, password or code when it is used.\n\nTry: Go through the steps, then press the locked Delete button and use the keypad. The PIN is 2580. Type a wrong one too.\n\nStill unbuilt: All of it. The settings file has an empty list for locks and nothing uses it."
+  },
+  "note-locks": {
+   "x": 1480,
+   "y": 1060,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "All the locks\n\nShows: Every lock in one list: what it is on, what it asks for and how long it stays open.\n\nTry: Search. Pick a few and unlock them. Switch to the empty list.\n\nStill unbuilt: All of it."
+  },
+  "note-unlock-ladder": {
+   "x": 3420,
+   "y": 1060,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "Play instead of waiting\n\nShows: After too many wrong passwords the sign-in page makes you wait. While you wait there are three small games. Winning ends the wait, and you still need the password.\n\nTry: Answer the dish wrong five times to reach the sums, then get a sum wrong to reach the moles.\n\nStill unbuilt: All of the games. The host only answers that you must wait some minutes. Questions and answers have to be made and marked on the host, each used once."
+  },
+  "note-support-tickets": {
+   "x": 1480,
+   "y": 2120,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "Support tickets\n\nShows: A pretend help desk for someone who forgot what opens a lock. The only thing that helps is deleting a folder yourself, and the desk opens that folder.\n\nTry: Send a ticket and watch its state move. Open the folder. Switch on the case where the folder cannot be opened.\n\nStill unbuilt: All of it. It is reached from the unlock question, the Locks page and Help."
+  },
+  "note-authenticator": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "codes",
+   "fill": "blue",
+   "text": "Authenticator\n\nShows: Six-digit sign-in codes for any account, made on this computer. The codes here are real ones for made-up accounts.\n\nTry: Copy a code, search, add one by pasting an otpauth:// address, and switch on the wrong clock.\n\nStill unbuilt: All of it. Secrets must go to the key store of the computer, never into settings, history or an export."
+  },
+  "note-pair-authenticator": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "codes",
+   "fill": "blue",
+   "text": "Pair an authenticator\n\nShows: Setting up a code for a lock. The square is a real code that an authenticator app can read, drawn without any network.\n\nTry: Show it, scan it with a phone or use Fill in the right code, then confirm. Try a wrong code first.\n\nStill unbuilt: All of it. The secret is made fresh each time, shown once, and never written to a file, log or picture."
+  },
+  "note-focus-aids": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "aids",
+   "fill": "blue",
+   "text": "Focus aids\n\nShows: Five separate aids, each with its own switch, and a page beside them that shows what each one does.\n\nTry: Turn them on and off alone and together. Set the next thing, then press Not now on the reminder.\n\nStill unbuilt: The five switches exist, but focus only hides side panels, time shows only a clock, one thing hides tabs, and the reminder does nothing. In the app they all start off."
+  },
+  "note-narrator": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "aids",
+   "fill": "blue",
+   "text": "Narrator voices\n\nShows: The narrator with its own voice for each language, what is really used right now, and what it says when a voice is missing.\n\nTry: Change the voice, speed and pitch, then press Try it. This board shows the words but makes no sound. Go through the states.\n\nStill unbuilt: A narrator, two voice lists, speed and pitch exist. Voices that arrive late, the line that says what is used, speaking one language after the other, and staying quiet for a screen reader do not."
+  },
+  "note-why-off": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "blocked",
+   "fill": "blue",
+   "text": "Why a button is off\n\nShows: Pointing at, tabbing to or holding a grey button opens a card with every reason it is off and what to do. The steps tick themselves.\n\nTry: Type a title, then unlock the identity. The card closes and the button turns on. Point at the other grey buttons too.\n\nStill unbuilt: Grey buttons show one short line under them today. There is no card, no list of steps and nothing to press."
+  },
+  "note-actions-off-drumroll": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "actions",
+   "fill": "blue",
+   "text": "Drumroll before the bad news\n\nShows: When GitHub says Actions is turned off for an account, the app plays a drumroll and then says which account. The top is the live version, the row below its four beats.\n\nTry: Press Play. Turn Motion off in Tweaks and press it again: the answer comes at once, with a still drum.\n\nStill unbuilt: All of it. The app does not run Actions yet, so this waits for the first page that does. The words grow with the beat and never flash."
+  },
+  "note-actions-off": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "actions",
+   "fill": "blue",
+   "text": "Actions is turned off\n\nShows: What stays after the drumroll: which account, what GitHub said word for word, what was being done, and what to do now.\n\nTry: Switch between a user, an organisation and a repository, and the case where GitHub does not say who. Try again and see it fail the same way.\n\nStill unbuilt: All of it. The card must never show an access key, an email address or request headers."
+  },
+  "note-live-values": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "controls",
+   "fill": "blue",
+   "text": "Change it where you see it\n\nShows: Real controls inside list rows and search results, each doing what its Settings page does. A plain value appears only where it cannot be changed, and says why.\n\nTry: Change Text size in the search results and watch the same value on the right. Change who is seeded in a row. Switch to \"Refused by the node\".\n\nStill unbuilt: Search results can turn a switch on or off, but show no control. Seeding is changed on its own page, not in the list."
+  },
+  "note-path-drop": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "controls",
+   "fill": "blue",
+   "text": "Path boxes with a drop target\n\nShows: Every box that takes a folder or a file has a drop target beside it. Typing and Browse stay.\n\nTry: Drag a real file or folder from your computer onto a target, or use the switches at the top. A wrong drop leaves the box as it was and says why.\n\nStill unbuilt: Everything here. Paths are typed by hand today, and a dropped file is only read as a wording file. On the board the full path is made up, because a browser never tells a page where a file is."
+  },
+  "note-editor-presets": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "editing",
+   "fill": "blue",
+   "text": "Start points for empty editors\n\nShows: A new issue starts with a choice of three start points, each saying exactly what it fills in. The description is plain Markdown with a preview.\n\nTry: Pick Bug report, look at what it set, then undo it. Type something first and pick another: it asks before replacing your words.\n\nStill unbuilt: The three start points and undo. The form, the description box and labels exist. A start point is a normal change in History."
+  },
+  "note-draw-on-image": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "editing",
+   "fill": "blue",
+   "text": "Draw on a picture\n\nShows: Drawing on a picture from the repository before adding it to an issue. One toolbar changes shape for pens, colours and sizes, and folds to a disc.\n\nTry: Draw with each pen, slowly and fast. Hold Shift for straight lines. Rub out part of a line. Use the letter keys. Undo, clear, and open \"Save a copy\".\n\nStill unbuilt: All of it. A picture can only be looked at today. The app draws this natively, because the known drawing package needs React. Saving a file does nothing on the board."
+  },
+  "note-extensions": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "extensions",
+   "fill": "blue",
+   "text": "Extensions\n\nShows: Every extension with what it adds, what it may see and how its last runs went. Three come with the app, one was added from a folder.\n\nTry: Choose an extension to see its details. Turn one off, then turn all of them off. Search for something.\n\nStill unbuilt: All of it. Extensions run as separate programs with one question in and one answer out, so a broken one cannot take the app down."
+  },
+  "note-extension-consent": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "extensions",
+   "fill": "blue",
+   "text": "What an extension asks for\n\nShows: The question before an extension runs for the first time, or after it starts asking for more. It stays off until you say yes.\n\nTry: Compare \"New\" with \"Asks for more\", where only the new line is marked. Then allow it.\n\nStill unbuilt: All of it. The app checks what it hands over and what it takes back. It cannot stop the program doing other things, and the page says so."
+  },
+  "note-open-in-editor": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "handoff",
+   "fill": "blue",
+   "text": "Editors on this computer\n\nShows: Editors the desktop app found, which one opens files and folders, and what happens when there is none or it does not start.\n\nTry: Pick another default and watch the button name change. Look at \"None found\" and \"Would not start\".\n\nStill unbuilt: All of it. The desktop app does not look for editors today. In a browser this page says it needs the desktop app."
+  },
+  "note-export-to-editor": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "handoff",
+   "fill": "blue",
+   "text": "Export and open\n\nShows: An export that is written and then opened in the default editor. A folder opens as a workspace, and a failed opening never loses the file.\n\nTry: Choose a different format and look at the preview. Step through writing, opened, and saved but not opened.\n\nStill unbuilt: Opening afterwards, and exporting a folder. Exports to CSV, Markdown, HTML and JSON already download."
+  },
+  "note-downloads": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "handoff",
+   "fill": "blue",
+   "text": "Downloads\n\nShows: Three separate windows for one download: asking first, the transfer with pause and cancel, and the finished file. The page behind lists them all.\n\nTry: Go through Start, Downloading, Finished. Pause and carry on. Look at a download that stopped part way.\n\nStill unbuilt: All of it, and the browser extension that hands downloads over. The app saves files straight through the browser today."
+  },
+  "note-forge-accounts": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "publishing",
+   "fill": "blue",
+   "text": "Accounts on other Git hosts\n\nShows: Every account used to publish outside Radicle, in one searchable list. One is active, and each can be refreshed or signed out alone.\n\nTry: Search, choose an account, make it active. Look at \"Signing in\" and \"Sign-in ran out\".\n\nStill unbuilt: All of it. Today a remote is added by address and Git asks for the rest. On a Docker host there is no system password store, so accounts can only be added in the desktop app."
+  },
+  "note-forge-publish": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "publishing",
+   "fill": "blue",
+   "text": "Publish a copy\n\nShows: Putting a repository on another Git host: which owner, how, and what came of it. The page always says which way was used.\n\nTry: Choose the last owner to see a server that cannot fork. Then look at Publishing, Published and Refused.\n\nStill unbuilt: Choosing an owner, forking there, and the result page. Adding a remote and pushing to it already work on the Git page."
+  },
+  "note-workspace-layout": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Docked workspace\n\nShows: The page area as movable groups of tabs. The tabs keep everything they have today: close, pin, menus with shortcuts, reopening and one tab per repository.\n\nTry: Drag a tab onto another group, or use the three dots to move, float or pin it. Drag the bars between groups, or focus one and press the arrow keys. Press Reset layout. Narrow the window: all tabs join one group.\n\nStill unbuilt: All of the docking. Today there is one tab strip and one page. The app would use the public dockview-core package, pinned, with these tokens as its theme."
+  },
+  "note-workspace-saved-layouts": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Saved layouts\n\nShows: The layouts a person has saved, what each one holds, and what happens when one cannot be restored.\n\nTry: Use another layout. Switch to \"Would not load\" to see the fallback, and to \"None saved\" for a new account.\n\nStill unbuilt: Everything here. The app only remembers the order of the tab strip and which tabs are pinned."
+  },
+  "note-workspace-phone": {
+   "x": 4280,
+   "y": 0,
+   "w": 340,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Workspace on a phone\n\nShows: The same workspace at 360px: one group, with every tab one press away.\n\nTry: Open the tab button to see all tabs by where they sit on a wide window, then pick one.\n\nStill unbuilt: Today the tab strip scrolls sideways on a phone and there is no list of tabs."
+  },
   "note-phone-api-request": {
    "x": 400,
    "y": 0,
@@ -1159,6 +2473,54 @@
    "page": "phone",
    "fill": "blue",
    "text": "Chat on a phone\n\nShows: A local model answering on a small screen. The phone shows it, the host computer does the work.\n\nTry: Press Send, then Stop half way.\n\nStill unbuilt: All of it. The answer comes from the host, so the note under the box says where the words go."
+  },
+  "note-phone-navigation": {
+   "x": 400,
+   "y": 940,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Phone: navigation\n\nShows: Home on a phone. Four main pages stay at the bottom; everything else and the open tabs are under More.\n\nTry: Press More. Press the search icon.\n\nStill unbuilt: Today all 11 pages sit in a bottom bar that scrolls sideways, and the tab strip stays at the top. The More sheet with the tabs in it is new."
+  },
+  "note-phone-patch": {
+   "x": 1260,
+   "y": 940,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Phone: a patch\n\nShows: Reviewing a patch on a phone: talk and changes as two tabs, long lines wrapped, and the verdict at the bottom.\n\nTry: Switch to Changes. Press Review and choose a verdict.\n\nStill unbuilt: Patches work on a narrow screen today, with side panels below. Wrapped diff lines, comments on a line and the review sheet are new. Pressing a line does nothing on this board."
+  },
+  "note-phone-git": {
+   "x": 2120,
+   "y": 940,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Phone: Git\n\nShows: Git on a phone: changes with tick boxes, the commit message, and history as the second tab.\n\nTry: Tick a file, write a message, then switch to History.\n\nStill unbuilt: All Git actions are reachable on a phone today, further down one long page. This order and the fixed commit bar are new."
+  },
+  "note-phone-settings": {
+   "x": 400,
+   "y": 1880,
+   "w": 340,
+   "page": "phone",
+   "fill": "blue",
+   "text": "Phone: settings\n\nShows: Settings on a phone. The list of sections is one picker, so the first setting is on the first screen.\n\nTry: Open the picker and choose Sound and reading aloud. Switches stay beside their name; wider controls go under it.\n\nStill unbuilt: Today twelve section links fill the first screen of a phone. The picker is new."
+  },
+  "note-website": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "website",
+   "fill": "blue",
+   "text": "Website\n\nShows: The public site: what the app is, a picture of the real app, the three ways to run it and what does not work yet.\n\nTry: Switch between the ways to run it.\n\nStill unbuilt: The site exists with the same text and a longer opening. This order, the picture of the app and the table of what works where are new. The picture area must be filled with a capture of the real app, not this drawing."
+  },
+  "note-website-plain-look": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "website",
+   "fill": "blue",
+   "text": "Website, plain look\n\nShows: The same site with no styling beyond the browser's own. It reads in the same order and every link is there.\n\nTry: Compare with Website. The accent Tweak changes nothing here on purpose.\n\nStill unbuilt: The site has a plain stylesheet already. The new order and the table have to be added to it."
   }
  },
  "designSystems": []

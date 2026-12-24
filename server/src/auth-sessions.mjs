@@ -61,6 +61,17 @@ export function createLimiter({ limit, windowMs, now = Date.now }) {
       return 0;
     },
     clear(key) { entries.delete(key); },
+    /** Ends a wait early by handing out the next window's allowance now. That window is then used
+     * up, so over any stretch of time there are never more attempts than waiting would give, and
+     * only one window can be owed at a time. Returns false when nothing more can be borrowed. */
+    borrow(key) {
+      const entry = entries.get(key);
+      if (!entry || now() >= entry.until || entry.count < limit) return true;
+      if (entry.until - now() > windowMs) return false;
+      entry.count = 0;
+      entry.until += windowMs;
+      return true;
+    },
     refund(key) { const e = entries.get(key); if (e && e.count > 0) e.count -= 1; },
   };
 }

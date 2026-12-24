@@ -1,41 +1,117 @@
-// Landing page: plain look switch, language modes and the dim sum surprise. Choices persist.
+// Every page: the saved choices, the menu, copy buttons, the home page steps and motion, and the
+// dim sum surprise. Choices are kept in this browser only.
 (function () {
-  const T = {
-    'nav.features': ['Features', '功能'], 'nav.download': ['Download', '下載'], 'nav.host': ['Docker host', 'Docker 主機'], 'nav.try': ['Try it', '試用'],
-    'look.plain': ['Plain look', '樸素外觀'], 'hero.title': ['Peer-to-peer code, in Material Design 3.', '點對點寫程式，Material Design 3 版。'],
-    'hero.lead': ['A Material Design 3 client for Radicle. Run it in a browser, as a Docker host with a real Radicle node, as a bootable appliance, or as a desktop app.', 'Radicle 嘅 Material Design 3 用戶端。可以喺瀏覽器、Docker 主機、開機映像或者桌面程式度用。'],
-    'cta.download': ['Download for Windows', 'Windows 下載'], 'cta.host': ['Run the Docker host', '開 Docker 主機'], 'cta.try': ['Try it with demo data', '用示範資料試下'],
-    'features.title': ["Radicle's features, plus more", 'Radicle 嘅功能，仲有更多'], 'features.status': ["81 of 83 features pass a live test against real nodes; 2 are still being finished. The full list is in the repository's feature checklist.", '83 個功能入面有 81 個喺真節點上通過咗實測，仲有 2 個做緊。完整清單喺倉庫嘅功能清單。'], 'host.ports': ['Port 8080 is the app in your browser. Port 8776 lets other Radicle nodes connect to yours; leave it out to keep the node private.', '8080 埠係瀏覽器用嘅 app。8776 埠俾其他 Radicle 節點連入嚟；唔開就保持私人。'], 'download.title': ['Download', '下載'], 'host.title': ['Docker host', 'Docker 主機'],
-    'host.lead': ['One command starts a real Radicle node, radicle-httpd and the app. Open port 8080 in a browser.', '一句指令就開到真 Radicle 節點、radicle-httpd 同程式。用瀏覽器開 8080。'],
-    'f1.t': ['Every repository', '所有倉庫'], 'f1.d': ['Source, files, commits, diffs, issues, patches, reviews and peers.', '原始碼、檔案、提交、差異、議題、補丁、審閱同同伴。'],
-    'f2.t': ['Full Git in the app', '程式內完整 Git'], 'f2.d': ['Stage, commit, branches, graph, merge, rebase, stash, tags, blame and push to Radicle.', '暫存、提交、分支、圖、合併、變基、暫藏、標籤、追溯同推送去 Radicle。'],
-    'f3.t': ['Cheap LFS', 'Cheap LFS'], 'f3.d': ['Large files kept outside Git with small pointers, restored only when the checksum matches.', '大檔案放喺 Git 外面，只留細指標，核對啱先還原。'],
-    'f4.t': ['The real Radicle network', '真正嘅 Radicle 網絡'], 'f4.d': ['The Docker host and the appliance run a real Radicle node with radicle-httpd.', 'Docker 主機同開機映像都行真 Radicle 節點同 radicle-httpd。'],
-    'f5.t': ['Three languages', '三種語言'], 'f5.d': ['English, Hong Kong Cantonese, or both, with playfulness from 1 to 5.', '英文、廣東話或者雙語，搞笑程度 1 到 5。'],
-    'f6.t': ['Plain look', '樸素外觀'], 'f6.d': ['One switch to stock controls that keeps every feature and saves memory.', '一個掣轉做系統原生控制項，功能照用，慳記憶體。'],
-  };
+  const root = document.documentElement;
   const KEY = 'material-radicle-site';
-  const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-  const plain = document.getElementById('plain-toggle');
-  const lang = document.getElementById('lang');
-  function apply() {
-    document.getElementById('plain-look').disabled = !saved.plain;
-    document.getElementById('modern-look').disabled = !!saved.plain;
-    plain.checked = !!saved.plain;
-    lang.value = saved.lang || 'en';
-    document.documentElement.lang = saved.lang === 'yue' ? 'yue-Hant-HK' : 'en';
-    for (const el of document.querySelectorAll('[data-t]')) {
-      const v = T[el.dataset.t]; if (!v) continue;
-      el.textContent = saved.lang === 'yue' ? v[1] : saved.lang === 'both' ? `${v[0]} · ${v[1]}` : v[0];
-    }
+  const DEFAULTS = { lang: 'en', theme: 'auto', accent: '#4b45c6', size: 100, plain: false, motion: true };
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+  const night = matchMedia('(prefers-color-scheme: dark)');
+
+  function read() {
+    try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEFAULTS }; }
   }
-  plain.addEventListener('change', () => { saved.plain = plain.checked; localStorage.setItem(KEY, JSON.stringify(saved)); apply(); });
-  lang.addEventListener('change', () => { saved.lang = lang.value; localStorage.setItem(KEY, JSON.stringify(saved)); apply(); });
+  let state = read();
+
+  function apply() {
+    root.dataset.lang = ['en', 'yue', 'both'].includes(state.lang) ? state.lang : 'en';
+    root.lang = root.dataset.lang === 'yue' ? 'yue-Hant-HK' : 'en';
+    root.dataset.theme = state.theme === 'dark' || (state.theme !== 'light' && night.matches) ? 'dark' : 'light';
+    root.toggleAttribute('data-plain', !!state.plain);
+    root.toggleAttribute('data-still', state.motion === false);
+    if (/^#[0-9a-f]{6}$/i.test(state.accent)) root.style.setProperty('--accent-choice', state.accent);
+    if ([115, 130].includes(state.size)) root.style.setProperty('--scale', state.size / 100); else root.style.removeProperty('--scale');
+    for (const el of document.querySelectorAll('[data-set="lang"]')) {
+      el.options = [{ value: 'en', label: 'English' }, { value: 'yue', label: '廣東話' }, { value: 'both', label: '雙語 Both' }];
+      el.value = root.dataset.lang;
+      el.toggleAttribute('plain', !!state.plain);
+    }
+    for (const el of document.querySelectorAll('[data-set="plain"]')) el.checked = !!state.plain;
+    document.dispatchEvent(new CustomEvent('site:applied'));
+  }
+  function set(changes) {
+    state = { ...state, ...changes };
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private windows may refuse */ }
+    apply();
+  }
+  window.site = { get: () => ({ ...state }), set, reset() { try { localStorage.removeItem(KEY); } catch { /* nothing saved */ } state = { ...DEFAULTS }; root.style.removeProperty('--accent-choice'); apply(); }, defaults: DEFAULTS };
+
+  for (const el of document.querySelectorAll('[data-set="lang"]')) el.addEventListener('change', () => set({ lang: el.value }));
+  for (const el of document.querySelectorAll('[data-set="plain"]')) el.addEventListener('change', () => set({ plain: el.checked }));
+  night.addEventListener('change', apply);
+  addEventListener('storage', (e) => { if (e.key === KEY) { state = read(); apply(); } });
+
+  // Menu
+  const menu = document.querySelector('.menu'), sheet = document.getElementById('sheet');
+  function openMenu(open) { menu.setAttribute('aria-expanded', String(open)); sheet.hidden = !open; }
+  menu?.addEventListener('click', () => openMenu(sheet.hidden));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet && !sheet.hidden) { openMenu(false); menu.focus(); } });
+  sheet?.addEventListener('click', (e) => { if (e.target.closest('a')) openMenu(false); });
+
+  // Copy buttons: data-copy names the element whose text is copied.
+  document.addEventListener('click', async (e) => {
+    const button = e.target.closest('[data-copy]');
+    if (!button) return;
+    const source = document.getElementById(button.dataset.copy);
+    const label = button.querySelector('[aria-live]') || button;
+    const text = source.dataset.copyText || source.textContent;
+    const before = label.innerHTML;
+    try { await navigator.clipboard.writeText(text); label.textContent = 'Copied 已複製'; }
+    catch { getSelection().selectAllChildren(source); label.textContent = 'Press Ctrl+C 撳 Ctrl+C'; }
+    clearTimeout(button.timer);
+    button.timer = setTimeout(() => { label.innerHTML = before; delete button.dataset.busy; }, 2000);
+  });
+
+  // Home: the three steps of a patch
+  const stories = [...document.querySelectorAll('[data-story]')];
+  for (const b of stories) {
+    b.addEventListener('click', () => {
+      for (const o of stories) o.setAttribute('aria-pressed', String(o === b));
+      for (const f of document.querySelectorAll('[data-fig]')) f.classList.toggle('on', f.dataset.fig === b.dataset.story);
+    });
+  }
+
+  // Home: the travelling patch and its pause button
+  const stage = document.getElementById('stage'), motion = document.getElementById('motion');
+  if (stage && motion) {
+    let paused = false;
+    const draw = () => {
+      const allowed = !quiet.matches && state.motion !== false;
+      stage.classList.toggle('live', allowed && !paused);
+      motion.hidden = !allowed;
+      motion.setAttribute('aria-pressed', String(paused));
+    };
+    motion.addEventListener('click', () => { paused = !paused; draw(); });
+    quiet.addEventListener('change', draw);
+    document.addEventListener('site:applied', draw);
+  }
+
   apply();
+
+  // The dim sum surprise: one visit in ten, one dish, for a few seconds.
   if (Math.random() < 0.1) {
     const dishes = [['Har gow', '蝦餃'], ['Siu mai', '燒賣'], ['Char siu bao', '叉燒包'], ['Egg tart', '蛋撻'], ['Cheung fun', '腸粉']];
     const d = dishes[Math.floor(Math.random() * dishes.length)];
-    const el = document.createElement('aside'); el.className = 'dim-sum'; el.setAttribute('role', 'status'); el.textContent = `${d[0]} ${d[1]}`;
-    document.body.append(el); setTimeout(() => el.remove(), 6000);
+    const card = document.createElement('aside');
+    card.className = 'dim-sum';
+    card.setAttribute('role', 'status');
+    card.textContent = `${d[0]} ${d[1]}`;
+    document.documentElement.append(card);
+    setTimeout(() => card.remove(), 6000);
   }
+})();
+
+// Point the download button at the exact installer of the newest desktop release, with its version.
+// The address written when the site was built stays when GitHub does not answer.
+(async () => {
+  const main = document.getElementById('dl-main'), version = document.getElementById('dl-version');
+  if (!main) return;
+  try {
+    const r = await fetch('https://api.github.com/repos/Ding-Ding-Projects/material-radicle/releases?per_page=20', { headers: { accept: 'application/vnd.github+json' } });
+    if (!r.ok) return;
+    const release = (await r.json()).find((x) => /^desktop-/.test(x.tag_name) && !x.draft && !x.prerelease);
+    const asset = release?.assets?.find((a) => /^Material-Radicle-[\d.]+-Setup\.exe$/.test(a.name));
+    if (!asset) return;
+    main.href = asset.browser_download_url;
+    if (version) version.textContent = `${asset.name.match(/Material-Radicle-([\d.]+)-Setup/)[1]} · ${String(release.published_at).slice(0, 10)}`;
+  } catch { /* keep the link written at build time */ }
 })();

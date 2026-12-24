@@ -1,7 +1,10 @@
 // Actions that change things (open an issue, comment, seed a repository, review a patch) need a
 // Radicle identity on the machine. The desktop app and the Docker host run the `rad` command line
 // tool for these. In a plain browser with no host, the controls say why they are unavailable.
+import { hostMessage } from './words';
+import { reportAnswer } from './personal/drumroll';
 import { jobs } from './jobs';
+import { offerNext } from './momentum';
 import { apiBase, isDemo, setRemoteBase } from './api';
 import { csrfToken, hostStatus } from './auth';
 
@@ -20,7 +23,7 @@ export type BridgeOp =
   | { op: 'patch-review'; rid: string; id: string; revision?: string; verdict: 'accept' | 'reject'; summary: string }
   | { op: 'patch-merge'; rid: string; id: string; revision: string; oid: string; branch: string }
   // --- end of repository pages ---
-  | { op: 'seed'; rid: string }
+  | { op: 'seed'; rid: string; scope?: 'all' | 'followed' }
   | { op: 'unseed'; rid: string }
   | { op: 'follow'; nid: string; alias?: string }
   | { op: 'unfollow'; nid: string }
@@ -30,8 +33,9 @@ export type BridgeOp =
   | { op: 'node-connect'; address: string }
   // People pages: inbox, policies, configuration and repository identity.
   | { op: 'inbox-show' | 'inbox-clear' | 'seed-list' | 'follow-list' | 'seed-policy' | 'config-set' | 'id-show' | 'id-accept' | 'id-reject' | 'id-redact' | 'id-edit' | 'id-update'; [k: string]: unknown }
+  | { op: `ext-${string}`; [k: string]: unknown }
   | { op: `git-${string}` | `lfs-${string}`; dir?: string; [k: string]: unknown }
-  | { op: 'issue-label' | 'issue-assign' | 'issue-edit' | 'issue-delete' | 'patch-archive' | 'patch-ready' | 'patch-label' | 'patch-checkout' | 'sync' | 'sync-status' | 'node-routing' | 'node-sessions' | 'node-logs' | 'node-inventory' | 'node-config' | 'inspect' | 'config' | 'path' | 'ls' | 'id-list' | 'block' | 'clean' | 'fork' | 'publish' | 'node-events' | 'cob-list' | 'patch-edit' | 'patch-redact' | 'patch-assign' | 'patch-delete' | 'issue-comment-edit' | 'clone' | 'auth' | 'watch' | 'seeding-default' | 'seeding-scope'; [k: string]: unknown };
+  | { op: 'issue-label' | 'issue-assign' | 'issue-edit' | 'issue-delete' | 'patch-archive' | 'patch-ready' | 'patch-label' | 'patch-checkout' | 'sync' | 'sync-status' | 'node-routing' | 'node-sessions' | 'node-logs' | 'node-inventory' | 'node-config' | 'inspect' | 'config' | 'path' | 'ls' | 'id-list' | 'block' | 'clean' | 'fork' | 'publish' | 'node-events' | 'cob-list' | 'patch-edit' | 'patch-redact' | 'patch-assign' | 'patch-delete' | 'issue-comment-edit' | 'clone' | 'auth' | 'watch' | 'seeding-default' | 'seeding-scope' | 'copies' | 'copies-retry' | 'copies-stop' | 'copies-auto' | 'copies-leave-out'; [k: string]: unknown };
 
 export interface BridgeResult { ok: boolean; output: string; error?: string }
 
@@ -45,6 +49,8 @@ export interface Capabilities {
   hostUrl?: string;
   /** Why nothing can run, when the reason is more specific than "no tool". */
   state?: 'ready' | 'signed-out' | 'no-host';
+  /** Desktop only: the host is too old to make a new repository. */
+  outdated?: boolean;
 }
 
 interface DesktopBridge { run(op: BridgeOp): Promise<BridgeResult>; capabilities(): Promise<Capabilities> }
@@ -64,11 +70,15 @@ export function canAct(): boolean { return current.rad; }
 /** Whether Git actions can run right now. Git does not need rad. */
 export function canGit(): boolean { return current.git; }
 export function capabilities(): Capabilities { return current; }
+/** Whether the host has answered since the page opened. */
+export const checked = (): boolean => current !== NONE;
 /** Runs when what the host can do changes, so the page can redraw. */
 export function onAvailability(fn: () => void): void { watchers.add(fn); }
 
 const WHY_RAD_DEFAULT = 'This needs a Radicle identity on the machine. Use the desktop app or the Docker host, or install the rad command line tool on the server, to make this usable.';
+const WHY_RAD_DESKTOP = 'Radicle is not set up on this computer yet.';
 const WHY_GIT_DEFAULT = 'This needs Git on the machine that runs the actions. Use the desktop app with Git installed, or the Docker host.';
+export const WHY_OUTDATED = 'Your Radicle host needs an update before it can make new repositories.';
 const WHY_SIGNED_OUT = 'Sign in to this host to use this. Open the Account page.';
 
 /** Why rad actions are unavailable. A live binding: importers always see the current reason. */
@@ -77,9 +87,9 @@ export let WHY_NO_BRIDGE = WHY_RAD_DEFAULT;
 export let WHY_NO_GIT = WHY_GIT_DEFAULT;
 
 function apply(next: Capabilities): void {
-  const changed = next.git !== current.git || next.rad !== current.rad || next.docker !== current.docker || next.state !== current.state;
+  const changed = next.git !== current.git || next.rad !== current.rad || next.docker !== current.docker || next.state !== current.state || next.outdated !== current.outdated;
   current = next;
-  WHY_NO_BRIDGE = next.state === 'signed-out' ? WHY_SIGNED_OUT : WHY_RAD_DEFAULT;
+  WHY_NO_BRIDGE = next.state === 'signed-out' ? WHY_SIGNED_OUT : desktop() ? WHY_RAD_DESKTOP : WHY_RAD_DEFAULT;
   WHY_NO_GIT = next.state === 'signed-out' ? WHY_SIGNED_OUT : WHY_GIT_DEFAULT;
   if (changed) for (const w of watchers) w();
 }
@@ -132,6 +142,13 @@ async function runOnHost(op: BridgeOp): Promise<BridgeResult> {
   return (await res.json()) as BridgeResult;
 }
 
+/** Like runBridge, for questions asked again and again: no job is listed and nothing is suggested. */
+export async function askBridge(op: BridgeOp): Promise<BridgeResult> {
+  if (isDemo()) return (await import('./demo-bridge')).answerDemo(op);
+  const d = desktop();
+  return d ? d.run(op) : runOnHost(op);
+}
+
 export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
   const job = jobs.start('Action', op.op, ['Asked the host']);
   try {
@@ -140,8 +157,10 @@ export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
     if (isDemo()) r = (await import('./demo-bridge')).answerDemo(op);
     else if (d) r = await d.run(op);
     else r = await runOnHost(op);
-    if (r.ok) jobs.finish(job);
+    if (!r.ok && r.error) r = { ...r, error: hostMessage(r.error) };
+    if (r.ok) { jobs.finish(job); offerNext(op); }
     else jobs.fail(job, r.error ?? r.output);
+    reportAnswer(r.ok, `${r.error ?? ''}\n${r.output ?? ''}`, op.op);
     return r;
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

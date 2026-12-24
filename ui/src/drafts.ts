@@ -22,7 +22,8 @@ function isField(el: Element): el is Field {
 
 function fieldKey(el: Field): string {
   const name = el.id || el.label || el.getAttribute('aria-label') || el.closest('label')?.querySelector('span')?.textContent || el.placeholder || el.tagName;
-  return `${route()}::${name.trim()}`;
+  // Several pages can be on screen at once, so the field's own panel says which page it is on.
+  return `${el.closest<HTMLElement>('[data-route]')?.dataset.route ?? route()}::${name.trim()}`;
 }
 
 export const drafts = {

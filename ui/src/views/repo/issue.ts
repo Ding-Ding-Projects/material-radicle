@@ -1,5 +1,8 @@
 // One issue, and the form for a new one.
-import { html, nothing, TemplateResult } from 'lit';
+import { extensionBar } from '../extensions';
+import { presetBar } from '../../presets';
+import { nothing, TemplateResult } from 'lit';
+import { discardText } from '../../discard';
 import { api, Issue, RepoSummary, shortId } from '../../api';
 import { load } from '../../load';
 import { btn, textField } from '../../c';
@@ -9,6 +12,9 @@ import { t } from '../../i18n';
 import { act, actionBtn, ridPath } from './common';
 import { composer, thread } from './comments';
 import { assigneeEditor, labelEditor, LABEL } from './people';
+import { html, say } from '../../words';
+import { hub } from '../github/l';
+import { hubIssue } from '../github/issue';
 
 const edits = new Map<string, { title: string; description: string }>();
 
@@ -29,6 +35,7 @@ function heading(repo: RepoSummary, i: Issue, update: () => void): TemplateResul
 
 export function issueDetail(repo: RepoSummary, id: string, update: () => void): TemplateResult {
   return load(`issue:${repo.rid}:${id}`, () => api.issue(repo.rid, id), (i) => {
+    if (hub()) return hubIssue(repo, i, edits.has(i.id) ? heading(repo, i, update) : undefined, () => { edits.set(i.id, { title: i.title, description: i.discussion[0]?.body ?? '' }); update(); }, update);
     const rid = repo.rid;
     const base = { rid, id: i.id };
     const state = (s: 'open' | 'closed', reason: string | undefined, done: string) => act({ op: 'issue-state', ...base, state: s, reason }, done);
@@ -49,7 +56,7 @@ export function issueDetail(repo: RepoSummary, id: string, update: () => void): 
         ${labelEditor(i.id, i.labels, (add, remove) => act({ op: 'issue-label', ...base, add, remove }, add.length ? 'Label added' : 'Label removed'), update)}
         ${assigneeEditor(repo, i.id, i.assignees, (add, remove) => act({ op: 'issue-assign', ...base, add, remove }, add.length ? 'Assigned' : 'Unassigned'), update)}
         <div class="row">${actionBtn('Delete issue', async () => {
-          if (!(await superConfirm('issue and its comments, on your node', i.title, 'Delete'))) return;
+          if (!(await superConfirm(say('issue and its comments, on your node'), i.title, 'Delete'))) return;
           if (await act({ op: 'issue-delete', ...base }, 'Issue deleted')) location.hash = ridPath(rid, 'issues');
         }, { kind: 'text', icon: 'delete' })}</div>
         <p class="help">From the command line: <code>rad issue show ${shortId(i.id)}</code></p>`)}</aside>
@@ -61,6 +68,8 @@ const fresh = { title: '', description: '', labels: '' };
 export function newIssue(repo: RepoSummary, update: () => void): TemplateResult {
   return card(html`<h2 class="md-typescale-headline-small">${t('action.newIssue')}</h2>
     <form class="guided-form" @submit=${(e: Event) => e.preventDefault()}>
+      ${presetBar('issue', () => fresh, (v) => { Object.assign(fresh, v); update(); })}
+      ${extensionBar('issue.new', () => fresh, (v) => { Object.assign(fresh, v); update(); }, update)}
       <p class="step-help">Step 1 of 2: say what is wrong or what you want, in one line.</p>
       ${textField('Title', fresh.title, (v) => { fresh.title = v; }, { supporting: 'Short and specific, for example "Clone button copies the wrong id".' })}
       <p class="step-help">Step 2 of 2: add the details someone needs to help.</p>
@@ -75,6 +84,6 @@ export function newIssue(repo: RepoSummary, update: () => void): TemplateResult 
         Object.assign(fresh, { title: '', description: '', labels: '' });
         update();
         location.hash = ridPath(repo.rid, 'issues');
-      }, { icon: 'send', important: true })}${btn(t('action.cancel'), () => history.back(), { kind: 'text' })}</div>
+      }, { icon: 'send', important: true })}${btn(t('draft.discard'), () => discardText(fresh, 'new issue', update), { kind: 'text', icon: 'delete' })}${btn(t('action.cancel'), () => history.back(), { kind: 'text' })}</div>
     </form>`);
 }

@@ -14,8 +14,10 @@
     "@fontsource-variable/roboto-mono": "^5.1.0",
     "@material/material-color-utilities": "^0.3.0",
     "@material/web": "^2.2.0",
+    "dockview-core": "8.11.1",
     "dompurify": "^3.2.0",
     "highlight.js": "^11.13.0",
+    "jsqr": "1.4.0",
     "lit": "^3.2.1",
     "marked": "^15.0.0",
     "material-symbols": "^0.27.0"
