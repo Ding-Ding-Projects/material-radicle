@@ -11,11 +11,12 @@ import { paged, plural, ridPath } from './common';
 import { diffView } from './diff';
 import { headOf, switcher } from './source';
 import { html } from '../../words';
+import { ciMark } from '../ci';
 
 const PER_PAGE = 30;
 
 export function commitList(rid: string, list: Commit[]): TemplateResult {
-  return html`<ul class="commit-list">${list.map((c) => html`<li data-m="commits:${c.id}"><a href=${ridPath(rid, 'commit', c.id)}><strong>${c.summary}</strong></a><span class="muted">${c.author.name} · ${when(c.committer.time)}</span><button class="sha" aria-label="Copy commit id ${c.id}" title="Copy ${c.id}" @click=${() => copy(c.id, 'Commit id')}>${c.id.slice(0, 7)}</button><a class="browse" href="${ridPath(rid, 'tree')}?at=${c.id}" aria-label="Browse files at ${c.id.slice(0, 7)}">${icon('folder_open')}</a></li>`)}</ul>`;
+  return html`<ul class="commit-list">${list.map((c) => html`<li data-m="commits:${c.id}"><a href=${ridPath(rid, 'commit', c.id)}><strong>${c.summary}</strong></a><span class="muted">${c.author.name} · ${when(c.committer.time)}</span>${ciMark(rid, c.id)}<button class="sha" aria-label="Copy commit id ${c.id}" title="Copy ${c.id}" @click=${() => copy(c.id, 'Commit id')}>${c.id.slice(0, 7)}</button><a class="browse" href="${ridPath(rid, 'tree')}?at=${c.id}" aria-label="Browse files at ${c.id.slice(0, 7)}">${icon('folder_open')}</a></li>`)}</ul>`;
 }
 
 export function commitsView(repo: RepoSummary, update: () => void): TemplateResult {
@@ -29,7 +30,7 @@ export function commitDetail(repo: RepoSummary, sha: string, update: () => void)
   return load(`commit:${repo.rid}:${sha}`, () => api.commit(repo.rid, sha), (d) => html`${card(html`<h2 class="md-typescale-title-large">${d.commit.summary}</h2>
     ${d.commit.description ? html`<pre class="commit-desc">${d.commit.description}</pre>` : nothing}
     <p class="muted">${d.commit.author.name} &lt;${d.commit.author.email}&gt; · ${when(d.commit.committer.time)}</p>
-    <p class="row">${idChip(d.commit.id, 'Commit id')} ${d.commit.parents.map((p) => html`<span>Parent <a href=${ridPath(repo.rid, 'commit', p)}><code>${p.slice(0, 7)}</code></a></span>`)}</p>
+    <p class="row">${idChip(d.commit.id, 'Commit id')} ${ciMark(repo.rid, d.commit.id)} ${d.commit.parents.map((p) => html`<span>Parent <a href=${ridPath(repo.rid, 'commit', p)}><code>${p.slice(0, 7)}</code></a></span>`)}</p>
     ${d.branches.length ? html`<p class="muted">On ${d.branches.join(', ')}</p>` : nothing}
     <p class="diffstat"><span class="add">+${d.stats.insertions}</span> <span class="del">-${d.stats.deletions}</span> in ${plural(d.stats.files, 'file')}</p>`)}
     ${diffView(d.files, { key: `commit:${sha}`, update })}`);

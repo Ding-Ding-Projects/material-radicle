@@ -10,6 +10,8 @@ import { drumStore } from '../personal/drumroll';
 import { say, voiceStatus } from '../personal/narrator';
 import { choose, copies } from '../copies';
 import { change as syncChange, refreshSync, syncState } from './github-sync/state';
+import { ci, refreshCi, ciAction } from '../ci';
+import { showCi } from './ci';
 import { btn, toggle, textField, plain, info } from '../c';
 import { kindPrefs, shipped } from '../motion-model';
 import { saveVocabulary, clearVocabulary, loadVocabulary, LIMITS } from '../vocab';
@@ -209,6 +211,15 @@ export const ITEMS: SettingItem[] = [
     id: 'gh-sync-open', section: 'connection', label: 'set.gh-sync-open', help: 'set.gh-sync-open.help',
     from: () => t('nav.githubSync'),
     control: () => btn(t('nav.githubSync'), () => { location.hash = '#/github-sync'; }, { kind: 'tonal', icon: 'cloud_sync' }),
+  },
+  {
+    id: 'ci', section: 'connection', label: 'set.ci', help: 'set.ci.help',
+    from: () => t('set.ci.from'),
+    control: (_s, update) => {
+      if (!ci.at && !ci.loading) refreshCi().then(update, update);
+      const on = !!(ci.status?.enabled && ci.status.running);
+      return html`<span class="row">${sw(t('set.ci'), on, (v) => { void ciAction({ op: 'ci-on', on: v }).then(() => refreshCi()).then(update); })}${btn(t('set.ci.open'), () => { showCi('settings'); location.hash = '#/ci'; }, { kind: 'text', icon: 'fact_check' })}</span>`;
+    },
   },
   onOff('demo', 'connection', 'demo', () => { resetBridgeCache(); refresh(); }),
   choice('look', 'appearance', 'look', () => [['modern', t('set.look.modern')], ['plain', t('set.look.plain')]], 'set.look.help', 'select'),

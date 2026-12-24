@@ -13,6 +13,7 @@ export const PAGES: Page[] = [
   { id: 'draw', key: 'nav.draw', icon: 'draw' },
   { id: 'extensions', key: 'nav.extensions', icon: 'extension' },
   { id: 'nodes', key: 'nav.nodes', icon: 'hub' },
+  { id: 'ci', key: 'nav.ci', icon: 'fact_check' },
   { id: 'identity', key: 'nav.identity', icon: 'fingerprint' },
   { id: 'signin', key: 'nav.account', icon: 'account_circle' },
   { id: 'connect', key: 'nav.hosts', icon: 'lan' },

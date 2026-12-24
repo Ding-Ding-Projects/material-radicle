@@ -68,7 +68,7 @@ test('the run log page becomes text', () => {
 
 test('job records are read for one commit', () => {
   const text = JSON.stringify({ oid: SHA, runs: { z6MkA: { 'u-1': { status: { Finished: 'Succeeded' }, log: 'http://x' } } } });
-  assert.deepEqual(jobsFrom(text, SHA), [{ node: 'z6MkA', run: 'u-1', status: 'passed', log: 'http://x' }]);
+  assert.deepEqual(jobsFrom(text, SHA), [{ commit: SHA, node: 'z6MkA', run: 'u-1', status: 'passed', log: 'http://x' }]);
   assert.deepEqual(jobsFrom(text, 'b'.repeat(40)), []);
 });
 

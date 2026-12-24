@@ -49,7 +49,7 @@ export function jobsFrom(text, sha) {
       for (const [uuid, r] of Object.entries(runs ?? {})) {
         const s = JSON.stringify(r.status ?? r);
         const status = /Succeeded/i.test(s) ? 'passed' : /Failed/i.test(s) ? 'failed' : 'running';
-        found.push({ node, run: uuid, status, log: r.log ?? null });
+        found.push({ commit: oid ?? null, node, run: uuid, status, log: r.log ?? null });
       }
     }
   }
@@ -178,11 +178,13 @@ export function createCi({ dir = process.env.CI_DIR ?? join(process.env.RAD_HOME
   }
 
   async function job(op) {
-    if (!RID.test(op.rid ?? '') || !OID.test(op.sha ?? '')) return no('That action is not allowed.');
+    // With no commit, every job of the repository comes back, each with its commit, so a list of
+    // commits needs one question only.
+    if (!RID.test(op.rid ?? '') || (op.sha !== undefined && !OID.test(op.sha))) return no('That action is not allowed.');
     const local = JSON.parse((await runs()).output || '[]');
-    const here = Array.isArray(local) ? local.filter((x) => x.rid === op.rid && x.commit === op.sha).map((x) => ({ node: 'this host', run: x.id, status: x.state !== 'finished' ? 'running' : x.result === 'success' ? 'passed' : 'failed', log: x.url })) : [];
+    const here = Array.isArray(local) ? local.filter((x) => x.rid === op.rid && (!op.sha || x.commit === op.sha)).map((x) => ({ commit: x.commit, node: 'this host', run: x.id, status: x.state !== 'finished' ? 'running' : x.result === 'success' ? 'passed' : 'failed', log: x.url })) : [];
     // radicle-httpd may offer the job records; if it does not, rad reads them from storage.
-    try {
+    if (op.sha) try {
       const r = await fetchFn(`${httpd}/api/v1/repos/${encodeURIComponent(op.rid)}/jobs/${op.sha}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(5000) });
       if (r.ok) { const body = await r.json(); return yes({ source: 'httpd', jobs: [...here, ...jobsFrom(JSON.stringify(body), op.sha)] }); }
     } catch { /* fall through to rad */ }

@@ -24,6 +24,7 @@ import { homeView } from './views/home';
 import { reposView } from './views/repos';
 import { repoView } from './views/repo';
 import { nodesView, identityView, inboxView } from './views/node';
+import { ciView } from './views/ci';
 import { settingsView } from './views/settings';
 import { accessButton, openAccess } from './a11y';
 import { confusionView } from './views/confusion';
@@ -82,6 +83,7 @@ function content(l: Location): TemplateResult {
     case 'draw': return drawView(draw);
     case 'extensions': return extensionsView(draw);
     case 'nodes': return nodesView(draw);
+    case 'ci': return ciView(draw);
     case 'identity': return identityView(draw);
     // Host pages: account and connections.
     case 'signin': return accountView(draw);
