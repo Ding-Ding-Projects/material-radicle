@@ -2,6 +2,7 @@
 // of words on purpose, so they are never swapped. The missed-word scan skips this file.
 export const WORDS_COPY: Record<string, [string, string]> = {
   'words.title': ['Words the app uses', '程式用邊套字眼'],
+  'x.words': ['Which set of words and page layouts the app shows. Commands, IDs and what people wrote stay exactly as they are.', '程式顯示邊套字眼同版面。指令、ID 同人寫嘅文字保持原樣。'],
   'words.lede': ['You can switch at any time. Your repositories, drafts and settings stay as they are.', '隨時可以轉。倉庫、草稿同設定保持原狀。'],
   'words.radicle': ['Radicle words', 'Radicle 字眼'],
   'words.radicle.help': ["Seed, patch, delegate, node. The words used by Radicle's own guides.", 'Seed、patch、delegate、node，即係 Radicle 官方指南用嘅字。'],

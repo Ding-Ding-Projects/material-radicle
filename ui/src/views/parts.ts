@@ -36,11 +36,11 @@ export function stateBadge(state: string): TemplateResult {
 }
 
 export function card(content: TemplateResult, cls = ''): TemplateResult {
-  return html`<section class="card ${cls}">${plain() ? nothing : html`<md-elevation></md-elevation>`}${content}</section>`;
+  return html`<section class="card ${cls}">${content}</section>`;
 }
 
-export function empty(text: string, iconName = 'inbox'): TemplateResult {
-  return html`<div class="empty">${icon(iconName)}<p>${text}</p></div>`;
+export function empty(text: string, iconName = 'inbox', action?: TemplateResult): TemplateResult {
+  return html`<div class="empty">${icon(iconName)}<p>${text}</p>${action ?? nothing}</div>`;
 }
 
 export function labels(list: string[]): TemplateResult {

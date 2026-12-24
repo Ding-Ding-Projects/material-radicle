@@ -3,7 +3,7 @@
 // values, paths and hostile repository settings are in git-safe.mjs.
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gitArgs } from './git-args.mjs';
@@ -101,6 +101,31 @@ export async function workingCopies() {
 
 const no = (error) => ({ ok: false, output: '', error });
 
+/** True when a folder is empty, or holds only what an earlier try at the same repository left. */
+async function startsEmpty(name, dir) {
+  const entries = await readdir(dir);
+  if (entries.some((e) => e !== '.git' && e !== 'README.md')) return false;
+  if (entries.includes('README.md') && (await readFile(join(dir, 'README.md'), 'utf8')) !== `# ${name}\n`) return false;
+  if (!entries.includes('.git')) return true;
+  if (await refuseRepo(dir)) return false;
+  const count = await run('git', ['rev-list', '--count', '--all'], dir);
+  return count.ok && Number(count.output) <= 1;
+}
+
+/** Gives an empty repository a README and a first commit, which `rad init` needs. */
+async function firstCommit(name, dir, made) {
+  const refused = await refuseRepo(dir);
+  if (refused) return no(refused);
+  if ((await run('git', ['rev-parse', '-q', '--verify', 'HEAD'], dir)).ok) return made;
+  try { await writeFile(join(dir, 'README.md'), `# ${name}\n`, { flag: 'wx' }); }
+  catch (e) { if (e.code !== 'EEXIST') return no('The README could not be written.'); }
+  const added = await run('git', ['add', '--', 'README.md'], dir);
+  if (!added.ok) return added;
+  // A computer where Git was never set up has no author; use a neutral one for this commit only.
+  const known = (await run('git', ['config', 'user.name'], dir)).ok && (await run('git', ['config', 'user.email'], dir)).ok;
+  return run('git', [...(known ? [] : ['-c', 'user.name=Material Radicle', '-c', 'user.email=material-radicle@localhost']), 'commit', '-m', 'Initial commit', '--', 'README.md'], dir);
+}
+
 export async function runGit(op) {
   if (op.op === 'git-workspaces') return { ok: true, output: JSON.stringify(await workingCopies()) };
   if (op.op === 'git-checkout-rid') {
@@ -113,13 +138,11 @@ export async function runGit(op) {
     const target = safePath(op.name);
     if (!target || target === WORKSPACE) return no('That folder is not in the workspace.');
     await mkdir(target, { recursive: true });
+    // Someone's existing work must not be shared because its folder name was typed again.
+    if (op.readme === true && !(await startsEmpty(op.name, target))) return no('That folder already has files. Choose another name, or start with a folder in the workspace.');
     const branch = isRef(op.branch) ? op.branch : 'main';
     const made = await run('git', ['init', '-b', branch], target);
-    if (!made.ok || !op.readme) return made;
-    // A first commit, so the repository can be shared and cloned. An existing README is left alone.
-    try { await writeFile(join(target, 'README.md'), `# ${op.name}\n`, { flag: 'wx' }); } catch (e) { if (e.code !== 'EEXIST') return no('The README could not be written.'); return made; }
-    const added = await run('git', ['add', '--', 'README.md'], target);
-    return added.ok ? run('git', ['commit', '-m', 'Initial commit'], target) : added;
+    return made.ok && op.readme === true ? firstCommit(op.name, target, made) : made;
   }
   const dir = safePath(op.dir);
   // Working copies are the folders directly inside the workspace.

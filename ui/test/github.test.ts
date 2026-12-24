@@ -62,10 +62,11 @@ describe('new repository', () => {
     expect(steps({ ...f, from: 'folder', folder: 'old' })).toEqual([{ op: 'git-rad-init', dir: 'old', name: 'thing', description: '', private: true }]);
   });
   it('says why it is off', () => {
-    expect(blocked(f, true, true)).toBe('');
-    expect(blocked({ ...f, name: 'a b' }, true, true)).not.toBe('');
-    expect(blocked({ ...f, from: 'folder' }, true, true)).not.toBe('');
-    expect(blocked(f, false, true)).not.toBe('');
+    expect(blocked(f, true)).toBe('');
+    expect(blocked({ ...f, name: 'a b' }, true)).not.toBe('');
+    expect(blocked({ ...f, from: 'folder' }, true)).not.toBe('');
+    expect(blocked(f, false)).not.toBe('');
+    expect(blocked(f, true, true)).not.toBe('');
   });
 });
 

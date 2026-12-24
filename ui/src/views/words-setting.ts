@@ -86,7 +86,6 @@ export function wordsSetting(current: WordsMode, update: () => void): TemplateRe
     refocus(`words-setting-${to}`);
   };
   return html`<div class="words-setting" data-both-words>
-    <h3>${t('words.title')}</h3><p class="help">${t('words.lede')}</p>
     ${switched?.to === current ? html`<div class="words-banner" role="status"><span>${t(`words.on.${current}`)}</span><button type="button" class="words-undo" @click=${() => { const back = switched!.from; switched = undefined; apply(back); update(); refocus(`words-setting-${back}`); }}>${t('words.undo')}</button></div>` : nothing}
     <div class="words-columns"><div>${choices(current, pick, 'words-setting')}<h4>${t('words.compare')}</h4>${example(update)}</div>${table()}</div></div>`;
 }

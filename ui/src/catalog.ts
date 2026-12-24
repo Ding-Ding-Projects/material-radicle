@@ -29,6 +29,7 @@ function destinationsNow(repos: RepoSummary[]): Destination[] {
   const words = (key: string) => `${tr(key, 'en')} ${tr(key, 'yue')}`;
   return [
     ...PAGES.map((p) => ({ href: tabHref(p.id), label: p.emojiOnly ? `${p.emojiOnly} ${t(p.key)}` : t(p.key), detail: t('command.group.pages'), icon: p.icon, words: words(p.key) })),
+    { href: '#/settings/motion', label: t('motion.title'), detail: t('nav.settings'), icon: 'animation', words: words('motion.title') },
     ...SECTIONS.map((id) => ({ href: `#/settings/${id}`, label: sectionTitle(id), detail: t('nav.settings'), icon: 'tune', words: words(`settings.section.${id}`) })),
     ...repos.map((r) => ({ href: tabHref(`repo/${r.rid}`), label: r.name, detail: r.rid, icon: 'folder', words: r.description })),
   ];

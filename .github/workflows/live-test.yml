@@ -32,7 +32,7 @@ jobs:
           for c in app peer; do
             ok=0
             for i in $(seq 1 60); do
-              if docker exec $c node -e "fetch('http://127.0.0.1:8080/api/v1/node').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"; then ok=1; break; fi
+              if docker exec $c node -e "fetch('http://127.0.0.1:8080/api/v1/node').then(r=>r.json()).then(n=>process.exit(n.state==='running'?0:1)).catch(()=>process.exit(1))"; then ok=1; break; fi
               sleep 3
             done
             test "$ok" = 1 || { docker logs $c | tail -60; echo "::error::$c did not start"; exit 1; }

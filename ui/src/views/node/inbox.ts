@@ -35,6 +35,13 @@ async function clearAll(total: number) {
   if (await act({ op: 'inbox-clear', all: true }, say('Inbox cleared'), 'inbox')) { opened = null; redraw(); }
 }
 
+/** `rad` pads its columns with spaces: keep them apart, with the longest one as the title. */
+function columns(text: string) {
+  const parts = text.split(/\s{2,}/);
+  const title = parts.reduce((a, b) => (b.length > a.length ? b : a), '');
+  return parts.map((p) => html`<span class=${p === title ? 'row-title' : 'muted'} data-user-text>${p}</span>`);
+}
+
 function list(output: string) {
   const inbox = parseInbox(output);
   if (inbox.empty) return empty(say('Your inbox is empty.'), 'mark_email_read');
@@ -44,7 +51,7 @@ function list(output: string) {
     ${inbox.unreadable ? html`<p class="help" role="note">Some of the inbox could not be read into a list. The original text below has all of it.</p>` : nothing}
     ${inbox.groups.map((g) => html`<section class="inbox-group"><h3 class="md-typescale-title-medium" data-user-text>${g.repository}</h3><ul class="rows">
       ${g.items.map((i) => html`<li class=${i.unread ? 'unread' : ''}>
-        <div class="row-text"><span class="badge ${i.unread ? 'state-open' : ''}">${i.unread ? 'unread' : 'read'}</span> <span data-user-text>${inboxText(i.text, wordsMode() === 'github')}</span> <span class="muted">number ${i.id}</span></div>
+        <div class="row-text"><span class="badge ${i.unread ? 'state-open' : ''}">${i.unread ? 'unread' : 'read'}</span>${columns(inboxText(i.text, wordsMode() === 'github'))}<span class="muted">number ${i.id}</span></div>
         <div class="row">${btn('Open', () => open(i.id), { kind: 'tonal', icon: 'drafts', title: `Open notification ${i.id}` })}
           ${i.unread ? btn('Mark read', () => markRead(i.id), { kind: 'text', icon: 'done', title: `Mark notification ${i.id} as read` }) : nothing}
           ${btn('Clear', () => clearOne(i, g.repository), { kind: 'text', icon: 'delete', title: `Clear notification ${i.id}` })}</div>

@@ -4,12 +4,13 @@ import { formatTime } from '../ui';
 import { history } from '../history';
 import { CHANGELOG } from '../changelog';
 import { html } from '../words';
+import { quickAddress } from './quick';
 
 export function helpView() {
   return html`${pageHeader(t('nav.help'), 'How to use the app and Radicle. Works offline.')}
   <div class="grid">
     ${card(html`<h2 class="md-typescale-title-large">What is Radicle?</h2><p>Radicle is a peer-to-peer way to share Git repositories. There is no central server: nodes copy (seed) repositories from each other. Issues, patches and reviews are stored inside the repository as signed Git objects, so they travel with the code.</p>`)}
-    ${card(html`<h2 class="md-typescale-title-large">Where the data comes from</h2><p>This app reads from a radicle-httpd service. That can be your own node, a public seed node, or the one the Docker host runs. Change it in Settings, Connection.</p>`)}
+    ${card(html`<h2 class="md-typescale-title-large">Where the data comes from</h2><p>This app reads from a radicle-httpd service. That can be your own node, a public seed node, or the one the Docker host runs. Set it here, or in Settings, Connection.</p>${quickAddress()}`)}
     ${card(html`<h2 class="md-typescale-title-large">Keyboard</h2><dl class="faq"><dt><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd></dt><dd>Search everything: pages, settings, repositories and actions.</dd><dt><kbd>Ctrl</kbd>+<kbd>W</kbd></dt><dd>Close the current tab. A browser may keep this shortcut for itself; the tab menu does the same.</dd><dt><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></dt><dd>Reopen the last closed tab.</dd><dt>On a tab: arrow keys</dt><dd>Move between tabs. With <kbd>Alt</kbd>+<kbd>Shift</kbd> the tab moves. <kbd>Delete</kbd> closes it.</dd><dt>Right click</dt><dd>Actions for whatever is under the pointer.</dd></dl>`)}
     ${card(html`<h2 class="md-typescale-title-large">Frequently asked questions</h2><dl class="faq">
       <dt>Can I write issues and comments here?</dt><dd>Yes, in the desktop app and the Docker host, which have a Radicle identity. In a browser pointed at a public seed you can read only.</dd>

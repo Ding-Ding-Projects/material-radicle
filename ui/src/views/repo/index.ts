@@ -44,7 +44,7 @@ function header(repo: RepoSummary, update: () => void): TemplateResult {
   const rid = repo.rid;
   const watching = isWatching(rid);
   return html`${pageHeader(repo.name, repo.description || 'No description', html`
-      ${btn(t('repo.clone'), () => copy(cloneCommand(rid), 'Clone command'), { icon: 'content_copy', important: true, title: cloneCommand(rid) })}
+      ${btn(t('repo.clone'), () => copy(cloneCommand(rid), 'Clone command'), { icon: 'content_copy', kind: 'tonal', title: cloneCommand(rid) })}
       ${actionBtn(t('repo.seed'), () => act({ op: 'seed', rid }, say('Seeding started')), { kind: 'tonal', icon: 'eco' })}
       ${btn(watching ? 'Stop watching' : 'Watch', () => { toggleWatch(rid, repo.name); toast(isWatching(rid) ? say('Watching: you will hear when a peer pushes') : 'Stopped watching'); update(); }, { kind: 'text', icon: watching ? 'notifications_off' : 'notifications_active' })}
       ${actionBtn('Fork', () => act({ op: 'fork', rid }, say('Forked into your namespace')), { kind: 'text', icon: 'fork_right' })}

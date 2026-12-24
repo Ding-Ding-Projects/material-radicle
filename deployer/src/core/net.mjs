@@ -55,7 +55,9 @@ export async function checkHealth(url, { fetchImpl = fetch, timeout = 5000, sign
     const ok = response.status === 200;
     let body;
     if (ok) body = await response.json().catch(() => undefined);
-    return { ok: ok && body !== undefined, status: response.status, body, url: target, checkedAt, detail: `HTTP ${response.status}` };
+    // The web part can answer while the node behind it never started, and says so in `state`.
+    const stopped = body?.state === 'stopped';
+    return { ok: ok && body !== undefined && !stopped, status: response.status, body, url: target, checkedAt, detail: stopped ? 'the Radicle node is stopped' : `HTTP ${response.status}` };
   } catch (error) {
     throwIfCancelled(signal);
     return { ok: false, url: target, checkedAt, detail: error.cause?.code ?? error.name };

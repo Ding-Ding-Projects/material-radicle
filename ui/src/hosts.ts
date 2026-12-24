@@ -10,6 +10,8 @@ export interface SavedHost {
   insecure: boolean;
   signedIn: boolean;
   user?: string;
+  /** Setup saved the name and password for this host, encrypted, on this computer. */
+  savedSignIn?: boolean;
   requireSignInToRead?: boolean;
 }
 export interface HostList { active: string; hosts: SavedHost[] }
@@ -37,6 +39,7 @@ export interface Hosts {
   signOut(id: string): Promise<Outcome>;
   changePassword(id: string): Promise<Outcome>;
   setRequireSignIn(id: string, on: boolean): Promise<Outcome>;
+  copySignIn?(id: string): Promise<Outcome>;
 }
 
 export interface DockerHost {

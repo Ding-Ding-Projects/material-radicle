@@ -7,6 +7,7 @@ import { t, tf } from './i18n';
 import { openModal, Modal } from './modal';
 import { wordsStep } from './views/words-setting';
 import { html } from './words';
+import { setupPanel } from './setup';
 
 export function startOnboarding(): void {
   let step = 0;
@@ -16,7 +17,7 @@ export function startOnboarding(): void {
     const update = redraw(m);
     const steps = [
       { title: t('ob.welcome'), body: html`<p>${t('ob.welcome.body')}</p>` },
-      { title: t('ob.data'), body: html`
+      { title: t('ob.data'), body: html`${setupPanel(update)}
         ${textField(t('set.api'), s.apiBase, (v) => settings.set({ apiBase: v.trim() }), { supporting: t('ob.data.hint') })}
         ${toggle(t('set.demo'), s.demo, (v) => { settings.set({ demo: v }); update(); }, t('set.demo.help'))}` },
       { title: t('ob.look'), body: html`

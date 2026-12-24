@@ -13,8 +13,10 @@ let show: 'all' | 'pinned' = 'all';
 let onlyFav = false;
 let filtersOpen = true;
 
+const newButton = () => btn(t('repos.new'), () => { location.hash = '#/git/new'; }, { icon: 'create_new_folder', important: true });
+
 export function reposView(update: () => void) {
-  return html`${pageHeader(t('nav.repos'), say('Repositories this node seeds. Open one to browse its source, issues and patches.'))}
+  return html`${pageHeader(t('nav.repos'), say('Repositories this node seeds. Open one to browse its source, issues and patches.'), newButton())}
   <details class="filters" ?open=${filtersOpen} @toggle=${(e: Event) => { filtersOpen = (e.target as HTMLDetailsElement).open; }}>
     <summary>Search and filters</summary>
     ${searchBox('Search repositories', search, update)}
@@ -24,7 +26,7 @@ export function reposView(update: () => void) {
     const m = matcher(search);
     const favs = settings.get().favourites;
     const list = repos.filter((r) => m.test(`${r.name} ${r.description} ${r.rid}`) && (!onlyFav || favs.includes(r.rid)));
-    if (!repos.length) return empty(t('empty.repos'), 'folder_off');
+    if (!repos.length) return empty(t('empty.repos'), 'folder_off', btn(t('banner.connect'), () => { location.hash = '#/connect'; }, { kind: 'tonal', icon: 'lan' }));
     return html`<p class="count">${list.length} of ${repos.length} repositories ${btn(t('action.export'), () => exportData('repositories', list), { kind: 'text', icon: 'download' })}</p>
     <div class="repo-grid">${list.map((r) => repoCard(r, update))}</div>`;
   })}`;

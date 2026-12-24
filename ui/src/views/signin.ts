@@ -60,7 +60,7 @@ function desktopHostCard(hosts: Hosts, host: SavedHost, update: () => void): Tem
     <div class="row">${host.signedIn
       ? html`${btn('Sign out', () => apply(() => hosts.signOut(host.id), 'Signed out', update), { kind: 'tonal', icon: 'logout', disabled: busy })}
         ${btn('Change password', () => apply(() => hosts.changePassword(host.id), 'Password changed', update), { kind: 'text', icon: 'password', disabled: busy })}`
-      : btn('Sign in', () => apply(() => hosts.signIn(host.id), 'Signed in', update), { icon: 'login', important: true, disabled: busy })}</div>
+      : btn('Sign in', () => apply(() => hosts.signIn(host.id), 'Signed in', update), { icon: 'login', disabled: busy })}</div>
     ${host.signedIn ? readToggle(Boolean(host.requireSignInToRead), (on) => apply(() => hosts.setRequireSignIn(host.id, on), 'Saved', update)) : nothing}`);
 }
 

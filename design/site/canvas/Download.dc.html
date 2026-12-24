@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Download: Material Radicle</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./site.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,75..125,400..720&amp;family=Roboto+Mono:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="--accent: {{accent}}">
+<header class="top"><div class="wrap">
+<a class="logo" href="Main.dc.html"><img src="./icon.svg" alt="" width="34" height="34">Material Radicle</a>
+<nav aria-label="Main"><a href="Guide.dc.html">How it works</a><a href="Docs.dc.html">Docs</a><a href="Features.dc.html">Features</a><a href="Host.dc.html">Host it yourself</a><a href="Download.dc.html" aria-current="page">Download</a></nav>
+<a class="icon" href="Settings.dc.html" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle></svg></a>
+<a class="btn fill slim" href="https://ding-ding-projects.github.io/material-radicle/app/">Try the app</a>
+<button class="icon menu" type="button" aria-label="{{menuLabel}}" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}"><sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></sc-if><sc-if value="{{menuShut}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></sc-if></button>
+</div><sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="sheet" aria-label="Menu"><a href="Guide.dc.html">How it works</a><a href="Docs.dc.html">Docs</a><a href="Features.dc.html">Features</a><a href="Host.dc.html">Host it yourself</a><a href="Download.dc.html" aria-current="page">Download</a><a class="btn fill" href="https://ding-ding-projects.github.io/material-radicle/app/">Try the app</a></nav></sc-if></header>
+<main><div class="wrap">
+<div class="head-page"><h1 class="page">What do you have?</h1><p class="lead">Pick one and get one file. Or <a href="https://ding-ding-projects.github.io/material-radicle/app/">try the app in this browser</a> first, with sample data.</p></div>
+<div class="pick"><div class="opts" role="group" aria-label="What do you have?"><button type="button" aria-pressed="{{o0}}" onClick="{{pickO0}}"><i></i>A Windows PC</button><button type="button" aria-pressed="{{o1}}" onClick="{{pickO1}}"><i></i>A computer with Docker</button><button type="button" aria-pressed="{{o2}}" onClick="{{pickO2}}"><i></i>A virtual machine</button><button type="button" aria-pressed="{{o3}}" onClick="{{pickO3}}"><i></i>A spare computer</button></div>
+<div aria-live="polite" style="min-width: 0"><sc-if value="{{o0}}" hint-placeholder-val="{{ true }}"><div class="answer"><h2>The Windows app</h2><p style="font-size: 18px; max-width: 34em">Installs for your user account and opens from the Start menu. Radicle has no Windows node, so tell the app which node to use in Settings, Connect to a node.</p><div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center"><a class="btn fill" href="https://github.com/Ding-Ding-Projects/material-radicle/releases/download/desktop-v0.1.0-59-2c5572d0c4ec/Material-Radicle-0.1.0-Setup.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>Download the installer</a><a class="go" href="https://github.com/Ding-Ding-Projects/material-radicle/releases/download/desktop-v0.1.0-59-2c5572d0c4ec/Material-Radicle-0.1.0-portable.exe">Or one portable file</a></div><dl><dt>Size</dt><dd>119.2 MB</dd><dt>Version</dt><dd>0.1.0, build 59, 2026-12-23</dd><dt>Signed</dt><dd>No. Windows may warn you before it opens. Check the file first.</dd><dt>Tested</dt><dd>Built and released automatically. Not yet tried on a real Windows PC.</dd></dl></div></sc-if><sc-if value="{{o1}}" hint-placeholder-val="{{ false }}"><div class="answer"><h2>The Docker host</h2><p style="font-size: 18px; max-width: 34em">One container with a Radicle node, its HTTP service and the app. Set it up on the next page, where you choose who can open it.</p><div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center"><a class="btn fill" href="Host.dc.html">Set up the Docker host</a></div><dl><dt>Image</dt><dd>ghcr.io/ding-ding-projects/material-radicle</dd><dt>Tested</dt><dd>Every image is started and must answer from its node before it is published.</dd></dl></div></sc-if><sc-if value="{{o2}}" hint-placeholder-val="{{ false }}"><div class="answer"><h2>The appliance disk</h2><p style="font-size: 18px; max-width: 34em">Attach it as the disk of a new machine and start it. After a while the console shows the address to open.</p><div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center"><a class="btn fill" href="https://github.com/Ding-Ding-Projects/material-radicle/releases/download/appliance-48-d5b5f09ba36c/material-radicle-appliance.qcow2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>Download the disk image</a></div><dl><dt>Size</dt><dd>663.7 MB</dd><dt>Needs</dt><dd>2 processors and 2 GB of memory</dd><dt>Works in</dt><dd>QEMU, Proxmox and virt-manager. Convert it for Hyper-V.</dd><dt>Tested</dt><dd>Booted in a virtual machine before it is published.</dd></dl></div></sc-if><sc-if value="{{o3}}" hint-placeholder-val="{{ false }}"><div class="answer"><h2>The appliance on a USB stick</h2><p style="font-size: 18px; max-width: 34em">Unpack the file and write it to a whole USB stick or disk, then start the computer from it. Everything on that stick is replaced.</p><div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center"><a class="btn fill" href="https://github.com/Ding-Ding-Projects/material-radicle/releases/download/appliance-48-d5b5f09ba36c/material-radicle-appliance.img.zst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path></svg>Download the USB image</a></div><dl><dt>Size</dt><dd>451.8 MB, packed</dd><dt>Needs</dt><dd>2 processors and 2 GB of memory</dd><dt>Tested</dt><dd>The same system as the virtual disk. The USB route itself has not been tried on a real computer.</dd></dl></div></sc-if></div></div>
+</div>
+<section class="check"><div class="wrap"><div style="display: grid; gap: 20px; align-content: start"><h2>Check the file before you open it</h2><p class="lead">The files are not signed yet. A checksum tells you that you got exactly what was published.</p></div>
+<div style="display: grid; gap: 24px; min-width: 0"><div class="chips" role="group" aria-label="File"><button class="chip pale" type="button" aria-pressed="{{f0}}" onClick="{{pickF0}}">Installer</button><button class="chip pale" type="button" aria-pressed="{{f1}}" onClick="{{pickF1}}">Portable</button><button class="chip pale" type="button" aria-pressed="{{f2}}" onClick="{{pickF2}}">Virtual disk</button><button class="chip pale" type="button" aria-pressed="{{f3}}" onClick="{{pickF3}}">USB image</button></div>
+<div class="stepcmd"><p>Run this in the folder with the file</p><div class="cmd"><code>{{hash}}</code></div></div>
+<p>Compare the result with the line for that file in <code>{{sums}}</code>, published beside it on the <a href="https://github.com/Ding-Ding-Projects/material-radicle/releases">releases page</a>. If one character is different, delete the file.</p></div></div></section>
+<section class="run"><div class="wrap"><h2>Every file</h2>
+<table class="files"><thead><tr><th scope="col">File</th><th scope="col" class="opt">For</th><th scope="col">Size</th></tr></thead><tbody><tr><td><a href="https://github.com/Ding-Ding-Projects/material-radicle/releases/download/desktop-v0.1.0-59-2c5572d0c4ec/Material-Radicle-0.1.0-Setup.exe">Material-Radicle-0.1.0-Setup.exe</a></td><td class="opt">Windows installer</td><td>119.2 MB</td></tr><tr><td><a href="https://github.com/Ding-Ding-Projects/material-radicle/releases/download/desktop-v0.1.0-59-2c5572d0c4ec/Material-Radicle-0.1.0-portable.exe">Material-Radicle-0.1.0-portable.exe</a></td><td class="opt">Windows, no installation</td><td>76.2 MB</td></tr><tr><td><a href="https://github.com/Ding-Ding-Projects/material-radicle/releases/download/appliance-48-d5b5f09ba36c/material-radicle-appliance.qcow2">material-radicle-appliance.qcow2</a></td><td class="opt">Virtual machine disk</td><td>663.7 MB</td></tr><tr><td><a href="https://github.com/Ding-Ding-Projects/material-radicle/releases/download/appliance-48-d5b5f09ba36c/material-radicle-appliance.img.zst">material-radicle-appliance.img.zst</a></td><td class="opt">USB stick or whole disk</td><td>451.8 MB</td></tr><tr><td><a href="https://github.com/Ding-Ding-Projects/material-radicle/releases/download/desktop-v0.1.0-59-2c5572d0c4ec/Material-Radicle-Deploy-0.1.0-Setup.exe">Material-Radicle-Deploy-0.1.0-Setup.exe</a></td><td class="opt">Deploy app, installer</td><td>130.8 MB</td></tr><tr><td><a href="https://github.com/Ding-Ding-Projects/material-radicle/releases/download/desktop-v0.1.0-59-2c5572d0c4ec/Material-Radicle-Deploy-0.1.0-portable.exe">Material-Radicle-Deploy-0.1.0-portable.exe</a></td><td class="opt">Deploy app, no installation</td><td>88.0 MB</td></tr></tbody></table>
+<p class="small muted" style="margin-top: 20px; max-width: 60em">Material Radicle Deploy is a separate Windows app that sets up a host for you with Docker on this computer or over SSH, or with the appliance in VMware or VirtualBox. The virtual machine route is tested with stand-in tools only, and USB, Raspberry Pi and AWS are not built yet, and it has not been tried on a real Windows PC. <a href="https://github.com/Ding-Ding-Projects/material-radicle/releases">All releases</a></p></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div style="display: grid; gap: 14px; align-content: start"><a class="logo" href="Main.dc.html"><img src="./icon.svg" alt="" width="34" height="34">Material Radicle</a>
+<p class="small muted" style="max-width: 38ch">An independent client for Radicle. It is not made by the Radicle team. MIT licence with additional terms.</p></div>
+<div class="cols">
+<div><h3>Use it</h3><ul><li><a href="Download.dc.html">Download</a></li><li><a href="Host.dc.html">Host it yourself</a></li><li><a href="Features.dc.html">Features</a></li></ul></div>
+<div><h3>Learn</h3><ul><li><a href="Guide.dc.html">How a patch travels</a></li><li><a href="Docs.dc.html">Documentation</a></li><li><a href="Canvas.dc.html">Design canvas</a></li></ul></div>
+<div><h3>Project</h3><ul><li><a href="https://github.com/Ding-Ding-Projects/material-radicle">Source on GitHub</a></li><li><a href="https://github.com/Ding-Ding-Projects/material-radicle/releases">Releases</a></li><li><a href="Settings.dc.html">Site settings</a></li></ul></div>
+</div></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4b45c6","options":["#4b45c6","#0b6a61","#b0460a","#1f5fae"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":2569}}'>
+class Component extends DCLogic {
+state = { menu: false, reduced: false, have: 0, file: 0 };
+componentDidMount() {
+this.quiet = matchMedia('(prefers-reduced-motion: reduce)');
+this.onQuiet = () => this.setState({ reduced: this.quiet.matches });
+this.quiet.addEventListener('change', this.onQuiet);
+this.onQuiet();
+
+}
+componentWillUnmount() { this.quiet.removeEventListener('change', this.onQuiet); }
+
+renderVals() {
+const s = this.state, p = this.props;
+const moving = (p.motion ?? true) && !s.reduced;
+return {
+accent: p.accent ?? '#4b45c6',
+rootClass: 'mr' + ((p.dark ?? false) ? ' dark' : '') + (moving ? '' : ' still'),
+menuOpen: s.menu, menuShut: !s.menu, menuLabel: s.menu ? 'Close the menu' : 'Open the menu',
+toggleMenu: () => this.setState({ menu: !this.state.menu }),
+o0: s.have === 0, pickO0: () => this.setState({ have: 0, file: 0 }),
+o1: s.have === 1, pickO1: () => this.setState({ have: 1, file: 0 }),
+o2: s.have === 2, pickO2: () => this.setState({ have: 2, file: 2 }),
+o3: s.have === 3, pickO3: () => this.setState({ have: 3, file: 3 }),
+f0: s.file === 0, pickF0: () => this.setState({ file: 0 }),
+f1: s.file === 1, pickF1: () => this.setState({ file: 1 }),
+f2: s.file === 2, pickF2: () => this.setState({ file: 2 }),
+f3: s.file === 3, pickF3: () => this.setState({ file: 3 }),
+hash: ["certutil -hashfile Material-Radicle-0.1.0-Setup.exe SHA256","certutil -hashfile Material-Radicle-0.1.0-portable.exe SHA256","sha256sum material-radicle-appliance.qcow2","sha256sum material-radicle-appliance.img.zst","certutil -hashfile Material-Radicle-Deploy-0.1.0-Setup.exe SHA256","certutil -hashfile Material-Radicle-Deploy-0.1.0-portable.exe SHA256"][s.file], sums: ["SHA256SUMS.txt","SHA256SUMS.txt","APPLIANCE-SHA256SUMS.txt","APPLIANCE-SHA256SUMS.txt","SHA256SUMS.txt","SHA256SUMS.txt"][s.file],
+};
+}
+}
+</script>
+</body>
+</html>

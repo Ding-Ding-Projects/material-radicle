@@ -54,6 +54,8 @@ export function moveBy(s: TabState, key: string, delta: -1 | 1): TabState {
 
 export function tabKey(l: { name: string; params: string[] }): string {
   if (l.name === 'repo') return `repo/${l.params[0]}`;
+  // "#/git/new" is a page of Git, not a working copy.
+  if (l.name === 'git' && l.params[0] === 'new' && l.params.length === 1) return 'git';
   if (l.name === 'git' && l.params[0]) return `git/${l.params[0]}`;
   return l.name;
 }
@@ -169,7 +171,8 @@ export function tabStrip(active: string, onNewTab: () => void): TemplateResult {
   const reachable = tabs.includes(active) ? active : tabs[0];
   const menu = (e: Event) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    contextMenu(r.left, r.bottom, tabMenu(active));
+    // The menu also lists every open tab, so tabs past the edge of the strip stay one step away.
+    contextMenu(r.left, r.bottom, [...tabMenu(active), ...tabs.filter((k) => k !== active).map((k) => ({ label: tf('tabs.switchTo', { name: tabTitle(k) }), run: () => { location.hash = tabHref(k); } }))]);
   };
   return html`<div class="tab-bar">
     <div class="tab-strip" role="tablist" aria-label=${t('tabs.label')}>

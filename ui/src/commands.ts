@@ -1,5 +1,6 @@
 // Everything the command palette can do: every page, every setting and every action.
 import { PAGES } from './pages';
+import { openAccess } from './a11y';
 import { settings } from './settings';
 import { t, tf, tr } from './i18n';
 import { openEveryTab, closeTab, closeOtherTabs, reopenTab, pinTab, tabKey } from './tabs';
@@ -43,6 +44,8 @@ function commandsNow(repos: RepoSummary[], extra: { newTab?: () => void }): Comm
       return { id: `flip:${i.id}`, group: 'actions', label: tf(on ? 'command.turnOff' : 'command.turnOn', { name: t(i.label) }), words: both(i.label), run: () => i.flip!.set(!i.flip!.get(settings.get())) };
     }),
     ...(['en', 'yue', 'both'] as const).map((v) => action(`language-${v}`, `command.language.${v}`, () => settings.set({ language: v }))),
+    action('accessibility', 'a11y.button', openAccess),
+    action('motion-editor', 'motion.title', () => { location.hash = '#/settings/motion'; }),
     action('theme-dark', 'command.theme.dark', () => settings.set({ theme: 'dark' })),
     action('theme-light', 'command.theme.light', () => settings.set({ theme: 'light' })),
     action('theme-system', 'command.theme.system', () => settings.set({ theme: 'system' })),

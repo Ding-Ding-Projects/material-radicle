@@ -94,7 +94,7 @@ export const PHRASES = [
   ['ob.welcome.body', 'Browse repositories, issues and pull requests from any Radicle server. This takes about a minute, and you can change everything later in Settings.', '瀏覽任何 Radicle 伺服器上的倉庫、議題和拉取請求。大約一分鐘完成，之後可在設定中更改一切。'],
   ['ob.data.hint', 'Leave empty to use this page’s address. For your own server this is usually http://127.0.0.1:8080', '留空則使用本頁的地址。自己的伺服器通常是 http://127.0.0.1:8080'],
   ['This needs a Radicle identity on the machine. Use the desktop app or the Docker host, or install the rad command line tool on the server, to make this usable.', 'You need an account to do this. The desktop app and the Docker host create one for you. On your own server, install the rad command line tool first.', '你需要帳戶才能這樣做。桌面程式和 Docker 主機會為你建立帳戶；在自己的伺服器上，請先安裝 rad 命令列工具。'],
-  ['The app could not reach the Radicle HTTP API. Check the node address in Settings, start your node, or turn on demo data to look around.', 'The app could not reach your server. Check its address in Settings, start it, or turn on demo data to look around.', '無法連接你的伺服器。請在設定檢查地址、啟動伺服器，或開啟示範資料瀏覽。'],
+  ['error.hint.unreachable', 'The app could not reach your server. Check its address below, start it, or look around with sample data.', '無法連接你的伺服器。請檢查下面的地址、啟動伺服器，或用示範資料瀏覽。'],
   ['The node does not have this item. It may not be seeded here yet.', 'Your server does not have this. The repository may not be mirrored here yet.', '你的伺服器沒有這個項目，倉庫可能尚未鏡像到這裏。'],
   ['Repositories this node seeds. Open one to browse its source, issues and patches.', 'Repositories on your server. Open one to see its code, issues and pull requests.', '你伺服器上的倉庫。打開一個即可看到程式碼、議題和拉取請求。'],
   ['All seeded', 'All', '全部'],

@@ -41,7 +41,7 @@ const kept = Object.fromEntries(KEEP.map((k) => [k[0], new Map()]));
 const uncovered = [];
 const put = (m, x) => { if (!m.has(x.file)) m.set(x.file, new Set()); m.get(x.file).add(x.line); };
 for (const x of found) {
-  if (!suspicious.test(x.text)) { for (const t of TERMS) if (['accept', 'reject', 'redact', 'solved', 'back-to-draft', 'working-copy', 'block', 'allow-list', 'review-comment', 'device-notices'].includes(t.id) && t.re.test(x.text)) put(where[t.id], x); for (const [id, re] of KEEP) if (id.startsWith('git') && re.test(x.text)) put(kept[id], x); continue; }
+  if (!suspicious.test(x.text.replace(/did:key:|\bdid not\b/gi, ''))) { for (const t of TERMS) if (['accept', 'reject', 'redact', 'solved', 'back-to-draft', 'working-copy', 'block', 'allow-list', 'review-comment', 'device-notices'].includes(t.id) && t.re.test(x.text)) put(where[t.id], x); for (const [id, re] of KEEP) if (id.startsWith('git') && re.test(x.text)) put(kept[id], x); continue; }
   const keep = KEEP.find(([, re]) => re.test(x.text));
   const hits = TERMS.filter((t) => t.re.test(x.text) || t.zhRe?.test(x.text));
   if (keep && !(hits.length && !['ids', 'commands', 'colour', 'schedule', 'ordinary', 'git'].includes(keep[0]))) put(kept[keep[0]], x);
@@ -50,7 +50,7 @@ for (const x of found) {
 }
 const flat = (m) => [...m].map(([f, l]) => `${f}:${[...l].join(',')}`);
 const keys = new Set(found.map((x) => x.text));
-const i18n = ['i18n.ts', 'i18n-shell.ts', 'i18n-settings.ts'].map((f) => readFileSync(join(src, f), 'utf8')).join('\n');
+const i18n = ['i18n.ts', 'i18n-shell.ts', 'i18n-settings.ts', 'i18n-modern.ts', 'i18n-motion.ts'].map((f) => readFileSync(join(src, f), 'utf8')).join('\n');
 const phrases = PHRASES.map(([from, en, zh]) => {
   const key = i18n.includes(`'${from}': {`) || i18n.includes(`'${from}': [`) || i18n.includes(`'${from}':[`);
   if (!key && ![...keys].some((k) => k.includes(from))) { console.error(`Not found in the app: ${from}`); process.exitCode = 1; }

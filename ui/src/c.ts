@@ -34,8 +34,12 @@ export function btn(label: string, onClick: (e: Event) => void, o: BtnOpts = {})
 
 /** A greyed-out control always says why it is grey and how to make it usable. */
 export function disabledWhy(why: string): TemplateResult {
-  return html`<span class="why" role="note">${say(why)}</span>`;
+  return html`<span class="why" role="note">${say(why)}${wayOut(why)}</span>`;
 }
+
+/** Lets setup.ts offer a button beside the reasons it can fix. */
+let wayOut: (why: string) => TemplateResult | typeof nothing = () => nothing;
+export function setWayOut(fn: typeof wayOut): void { wayOut = fn; }
 
 export function iconBtn(iconName: string, label: string, onClick: (e: Event) => void, disabled = false): TemplateResult {
   if (plain()) return html`<button class="plain-btn" aria-label=${label} title=${label} ?disabled=${disabled} @click=${onClick}>${label}</button>`;

@@ -20,6 +20,9 @@ function cookie(req, value, maxAge) {
   return `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secureRequest(req) ? '; Secure' : ''}`;
 }
 
+/** Raised when the desktop app needs something older hosts cannot do. 2: a new repository gets a first commit. */
+export const LEVEL = 2;
+
 export function createAuth({ dataDir, send, readBody, allowedOrigins = process.env.ALLOWED_ORIGINS ?? '', now = Date.now } = {}) {
   const store = createStore(dataDir);
   const sessions = createSessions(now);
@@ -79,6 +82,7 @@ export function createAuth({ dataDir, send, readBody, allowedOrigins = process.e
     const [owner, settings] = await Promise.all([store.readOwner(), store.readSettings()]);
     json(res, 200, {
       auth: true,
+      level: LEVEL,
       hasOwner: Boolean(owner),
       signedIn: Boolean(session),
       requireSignInToRead: settings.requireSignInToRead,

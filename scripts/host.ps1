@@ -40,7 +40,8 @@ function Test-Private([string]$ip) { $ip -match '^(10\.|192\.168\.|172\.(1[6-9]|
 function Test-Node([string]$address) {
   try {
     $answer = Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 -Uri "http://${address}:$Port/api/v1/node"
-    return $answer.StatusCode -eq 200
+    # The web part can answer while the node behind it is stopped.
+    return ($answer.StatusCode -eq 200) -and ((ConvertFrom-Json $answer.Content).state -ne 'stopped')
   } catch { return $false }
 }
 
