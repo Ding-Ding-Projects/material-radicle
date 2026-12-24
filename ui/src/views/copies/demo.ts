@@ -10,7 +10,7 @@ registerDemo('copies', () => {
     node: 'running', checkedAt: now, auto: true, jobs: [],
     repos: [
       repo('rad:z3demoGardenWq8mLrT1p3PpL9Zr4L', 'demo-garden', [node('demo-iris', 'done'), node('demo-rosa', 'eating', { version: null, sent: 3_200_000 }), off]),
-      repo('rad:z2demoNotesWq8mLrT1p3PpL9Zr4La', 'demo-notes', [node('demo-iris', 'done'), node('demo-rosa', 'done')]),
+      repo('rad:z4demoLanternVtJ3H5S2x9a8aMhYQ', 'demo-lantern', [node('demo-iris', 'done'), node('demo-rosa', 'done')]),
     ],
   });
 });

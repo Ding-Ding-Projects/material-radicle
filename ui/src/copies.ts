@@ -40,8 +40,10 @@ export function switchOff(p: Picture): { answer: 'yes' | 'no' | 'unknown'; block
   const owned = mine.filter((r) => !r.leftOut);
   const leftOut = mine.filter((r) => r.leftOut);
   if (p.node !== 'running') return { answer: 'unknown', blockers: [], owned, leftOut };
-  const blockers: Blocker[] = owned.filter((r) => !safe(r)).map((repo) => {
-    const s = statusOf(repo);
+  // A node that is saving a copy right now is a running job, also when another node already has it.
+  const eating = (r: CopyRepo) => r.nodes.some((n) => n.state === 'eating');
+  const blockers: Blocker[] = owned.filter((r) => !safe(r) || eating(r)).map((repo) => {
+    const s = eating(repo) ? 'copying' : statusOf(repo);
     return { repo, kind: s === 'on' ? 'offline' : s };
   });
   blockers.push(...p.jobs.map((job) => ({ kind: 'job' as const, job })));

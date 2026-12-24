@@ -3,6 +3,7 @@ import { render } from 'lit';
 import { CopyNode, CopyRepo, Picture, remoteHost, statusOf, switchOff, take, copies } from '../src/copies';
 import { eatBar, matching, QUESTIONS, safePanel, statusText } from '../src/views/copies/view';
 import { defaults, settings } from '../src/settings';
+import { bridgeCapabilities } from '../src/bridge';
 import { html } from 'lit';
 
 const node = (state: CopyNode['state'], extra: Partial<CopyNode> = {}): CopyNode => ({
@@ -37,6 +38,8 @@ describe('the switch-off answer', () => {
   const kinds = (p: Picture) => switchOff(p).blockers.map((b) => b.kind);
   it('is yes only when every owned repository is on an online node and nothing runs', () => {
     expect(switchOff(picture([repo([node('done')])])).answer).toBe('yes');
+    expect(kinds(picture([repo([node('done'), node('eating')])]))).toEqual(['copying']);
+    expect(switchOff(picture([repo([node('done'), node('stalled')])])).answer).toBe('yes');
     expect(kinds(picture([repo([node('done', { online: false })])]))).toEqual(['offline']);
     expect(kinds(picture([repo([])]))).toEqual(['only']);
     expect(kinds(picture([repo([node('done')])], { jobs: [{ id: 1, op: 'clone', rid: null, since: 1 }] }))).toEqual(['job']);
@@ -54,11 +57,12 @@ describe('the switch-off answer', () => {
     expect(remoteHost('https://radicle.example.net')).toBe(true);
   });
 
-  it('keeps the last facts as old when the node cannot be read', () => {
+  it('keeps the last facts as old when the node cannot be read', async () => {
     take(picture([repo([node('done')])]));
     take({ node: 'unreachable', checkedAt: 0, auto: true, repos: [], jobs: [] });
     expect([copies()!.node, copies()!.repos.length]).toEqual(['unreachable', 1]);
     settings.set({ demo: true });
+    await bridgeCapabilities();
     const el = draw(safePanel());
     expect(el.textContent).toContain('This is the last answer');
     expect(el.textContent).toContain('Not known');
@@ -68,7 +72,8 @@ describe('the switch-off answer', () => {
 describe('questions', () => {
   it('answers from the live picture and changes with it', () => {
     const off = QUESTIONS[0];
-    expect(off.answer(picture([repo([node('done'), node('eating')])]))).toContain('Yes, everything is eaten');
+    expect(off.answer(picture([repo([node('done')])]))).toContain('Everything is eaten, you can switch this computer off');
+    expect(off.answer(picture([repo([node('done'), node('stalled')])]))).toContain('Yes, you can switch this computer off');
     expect(off.answer(picture([repo([node('eating')])]))).toContain('demo-garden is still being eaten, 0 of 1 nodes done');
     expect(QUESTIONS[1].answer(picture([repo([node('done')])]))).toBe('done-node has the newest version of demo-garden (Online now).');
     expect(matching()).toHaveLength(QUESTIONS.length);

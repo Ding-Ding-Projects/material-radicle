@@ -8,6 +8,8 @@ import { settings } from '../settings';
 import { exportData } from '../exports';
 import { html, say } from '../words';
 import { copyStrip } from './copies/view';
+import { canAct } from '../bridge';
+import { nothing } from 'lit';
 
 const search = newSearch();
 let show: 'all' | 'pinned' = 'all';
@@ -18,6 +20,7 @@ const newButton = () => btn(t('repos.new'), () => { location.hash = '#/git/new';
 
 export function reposView(update: () => void) {
   return html`${pageHeader(t('nav.repos'), say('Repositories this node seeds. Open one to browse its source, issues and patches.'), newButton())}
+  ${canAct() ? html`<p class="help">${t('copies.explain')}</p>` : nothing}
   <details class="filters" ?open=${filtersOpen} @toggle=${(e: Event) => { filtersOpen = (e.target as HTMLDetailsElement).open; }}>
     <summary>Search and filters</summary>
     ${searchBox('Search repositories', search, update)}

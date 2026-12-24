@@ -98,6 +98,7 @@ export function copyPanel(rid: string): TemplateResult | typeof nothing {
     <p class="copy-state" aria-live="polite">${statusText(r)}</p>
     <p class="help">${t('copies.explain')}</p>
     ${total ? html`<p>${done === total ? (done === 1 ? t('copies.safe.one') : tf('copies.safe', { done })) : tf('copies.count', { done, total })}${fresh ? html` · ${tf('copies.elapsed', { time: duration(Date.now() - r.since!) })}` : nothing}</p>` : html`<p>${t('copies.alone')}</p>`}
+    ${r.nodes.filter((n) => n.state === 'eating').map((n) => html`<p data-user-text>${tf('copies.now', { node: n.name, repo: r.name })}</p>`)}
     ${eatBar(r)}
     ${fresh && r.version && r.nodes.some((n) => n.version && n.version !== r.version) ? html`<p class="help">${tf('copies.still', { version: r.nodes.find((n) => n.version && n.version !== r.version)!.version! })}</p>` : nothing}
     ${r.nodes.length ? html`<ul class="copy-nodes">${r.nodes.map((n) => nodeRow(p, r, n))}</ul>` : nothing}
@@ -111,7 +112,7 @@ export function copyStrip(rid: string): TemplateResult | typeof nothing {
   const p = copies();
   const r = repoCopies(rid);
   if (!p || !r) return nothing;
-  return html`<div class="copy-strip">${eatBar(r, true)}<a href=${ridPath(rid, 'network')}>${icon(p.node === 'running' && safe(r) ? 'check_circle' : 'content_copy')}<span>${p.node === 'running' ? statusText(r) : t('copies.state.unknown')}</span></a></div>`;
+  return html`<div class="copy-strip">${eatBar(r, true)}<a href=${ridPath(rid, 'network')}>${icon(p.node !== 'running' ? 'help' : statusOf(r) === 'copying' ? 'restaurant' : safe(r) ? 'check_circle' : 'content_copy')}<span>${p.node === 'running' ? statusText(r) : t('copies.state.unknown')}</span></a></div>`;
 }
 
 function overall(p: Picture): TemplateResult | typeof nothing {
@@ -140,7 +141,8 @@ function blockerRow(b: Blocker): TemplateResult {
 export function answerWords(p: Picture): { title: string; text: string; tone: 'ok' | 'wait' | 'unknown' } {
   const s = switchOff(p);
   if (s.answer === 'unknown') return { title: t('safe.unknown'), text: t('safe.unknown.text'), tone: 'unknown' };
-  if (s.answer === 'yes') return { title: s.owned.length ? t('safe.yes') : t('safe.short.yes'), text: s.owned.length ? tf('safe.yes.text', { n: s.owned.length }) : t('safe.none'), tone: 'ok' };
+  const all = s.owned.every((r) => r.nodes.every((n) => n.state === 'done' || n.state === 'refused'));
+  if (s.answer === 'yes') return { title: s.owned.length ? t(all ? 'safe.yes' : 'safe.yes.some') : t('safe.short.yes'), text: s.owned.length ? tf('safe.yes.text', { n: s.owned.length }) : t('safe.none'), tone: 'ok' };
   return { title: s.blockers.length === 1 ? t('safe.no.one') : tf('safe.no', { n: s.blockers.length }), text: '', tone: 'wait' };
 }
 
@@ -197,16 +199,16 @@ function holders(p: Picture): { name: string; online: boolean; repos: CopyRepo[]
 export const QUESTIONS: Question[] = [
   {
     id: 'off',
-    answer: (p) => { const s = switchOff(p); const a = answerWords(p); const first = s.blockers.find((b) => b.repo); return `${a.title}. ${a.text}${first ? `${tf(`safe.block.${first.kind}`, { repo: first.repo!.name, done: doneCount(first.repo!), total: waitedFor(first.repo!).length })}.` : ''}`; },
+    answer: (p) => { const s = switchOff(p); const a = answerWords(p); const first = s.blockers.find((b) => b.repo); return [a.title, a.text, first ? tf(`safe.block.${first.kind}`, { repo: first.repo!.name, done: doneCount(first.repo!), total: waitedFor(first.repo!).length }) : ''].filter(Boolean).map((x) => (/[.。]$/.test(x) ? x : x + t('copies.stop.mark'))).join(' '); },
     action: syncFirst,
   },
   {
     id: 'who',
-    answer: (p) => (holders(p).length ? holders(p).map((h) => tf('qa.a.who.node', { node: h.name, repos: list(h.repos.map((r) => r.name)), online: h.online ? t('copies.online') : t('copies.offline') })).join(' ') : t('qa.a.who.none')),
+    answer: (p) => (holders(p).length ? holders(p).map((h) => tf('qa.a.who.node', { node: h.name, repos: list(h.repos.map((r) => r.name)), online: h.online ? t('copies.online') : t('copies.offline') })).join('\n') : t('qa.a.who.none')),
   },
   {
     id: 'issues',
-    answer: (p) => (mine(p).length ? mine(p).map((r) => tf('qa.a.issues', { repo: r.name, count: issueCount(r.rid), where: statusText(r) })).join('; ') : t('qa.a.none.repos')),
+    answer: (p) => (mine(p).length ? mine(p).map((r) => tf('qa.a.issues', { repo: r.name, count: issueCount(r.rid), where: statusText(r) })).join('\n') : t('qa.a.none.repos')),
     action: syncFirst,
   },
   {
@@ -221,7 +223,7 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'private',
-    answer: (p) => { const priv = p.repos.filter((r) => r.private); return priv.length ? priv.map((r) => tf('qa.a.private', { repo: r.name, state: statusText(r) })).join(' ') : t('qa.a.private.none'); },
+    answer: (p) => { const priv = p.repos.filter((r) => r.private); return priv.length ? priv.map((r) => tf('qa.a.private', { repo: r.name, state: statusText(r) })).join('\n') : t('qa.a.private.none'); },
     action: () => html`<a href=${NOTICE} target="_blank" rel="noreferrer">${t('copies.private.read')}</a>`,
   },
   {

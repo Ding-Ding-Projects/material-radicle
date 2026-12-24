@@ -49,6 +49,7 @@
 .qa summary::before { content: '+'; width: 1ch; }
 .qa[open] summary::before { content: '−'; }
 .qa p { padding: 2px 0 6px; overflow-wrap: anywhere; }
+.qa p.qa-answer { white-space: pre-line; }
 @keyframes crumbs { to { background-position: 18px 50%; } }
 @keyframes chew { 50% { transform: scale(.72) rotate(-12deg); } }
 @keyframes gulp { 40% { transform: scale(1.35); } }
