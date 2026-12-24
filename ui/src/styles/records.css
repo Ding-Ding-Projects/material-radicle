@@ -63,3 +63,5 @@ progress { width: 100%; }
 /* A long preview line scrolls inside its box instead of widening the dialog. */
 .export-sheet { grid-template-columns: minmax(0, 1fr); }
 .export-sheet .export-preview { min-width: 0; width: 100%; box-sizing: border-box; }
+:root[data-m-off~="charts"] .live-chart path.line, :root[data-m-off~="charts"] .live-chart path.fill { transition: none; }
+:root[data-m-off~="toasts"] .tidy-note, :root[data-m-off~="toasts"] .tour-card { animation: none; }

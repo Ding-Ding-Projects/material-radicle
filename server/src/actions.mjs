@@ -4,7 +4,7 @@ import { readFile, stat, mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { buildArgs } from './bridge.mjs';
-import { runGit, workingCopies, unpushedCopies, run, WORKSPACE } from './git.mjs';
+import { withChanged, runGit, workingCopies, unpushedCopies, run, WORKSPACE } from './git.mjs';
 import { mergePatch } from './merge.mjs';
 import { createCopies } from './copies.mjs';
 import { runExtensions } from './extensions.mjs';
@@ -109,5 +109,5 @@ async function perform(op, rad) {
   const r = await rad(args);
   // `rad node events --timeout` exits non-zero when no event came in time; that is not a failure.
   if (op.op === 'node-events' && !r.ok && (/timed out/i.test(r.error ?? '') || !/error/i.test(r.error ?? ''))) return { ok: true, output: r.output || 'No events in that time.' };
-  return r;
+  return withChanged(op.op, r);
 }

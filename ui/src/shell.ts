@@ -48,12 +48,12 @@ import { setupBanner } from './setup';
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
 import { html } from './words';
-import { moving } from './motion/list';
+import { glideMarks, moving } from './motion/list';
 import { changeScreen, scrollFor, watchPresses } from './motion/screens';
 import { useAppMotion } from './motion/setup';
 import { appearanceView, locksView } from './personal/pages';
 import { ticketsView } from './personal/tickets';
-import { authenticatorView, stopCamera } from './personal/authenticator';
+import { authenticatorView, stopCamera, onScreen as authenticatorOnScreen } from './personal/authenticator';
 import { installPersonal, elementMenu } from './personal/install';
 import { aidStrip } from './personal/aids';
 import { logoSrc } from './personal/logo';
@@ -155,7 +155,7 @@ let drawnAt = '';
 export function draw(): void {
   // Rows glide only while the same address is redrawn; a new screen has its own movement.
   if (drawnAt === location.hash) moving(root, drawNow);
-  else { drawnAt = location.hash; drawNow(); }
+  else { drawnAt = location.hash; drawNow(); glideMarks(root); }
 }
 
 function drawNow(): void {
@@ -216,8 +216,8 @@ export function startShell(el: HTMLElement): void {
       tabs: { from: tabKey(current), to: tabKey(parse()), order: settings.get().openTabs },
       render: (way) => {
         arrive();
-        if (current.name !== 'authenticator') stopCamera();
         draw();
+        if (!authenticatorOnScreen()) stopCamera();
         settle(left, way, from);
       },
     });

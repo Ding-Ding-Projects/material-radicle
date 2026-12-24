@@ -254,6 +254,8 @@ export function scheduledOverrides(rules: ScheduleRule[], now = new Date()): Par
 }
 
 function sanitizePartial(o: Partial<Record<string, string>>): Partial<Settings> {
+  // Asked for on every translated word; with no schedule running there is nothing to check.
+  if (!Object.keys(o).length) return {};
   const s = sanitize({ ...defaults, ...o, ...(o.fontScale ? { fontScale: Number(o.fontScale) } : {}) });
   const result: Partial<Settings> = {};
   for (const k of Object.keys(o) as (keyof Settings)[]) (result as any)[k] = (s as any)[k];

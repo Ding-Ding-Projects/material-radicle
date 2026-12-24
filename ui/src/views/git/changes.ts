@@ -144,6 +144,6 @@ function commitCard(dir: string, staged: FileChange[], state: RepoState, update:
       ${state.preparedMessage ? btn('Use the prepared message', () => { c.message = state.preparedMessage; update(); }, { kind: 'text' }) : nothing}
     </div>
     ${toggle('Amend the last commit', c.amend, (v) => { c.amend = v; if (v && !c.message.trim()) c.message = state.lastMessage; update(); }, 'Replaces the last commit. If it is already pushed, others will see history change.')}
-    <div class="row">${btn(c.amend ? 'Amend' : `Commit ${staged.length} file(s)`, async () => { sendRemovedInto('.commit-target'); if (await act({ op: 'git-commit', dir, message: c.message, amend: c.amend }, 'Committed')) { c.message = ''; c.amend = false; update(); } },
+    <div class="row">${btn(c.amend ? 'Amend' : `Commit ${staged.length} file(s)`, async () => { sendRemovedInto('.commit-target'); if (await act({ op: 'git-commit', dir, message: c.message, amend: c.amend }, 'Committed')) { c.message = ''; c.amend = false; update(); } else sendRemovedInto(''); },
       { icon: 'check', important: true, disabled: !c.message.trim() || (!staged.length && !c.amend && !merging) || state.conflicts.length > 0, why: state.conflicts.length ? 'Resolve the conflicts first.' : !c.message.trim() ? 'Write a commit message first.' : 'Stage at least one file first.' })}</div>`);
 }
