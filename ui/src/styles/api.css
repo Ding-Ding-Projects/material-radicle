@@ -11,6 +11,7 @@
 .api-list ul { padding-left: 12px; }
 .api-list summary { display: flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; }
 .api-list summary::before { content: '▸'; transition: rotate calc(var(--m-list-dur) * var(--motion-scale, 1)) var(--m-list-ease); }
+:root[data-m-off~="list"] .api-list summary::before { transition: none; }
 .api-list details[open] > summary::before { rotate: 90deg; }
 .api-list summary small { margin-left: auto; color: var(--md-sys-color-on-surface-variant); }
 .api-leaf { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
