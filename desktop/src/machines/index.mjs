@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { release, version } from 'node:os';
 import { run as runProgram } from './run.mjs';
 import { attached, createVhd, inspect, listFolder, setAttached } from './disks.mjs';
+import { compact, convert, createFixed, resize } from './disk-change.mjs';
 import { createVms, findVmrun, machineFiles } from './vms.mjs';
 
 export function createMachines({ run = runProgram, platform = process.platform, env = process.env, appData, documents, vmrun = () => findVmrun(env), files = () => machineFiles({ appData, documents }) }) {
@@ -27,7 +28,10 @@ export function createMachines({ run = runProgram, platform = process.platform, 
     check,
     'disk-inspect': ({ path }) => inspect(path),
     'disk-list': ({ folder }) => listFolder(folder),
-    'disk-create': ({ folder, name, gigabytes }) => createVhd(folder, name, gigabytes),
+    'disk-create': ({ folder, name, gigabytes, fixed }) => (fixed ? createFixed(run, folder, name, gigabytes) : createVhd(folder, name, gigabytes)),
+    'disk-resize': ({ path, name, gigabytes }) => resize(run, path, name, gigabytes),
+    'disk-convert': ({ path, name, format, fixed }) => convert(run, path, name, format, !!fixed),
+    'disk-compact': ({ path, name }) => compact(run, path, name),
     'disk-state': async ({ path }) => ({ attached: await attached(run, path) }),
     'disk-attach': ({ path }) => setAttached(run, path, true),
     'disk-detach': ({ path }) => setAttached(run, path, false),

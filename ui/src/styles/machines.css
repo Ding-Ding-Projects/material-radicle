@@ -19,3 +19,5 @@
 .m-said:empty { display: none; }
 
 .t-list > li.m-machine > div.m-snaps { display: block; padding: 0 0 0 4px; }
+.m-change { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 12px; border-top: 1px solid var(--md-sys-color-outline-variant); }
+.m-change h3 { margin: 0; font-size: 1rem; }
