@@ -5,7 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile, rename, rm, stat, open } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 import * as catalogue from './catalogue.mjs';
 import * as backup from './backup.mjs';
 import * as worlds from './worlds.mjs';
@@ -71,7 +71,7 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     }));
   }
 
-  const summary = async (m) => ({ ...m, state: await state(m.id), downloaded: existsSync(at(m.id, 'files', 'server.jar')), busy: busy.get(m.id), players: [...(running.get(m.id)?.players ?? [])] });
+  const summary = async (m) => ({ kind: 'vanilla', ...m, state: await state(m.id), downloaded: existsSync(at(m.id, 'files', 'server.jar')), busy: busy.get(m.id), players: [...(running.get(m.id)?.players ?? [])] });
 
   async function all() {
     const out = [];
@@ -79,12 +79,13 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     return out.sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  async function create({ name, version, port = 25565, memoryMb = 2048 }) {
+  async function create({ name, version, kind = 'vanilla', port = 25565, memoryMb = 2048 }) {
+    if (!catalogue.KINDS.includes(kind)) refuse('Choose a kind of server.', '揀一種伺服器。');
     if (typeof name !== 'string' || !name.trim() || name.length > 60 || /[\0\r\n]/.test(name)) refuse('Give the server a name of up to 60 characters.', '幫個伺服器改個名，最多 60 個字。');
     if (typeof version !== 'string' || !/^[A-Za-z0-9 ._-]{1,40}$/.test(version)) refuse('Choose a version.', '揀個版本。');
     if (!(Number.isInteger(port) && port >= 1024 && port <= 65535)) refuse('The port is a number from 1024 to 65535.', '埠號要喺 1024 至 65535 之間。');
     if (!(Number.isInteger(memoryMb) && memoryMb >= 512 && memoryMb <= 65536)) refuse('Memory is from 512 to 65536 MB.', '記憶體要喺 512 至 65536 MB 之間。');
-    const m = { id: randomBytes(6).toString('hex'), name: name.trim(), version, port, memoryMb, java: null, eula: false, created: new Date().toISOString() };
+    const m = { id: randomBytes(6).toString('hex'), name: name.trim(), version, kind, port, memoryMb, java: null, eula: false, created: new Date().toISOString() };
     await mkdir(at(m.id, 'files'), { recursive: true });
     await write(at(m.id, 'files', 'server.properties'), `server-port=${port}\n`);
     await save(m);
@@ -94,8 +95,11 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
   const fetchFile = (id) => only(id, 'download', async () => {
     const m = await meta(id);
     await still(id);
-    const got = await catalogue.download(m.version, at(id, 'files', 'server.jar'), fetcher);
-    await save({ ...m, java: got.java });
+    const jar = at(id, 'files', 'server.jar');
+    const got = m.kind === 'paper' ? await catalogue.paper(m.version, jar, fetcher)
+      : m.kind === 'fabric' ? await catalogue.fabric(m.version, jar, at(id, 'files', 'libraries', 'fabric'), fetcher)
+        : await catalogue.download(m.version, jar, fetcher);
+    await save({ ...m, java: got.java, build: got.build, loader: got.loader, classpath: got.classpath });
     return got;
   });
 
@@ -118,7 +122,10 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     const have = await javaVersion();
     if (have === null) refuse(`Java was not found on the host. Install Java ${m.java} or newer, then start again.`, `主機搵唔到 Java。裝 Java ${m.java} 或以上再開。`);
     if (m.java && have < m.java) refuse(`This version needs Java ${m.java}, and the host has Java ${have}. Install the newer one, then start again.`, `呢個版本要 Java ${m.java}，主機得 Java ${have}。裝返新版再開。`);
-    const child = spawn(java.command, [...java.prefix, `-Xmx${m.memoryMb}M`, '-jar', 'server.jar', 'nogui'], { cwd: at(id, 'files'), stdio: 'pipe', windowsHide: true });
+    const what = m.kind === 'fabric'
+      ? ['-Dfabric.gameJarPath=server.jar', '-cp', (m.classpath ?? []).map((f) => join('libraries', 'fabric', f)).join(delimiter), catalogue.FABRIC_MAIN]
+      : ['-jar', 'server.jar'];
+    const child = spawn(java.command, [...java.prefix, `-Xmx${m.memoryMb}M`, ...what, 'nogui'], { cwd: at(id, 'files'), stdio: 'pipe', windowsHide: true });
     const r = { child, state: 'starting', log: [], since: new Date().toISOString(), players: new Set(), waiting: [] };
     running.set(id, r);
     const reader = () => { let rest = ''; return (chunk) => {
@@ -340,7 +347,7 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
   async function run(op) {
     switch (op.op) {
       case 'mc-status': return { java: await javaVersion(), folder: root() };
-      case 'mc-versions': return (await catalogue.versions(fetcher)).map(({ id, type, released }) => ({ id, type, released }));
+      case 'mc-versions': return catalogue.listed(catalogue.KINDS.includes(op.kind) ? op.kind : 'vanilla', fetcher);
       case 'mc-list': return all();
       case 'mc-create': return create(op);
       case 'mc-download': return fetchFile(op.id);

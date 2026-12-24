@@ -14,10 +14,15 @@ import { uploadBlocked } from '../storage/state';
 import { newSearch, searchBox, filterBy } from '../../regex/search-box';
 import { head, note, panel, tabs } from './parts';
 
-interface Server { id: string; name: string; version: string; port: number; memoryMb: number; java: number | null; eula: boolean; state: 'stopped' | 'starting' | 'running' | 'stopping' | 'unknown'; downloaded: boolean; busy?: string; players: string[] }
+interface Server { id: string; name: string; version: string; kind: Kind; build?: number; loader?: string; port: number; memoryMb: number; java: number | null; eula: boolean; state: 'stopped' | 'starting' | 'running' | 'stopping' | 'unknown'; downloaded: boolean; busy?: string; players: string[] }
 interface Live extends Server { since?: string; stopAsked?: number; forceAfter: number; crashed: boolean; log: string[] }
 interface Setting { type: 'boolean' | 'number' | 'choice' | 'text'; min?: number; max?: number; choices?: string[] }
 interface Version { id: string; type: string; released: string }
+
+type Kind = 'vanilla' | 'paper' | 'fabric';
+const KINDS: Record<Kind, string> = { vanilla: 'Vanilla', paper: 'Paper', fabric: 'Fabric' };
+const PUBLISHER: Record<Kind, string> = { vanilla: 'Mojang', paper: 'PaperMC', fabric: 'FabricMC' };
+const edition = (s: Server) => `${KINDS[s.kind]} ${s.version}`;
 
 async function ask<T>(op: `mc-${string}`, more: object = {}): Promise<T> {
   const r = await askBridge({ ...more, op });
@@ -66,28 +71,29 @@ function list(): TemplateResult {
     ${status()}
     <div class="t-split">
       ${load<Server[]>('mc:list', () => ask('mc-list'), (all) => {
-        const { items } = filterBy(search, all, (s) => `${s.name} ${s.version} ${stateName(s.state)}`, redraw);
+        const { items } = filterBy(search, all, (s) => `${s.name} ${edition(s)} ${stateName(s.state)}`, redraw);
         watch(all.some((s) => s.state === 'starting' || s.state === 'stopping'));
         return panel(tp('Your servers', '你嘅伺服器'), html`<div class="t-pad">${searchBox({ label: tp('Find a server', '搵伺服器'), state: search, onChange: redraw, id: 'mc-search' })}</div>
-          ${items.length ? html`<ul class="t-list">${items.map((s) => html`<li><a href="#/tools/servers/${s.id}">${icon(stateIcon(s.state))}<span class="t-grow"><strong>${s.name}</strong><span class="muted">${s.version}, ${stateName(s.state)}, ${tp('port', '埠')} ${s.port}</span></span>${icon('chevron_right')}</a></li>`)}</ul>`
+          ${items.length ? html`<ul class="t-list">${items.map((s) => html`<li><a href="#/tools/servers/${s.id}">${icon(stateIcon(s.state))}<span class="t-grow"><strong>${s.name}</strong><span class="muted">${edition(s)}, ${stateName(s.state)}, ${tp('port', '埠')} ${s.port}</span></span>${icon('chevron_right')}</a></li>`)}</ul>`
             : html`<p class="t-pad muted">${all.length ? tp('No server matches that.', '冇伺服器啱呢個字。') : tp('No server yet. Make the first one.', '仲未有伺服器，整第一個啦。')}</p>`}`,
           html`<a class="t-back" href="#/tools/servers/new">${icon('add')}${tp('New server', '新伺服器')}</a>`);
       })}
       ${load<{ java: number | null; folder: string }>('mc:status', () => ask('mc-status'), (h) => panel(tp('The host', '主機'), html`<div class="t-pad t-stack">
         ${h.java ? note('ok', tp(`Java ${h.java} is installed.`, `裝咗 Java ${h.java}。`)) : note('warn', tp('Java was not found. A server cannot start until Java is installed on the host.', '搵唔到 Java。主機裝咗 Java 先開到伺服器。'))}
         <p class="muted">${tp('Files are kept in', '檔案放喺')} <span class="mc-path">${h.folder}</span></p>
-        <p class="muted">${tp('Only the Java edition from the publisher, on this host, for now. Docker, SSH, add-ons, a world generator and whitelist approval by code are not built yet.', '暫時淨係得發行商嘅 Java 版，喺呢部主機行。Docker、SSH、附加元件、世界產生器同用碼批白名單仲未做。')}</p></div>`))}
+        <p class="muted">${tp('Java edition only, on this host: Vanilla, Paper or Fabric. Docker, SSH, a world generator and whitelist approval by code are not built yet.', '淨係得 Java 版，喺呢部主機行：Vanilla、Paper 或者 Fabric。Docker、SSH、世界產生器同用碼批白名單仲未做。')}</p></div>`))}
     </div>`;
 }
 
 /* A new server */
 
-const draft = { name: '', version: '', port: '25565', memory: '2048', snapshots: false };
+const draft = { kind: 'vanilla' as Kind, name: '', version: '', port: '25565', memory: '2048', snapshots: false };
 
 function create(): TemplateResult {
   return html`${head(tp('New server', '新伺服器'), tp('Nothing is downloaded until you press the download button.', '你唔撳下載，乜都唔會落。'))}
     ${status()}
-    ${load<Version[]>('mc:versions', () => ask('mc-versions'), (all) => {
+    <div class="t-pad mc-form">${select(tp('Server type', '伺服器種類'), draft.kind, [['vanilla', tp('Vanilla, from Mojang', 'Vanilla（Mojang 原版）')], ['paper', tp('Paper, runs plugins', 'Paper（行插件）')], ['fabric', tp('Fabric, runs mods', 'Fabric（行模組）')]], (v) => { draft.kind = v as Kind; draft.version = ''; redraw(); })}</div>
+    ${load<Version[]>(`mc:versions:${draft.kind}`, () => ask('mc-versions', { kind: draft.kind }), (all) => {
       const shown = all.filter((v) => draft.snapshots || v.type === 'release');
       if (!shown.some((v) => v.id === draft.version)) draft.version = shown[0]?.id ?? '';
       return panel(tp('Choose', '揀'), html`<div class="t-pad t-stack mc-form">
@@ -95,7 +101,7 @@ function create(): TemplateResult {
         ${select(tp('Version', '版本'), draft.version, shown.map((v) => [v.id, v.id]), (v) => { draft.version = v; redraw(); })}
         ${toggle(tp('Show test versions', '顯示測試版'), draft.snapshots, (v) => { draft.snapshots = v; redraw(); })}
         <div class="t-options">${textField(tp('Port', '埠號'), draft.port, (v) => { draft.port = v; redraw(); }, { type: 'number' })}${textField(tp('Memory (MB)', '記憶體 (MB)'), draft.memory, (v) => { draft.memory = v; redraw(); }, { type: 'number' })}</div>
-        <div class="row">${btn(tp('Make the server', '整伺服器'), () => void act(tp('Making it', '整緊'), 'mc-create', { name: draft.name, version: draft.version, port: Number(draft.port), memoryMb: Number(draft.memory) }, (s) => { draft.name = ''; location.hash = `#/tools/servers/${(s as Server).id}`; }), { icon: 'add', disabled: !!busy || !draft.name.trim() || !draft.version })}<a class="t-back" href="#/tools/servers">${tp('Cancel', '取消')}</a></div></div>`);
+        <div class="row">${btn(tp('Make the server', '整伺服器'), () => void act(tp('Making it', '整緊'), 'mc-create', { name: draft.name, kind: draft.kind, version: draft.version, port: Number(draft.port), memoryMb: Number(draft.memory) }, (s) => { draft.name = ''; location.hash = `#/tools/servers/${(s as Server).id}`; }), { icon: 'add', disabled: !!busy || !draft.name.trim() || !draft.version })}<a class="t-back" href="#/tools/servers">${tp('Cancel', '取消')}</a></div></div>`);
     })}`;
 }
 
@@ -121,8 +127,8 @@ function overview(s: Live): TemplateResult {
       </div>
       <p class="muted">${s.players.length ? `${tp('Playing now', '而家喺度玩')}: ${s.players.join(', ')}` : tp('Nobody is playing.', '而家冇人玩。')}</p></div>`)}
     ${panel(tp('Before the first start', '第一次開之前'), html`<ul class="mc-steps">
-      ${step(s.downloaded, tp('Server file', '伺服器檔'), s.downloaded ? html`<p class="muted">${tp('Downloaded from the publisher and checked.', '已經由發行商下載，校驗啱數。')}</p>`
-        : html`<p class="muted">${tp(`Fetches version ${s.version} from the publisher and checks it.`, `向發行商攞 ${s.version} 版，再校驗。`)}</p>${btn(tp('Download', '下載'), () => void act(tp('Downloading. This can take a minute.', '下載緊，可能要一分鐘。'), 'mc-download', { id: s.id }, () => tp('Downloaded and checked.', '下載好，校驗啱數。')), { icon: 'download', disabled: !!busy || !still })}`)}
+      ${step(s.downloaded, tp('Server file', '伺服器檔'), s.downloaded ? html`<p class="muted">${tp(`Downloaded from ${PUBLISHER[s.kind]} and checked.${s.build ? ` Paper build ${s.build}.` : ''}${s.loader ? ` Fabric Loader ${s.loader}.` : ''}`, `已經由 ${PUBLISHER[s.kind]} 下載，校驗啱數。${s.build ? `Paper 第 ${s.build} 版。` : ''}${s.loader ? `Fabric Loader ${s.loader}。` : ''}`)}</p>`
+        : html`<p class="muted">${tp(`Fetches ${edition(s)} from ${PUBLISHER[s.kind]} and checks it.`, `向 ${PUBLISHER[s.kind]} 攞 ${edition(s)}，再校驗。`)}${s.kind === 'paper' ? tp(' At its first start Paper also fetches the server file from Mojang.', ' 第一次開嘅時候，Paper 仲會自己向 Mojang 攞伺服器檔。') : nothing}</p>${btn(tp('Download', '下載'), () => void act(tp('Downloading. This can take a minute.', '下載緊，可能要一分鐘。'), 'mc-download', { id: s.id }, () => tp('Downloaded and checked.', '下載好，校驗啱數。')), { icon: 'download', disabled: !!busy || !still })}`)}
       ${step(s.eula, tp('Minecraft licence', 'Minecraft 授權條款'), s.eula ? html`<p class="muted">${tp('You accepted it.', '你同意咗。')}</p>`
         : html`<p><a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noreferrer">${tp('Read the licence', '睇授權條款')}</a></p>${toggle(tp('I have read it and I accept it', '我睇咗，亦都同意'), agreed, (v) => { agreed = v; redraw(); })}${btn(tp('Accept', '同意'), () => void act(tp('Saving', '儲存緊'), 'mc-accept', { id: s.id, accept: agreed }, () => { agreed = false; }), { kind: 'tonal', disabled: !!busy || !agreed || !still })}`)}
       ${s.java ? step(false, tp(`Java ${s.java} or newer`, `Java ${s.java} 或以上`), html`<p class="muted">${tp('The Docker image and the appliances include Java. Anywhere else, install it on the host. It is checked at each start.', 'Docker 映像同裝置版已經有 Java。其他主機就要自己裝。每次開伺服器都會查。')}</p>`) : nothing}
@@ -281,7 +287,7 @@ function one(id: string, sub: string): TemplateResult {
   return load<Live>(`mc:view:${id}`, () => ask('mc-view', { id }), (s) => {
     watch(s.state !== 'stopped' && s.state !== 'unknown');
     return html`<div class="mc-live">
-      ${head(s.name, `${tp('Java edition', 'Java 版')} ${s.version}, ${stateName(s.state)}, ${tp('port', '埠')} ${s.port}`)}
+      ${head(s.name, `${tp('Java edition', 'Java 版')} ${edition(s)}, ${stateName(s.state)}, ${tp('port', '埠')} ${s.port}`)}
       <p><a class="t-back" href="#/tools/servers">${icon('dns')}${tp('All servers', '所有伺服器')}</a></p>
       ${tabs(tp('Server pages', '伺服器分頁'), current, PAGES.map(([p, en, yue]) => [p, `#/tools/servers/${id}${p ? `/${p}` : ''}`, tp(en, yue)]))}
       ${status()}${body(s)}</div>`;

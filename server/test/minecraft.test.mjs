@@ -191,3 +191,58 @@ test('a ZIP cannot write outside its folder, make a link, or lie about its size'
   await assert.rejects(zip.unpack(file, await zip.entries(file), join(dir, 'to')), /damaged/);
   await rm(dir, { recursive: true, force: true });
 });
+
+/** PaperMC and FabricMC as they answered on the day, cut down to what is read. */
+function others({ tamper = '' } = {}) {
+  const sha256 = (b) => createHash('sha256').update(b).digest('hex');
+  const mojang = publisher();
+  const file = (name) => Buffer.from(`bytes of ${name}`);
+  return async (url) => {
+    const bytes = (name) => new Response(name === tamper ? 'other bytes' : file(name));
+    const say = (value) => new Response(JSON.stringify(value));
+    if (url === 'https://fill.papermc.io/v3/projects/paper') return say({ versions: { '1.21': ['1.21.4', '1.21.4-rc1'] } });
+    if (url.endsWith('/versions/1.21.4')) return say({ version: { java: { version: { minimum: 21 } } } });
+    if (url.endsWith('/versions/1.21.4/builds')) return say([
+      { id: 3, channel: 'ALPHA', downloads: {} },
+      { id: 2, channel: 'STABLE', downloads: { 'server:default': { url: 'https://fill-data.papermc.io/paper.jar', size: file('paper').length, checksums: { sha256: sha256(file('paper')) } } } },
+    ]);
+    if (url.endsWith('paper.jar')) return bytes('paper');
+    if (url.endsWith('/versions/loader')) return say([{ version: '9.9.9', stable: false }, { version: '0.17.0', stable: true }]);
+    if (url.endsWith('/server/json')) return say({ mainClass: 'net.fabricmc.loader.impl.launch.knot.KnotServer', libraries: [{ name: 'org.ow2.asm:asm:9.8', sha256: sha256(file('asm-9.8.jar')) }, { name: 'net.fabricmc:fabric-loader:0.17.0' }] });
+    if (url.endsWith('.jar.sha256')) return new Response(sha256(file('fabric-loader-0.17.0.jar')));
+    if (url.startsWith('https://maven.fabricmc.net/')) return bytes(url.split('/').at(-1));
+    return mojang(url);
+  };
+}
+
+test('Paper and Fabric come from their publishers with checksums, and Fabric starts from its libraries', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'mc-'));
+  const asking = (fetcher) => {
+    const m = createManager({ dir, fetcher, java: fake });
+    return async (op, more = {}) => { const r = await m.action({ op, ...more }); return r.ok ? JSON.parse(r.output) : r; };
+  };
+  try {
+    const ask = asking(others());
+    assert.deepEqual(await ask('mc-versions', { kind: 'paper' }), [{ id: '1.21.4', type: 'release' }, { id: '1.21.4-rc1', type: 'snapshot' }]);
+    assert.equal((await ask('mc-create', { name: 'x', version: '1.21.4', kind: 'forge' })).ok, false);
+    const paper = await ask('mc-create', { name: 'Paper', version: '1.21.4', kind: 'paper' });
+    assert.equal((await ask('mc-download', { id: paper.id })).build, 2);
+    assert.equal(await readFile(join(dir, paper.id, 'files', 'server.jar'), 'utf8'), 'bytes of paper');
+
+    const bad = await ask('mc-create', { name: 'Bad', version: '1.21.4', kind: 'fabric' });
+    assert.match((await asking(others({ tamper: 'fabric-loader-0.17.0.jar' }))('mc-download', { id: bad.id })).error, /checksum/);
+    assert.equal(existsSync(join(dir, bad.id, 'files', 'libraries', 'fabric')), false);
+
+    const { id } = await ask('mc-create', { name: 'Fabric', version: '1.21.4', kind: 'fabric' });
+    assert.equal((await ask('mc-download', { id })).loader, '0.17.0');
+    await ask('mc-accept', { id, accept: true });
+    await ask('mc-start', { id });
+    await until(async () => (await ask('mc-view', { id })).state === 'running');
+    const args = JSON.parse(await readFile(join(dir, id, 'files', 'started-with.json'), 'utf8'));
+    assert.ok(args.includes('-Dfabric.gameJarPath=server.jar'));
+    const classpath = args[args.indexOf('-cp') + 1];
+    assert.match(classpath, /asm-9\.8\.jar.+fabric-loader-0\.17\.0\.jar/);
+    await ask('mc-stop', { id });
+    await until(async () => (await ask('mc-view', { id })).state === 'stopped');
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

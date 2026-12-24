@@ -3,6 +3,7 @@ import { writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
 if (process.argv.includes('-version')) { console.error('openjdk version "21.0.4" 2024-07-16'); process.exit(0); }
+writeFileSync('started-with.json', JSON.stringify(process.argv.slice(2)));
 const say = (text) => console.log(`[12:00:00] [Server thread/INFO]: ${text}`);
 say('Done (1.0s)! For help, type "help"');
 createInterface({ input: process.stdin }).on('line', (line) => {
