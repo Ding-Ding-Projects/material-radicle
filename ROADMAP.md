@@ -7,7 +7,8 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [x] New Settings page and modern look
 - [x] New repository from the Repositories page, one-click setup in Docker and host update, tried in the packaged Windows app
 - [ ] One-click setup on a computer without Docker: covered by tests with a stand-in installer only
-- [ ] GitHub mode: built on `work/github-build`, not merged
+- [x] GitHub mode: every page in GitHub words and layout
+- [ ] GitHub mode: independent audit, and Your server against a real node
 - [ ] Workspace, personal and records features: partly built on `work/feat-*`
 - [ ] Local tools, API client, test machines, game servers: design only
 - [ ] Chinese text on every page

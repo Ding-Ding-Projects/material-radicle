@@ -1,5 +1,5 @@
 // The app frame: title bar, navigation rail or bottom bar, tabs, content and keyboard shortcuts.
-import { html, render, nothing, TemplateResult } from 'lit';
+import { render, nothing, TemplateResult } from 'lit';
 import { settings, SHIPPED_NAME } from './settings';
 import { t, tf, tParts } from './i18n';
 import { parse, Location } from './router';
@@ -30,6 +30,7 @@ import { setupBanner } from './setup';
 // Host pages: account and connections.
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
+import { html } from './words';
 
 export { PAGES, type Page } from './pages';
 export { initTabs, closeTab, openEveryTab } from './tabs';
@@ -41,15 +42,15 @@ const narrowQuery = typeof matchMedia === 'function' ? matchMedia('(max-width: 7
 
 function content(l: Location): TemplateResult {
   switch (l.name) {
-    case 'home': return homeView();
+    case 'home': return homeView(draw);
     case 'repos': return reposView(draw);
     case 'repo': return repoView(l.params, draw);
     case 'inbox': return inboxView();
     case 'notifications': return notificationsView(draw);
     case 'git': return gitView(l.params, draw);
-    case 'user': return userView(l.params);
+    case 'user': return userView(l.params, draw);
     case 'nodes': return nodesView(draw);
-    case 'identity': return identityView();
+    case 'identity': return identityView(draw);
     // Host pages: account and connections.
     case 'signin': return accountView(draw);
     case 'connect': return connectView(draw);

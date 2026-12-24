@@ -1,5 +1,5 @@
 // Branches, tags and remotes.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { btn, icon, select, textField } from '../../c';
 import { card } from '../parts';
 import { confirm, record, superConfirm, toast } from '../../ui';
@@ -7,6 +7,7 @@ import { refresh } from '../../load';
 import { Branch, parseBranches, parseRemotes, Remote } from './parse';
 import { act, ask, read, send } from './ops';
 import { stateBanner, withState } from './conflicts';
+import { html, say } from '../../words';
 
 let newBranch = '';
 let from = '';
@@ -70,7 +71,7 @@ function tagCard(dir: string, tags: string[][], update: () => void) {
     ${tags.length ? html`<ul class="git-items">${tags.map(([n, oid, subject, target]) => html`<li>
       <div class="git-item-title">${icon('sell')}<strong>${n}</strong><a href="#/git/${encodeURIComponent(dir)}/history/${target || oid}"><code>${(target || oid).slice(0, 7)}</code></a></div>
       <span class="muted">${subject}</span>
-      <div class="row">${btn('Push to Radicle', () => act({ op: 'git-push', dir, remote: 'rad', tag: n }, `Tag ${n} pushed`), { kind: 'text' })}
+      <div class="row">${btn(say('Push to Radicle'), () => act({ op: 'git-push', dir, remote: 'rad', tag: n }, `Tag ${n} pushed`), { kind: 'text' })}
         ${btn('Delete', async () => { if (await confirm(`Delete tag ${n}?`, 'The tag is removed from this working copy. A pushed copy stays on the remote.', 'Delete')) act({ op: 'git-tag-delete', dir, name: n }, 'Tag deleted'); }, { kind: 'text' })}</div></li>`)}</ul>` : html`<p>No tags.</p>`}
     ${textField('New tag', tagName, (v) => { tagName = v.trim(); update(); }, { placeholder: 'v1.0.0' })}
     ${textField('Note (makes an annotated tag)', tagNote, (v) => (tagNote = v))}

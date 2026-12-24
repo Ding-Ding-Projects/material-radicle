@@ -1,12 +1,13 @@
 // Pieces every page in this folder uses: running actions, loading host output, and the toggle that
 // shows the original text so nothing rad said is lost.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { load, refresh } from '../../load';
 import { btn, disabledWhy, iconBtn } from '../../c';
 import { card } from '../parts';
 import { runBridge, BridgeOp, WHY_NO_BRIDGE, canAct } from '../../bridge';
 import { toast, copy } from '../../ui';
 import './demo';
+import { html, say } from '../../words';
 
 /** Redraws the page without dropping any loaded data. */
 export const redraw = () => refresh('people:\u0000');
@@ -40,7 +41,7 @@ export function panel(title: string, help: string, body: unknown, refreshKey?: s
 
 /** A full value that can be read and copied. */
 export function copyValue(value: string, label: string): TemplateResult {
-  return html`<span class="copy-value"><code>${value}</code>${iconBtn('content_copy', `Copy ${label}`, () => copy(value, label))}</span>`;
+  return html`<span class="copy-value"><code>${value}</code>${iconBtn('content_copy', `Copy ${say(label)}`, () => copy(value, label))}</span>`;
 }
 
 /** Buttons that need the host say why when it is missing. The reason is shown once per group. */

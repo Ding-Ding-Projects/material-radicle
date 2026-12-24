@@ -1,9 +1,10 @@
 // A small helper for views that load data: it caches results per key and re-renders when ready.
-import { html, TemplateResult } from 'lit';
+import { TemplateResult } from 'lit';
 import { progress, btn } from './c';
 import { t } from './i18n';
 import { quickAddress } from './views/quick';
 import { ApiError } from './api';
+import { html, say } from './words';
 
 type Entry<T> = { state: 'loading' } | { state: 'ok'; value: T } | { state: 'error'; error: Error };
 const cache = new Map<string, Entry<unknown>>();
