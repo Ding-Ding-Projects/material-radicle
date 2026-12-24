@@ -9,6 +9,7 @@ import { mergePatch } from './merge.mjs';
 import { createCopies } from './copies.mjs';
 import { runExtensions } from './extensions.mjs';
 import { runApi } from './api-send.mjs';
+import { hostMinecraft } from './minecraft/manager.mjs';
 import { runOllama } from './ollama.mjs';
 import { hostCi } from './ci.mjs';
 import { runGithubSync, startGithubSync } from './github-sync.mjs';
@@ -106,6 +107,8 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
   // The API client and local models change no repository, so the copy watcher is not told.
   if (op.op.startsWith('api-')) return runApi(op);
   if (op.op.startsWith('ollama-')) return runOllama(op);
+  // Game servers keep their own folders and processes.
+  if (op.op.startsWith('mc-')) return hostMinecraft().action(op);
   // Radicle CI keeps its own broker process and settings; it changes no repository itself.
   if (op.op.startsWith('ci-')) return hostCi().action(op);
   // GitHub sync runs its own queue in the background; each action only reads or changes that queue.
@@ -137,3 +140,7 @@ async function perform(op, rad) {
   if (op.op === 'node-events' && !r.ok && (/timed out/i.test(r.error ?? '') || !/error/i.test(r.error ?? ''))) return { ok: true, output: r.output || 'No events in that time.' };
   return withChanged(op.op, r);
 }
+
+/** When the app closes, every running game server is asked to save and stop. */
+export const stopGameServers = () => hostMinecraft().shutdown();
+export const gameServersRunning = () => hostMinecraft().running();

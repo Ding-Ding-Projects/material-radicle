@@ -3,6 +3,7 @@ services:
     image: ghcr.io/ding-ding-projects/material-radicle:latest
     build: { context: .., dockerfile: docker/Dockerfile }
     restart: unless-stopped
+    stop_grace_period: 60s   # time for running game servers to save
     ports:
       - "8080:8080"   # the web app
       - "8776:8776"   # Radicle peers

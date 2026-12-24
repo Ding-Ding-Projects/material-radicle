@@ -25,7 +25,8 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [ ] Tools: Word, HEIC, 7z and other missing formats; pause and recovery; dropping files in the installed app
 - [x] Machine tools, first part: list virtual disks, make a growing VHD, attach and detach through the Windows prompt, start, shut down and snapshot existing VMware machines, all against stand-ins
 - [ ] Machine tools: tried on real disks and real VMware; new test machines, other disk formats, installer builder, host builder and quick pack
-- [ ] Game servers: design only
+- [x] Minecraft servers, first part: Java from the publisher on the host, checksum-checked download, run, console, settings, players, backup and restore, tested with a stand-in for Java
+- [ ] Minecraft servers: a real server started with real Java; Docker and SSH, add-ons, worlds, schedule, world generator, whitelist approval by code
 - [x] Connected motion: cards open into pages, rows glide, counts roll, the commit graph draws itself, and big moments
 - [ ] Motion: independent audit, a screen reader, other browsers and long lists on a slow computer
 - [x] API client: requests, collections, variables, secrets, checks and runs, import and export, code, documentation, allowed addresses

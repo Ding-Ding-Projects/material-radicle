@@ -96,3 +96,18 @@
 :root[data-m-off~="cards"] .t-panel { animation: none; }
 :root[data-m-off~="hover"] .t-drop { transition: none; }
 :root[data-m-off~="glide"] .sheet-pic { transition: none; }
+
+/* Game servers */
+.mc-live > .t-panel { margin-bottom: 16px; }
+.mc-path { overflow-wrap: anywhere; font-family: var(--mono); }
+.mc-form { max-width: 560px; }
+.mc-said:empty { display: none; }
+.mc-said > .t-note { margin: 0 0 12px; }
+.mc-steps { list-style: none; margin: 0; padding: 4px 16px 14px; display: grid; gap: 12px; }
+.mc-step { display: flex; gap: 12px; align-items: flex-start; }
+.mc-step p { margin: 4px 0; }
+.mc-log { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mc-command { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mc-command > :first-child { flex: 1; min-width: 200px; }
+.mc-settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 10px 20px; align-items: center; }
+.mc-settings > div { min-width: 0; display: grid; }

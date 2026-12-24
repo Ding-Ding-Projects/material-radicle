@@ -27,7 +27,9 @@ echo "Starting radicle-httpd on 127.0.0.1:8081"
 radicle-httpd --listen 127.0.0.1:8081 &
 HTTPD=$!
 
-trap 'kill $NODE $HTTPD 2>/dev/null; exit 0' INT TERM
+APP=
+# The app is told first and waited for: it asks running game servers to save their worlds.
+trap '[ -n "$APP" ] && kill $APP 2>/dev/null && wait $APP; kill $NODE $HTTPD 2>/dev/null; exit 0' INT TERM
 echo "Material Radicle on http://0.0.0.0:${PORT:-8080}"
 APP_DIR=${APP_DIR:-$(dirname "$0")}
 [ -d "$APP_DIR/ui" ] || APP_DIR=/app
@@ -37,4 +39,5 @@ APP=$!
 while kill -0 $NODE 2>/dev/null && kill -0 $HTTPD 2>/dev/null && kill -0 $APP 2>/dev/null; do sleep 5; done
 echo "A service stopped; exiting."
 kill $NODE $HTTPD $APP 2>/dev/null || true
+wait $APP 2>/dev/null || true
 exit 1
