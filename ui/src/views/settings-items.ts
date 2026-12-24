@@ -4,7 +4,9 @@ import { nothing, TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { live } from 'lit/directives/live.js';
 import { settings, Settings, SHIPPED_NAME, defaults } from '../settings';
-import { t, tf } from '../i18n';
+import { t, tf, tp } from '../i18n';
+import { drumStore } from '../personal/drumroll';
+import { say, voiceStatus } from '../personal/narrator';
 import { btn, toggle, textField, plain } from '../c';
 import { kindPrefs, shipped } from '../motion-model';
 import { saveVocabulary, clearVocabulary, loadVocabulary, LIMITS } from '../vocab';
@@ -187,6 +189,24 @@ export const ITEMS: SettingItem[] = [
   {
     id: 'motionEach', section: 'appearance', label: 'set.motionEach',
     control: () => btn(t('set.motionEach.open'), () => { location.hash = '#/settings/motion'; }, { kind: 'tonal', icon: 'animation' }),
+  },
+  {
+    id: 'studio', section: 'appearance', label: 'set.studio', help: 'set.studio.help',
+    control: () => btn(t('nav.appearance'), () => { location.hash = '#/appearance'; }, { kind: 'tonal', icon: 'palette' }),
+  },
+  {
+    id: 'locksLink', section: 'appearance', label: 'set.locksLink', help: 'set.locksLink.help',
+    control: () => btn(t('nav.locks'), () => { location.hash = '#/locks'; }, { kind: 'tonal', icon: 'lock' }),
+  },
+  {
+    id: 'drumroll', section: 'sound', label: 'set.drumroll', help: 'set.drumroll.help', from: () => tf(drumStore.get().on ? 'from.shipped' : 'from.changed', { value: t('value.on') }),
+    flip: { get: () => drumStore.get().on, set: (on) => { drumStore.update((d) => ({ ...d, on })); record('setting', 'drumroll'); } },
+    control: (_s, update) => sw(t('set.drumroll'), drumStore.get().on, (on) => { drumStore.update((d) => ({ ...d, on })); record('setting', 'drumroll'); update(); }),
+  },
+  {
+    id: 'narratorTest', section: 'sound', label: 'set.narratorTest', help: 'set.narratorTest.help',
+    control: (s) => btn(t('set.narratorTest'), () => { if (!s.narration) toast(t('set.narratorTest.off')); else say(tp('This is how the narrator sounds.', '旁白聽起嚟係咁。'), 'try'); }, { kind: 'tonal', icon: 'record_voice_over' }),
+    wide: (s) => html`<p class="help">${voiceStatus('en', voices(), s.narrationVoiceEn)}</p><p class="help">${voiceStatus('yue', voices(), s.narrationVoiceYue)}</p>`,
   },
   {
     id: 'shine', section: 'appearance', label: 'set.shine', keys: ['motion.kinds.shine'], show: () => t('value.on'),

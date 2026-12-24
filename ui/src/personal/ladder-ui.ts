@@ -3,8 +3,23 @@
 import { html, nothing, TemplateResult } from 'lit';
 import type { Challenge, Graded } from '../../../server/src/ladder.mjs';
 import { tp } from '../i18n';
+import { settings } from '../settings';
 
 export interface GameClient { start(): Promise<Challenge | null>; answer(nonce: string, value: unknown): Promise<Graded | null> }
+
+/** The sign-in wait on a web host, graded by the host. */
+export const hostGameClient = (base: string): GameClient => {
+  const post = async (body: unknown) => {
+    try {
+      const res = await fetch(`${base}/auth/game`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      return res.ok ? await res.json() : null;
+    } catch { return null; }
+  };
+  return {
+    start: async () => (await post({ school: settings.get().schoolMode }))?.challenge ?? null,
+    answer: (nonce, answer) => post({ nonce, answer }),
+  };
+};
 
 export function createGame(client: GameClient, redraw: () => void, onCleared: () => void) {
   let challenge: Challenge | null = null;
