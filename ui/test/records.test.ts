@@ -31,7 +31,7 @@ import { buildCommands } from '../src/commands';
 import { ITEMS } from '../src/views/settings-items';
 import { hasKey, t, tr } from '../src/i18n';
 import { RECORDS_COPY } from '../src/i18n-records';
-import { historyView } from '../src/views/history';
+import { historyView, changedParts } from '../src/views/history';
 import { notificationsView } from '../src/views/notifications';
 
 /** Tests run from the ui folder. */
@@ -121,6 +121,14 @@ describe('history lines', () => {
     const skipped = ['version', 'openTabs', 'pinnedTabs', 'closedTabs', 'everOffered', 'recentCommands', 'lastCleanReminder', 'tidySince', 'tourStep', 'setupStep', 'onboarded', 'tourDone', 'locks', 'schoolMode', 'workspace'];
     for (const key of Object.keys(settings.get()).filter((k) => !skipped.includes(k))) expect(hasKey(`history.key.${key}`), key).toBe(true);
     for (const kind of ['setting', 'restore', 'export', 'git', 'action', 'layout', 'drawing', 'extension', 'preset', 'draft', 'editor', 'wording', 'update']) expect(hasKey(`history.kind.${kind}`), kind).toBe(true);
+  });
+});
+
+describe('a changed group of settings', () => {
+  it('shows only the parts that differ', () => {
+    expect(changedParts({ on: true, kinds: { shine: { on: false } } }, { on: true, kinds: {} })).toEqual(['kinds.shine: {"on":false}']);
+    expect(changedParts({ a: 1, b: 2 }, { a: 1, b: 3 })).toEqual(['b: 2']);
+    expect(changedParts('dark', 'light')).toEqual(['dark']);
   });
 });
 

@@ -3,7 +3,7 @@ import { html } from './words';
 import { openExportInEditor } from './editor';
 import { editorApi } from './local';
 import { record } from './ui';
-import { t, tf } from './i18n';
+import { t, tf, hasKey } from './i18n';
 import { select, toggle, btn } from './c';
 import { openModal } from './modal';
 import { FORMATS, FormatId, formatRows, toMarkdown } from './records/formats';
@@ -27,10 +27,12 @@ export function exportData(name: string, items: unknown[]): void {
   let format: FormatId = 'json';
   let packed = false;
   const stamp = new Date().toISOString().slice(0, 10);
+  // The file keeps the plain name; the dialog says it in the person's language where it has one.
+  const title = () => tf('export.title', { name: hasKey(`nav.${name}`) ? t(`nav.${name}`) : name });
   openModal((m) => {
     const f = FORMATS.find((x) => x.id === format)!;
     const text = formatRows(format, name, rows);
-    return html`<h2 class="md-typescale-headline-small">${tf('export.title', { name })}</h2>
+    return html`<h2 class="md-typescale-headline-small">${title()}</h2>
       <p>${tf('export.count', { count: rows.length })}</p>
       ${select(t('export.format'), format, FORMATS.map((x) => [x.id, x.label]), (v) => { format = v as FormatId; m.redraw(); }, 'export-format')}
       <div class="export-loss" role="status">${f.loss.length ? html`<strong>${t('export.lossTitle')}</strong><ul>${f.loss.map((k) => html`<li>${t(k)}</li>`)}</ul>` : t('export.lossless')}</div>
@@ -44,5 +46,5 @@ export function exportData(name: string, items: unknown[]): void {
         record('export', `${name}: ${rows.length} rows as ${f.label}${packed ? ' in a ZIP' : ''}`);
         m.close();
       }, { icon: 'download' })}</div>`;
-  }, { label: tf('export.title', { name }), className: 'sheet export-sheet' });
+  }, { label: title(), className: 'sheet export-sheet' });
 }

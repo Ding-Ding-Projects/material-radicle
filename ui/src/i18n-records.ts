@@ -1,7 +1,7 @@
 // Wording for records, history, help and updates. English, then written Hong Kong Cantonese.
 export const RECORDS_COPY: Record<string, [string, string]> = {
   'export.title': ['Export {name}', '匯出 {name}'],
-  'export.count': ['{count} rows will be written.', '會寫出 {count} 行。'],
+  'export.count': ['Rows to write: {count}', '要寫出嘅行數：{count}'],
   'export.format': ['File format', '檔案格式'],
   'export.lossTitle': ['This format cannot keep everything:', '呢個格式保留唔到晒：'],
   'export.lossless': ['This format keeps every field.', '呢個格式保留所有欄位。'],

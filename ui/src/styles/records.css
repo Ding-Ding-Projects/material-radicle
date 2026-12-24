@@ -53,3 +53,7 @@ progress { width: 100%; }
 .tour-card button, .tidy-note button, .guide-panel button, .update-banner button { min-height: 40px; padding: 0 16px; border: 1px solid var(--md-sys-color-outline); border-radius: 999px; background: transparent; color: var(--md-sys-color-primary); font: inherit; cursor: pointer; }
 .tour-card button.primary { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); border-color: transparent; }
 .guide-panel input { width: 100%; min-height: 44px; padding: 0 12px; border: 1px solid var(--md-sys-color-outline); border-radius: var(--r-xs); background: transparent; color: inherit; font: inherit; }
+
+.history-value { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The buttons stay in reach while a tall export dialog scrolls. */
+.export-sheet > .row:last-child { position: sticky; bottom: -24px; padding-block: 8px; background: var(--md-sys-color-surface-container-high, Canvas); }

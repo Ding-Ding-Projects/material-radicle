@@ -26,6 +26,14 @@ export function lineText(e: HistoryEntry): string {
   return tf('history.changed', { name: hasKey(`history.key.${e.key}`) ? t(`history.key.${e.key}`) : e.key });
 }
 const value = (v: unknown) => (typeof v === 'string' ? v || '""' : JSON.stringify(v));
+const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+/** For a group of settings, only the parts that differ: one "path: value" line each. */
+export function changedParts(mine: unknown, other: unknown, path = ''): string[] {
+  if (JSON.stringify(mine) === JSON.stringify(other)) return [];
+  if (isMap(mine) && isMap(other)) return [...new Set([...Object.keys(mine), ...Object.keys(other)])].flatMap((k) => changedParts(mine[k], other[k], path ? `${path}.${k}` : k));
+  return [path ? `${path}: ${mine === undefined ? '-' : value(mine)}` : value(mine)];
+}
+const shownValue = (mine: unknown, other: unknown) => html`${(changedParts(mine, other).join('\n') || value(mine))}`;
 
 export function filterHistory(list: HistoryEntry[], chosen: Set<string>, r: Range): HistoryEntry[] {
   return list.filter((e) => (!chosen.size || chosen.has(e.kind)) && inRange(day(e.at), r));
@@ -80,8 +88,8 @@ export function historyView(update: () => void) {
         : empty(all.length ? t('history.noMatch') : t('history.nothing'), 'history')}`)}
     </div><aside>
       ${current ? card(html`<h2 class="md-typescale-title-medium">${lineText(current)}</h2>
-        <dl class="facts"><dt>${t('history.when')}</dt><dd>${formatTime(current.at, { seconds: true })}</dd><dt>${t('history.what')}</dt><dd>${current.detail}</dd>
-          ${current.key ? html`<dt>${t('history.before')}</dt><dd><code>${value(current.before)}</code></dd><dt>${t('history.after')}</dt><dd><code>${value(current.after)}</code></dd>` : nothing}</dl>
+        <dl class="facts"><dt>${t('history.when')}</dt><dd>${formatTime(current.at, { seconds: true })}</dd><dt>${t('history.what')}</dt><dd>${current.key ? lineText(current) : current.detail}</dd>
+          ${current.key ? html`<dt>${t('history.before')}</dt><dd><code class="history-value">${shownValue(current.before, current.after)}</code></dd><dt>${t('history.after')}</dt><dd><code class="history-value">${shownValue(current.after, current.before)}</code></dd>` : nothing}</dl>
         <div class="row">${canRestore(current) ? btn(t('history.restore'), () => { if (restore(current)) toast(t('history.restored')); update(); }, { icon: 'restore' }) : html`<p class="help">${t('history.cannotRestore')}</p>`}
         ${btn(t('history.label'), async () => { const v = await promptText(t('history.label'), current.label ?? ''); if (v !== null) { history.setLabel(current.id, v); update(); } }, { kind: 'text', icon: 'label' })}</div>`) : nothing}
       ${card(html`<h2 class="md-typescale-title-medium">${t('history.kept')}</h2>

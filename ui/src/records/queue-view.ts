@@ -18,8 +18,8 @@ export function queueList() {
   return html`<ol class="queue-list">${items.map((q, i) => html`<li><div><strong>${q.title}</strong> <span class="muted">${q.dir} · ${tf('queue.place', { place: i + 1, of: items.length })}</span>
       <p class="help">${q.paused === 'failed' ? t('queue.paused.failed') : q.paused === 'restart' ? t('queue.paused.restart') : tf('queue.after', { name: q.after || queue.busyWith(q.dir) || '' })}</p></div>
     <div class="row">${q.paused ? btn(t('queue.runNow'), () => queue.resume(q.id), { kind: 'tonal', icon: 'play_arrow' }) : ''}
-      ${btn(t('queue.up'), () => queue.move(q.id, -1), { kind: 'text', disabled: i === 0, why: t('tabs.edge') })}
-      ${btn(t('queue.down'), () => queue.move(q.id, 1), { kind: 'text', disabled: i === items.length - 1, why: t('tabs.edge') })}
+      ${i > 0 ? btn(t('queue.up'), () => queue.move(q.id, -1), { kind: 'text' }) : ''}
+      ${i < items.length - 1 ? btn(t('queue.down'), () => queue.move(q.id, 1), { kind: 'text' }) : ''}
       ${btn(t('action.cancel'), () => queue.remove(q.id), { kind: 'text' })}</div></li>`)}</ol>
     ${btn(t('queue.cancelAll'), () => queue.clear(), { kind: 'outlined' })}`;
 }
