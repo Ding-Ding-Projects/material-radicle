@@ -52,6 +52,8 @@ export function jobsFrom(text, sha) {
   return found;
 }
 
+const NID = /^z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}$/;
+
 export function createCi({ dir = process.env.CI_DIR ?? join(process.env.RAD_HOME ?? join(homedir(), '.radicle'), 'ci'), run = runTool, spawn = nodeSpawn,
   bins = { cib: process.env.CIB_BIN ?? 'cib', cibtool: process.env.CIBTOOL_BIN ?? 'cibtool', native: process.env.NATIVE_CI_BIN ?? 'radicle-native-ci', rad: process.env.RAD_BIN ?? 'rad', radJob: process.env.RAD_JOB_BIN ?? 'rad-job' },
   httpd = process.env.RADICLE_HTTPD ?? 'http://127.0.0.1:8081', fetchFn = fetch, logBase = process.env.CI_LOG_URL ?? `http://127.0.0.1:${process.env.PORT ?? 8080}/ci-logs` } = {}) {
@@ -164,6 +166,11 @@ export function createCi({ dir = process.env.CI_DIR ?? join(process.env.RAD_HOME
     const name = await repoName(op.rid);
     if (!name) return no('This node does not have that repository, or its name could not be read.');
     const args = ['--db', db, 'trigger', '--repo', name];
+    // cibtool names this node as the one that pushed, and the usual trigger runs only for a
+    // delegate's push. Run again is asked by a person here, so it is sent as from the repository's
+    // first delegate, or from the node given.
+    const node = NID.test(op.node ?? '') ? op.node : await firstDelegate(op.rid);
+    if (node) args.push('--node', node);
     if (op.patch !== undefined) {
       if (!OID.test(op.patch)) return no('That is not a patch id.');
       args.push('--patch', op.patch);
@@ -174,6 +181,12 @@ export function createCi({ dir = process.env.CI_DIR ?? join(process.env.RAD_HOME
     }
     const r = await run(bins.cibtool, args, dir, undefined, 30_000);
     return r.ok ? { ok: true, output: child ? 'The run is in the queue.' : 'The run is in the queue. Switch the broker on to start it.' } : r;
+  }
+
+  async function firstDelegate(rid) {
+    const r = await run(bins.rad, ['inspect', rid, '--delegates'], undefined, undefined, 20_000);
+    const m = /did:key:(z6Mk[1-9A-HJ-NP-Za-km-z]{20,60})/.exec(r.output ?? '');
+    return r.ok && m ? m[1] : null;
   }
 
   async function repoName(rid) {

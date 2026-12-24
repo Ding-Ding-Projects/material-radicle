@@ -107,10 +107,10 @@ test('settings the broker refuses leave the old file in place', async () => {
 
 test('run again asks cibtool trigger with an argument list, and refuses odd input', async () => {
   const d = await dir();
-  const f = fakes({ [`rad inspect ${RID} --payload`]: { ok: true, output: JSON.stringify({ 'xyz.radicle.project': { name: 'demo-garden' } }) } });
+  const f = fakes({ [`rad inspect ${RID} --payload`]: { ok: true, output: JSON.stringify({ 'xyz.radicle.project': { name: 'demo-garden' } }) }, [`rad inspect ${RID} --delegates`]: { ok: true, output: 'did:key:z6MkpjNKTPJgq31XvfJdX36oEbDRJTciUhP9W6BA72MdJtyN (alice)\n' } });
   const ci = createCi({ dir: d, run: f.run, spawn: f.spawn });
   assert.equal((await ci.action({ op: 'ci-trigger', rid: RID, branch: 'main', commit: SHA })).ok, true);
-  assert.deepEqual(f.calls.at(-1), ['cibtool', '--db', join(d, 'broker.db'), 'trigger', '--repo', 'demo-garden', '--ref', 'main', '--commit', SHA]);
+  assert.deepEqual(f.calls.at(-1), ['cibtool', '--db', join(d, 'broker.db'), 'trigger', '--repo', 'demo-garden', '--node', 'z6MkpjNKTPJgq31XvfJdX36oEbDRJTciUhP9W6BA72MdJtyN', '--ref', 'main', '--commit', SHA]);
   assert.equal((await ci.action({ op: 'ci-trigger', rid: RID, patch: SHA })).ok, true);
   assert.deepEqual(f.calls.at(-1).slice(-2), ['--patch', SHA]);
   for (const bad of [{ rid: 'x', commit: SHA }, { rid: RID, commit: 'HEAD; rm' }, { rid: RID, commit: SHA, branch: '--all' }]) assert.equal((await ci.action({ op: 'ci-trigger', ...bad })).ok, false);
