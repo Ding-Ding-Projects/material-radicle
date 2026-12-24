@@ -9,6 +9,7 @@ import { t, tf, tp } from '../i18n';
 import { drumStore } from '../personal/drumroll';
 import { say, voiceStatus } from '../personal/narrator';
 import { choose, copies } from '../copies';
+import { change as syncChange, refreshSync, syncState } from './github-sync/state';
 import { btn, toggle, textField, plain, info } from '../c';
 import { kindPrefs, shipped } from '../motion-model';
 import { saveVocabulary, clearVocabulary, loadVocabulary, LIMITS } from '../vocab';
@@ -192,6 +193,22 @@ export const ITEMS: SettingItem[] = [
     id: 'copies-retry', section: 'connection', label: 'set.copies-retry', help: 'set.copies-retry.help',
     from: () => t('copies.from'),
     control: () => { const auto = copies()?.auto ?? true; return sw(t('set.copies-retry'), auto, (on) => { void choose({ op: 'copies-auto', auto: on }); }); },
+  },
+  // Sync from GitHub keeps its settings on the host; these rows change the same values as its page.
+  {
+    id: 'gh-sync-private', section: 'connection', label: 'set.gh-sync-private', help: 'set.gh-sync-private.help',
+    from: () => t('nav.githubSync'),
+    control: () => { const st = syncState(); if (!st) void refreshSync(); return sw(t('set.gh-sync-private'), st?.settings.syncPrivate ?? true, (on) => { void syncChange({ op: 'gh-sync-settings', syncPrivate: on }); }); },
+  },
+  {
+    id: 'gh-sync-ask', section: 'connection', label: 'set.gh-sync-ask', help: 'set.gh-sync-ask.help',
+    from: () => t('nav.githubSync'),
+    control: () => sw(t('set.gh-sync-ask'), syncState()?.settings.askPrivate ?? true, (on) => { void syncChange({ op: 'gh-sync-settings', askPrivate: on }); }),
+  },
+  {
+    id: 'gh-sync-open', section: 'connection', label: 'set.gh-sync-open', help: 'set.gh-sync-open.help',
+    from: () => t('nav.githubSync'),
+    control: () => btn(t('nav.githubSync'), () => { location.hash = '#/github-sync'; }, { kind: 'tonal', icon: 'cloud_sync' }),
   },
   onOff('demo', 'connection', 'demo', () => { resetBridgeCache(); refresh(); }),
   choice('look', 'appearance', 'look', () => [['modern', t('set.look.modern')], ['plain', t('set.look.plain')]], 'set.look.help', 'select'),

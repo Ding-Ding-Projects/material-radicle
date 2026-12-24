@@ -29,10 +29,11 @@ import { startCopies } from './copies';
 import copiesCss from './styles/copies.css?inline';
 import apiCss from './styles/api.css?inline';
 import toolsCss from './styles/tools.css?inline';
+import syncCss from './styles/github-sync.css?inline';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
-modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, recordsCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss, toolsCss, apiCss].join('\n');
+modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, recordsCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss, toolsCss, apiCss, syncCss].join('\n');
 document.head.append(modern);
 applyTheme();
 watchSystem();

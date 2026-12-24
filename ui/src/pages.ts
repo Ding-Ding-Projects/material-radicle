@@ -8,6 +8,7 @@ export const PAGES: Page[] = [
   { id: 'inbox', key: 'nav.inbox', icon: 'inbox' },
   { id: 'notifications', key: 'nav.notifications', icon: 'notifications' },
   { id: 'git', key: 'nav.git', icon: 'account_tree' },
+  { id: 'github-sync', key: 'nav.githubSync', icon: 'cloud_sync' },
   { id: 'tools', key: 'nav.tools', icon: 'handyman' },
   { id: 'draw', key: 'nav.draw', icon: 'draw' },
   { id: 'extensions', key: 'nav.extensions', icon: 'extension' },

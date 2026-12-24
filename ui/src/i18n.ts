@@ -13,6 +13,7 @@ import { MOTION_COPY } from './i18n-motion';
 import { PERSONAL_COPY } from './i18n-personal';
 import { COPIES_COPY, COPIES_HUB } from './i18n-copies';
 import { API_COPY } from './i18n-api';
+import { SYNC_COPY } from './i18n-sync';
 
 type Variants = string | string[];
 interface Entry { en: Variants; yue: Variants }
@@ -95,7 +96,7 @@ const S: Record<string, Entry> = {
   'confusion.title': { en: 'What the app is doing right now', yue: '程式而家做緊乜' },
 };
 
-for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...MODERN_COPY, ...MOTION_COPY, ...WORDS_COPY, ...RECORDS_COPY, ...WORKSPACE_COPY, ...PERSONAL_COPY, ...COPIES_COPY, ...API_COPY })) S[key] = { en, yue };
+for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...MODERN_COPY, ...MOTION_COPY, ...WORDS_COPY, ...RECORDS_COPY, ...WORKSPACE_COPY, ...PERSONAL_COPY, ...COPIES_COPY, ...API_COPY, ...SYNC_COPY })) S[key] = { en, yue };
 
 export function level(lang: 'en' | 'yue'): number {
   const s = settings.effective();
