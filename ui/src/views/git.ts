@@ -1,5 +1,5 @@
 // Git in the app for working copies on the host. Each page lives in ./git/; this file picks one.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { btn, disabledWhy, icon, textField } from '../c';
 import { pageHeader, card, empty } from './parts';
 import { confirm } from '../ui';
@@ -16,6 +16,8 @@ import { recover } from './git/recover';
 import { radicle, lfs } from './git/share';
 import { newRepoView } from './git/new';
 import './git/demo';
+import { html, say } from '../words';
+import { bi, hub } from './github/l';
 
 export { parseStatus, parseLog, lanes, parseBlame } from './git/parse';
 
@@ -36,18 +38,18 @@ let cloneRid = '';
 let cloneSeed = '';
 
 export function gitHome(update: () => void): TemplateResult {
-  return html`${pageHeader('Git', 'Working copies on the host. Change files, commit, branch and push to the Radicle network, all from here.')}
+  return html`${pageHeader('Git', say('Working copies on the host. Change files, commit, branch and push to the Radicle network, all from here.'))}
   ${canGit() ? nothing : card(html`${disabledWhy(WHY_NO_GIT)}`)}
   <div class="git-start">${card(html`<h2 class="md-typescale-title-large">Check out a repository</h2><form class="row" @submit=${(e: Event) => e.preventDefault()}>
     ${textField('Repository id', checkoutRid, (v) => { checkoutRid = v.trim(); update(); }, { placeholder: 'rad:z…' })}
     ${btn('Check out', () => act({ op: 'git-checkout-rid', rid: checkoutRid }, 'Checked out'), { icon: 'download', important: true, disabled: !canGit() || !checkoutRid.startsWith('rad:z'), why: canGit() ? 'Paste a repository id that starts with rad:z.' : WHY_NO_GIT })}</form>`)}
   ${card(html`<h2 class="md-typescale-title-large">Clone a repository</h2><p class="help">Find seeds through your node and clone into the workspace (rad clone).</p><form class="row" @submit=${(e: Event) => e.preventDefault()}>
-    ${textField('Repository id', cloneRid, (v) => { cloneRid = v.trim(); update(); }, { placeholder: 'rad:z…' })}${textField('Seed node (optional)', cloneSeed, (v) => (cloneSeed = v.trim()), { placeholder: 'z6Mk…' })}
+    ${textField('Repository id', cloneRid, (v) => { cloneRid = v.trim(); update(); }, { placeholder: 'rad:z…' })}${textField(say('Seed node (optional)'), cloneSeed, (v) => (cloneSeed = v.trim()), { placeholder: 'z6Mk…' })}
     ${btn('Clone', () => act({ op: 'clone', rid: cloneRid, seeds: cloneSeed ? [cloneSeed] : [] }, 'Cloned'), { icon: 'download', disabled: !canAct() || !cloneRid.startsWith('rad:z'), why: canAct() ? 'Paste a repository id that starts with rad:z.' : WHY_NO_BRIDGE })}</form>`)}
   ${card(html`<h2 class="md-typescale-title-large">Start a new repository</h2><p class="help">Makes the folder, a README and a first commit, then shares it with Radicle.</p>
     <div class="row">${btn(t('repos.new'), () => (location.hash = '#/git/new'), { icon: 'create_new_folder' })}</div>`)}</div>
   ${canGit() ? read('workspaces', { op: 'git-workspaces' }, (o) => JSON.parse(o || '[]') as { name: string; rid: string; branch: string }[], (list) => list.length
-    ? html`<div class="repo-grid">${list.map((w) => card(html`<a class="repo-card-link" href="#/git/${encodeURIComponent(w.name)}/changes"><h2 class="md-typescale-title-large">${icon('folder')} ${w.name}</h2></a><p class="muted">Branch ${w.branch || 'unknown'} · ${w.rid || 'not a Radicle repository yet'}</p>`, 'repo-card'))}</div>`
+    ? html`<div class="repo-grid">${list.map((w) => card(html`<a class="repo-card-link" href="#/git/${encodeURIComponent(w.name)}/changes"><h2 class="md-typescale-title-large">${icon('folder')} ${w.name}</h2></a><p class="muted">Branch ${w.branch || 'unknown'} · ${w.rid || say('not a Radicle repository yet')}</p>`, 'repo-card'))}</div>`
     : empty('No working copies yet. Check one out above.', 'folder_off')) : nothing}`;
 }
 
@@ -63,9 +65,9 @@ export function gitView(params: string[], update: () => void): TemplateResult {
       ${btn('Fetch', () => act({ op: 'git-fetch', dir }, 'Fetched'), { kind: 'tonal', icon: 'sync', ...off })}
       ${btn('Pull', () => act({ op: 'git-pull', dir }, 'Pulled'), { kind: 'tonal', icon: 'download', title: 'Only moves forward; stops if both sides have new commits' })}
       ${btn('Pull and rebase', () => act({ op: 'git-pull', dir, mode: 'rebase' }, 'Pulled and rebased'), { kind: 'text' })}
-      ${btn('Push to Radicle', () => act({ op: 'git-push', dir, remote: 'rad' }, 'Pushed to the Radicle network'), { icon: 'upload', important: true })}
-      ${btn('Open a patch', () => act({ op: 'git-push-patch', dir }, 'Patch opened'), { kind: 'outlined', icon: 'merge' })}
-      ${btn('Update patch', async () => { if (await confirm('Push a new revision?', 'On a patch branch, your commits replace what is on the remote branch. It stops if someone else pushed there.', 'Push')) act({ op: 'git-push-current', dir, force: true }, 'New patch revision pushed'); }, { kind: 'outlined', icon: 'published_with_changes' })}` : undefined)}
-    <nav class="sub-tabs" aria-label="Git sections">${SECTIONS.map(([id, label, ic]) => html`<a href="${base}/${id}" class=${current[0] === id ? 'active' : ''} aria-current=${current[0] === id ? 'page' : 'false'}>${icon(ic)}${label}</a> `)}</nav>
+      ${btn(say('Push to Radicle'), () => act({ op: 'git-push', dir, remote: 'rad' }, say('Pushed to the Radicle network')), { icon: 'upload', important: true })}
+      ${btn(say('Open a patch'), () => act({ op: 'git-push-patch', dir }, say('Patch opened')), { kind: 'outlined', icon: 'merge' })}
+      ${btn(say('Update patch'), async () => { if (await confirm(say('Push a new revision?'), say('On a patch branch, your commits replace what is on the remote branch. It stops if someone else pushed there.'), 'Push')) act({ op: 'git-push-current', dir, force: true }, say('New patch revision pushed')); }, { kind: 'outlined', icon: 'published_with_changes' })}` : undefined)}
+    <nav class="sub-tabs" aria-label="Git sections">${SECTIONS.map(([id, label, ic]) => html`<a href="${base}/${id}" class=${current[0] === id ? 'active' : ''} aria-current=${current[0] === id ? 'page' : 'false'}>${icon(ic)}${id === 'radicle' && hub() ? bi('Publish', '發佈') : label}</a> `)}</nav>
     ${canGit() ? current[3](dir, arg, update) : card(disabledWhy(WHY_NO_GIT))}</div>`;
 }

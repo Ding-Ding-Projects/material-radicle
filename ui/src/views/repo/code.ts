@@ -1,10 +1,11 @@
 // A source file with line numbers. Selecting a number (Shift for a range) puts it in the address,
 // so the link can be shared.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { highlightLines, escapeCode, textLines } from '../../highlight';
 import { load } from '../../load';
 import { btn } from '../../c';
+import { html } from '../../words';
 
 export interface Range { from: number; to: number }
 const PIECE = 3000;

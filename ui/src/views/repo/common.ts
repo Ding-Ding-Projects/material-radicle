@@ -1,10 +1,11 @@
 import '../../select-box';
 // Shared pieces of the repository pages: running host actions, links, and paged lists.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { runBridge, WHY_NO_BRIDGE, canAct, BridgeOp } from '../../bridge';
 import { toast, sound, record } from '../../ui';
 import { load, refresh } from '../../load';
 import { btn, progress } from '../../c';
+import { html, say } from '../../words';
 
 export function ridPath(rid: string, ...parts: string[]): string {
   return `#/repo/${encodeURIComponent(rid)}/${parts.map(encodeURIComponent).join('/')}`;
@@ -70,6 +71,6 @@ export function filterSelect(label: string, value: string, options: [string, str
   return html`<span class="filter-select"><mr-select label=${label} .options=${options} .value=${value} @change=${(e: Event) => onChange((e.target as HTMLElement & { value: string }).value)}></mr-select></span>`;
 }
 
-export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+export const plural = (n: number, word: string) => `${n} ${say(word)}${n === 1 ? '' : 's'}`;
 
 export function didOf(id: string): string { return id.startsWith('did:') ? id : `did:key:${id}`; }

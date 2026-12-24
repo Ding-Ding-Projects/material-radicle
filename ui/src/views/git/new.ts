@@ -1,11 +1,13 @@
 // "#/git/new": make a repository. It starts as a folder in the workspace with a README and a first
 // commit (or as a folder that is already there), and is then shared with `rad init`.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { btn, textField } from '../../c';
 import { canAct, capabilities, runBridge, WHY_NO_BRIDGE, WHY_OUTDATED } from '../../bridge';
 import { t } from '../../i18n';
 import { load, refresh } from '../../load';
 import { record, sound, toast } from '../../ui';
+import { html, say } from '../../words';
+import { bi, hub } from '../github/l';
 import { card, pageHeader } from '../parts';
 
 export interface NewRepo { from: 'empty' | 'folder'; name: string; folder: string; description: string; private: boolean }
@@ -25,9 +27,9 @@ export function steps(f: NewRepo): { op: `git-${string}`; [k: string]: unknown }
 export function blocked(f: NewRepo, can: boolean, outdated = false): string {
   if (!can) return WHY_NO_BRIDGE;
   if (outdated && f.from === 'empty') return WHY_OUTDATED;
-  if (f.from === 'folder' && !f.folder) return 'Choose a folder.';
-  if (!f.name) return 'Give the repository a name.';
-  if (!NAME.test(f.name)) return 'Use letters, digits, dots, dashes or underscores in the name, without spaces.';
+  if (f.from === 'folder' && !f.folder) return bi('Choose a folder.', '揀個資料夾。');
+  if (!f.name) return bi('Give the repository a name.', '幫倉庫改個名。');
+  if (!NAME.test(f.name)) return bi('Use letters, digits, dots, dashes or underscores in the name, without spaces.', '名入面用字母、數字、點、橫線或者底線，唔好有空格。');
   return '';
 }
 
@@ -39,7 +41,7 @@ async function create(update: () => void): Promise<void> {
     const r = await runBridge(op);
     if (!r.ok) {
       busy = false;
-      toast(`The repository was not created: ${r.error ?? r.output}`, { tone: 'error', timeout: 12000 });
+      toast(`${bi('The repository was not created:', '倉庫開唔到：')} ${r.error ?? r.output}`, { tone: 'error', timeout: 12000 });
       sound('error');
       refresh('git:');
       return;
@@ -48,7 +50,7 @@ async function create(update: () => void): Promise<void> {
   }
   busy = false;
   const dir = form.from === 'empty' ? form.name : form.folder;
-  toast(`Created ${form.name}`);
+  toast(`${bi('Created', '開好咗')} ${form.name}`);
   sound('success');
   record('git', `created ${form.name}`);
   Object.assign(form, { name: '', folder: '', description: '' });
@@ -69,24 +71,24 @@ function folders(update: () => void): TemplateResult {
     if (!r.ok) throw new Error(r.error ?? r.output);
     return (JSON.parse(r.output || '[]') as { name: string; rid: string }[]).filter((w) => !w.rid);
   }, (list) => list.length
-    ? html`<fieldset class="choices"><legend>Folder</legend>${list.map((w) => choice('folder', form.folder === w.name, w.name, 'Not shared yet. It needs at least one commit.', () => { form.folder = w.name; form.name = w.name; update(); }))}</fieldset>`
-    : html`<p>Every Git folder in the workspace is already shared.</p>`);
+    ? html`<fieldset class="choices"><legend>${bi('Folder', '資料夾')}</legend>${list.map((w) => choice('folder', form.folder === w.name, w.name, bi('Not shared yet. It needs at least one commit.', '未分享，起碼要有一個 commit。'), () => { form.folder = w.name; form.name = w.name; update(); }))}</fieldset>`
+    : html`<p>${bi('Every Git folder in the workspace is already shared.', '工作區嘅 Git 資料夾全部分享咗喇。')}</p>`);
 }
 
 export function newRepoView(update: () => void): TemplateResult {
   const why = blocked(form, canAct(), capabilities().outdated);
-  return html`${pageHeader(t('repos.new'), 'Makes a repository on your node.')}
+  return html`${pageHeader(t('repos.new'), bi(say('Makes a repository on your node.'), hub() ? '喺你部伺服器開一個倉庫。' : '喺你個節點開一個倉庫。'))}
     ${card(html`<form class="guided-form" @submit=${(e: Event) => { e.preventDefault(); void create(update); }}>
-      <fieldset class="choices"><legend>Start with</legend>
-        ${choice('from', form.from === 'empty', 'An empty repository', 'With a README, ready to clone.', () => { form.from = 'empty'; update(); })}
-        ${choice('from', form.from === 'folder', 'A folder in the workspace', 'Keeps its files and Git history.', () => { form.from = 'folder'; update(); })}</fieldset>
+      <fieldset class="choices"><legend>${bi('Start with', '由乜嘢開始')}</legend>
+        ${choice('from', form.from === 'empty', bi('An empty repository', '空倉庫'), bi('With a README, ready to clone.', '有 README，即刻可以複製。'), () => { form.from = 'empty'; update(); })}
+        ${choice('from', form.from === 'folder', bi('A folder in the workspace', '工作區入面嘅資料夾'), bi('Keeps its files and Git history.', '保留入面嘅檔案同 Git 紀錄。'), () => { form.from = 'folder'; update(); })}</fieldset>
       ${form.from === 'folder' && canAct() ? folders(update) : nothing}
-      ${textField('Repository name', form.name, (v) => { form.name = v.trim(); update(); }, { placeholder: 'my-project' })}
-      ${textField('Description (optional)', form.description, (v) => { form.description = v; })}
-      <fieldset class="choices"><legend>Who can see it</legend>
-        ${choice('visibility', !form.private, 'Public', 'Anyone can find and copy it. Copies cannot be called back.', () => { form.private = false; update(); })}
-        ${choice('visibility', form.private, 'Private', 'Only you and people you allow can fetch it.', () => { form.private = true; update(); })}</fieldset>
+      ${textField(bi('Repository name', '倉庫名'), form.name, (v) => { form.name = v.trim(); update(); }, { placeholder: 'my-project' })}
+      ${textField(bi('Description (optional)', '簡介（可以唔填）'), form.description, (v) => { form.description = v; })}
+      <fieldset class="choices"><legend>${bi('Who can see it', '邊個睇到')}</legend>
+        ${choice('visibility', !form.private, bi('Public', '公開'), bi('Anyone can find and copy it. Copies cannot be called back.', '任何人都搵到同抄到，抄咗就收唔返。'), () => { form.private = false; update(); })}
+        ${choice('visibility', form.private, bi('Private', '私人'), bi('Only you and people you allow can fetch it.', '只有你同你准許嘅人攞到。'), () => { form.private = true; update(); })}</fieldset>
       <p class="help">${t('repos.keepOn')}</p>
-      <div class="row">${btn(busy ? 'Creating' : 'Create repository', () => void create(update), { icon: 'create_new_folder', important: true, disabled: busy || Boolean(why), why })}
+      <div class="row">${btn(busy ? bi('Creating', '開緊') : bi('Create repository', '開倉庫'), () => void create(update), { icon: 'create_new_folder', important: true, disabled: busy || Boolean(why), why })}
         ${btn(t('action.cancel'), () => history.back(), { kind: 'text' })}</div></form>`)}`;
 }

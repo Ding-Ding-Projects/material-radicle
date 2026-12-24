@@ -1,6 +1,6 @@
 // The card on the Hosts page that starts, stops and removes a Material Radicle host in Docker on
 // this computer. The data volume is deleted only after the app's own confirmation.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { bridgeCapabilities, resetBridgeCache } from '../bridge';
 import { btn, progress, toggle, disabledWhy } from '../c';
 import { DockerHost, DockerStatus, Outcome } from '../hosts';
@@ -8,6 +8,7 @@ import { load, refresh } from '../load';
 import { superConfirm, toast } from '../ui';
 import { t } from '../i18n';
 import { card } from './parts';
+import { html } from '../words';
 import { showHostResult } from './host-result';
 
 let port = 8080;

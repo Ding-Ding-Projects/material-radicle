@@ -12,13 +12,26 @@ import { download } from './exports';
 import { refresh } from './load';
 import { resetBridgeCache } from './bridge';
 import type { RepoSummary } from './api';
+import { inWords, otherMode } from './words';
+import { switchWords } from './views/words-setting';
 
-export interface Command { id: string; group: 'pages' | 'settings' | 'actions' | 'repos'; label: string; detail?: string; words?: string; run: () => void }
+export interface Command { id: string; group: 'pages' | 'settings' | 'actions' | 'repos'; label: string; detail?: string; words?: string; other?: string; run: () => void }
 
 const go = (hash: string) => () => { location.hash = hash; };
 const both = (key: string) => `${tr(key, 'en')} ${tr(key, 'yue')}`;
 
+/** Every command, indexed by both sets of words. `other` is its name under the words not on screen. */
 export function buildCommands(repos: RepoSummary[] = [], extra: { newTab?: () => void } = {}): Command[] {
+  const list = () => commandsNow(repos, extra);
+  const others = new Map(inWords(otherMode(), list).map((c) => [c.id, c]));
+  return list().map((c) => {
+    const o = others.get(c.id);
+    if (!o || c.group === 'repos') return c;
+    return { ...c, words: `${c.words ?? ''} ${o.label} ${o.words ?? ''}`, other: o.label !== c.label ? o.label : undefined };
+  });
+}
+
+function commandsNow(repos: RepoSummary[], extra: { newTab?: () => void }): Command[] {
   const s = settings.get();
   const here = () => tabKey(parse());
   const action = (id: string, key: string, run: () => void): Command => ({ id: `action:${id}`, group: 'actions', label: t(key), words: both(key), run });
@@ -36,6 +49,7 @@ export function buildCommands(repos: RepoSummary[] = [], extra: { newTab?: () =>
     action('theme-dark', 'command.theme.dark', () => settings.set({ theme: 'dark' })),
     action('theme-light', 'command.theme.light', () => settings.set({ theme: 'light' })),
     action('theme-system', 'command.theme.system', () => settings.set({ theme: 'system' })),
+    ...(['github', 'radicle'] as const).filter((w) => w !== s.words).map((w) => action(`words-${w}`, `words.command.${w}`, () => switchWords(w))),
     action('look', 'command.look', () => settings.set({ look: settings.get().look === 'plain' ? 'modern' : 'plain' })),
     ...(extra.newTab ? [action('new-tab', 'tabs.new', extra.newTab)] : []),
     action('every-tab', 'action.openEveryTab', openEveryTab),

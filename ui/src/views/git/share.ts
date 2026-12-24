@@ -1,9 +1,10 @@
 // Sharing a working copy on the Radicle network, and Cheap LFS large files.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { btn, textField, toggle } from '../../c';
 import { card, empty } from '../parts';
 import { confirm } from '../../ui';
 import { act, read } from './ops';
+import { html, say } from '../../words';
 
 let initName = '';
 let initDesc = '';
@@ -15,13 +16,13 @@ let pinPath = '';
 export function radicle(dir: string, update: () => void): TemplateResult {
   return html`<div class="grid">${card(html`<h2 class="md-typescale-title-large">Share on the Radicle network</h2><p class="help">Turns this Git repository into a Radicle repository (rad init). Your node then seeds it.</p>
       ${textField('Name', initName || dir, (v) => { initName = v.trim(); })}${textField('Description', initDesc, (v) => (initDesc = v))}
-      ${toggle('Private (only people you allow can fetch it)', initPrivate, (v) => (initPrivate = v))}
-      <div class="row">${btn('Share with rad init', () => act({ op: 'git-rad-init', dir, name: initName || dir, description: initDesc, private: initPrivate }, 'Shared on the Radicle network'), { icon: 'hub', important: true })}</div>`)}
+      ${toggle(say('Private (only people you allow can fetch it)'), initPrivate, (v) => (initPrivate = v))}
+      <div class="row">${btn(say('Share with rad init'), () => act({ op: 'git-rad-init', dir, name: initName || dir, description: initDesc, private: initPrivate }, say('Shared on the Radicle network')), { icon: 'hub', important: true })}</div>`)}
     ${read(`radremotes:${dir}`, { op: 'git-rad-remote-list', dir }, (o) => o, (o) => card(html`<h2 class="md-typescale-title-large">Peer remotes</h2><p class="help">Add a person as a remote to fetch their branches.</p>
-      <pre class="cli-output">${o || 'No peer remotes.'}</pre>
-      ${textField('Node id', remoteNid, (v) => { remoteNid = v.trim(); update(); }, { placeholder: 'z6Mk…' })}${textField('Name', remoteName, (v) => { remoteName = v.trim(); update(); })}
-      <div class="row">${btn('Add peer', () => act({ op: 'git-rad-remote-add', dir, nid: remoteNid, name: remoteName || undefined }, 'Peer added'), { kind: 'tonal', disabled: !remoteNid, why: 'Paste a node id first.' })}
-      ${btn('Remove peer', async () => { if (await confirm(`Remove peer remote ${remoteName}?`, 'Its remote branches are removed from this working copy.', 'Remove')) act({ op: 'git-rad-remote-rm', dir, name: remoteName }, 'Peer removed'); }, { kind: 'text', disabled: !remoteName, why: 'Type the remote name first.' })}</div>`))}</div>`;
+      <pre class="cli-output">${o || say('No peer remotes.')}</pre>
+      ${textField(say('Node id'), remoteNid, (v) => { remoteNid = v.trim(); update(); }, { placeholder: 'z6Mk…' })}${textField('Name', remoteName, (v) => { remoteName = v.trim(); update(); })}
+      <div class="row">${btn(say('Add peer'), () => act({ op: 'git-rad-remote-add', dir, nid: remoteNid, name: remoteName || undefined }, say('Peer added')), { kind: 'tonal', disabled: !remoteNid, why: say('Paste a node id first.') })}
+      ${btn(say('Remove peer'), async () => { if (await confirm(say`Remove peer remote ${remoteName}?`, 'Its remote branches are removed from this working copy.', 'Remove')) act({ op: 'git-rad-remote-rm', dir, name: remoteName }, say('Peer removed')); }, { kind: 'text', disabled: !remoteName, why: 'Type the remote name first.' })}</div>`))}</div>`;
 }
 
 interface Large { file: string; state: string; size: number; sha256: string }

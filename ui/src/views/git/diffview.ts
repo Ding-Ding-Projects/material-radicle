@@ -1,7 +1,8 @@
 // Draws a diff, unified or side by side, with optional per-line choosing for staging.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { chip } from '../../c';
 import { DiffLine, FileDiff, Hunk, diffLines, splitRows, parseDiff } from './parse';
+import { html } from '../../words';
 
 let split = false;
 const MAX_LINES = 3000;

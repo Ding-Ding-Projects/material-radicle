@@ -1,10 +1,11 @@
 // Shared feedback: snackbars, dialogs, sounds, narration, clipboard and context menus.
-import { html, render, nothing, TemplateResult } from 'lit';
+import { render, nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { plain } from './c';
 import { history } from './history';
 import { t, tf } from './i18n';
 import { openModal } from './modal';
+import { html } from './words';
 
 let toastHost: HTMLElement | null = null;
 

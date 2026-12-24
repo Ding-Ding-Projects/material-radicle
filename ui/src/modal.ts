@@ -1,6 +1,7 @@
 // One accessible modal: labelled dialog, focus kept inside, Escape and a click outside close it,
 // and focus returns to where it was. The page behind is inert while it is open.
-import { html, render, TemplateResult } from 'lit';
+import { render, TemplateResult } from 'lit';
+import { html } from './words';
 
 export interface Modal { redraw(): void; close(): void }
 

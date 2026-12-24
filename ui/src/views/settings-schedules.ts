@@ -1,8 +1,8 @@
-import { html } from 'lit';
 import { settings, Settings, ScheduleRule } from '../settings';
 import { btn, toggle, select, textField } from '../c';
 import { t, tf } from '../i18n';
 import { record, sound } from '../ui';
+import { html } from '../words';
 
 const VALUES: Record<ScheduleRule['key'], string[]> = {
   look: ['modern', 'plain'], theme: ['system', 'light', 'dark'], language: ['en', 'yue', 'both'], density: ['comfortable', 'compact'],
