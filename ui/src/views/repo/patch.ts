@@ -127,7 +127,7 @@ export function changes(repo: RepoSummary, p: Patch, update: () => void): Templa
     <p class="help">This rad version has no command that writes a comment on a single line. It can mark an existing review comment resolved (rad patch resolve), which this page does not do yet. Select a line number to quote that line in a comment on revision ${number(p, to)}.</p>`)}
     ${c.from === c.to ? html`<p>Both sides are the same commit, so there are no changes.</p>`
       : load(`diff:${repo.rid}:${c.from}:${c.to}`, () => api.diff(repo.rid, c.from, c.to), (files) => diffView(files, {
-        key: `patch:${p.id}:${c.from}:${c.to}`, update, notes,
+        key: `patch:${p.id}:${c.from}:${c.to}`, update, notes, viewed: hub() ? `${repo.rid}:${p.id}:${c.to}` : undefined,
         onLine: (path, line, text) => {
           setDraft(noteKey, `${getDraft(noteKey)}${getDraft(noteKey) ? '\n' : ''}${quoteLine(path, line, text)}`);
           lineNote.add(noteKey);

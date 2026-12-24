@@ -3,9 +3,11 @@ import { nothing, TemplateResult } from 'lit';
 import { DiffFile, DiffLine } from '../../api';
 import { btn, chip } from '../../c';
 import { html } from '../../words';
+import { bi } from '../github/l';
+import { isViewed, setViewed } from './viewed';
 
 export interface Note { path: string; line?: number; body: string; who: string }
-export interface DiffOptions { notes?: Note[]; key?: string; update?: () => void; onLine?: (path: string, line: number, text: string) => void }
+export interface DiffOptions { notes?: Note[]; key?: string; update?: () => void; onLine?: (path: string, line: number, text: string) => void; viewed?: string }
 
 const MODE_KEY = 'mr-diff-mode';
 const PIECE = 500;
@@ -83,12 +85,19 @@ export function diffView(files: DiffFile[], o: DiffOptions = {}): TemplateResult
   if (!files.length) return html`<p>No changes.</p>`;
   const setMode = (m: string) => { try { localStorage.setItem(MODE_KEY, m); } catch { /* private window */ } o.update?.(); };
   return html`<div class="chip-row" role="group" aria-label="Diff layout">${chip('Unified', diffMode() === 'unified', () => setMode('unified'))}${chip('Side by side', diffMode() === 'split', () => setMode('split'))}</div>
+    ${o.viewed ? html`<p class="muted" role="status">${files.filter((f) => isViewed(o.viewed!, f.path)).length} ${bi('of', '/')} ${files.length} ${bi('viewed', '個睇咗')}</p>` : nothing}
     ${files.map((f, i) => {
+      const seen = !!o.viewed && isViewed(o.viewed, f.path);
       const id = `${o.key ?? ''}:${f.path}`;
-      const open = openState.get(id) ?? (i < OPEN_FILES && changedLines(f) <= BIG);
+      const open = openState.get(id) ?? (!seen && i < OPEN_FILES && changedLines(f) <= BIG);
       const notes = (o.notes ?? []).filter((x) => x.path === f.path && x.line === undefined);
       return html`<details class="diff-file" ?open=${open} @toggle=${(e: Event) => { const now = (e.target as HTMLDetailsElement).open; if (now !== open) { openState.set(id, now); o.update?.(); } }}>
-        <summary><span class="badge">${f.state}</span> <code>${f.path}</code> <span class="muted">${changedLines(f) > BIG ? `${changedLines(f)} lines, large file` : ''}</span></summary>
+        <summary class=${o.viewed ? 'has-viewed' : ''}><span class="badge">${f.state}</span> <code>${f.path}</code> <span class="muted">${changedLines(f) > BIG ? `${changedLines(f)} lines, large file` : ''}</span>${o.viewed ? html`<label class="hub-viewed" @click=${(e: Event) => e.stopPropagation()}><input type="checkbox" aria-label="${bi('Viewed', '睇咗')} ${f.path}" .checked=${seen} @change=${(e: Event) => {
+          const on = (e.target as HTMLInputElement).checked;
+          setViewed(o.viewed!, f.path, on);
+          openState.set(id, !on);
+          o.update?.();
+        }}>${bi('Viewed', '睇咗')}</label>` : nothing}</summary>
         ${open ? fileBody(f, id, o) : nothing}
         ${notes.map((x) => html`<div class="inline-note"><strong>${x.who}</strong> on this file: ${x.body}</div>`)}
       </details>`;
