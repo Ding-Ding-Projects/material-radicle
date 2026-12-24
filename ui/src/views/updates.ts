@@ -21,7 +21,7 @@ export function buildPanel(b: Build): TemplateResult {
   return html`<h2 class="md-typescale-title-large">${t('update.soon')}</h2>
     <p role="status"><span class="badge">${t(`build.${b.state}`)}</span> ${b.number ? tf('build.number', { number: b.number }) : nothing}</p>
     ${b.what ? html`<p>${t('build.contains')} ${b.what}</p>` : nothing}
-    ${b.started ? html`<p class="muted">${tf('build.times', { started: formatTime(b.started), elapsed: mmss(b.elapsed ?? 0) })}${b.estimate ? ` ${tf('build.estimate', { time: mmss(b.estimate) })}` : ''}</p>` : nothing}
+    ${b.started ? html`<p class="muted">${tf(b.ended ? 'build.took' : 'build.times', { started: formatTime(b.started), elapsed: mmss(b.elapsed ?? 0) })}${b.estimate ? ` ${tf('build.estimate', { time: mmss(b.estimate) })}` : ''}</p>` : nothing}
     ${b.stages.length ? html`<progress max=${b.stages.length} value=${done} aria-label=${tf('build.progress', { done, of: b.stages.length })}></progress>
       <p class="muted">${tf('build.progress', { done, of: b.stages.length })}</p>
       <ol class="stages">${b.stages.map((s) => html`<li class=${s.state}><span>${s.name}</span><span class="badge">${t(`build.stage.${s.state}`)}</span><span class="muted">${s.seconds === undefined ? '' : mmss(s.seconds)}</span></li>`)}</ol>` : nothing}

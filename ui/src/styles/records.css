@@ -14,10 +14,13 @@
 .date-range { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
 .date-field { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .date-field p { flex-basis: 100%; margin: 0; }
-.date-field input[type="date"] { min-height: 44px; font: inherit; }
+/* The typed box shows the date, so the native control is only its calendar button. */
+.date-field input[type="date"] { min-height: 48px; width: 48px; padding: 0 12px; box-sizing: border-box; border: 1px solid var(--md-sys-color-outline); border-radius: 8px; background: transparent; color: var(--md-sys-color-on-surface); color-scheme: light dark; font: inherit; }
+.date-field input[type="date"]::-webkit-datetime-edit { display: none; }
+:root[data-theme="dark"] .date-field input[type="date"] { color-scheme: dark; }
 .changes li > span:nth-child(2) { flex: 1 1 200px; }
 .queue-list li > div:first-child { flex: 1 1 200px; }
-.stages li > span:first-child { flex: 1 1 200px; overflow-wrap: anywhere; }
+.stages li > span:first-child { flex: 1 1 140px; overflow-wrap: anywhere; }
 .article-list a, .question summary { display: block; min-height: 44px; padding: 10px 4px; }
 .question { border-bottom: 1px solid var(--md-sys-color-outline-variant); }
 .question summary { cursor: pointer; font-weight: 600; }

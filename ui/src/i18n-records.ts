@@ -114,6 +114,8 @@ export const RECORDS_COPY: Record<string, [string, string]> = {
   'build.none': ['None', '冇'], 'build.waiting': ['Waiting to start', '等緊開工'], 'build.building': ['Being built', '整緊'], 'build.stalled': ['No progress for a while', '停咗好耐'],
   'build.failed': ['The build failed', '整唔成'], 'build.replaced': ['Replaced by a newer build', '俾新一次取代咗'], 'build.published': ['Published', '已推出'], 'build.unknown': ['Build progress cannot be read right now', '而家睇唔到進度'],
   'build.number': ['Version {number}', '版本 {number}'], 'build.contains': ['Includes:', '包括：'],
+  'history.noExport': ['There are no lines to export.', '冇紀錄可以匯出。'],
+  'build.took': ['Started {started}, took {elapsed}.', '{started} 開始，用咗 {elapsed}。'],
   'build.times': ['Started {started}, running for {elapsed}.', '{started} 開始，行咗 {elapsed}。'], 'build.estimate': ['Earlier builds took about {time} (estimate).', '以往大約要 {time}（估計）。'],
   'build.progress': ['{done} of {of} steps done', '完成 {done}／{of} 步'], 'build.open': ['Open this build on GitHub', '喺 GitHub 睇呢次 build'],
   'build.noLog': ['The live log needs a GitHub sign-in, so it is not shown here.', '即時 log 要登入 GitHub，所以呢度唔顯示。'],

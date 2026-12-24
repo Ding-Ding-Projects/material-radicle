@@ -116,6 +116,7 @@ describe('help and questions', () => {
   it('bundles every article under docs and resolves links between them', () => {
     const count = (dir: string): number => readdirSync(dir, { withFileTypes: true }).reduce((n, d) => n + (d.isDirectory() ? count(`${dir}/${d.name}`) : d.name.endsWith('.md') ? 1 : 0), 0);
     expect(ARTICLES.length).toBe(count(repo('docs')));
+    for (const a of ARTICLES) { expect(a.title, a.path).not.toBe(a.id); expect(a.body.startsWith('---'), a.path).toBe(false); }
     const from = ARTICLES.find((a) => a.path === 'docs/features/help-and-tour.md')!;
     expect(inAppLink(from, '../faq.md')).toBe('#/help/faq');
   });
@@ -153,6 +154,9 @@ describe('updates', () => {
     expect(describeBuild([run], jobs, '0.1.0', 4_000_000).state).toBe('stalled');
     expect(describeBuild([{ ...run, status: 'completed', conclusion: 'failure' }], jobs, '0.1.0', 1).state).toBe('failed');
     expect(describeBuild([{ ...run, status: 'completed', conclusion: 'success' }], [], '0.1.7', 1).state).toBe('none');
+    // A finished build reports how long it took, not the time since it began.
+    const done = describeBuild([{ ...run, status: 'completed', conclusion: 'success', run_started_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:06:00Z' }], [], '0.1.0', Date.parse('2026-01-02T00:00:00Z'));
+    expect(done.elapsed).toBe(360);
   });
   it('numbers each release in the release workflow', () => {
     expect(readFileSync(repo('.github/workflows/desktop-release.yml'), 'utf8')).toContain('npm version "0.1.${{ github.run_number }}"');

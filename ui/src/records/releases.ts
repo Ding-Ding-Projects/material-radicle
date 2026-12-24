@@ -25,7 +25,7 @@ export function publishedReleases(list: any[]): Published[] {
 
 export type BuildState = 'none' | 'waiting' | 'building' | 'stalled' | 'failed' | 'replaced' | 'published' | 'unknown';
 export interface Stage { name: string; state: 'waiting' | 'running' | 'done' | 'failed' | 'skipped'; seconds?: number }
-export interface Build { state: BuildState; number?: string; url?: string; what?: string; started?: number; elapsed?: number; estimate?: number; stages: Stage[]; runner?: string }
+export interface Build { state: BuildState; number?: string; url?: string; what?: string; started?: number; elapsed?: number; ended?: boolean; estimate?: number; stages: Stage[]; runner?: string }
 
 const at = (s: unknown) => (s ? Date.parse(String(s)) : NaN);
 
@@ -40,7 +40,7 @@ export function describeBuild(runs: any[], jobs: any[], current: string, now: nu
   const run = runs?.[0];
   if (!run) return { state: 'none', stages: [] };
   const number = `0.1.${run.run_number}`;
-  const base = { number, url: run.html_url, what: String(run.head_commit?.message ?? run.display_title ?? '').split('\n')[0], started: at(run.run_started_at), elapsed: Math.max(0, Math.round((now - at(run.run_started_at)) / 1000)), estimate: estimateFrom(runs) };
+  const base = { number, url: run.html_url, what: String(run.head_commit?.message ?? run.display_title ?? '').split('\n')[0], started: at(run.run_started_at), ended: run.status === 'completed', elapsed: Math.max(0, Math.round(((run.status === 'completed' ? at(run.updated_at) || now : now) - at(run.run_started_at)) / 1000)), estimate: estimateFrom(runs) };
   const stages: Stage[] = (jobs ?? []).flatMap((j) => (j.steps ?? []).map((s: any): Stage => ({
     name: s.name,
     state: s.conclusion === 'failure' ? 'failed' : s.conclusion === 'skipped' ? 'skipped' : s.status === 'completed' ? 'done' : s.status === 'in_progress' ? 'running' : 'waiting',

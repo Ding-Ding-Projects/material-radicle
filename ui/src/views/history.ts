@@ -52,7 +52,7 @@ export function historyView(update: () => void) {
   let removed: HistoryEntry[] = [];
   let lastDay = '';
   return html`${pageHeader(t('nav.history'), t('history.about'), html`
-      ${btn(t('history.export'), () => exportRows(found.items), { kind: 'tonal', icon: 'download', disabled: !found.items.length, why: t('history.nothing') })}
+      ${btn(t('history.export'), () => exportRows(found.items), { kind: 'tonal', icon: 'download', disabled: !found.items.length, why: t('history.noExport') })}
       ${btn(t('history.tidy'), async () => {
         const cut = Date.now() - 30 * 86_400_000;
         const old = new Set(all.filter((e) => e.at < cut && !e.label).map((e) => e.id));
