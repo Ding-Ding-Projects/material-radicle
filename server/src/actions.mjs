@@ -143,3 +143,4 @@ async function perform(op, rad) {
 
 /** When the app closes, every running game server is asked to save and stop. */
 export const stopGameServers = () => hostMinecraft().shutdown();
+export const gameServersRunning = () => hostMinecraft().running();

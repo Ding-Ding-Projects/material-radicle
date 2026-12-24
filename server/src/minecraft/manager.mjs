@@ -8,13 +8,18 @@ import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
 import * as catalogue from './catalogue.mjs';
 import * as backup from './backup.mjs';
-import { KNOWN, parse, change } from './settings.mjs';
+import { KNOWN, parse, change, worldInside } from './settings.mjs';
 import { Refusal, refuse } from './say.mjs';
 
 const ID = /^[0-9a-f]{12}$/;
 const PLAYER = /^[A-Za-z0-9_]{3,16}$/;
 const PLAYER_ACTIONS = { allow: 'whitelist add', disallow: 'whitelist remove', op: 'op', deop: 'deop', ban: 'ban', pardon: 'pardon', kick: 'kick' };
 const LOG_LINES = 500;
+// The start of a line the server itself wrote. Player chat comes after this, so it cannot copy it.
+const OWN = String.raw`^\[[^\]]*\] \[[^\]]*/INFO\](?: \[[^\]]*\])?: `;
+const READY = new RegExp(`${OWN}Done \\(`);
+const SAVED = new RegExp(`${OWN}Saved the game$`);
+const CAME_OR_WENT = new RegExp(`${OWN}([A-Za-z0-9_]{3,16}) (joined|left) the game$`);
 
 const home = () => resolve(process.env.MINECRAFT_DIR ?? join(process.env.DATA_DIR ?? join(process.env.RAD_HOME ?? join(homedir(), '.radicle'), 'material-radicle'), 'minecraft'));
 
@@ -93,13 +98,13 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
   });
 
   /** Only the owner's own press gets here. Nothing else writes eula=true. */
-  async function accept(id, yes) {
+  const accept = (id, yes) => only(id, 'licence', async () => {
     const m = await meta(id);
     await still(id);
     if (yes !== true) refuse('The licence was not accepted.', '未同意授權條款。');
     await write(at(id, 'files', 'eula.txt'), 'eula=true\n');
     await save({ ...m, eula: true });
-  }
+  });
 
   const start = (id) => only(id, 'start', async () => {
     const m = await meta(id);
@@ -114,22 +119,20 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     const child = spawn(java.command, [...java.prefix, `-Xmx${m.memoryMb}M`, '-jar', 'server.jar', 'nogui'], { cwd: at(id, 'files'), stdio: 'pipe', windowsHide: true });
     const r = { child, state: 'starting', log: [], since: new Date().toISOString(), players: new Set(), waiting: [] };
     running.set(id, r);
-    let rest = '';
-    const read = (chunk) => {
+    const reader = () => { let rest = ''; return (chunk) => {
       const lines = (rest + chunk).split(/\r?\n/);
       rest = lines.pop().slice(-4000);
       for (const line of lines) {
         r.log.push(line.slice(0, 2000));
-        // Player chat is printed as <name> text, so these only match the server's own lines.
-        if (/\]: Done \(/.test(line)) r.state = r.state === 'starting' ? 'running' : r.state;
-        const join_ = /\]: ([A-Za-z0-9_]{3,16}) (joined|left) the game$/.exec(line);
+        if (READY.test(line)) r.state = r.state === 'starting' ? 'running' : r.state;
+        const join_ = CAME_OR_WENT.exec(line);
         if (join_) r.players[join_[2] === 'joined' ? 'add' : 'delete'](join_[1]);
         for (const w of [...r.waiting]) if (w.match.test(line)) { r.waiting.splice(r.waiting.indexOf(w), 1); w.done(true); }
       }
       if (r.log.length > LOG_LINES) r.log.splice(0, r.log.length - LOG_LINES);
-    };
-    child.stdout.setEncoding('utf8').on('data', read);
-    child.stderr.setEncoding('utf8').on('data', read);
+    }; };
+    child.stdout.setEncoding('utf8').on('data', reader());
+    child.stderr.setEncoding('utf8').on('data', reader());
     child.stdin.on('error', () => {});
     r.gone = new Promise((done) => {
       const end = (code) => {
@@ -172,6 +175,8 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
 
   async function restart(id) {
     const r = live(id);
+    // Stopping and then finding the start refused would leave the server off.
+    if (busy.has(id)) refuse('Something else is being done to this server. Wait for it to finish.', '呢個伺服器仲做緊第二樣嘢，等佢做完先。');
     await stop(id);
     const late = await Promise.race([r.gone.then(() => false), new Promise((d) => setTimeout(d, forceAfter, true).unref())]);
     if (late) refuse('The server is still saving. Start it again when it has stopped.', '伺服器仲儲存緊，停咗先再開。');
@@ -195,7 +200,7 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     }
   }
   const settings = async (id) => ({ values: parse((await properties(id)).text), known: KNOWN, running: (await state(id)) !== 'stopped' });
-  async function setSettings(id, values) {
+  const setSettings = (id, values) => only(id, 'settings', async () => {
     // A running server writes this file itself and would undo the change.
     await still(id);
     if (!values || typeof values !== 'object' || Array.isArray(values)) refuse('There is nothing to change.', '冇嘢要改。');
@@ -205,7 +210,7 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     const port = Number(parse(next)['server-port']);
     if (port) await save({ ...(await meta(id)), port });
     return settings(id);
-  }
+  });
 
   async function players(id) {
     await meta(id);
@@ -218,7 +223,7 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
 
   /** The server itself looks the name up and writes its lists, so it has to be running. */
   function player(id, action, name) {
-    if (!PLAYER_ACTIONS[action]) refuse('That is not a player action.', '冇呢個玩家動作。');
+    if (!Object.hasOwn(PLAYER_ACTIONS, action)) refuse('That is not a player action.', '冇呢個玩家動作。');
     if (!PLAYER.test(name ?? '')) refuse('A player name is 3 to 16 letters, digits or underscores.', '玩家名係 3 至 16 個英文字母、數字或者底線。');
     if (running.get(id)?.state !== 'running') refuse('Start the server first: it keeps the player lists.', '要開咗伺服器先，玩家名單係佢管嘅。');
     send(id, `${PLAYER_ACTIONS[action]} ${name}`);
@@ -226,12 +231,14 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
 
   const backupNow = (id) => only(id, 'backup', async () => {
     await meta(id);
+    const level = parse((await properties(id)).text)['level-name'];
+    if (level && !worldInside(level)) refuse('The world folder named in the settings is not inside what a backup copies, so no backup was made.', '設定入面個世界資料夾唔喺備份會抄嘅範圍，所以冇做備份。');
     const s = await state(id);
     if (s !== 'stopped' && s !== 'running') refuse('Back up when the server is fully running or stopped.', '伺服器行定或者停咗先好備份。');
     if (s === 'stopped') return backup.make(at(id, 'files'), at(id, 'backups'));
     const r = live(id);
     const saved = new Promise((done) => {
-      const w = { match: /\]: Saved the game$/, done };
+      const w = { match: SAVED, done };
       r.waiting.push(w);
       setTimeout(done, saveWait, false).unref();
     });
@@ -281,6 +288,7 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
         return { ok: false, output: '', error: e instanceof Error ? e.message : String(e) };
       }
     },
+    running: () => running.size,
     /** When the host closes, ask every server to save and stop, and wait a while for them. */
     async shutdown() {
       const all_ = [...running.entries()];

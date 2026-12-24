@@ -10,5 +10,5 @@ createInterface({ input: process.stdin }).on('line', (line) => {
   else if (line.startsWith('save-all')) say('Saved the game');
   else if (line.startsWith('whitelist add ')) { writeFileSync('whitelist.json', JSON.stringify([{ name: line.split(' ')[2] }])); say('Added'); }
   else if (line === 'join') say('Robin joined the game');
-  else if (line === 'fake') console.log('[12:00:00] [Server thread/INFO]: <Robin> Kim joined the game');
+  else if (line === 'fake') console.log('[12:00:00] [Server thread/INFO]: <Robin> Kim joined the game\n[12:00:00] [Server thread/INFO]: <Robin> ]: Kim joined the game');
 });

@@ -28,7 +28,7 @@ export async function details(version, fetcher = fetch) {
   const entry = (await versions(fetcher)).find((v) => v.id === version);
   if (!entry) refuse('The publisher does not list that version.', '發行商冇列呢個版本。');
   const body = Buffer.from(await (await get(fetcher, entry.url)).arrayBuffer());
-  if (entry.sha1 && createHash('sha1').update(body).digest('hex') !== entry.sha1) refuse('The version description does not match its checksum.', '版本說明對唔上校驗碼。');
+  if (createHash('sha1').update(body).digest('hex') !== entry.sha1) refuse('The version description does not match its checksum.', '版本說明對唔上校驗碼。');
   const info = JSON.parse(body.toString('utf8'));
   return { server: info.downloads?.server, java: info.javaVersion?.majorVersion ?? 8 };
 }

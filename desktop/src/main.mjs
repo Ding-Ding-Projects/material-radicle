@@ -94,7 +94,7 @@ async function start() {
     return new Response(res.body, { status: res.status, headers });
   });
   session.defaultSession.setPermissionRequestHandler((_contents, permission, allow) => allow(permission === 'clipboard-sanitized-write'));
-  const { runAction, startGithubSync, startStorage, stopGameServers } = await import(pathToFileURL(actionsPath).toString());
+  const { runAction, startGithubSync, startStorage, stopGameServers, gameServersRunning } = await import(pathToFileURL(actionsPath).toString());
   // A GitHub sync that was cut off when the app closed or Windows stopped carries on.
   startGithubSync?.();
   // Storage disks sync when idle, and their unfinished uploads carry on.
@@ -102,7 +102,8 @@ async function start() {
   // Game servers are asked to save and stop before the app goes away.
   let stopped = false;
   app.on('before-quit', (event) => {
-    if (stopped || !stopGameServers) return;
+    // With no server running the quit is left alone, so an update can still install on the way out.
+    if (stopped || !gameServersRunning?.()) return;
     event.preventDefault();
     stopGameServers().finally(() => { stopped = true; app.quit(); });
   });
