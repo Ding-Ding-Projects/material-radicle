@@ -4,13 +4,13 @@ import { jobs, Job } from '../jobs';
 import { pageHeader, card, empty } from './parts';
 import { t } from '../i18n';
 import { formatTime } from '../ui';
-import { html } from '../words';
+import { html, jobName } from '../words';
 import { quickAddress } from './quick';
 
 const time = (ms: number) => formatTime(ms, { date: false, seconds: true });
 
 function jobRow(j: Job) {
-  return html`<li class="job ${j.state}"><strong>${j.kind}: <span data-user-text>${j.title}</span></strong>
+  return html`<li class="job ${j.state}"><strong>${j.kind}: <span data-user-text>${jobName(j.title)}</span></strong>
     ${j.waitsOn ? html`<span class="muted">waits on ${j.waitsOn}</span>` : nothing}
     <ol class="job-steps">${j.steps.map((s) => html`<li>${s.label} <time>${time(s.at)}</time></li>`)}</ol>
     ${j.error ? html`<p class="plain-words">What went wrong: ${j.error}</p>` : nothing}</li>`;
@@ -30,6 +30,6 @@ export function confusionView() {
       <dt>Buttons to comment or open issues are grey.</dt><dd>They need a Radicle identity on the machine. The desktop app and the Docker host provide one.</dd>
       <dt>A repository is missing.</dt><dd>Your node only shows what it seeds. Seed it with <code>rad seed &lt;id&gt;</code>.</dd>
     </dl>`)}
-    ${card(html`<h2 class="md-typescale-title-large">Finished recently</h2>${jobs.done().length ? html`<ul class="jobs compact">${jobs.done().slice(0, 10).map((j) => html`<li>${j.kind}: <span data-user-text>${j.title}</span> <span class="muted">${j.ended ? j.ended - j.started : 0} ms</span></li>`)}</ul>` : html`<p>Nothing yet.</p>`}`)}
+    ${card(html`<h2 class="md-typescale-title-large">Finished recently</h2>${jobs.done().length ? html`<ul class="jobs compact">${jobs.done().slice(0, 10).map((j) => html`<li>${j.kind}: <span data-user-text>${jobName(j.title)}</span> <span class="muted">${j.ended ? j.ended - j.started : 0} ms</span></li>`)}</ul>` : html`<p>Nothing yet.</p>`}`)}
   </div>`;
 }

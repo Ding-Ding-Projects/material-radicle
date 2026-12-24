@@ -4,7 +4,7 @@ import { settings } from '../settings';
 import { reducedMotion, applyTheme, schemeFor, prefersDark } from '../theme';
 import { tp } from '../i18n';
 import { MenuItem } from '../ui';
-import { appearance, appearanceCss, selectorFor, nameOf } from './appearance';
+import { appearance, appearanceCss, selectorFor, nameOf, pageOf } from './appearance';
 import { openAppearanceEditor } from './appearance-editor';
 import { rainbowStore, RAINBOW_SECONDS } from './picker';
 import { applyLogo } from './logo';
@@ -45,14 +45,16 @@ export function applyAppearance(): void {
   let el = document.getElementById('user-look') as HTMLStyleElement | null;
   if (!el) { el = document.createElement('style'); el.id = 'user-look'; document.head.append(el); }
   const s = settings.effective();
-  el.textContent = s.look === 'plain' ? '' : appearanceCss(appearance.get(), reducedMotion(s));
+  const css = s.look === 'plain' ? '' : appearanceCss(appearance.get(), reducedMotion(s));
+  // Writing the same text again would still make the browser work out every style afresh.
+  if (el.textContent !== css) el.textContent = css;
 }
 
 /** The right-click entries for whatever was clicked. */
 export function elementMenu(target: Element): MenuItem[] {
   const el = target.closest('button, a, .card, h1, h2, h3, li, p, label, header, nav, md-filled-button, md-filled-tonal-button, md-outlined-button, md-text-button') ?? target;
   if (el.closest('.float-panel, .context-menu')) return [];
-  const page = el.closest('main') ? document.documentElement.dataset.page || '*' : '*';
+  const page = pageOf(el);
   return [
     { label: tp('Edit appearance…', '改外觀…'), run: () => openAppearanceEditor(el) },
     ...(lockable(el) ? [{ label: tp('Lock…', '鎖住…'), run: () => openLockWizard({ selector: selectorFor(el), page, name: nameOf(el), kind: 'element' }, el) }] : []),
@@ -69,7 +71,7 @@ export function installPersonal(redraw: () => void): void {
   document.head.append(structure);
   applyAppearance();
   appearance.subscribe(applyAppearance);
-  settings.subscribe(() => { applyAppearance(); rainbow(); });
+  settings.subscribe(() => { applyAppearance(); if (rainbowStore.get().on) rainbow(); });
   rainbowStore.subscribe(rainbow);
   if (rainbowStore.get().on) rainbow();
   applyLogo();

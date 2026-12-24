@@ -1,7 +1,7 @@
 // The panel that opens beside the thing being restyled.
 import { html, nothing, TemplateResult } from 'lit';
 import { openPanel } from './panel';
-import { appearance, cleanRule, cleanStyle, selectorFor, nameOf, PROPERTIES, STATES, State, Style, Rule, UNSUPPORTED, BLENDS, Layer, Property } from './appearance';
+import { appearance, cleanRule, cleanStyle, selectorFor, nameOf, PROPERTIES, pageOf, STATES, State, Style, Rule, UNSUPPORTED, BLENDS, Layer, Property } from './appearance';
 import { openPicker } from './picker';
 import { select } from '../c';
 import { parseColor, contrast } from './color';
@@ -15,7 +15,7 @@ export const resetAllAppearance = () => { appearance.update((a) => ({ ...a, rule
 
 export function openAppearanceEditor(target: Element): void {
   const selector = selectorFor(target);
-  const page = target.closest('main') ? document.documentElement.dataset.page || '*' : '*';
+  const page = pageOf(target);
   editRule(selector, page, nameOf(target), target);
 }
 

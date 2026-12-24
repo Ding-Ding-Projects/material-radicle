@@ -156,11 +156,11 @@ function mergeBox(repo: RepoSummary, p: Patch, r: Revision, n: number, update: (
       })}</ul>`}
       ${merged ? html`<ul class="hub-merged">${p.merges.map((m) => html`<li><code>${m.commit.slice(0, 7)}</code> ${when(m.timestamp)}</li>`)}</ul>${neededMore(repo, p)}` : html`<div class="hub-merge-foot">
         ${isMerging(p, r) ? progress() : btn(bi('Merge pull request', '合併拉取請求'), () => runMerge(repo, p, r, n, update), { icon: 'merge', important: true, disabled: loading || missing > 0, why: bi('Merge is off until what is missing above is dealt with.', '上面差嘅嘢搞掂先可以合併。') })}
-        ${acts ? btn(bi('Check again', '再檢查'), () => refresh(`merge:${repo.rid}:${p.id}`), { kind: 'text', icon: 'refresh' }) : nothing}</div>`}
+        ${acts ? btn(bi('Check again', '再檢查'), () => refresh(`hub-merge:${repo.rid}:${p.id}`), { kind: 'text', icon: 'refresh' }) : nothing}</div>`}
       ${mergeOutput(p, r)}</section>`;
   };
   if (!acts || merged) return draw(undefined, '');
-  return load(`merge:${repo.rid}:${p.id}`, async () => ({ copy: await mergeCopy(repo.rid), me: await selfDid() }), ({ copy, me }) => draw(copy, me), () => draw(undefined, ''));
+  return load(`hub-merge:${repo.rid}:${p.id}`, async () => ({ copy: await mergeCopy(repo.rid), me: await selfDid() }), ({ copy, me }) => draw(copy, me), () => draw(undefined, ''));
 }
 
 /** After a merge, how many maintainers' own forks have it. Only shown when more than one is needed. */

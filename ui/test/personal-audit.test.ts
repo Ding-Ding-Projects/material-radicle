@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { settings } from '../src/settings';
 import { lockStore, createLock, tryUnlock, waitFor, lockable, installLockGuard, MAX_WAIT_MS } from '../src/personal/locks';
+import { selectorFor, pageOf, scoped } from '../src/personal/appearance';
 import { elementMenu } from '../src/personal/install';
 import { setVault, Vault } from '../src/personal/vault';
 import { saveToken, tokenFor } from '../src/personal/schedule-sources';
@@ -41,6 +42,19 @@ describe('locks cannot shut the owner out', () => {
     lockStore.update((s) => ({ ...s, attempts: { [lock.id]: { count: 4, until: 0, strikes: 30 } } }));
     expect(await tryUnlock(lock, { pin: '0000' })).toBe('wait');
     expect(waitFor(lock.id)).toBeLessThanOrEqual(MAX_WAIT_MS / 1000);
+  });
+});
+
+describe('docked panels', () => {
+  it('names a thing by its page and place in the panel, wherever the panel is', () => {
+    document.body.innerHTML = '<div id="app"><main><div class="dv-a"><div class="dock-page" data-route="repos/x"><div><button>Go</button></div></div></div></main></div>';
+    const button = document.querySelector('button')!;
+    expect(pageOf(button)).toBe('repos');
+    const selector = selectorFor(button);
+    expect(selector).toBe('.dock-page > div > button');
+    expect(document.querySelector(scoped(selector, 'repos'))).toBe(button);
+    expect(lockable(document.querySelector('main')!)).toBe(false);
+    expect(lockable(document.querySelector('.dv-a')!)).toBe(false);
   });
 });
 

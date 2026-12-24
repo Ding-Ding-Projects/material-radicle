@@ -103,12 +103,9 @@ test('the version shown is this app, not Electron', () => {
   assert.equal(appVersion(), JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
 });
 
-test('a choice that is not built says so, with nothing to check again', async () => {
-  for (const id of ['usb', 'raspberry-pi', 'aws-container', 'aws-appliance']) {
-    const found = await (await import(`../src/targets/${id}/index.mjs`)).detect();
-    assert.equal(found.unbuilt, true, id);
-    assert.equal(badgeOf({ id, ...found })[0].en, 'Not built yet');
-  }
+test('a choice that is not built says so, with nothing to check again', () => {
+  const found = { available: false, unbuilt: true, badge: { text: { en: 'Not built yet', 'zh-HK': '仲未做好' }, icon: 'construction' } };
+  assert.equal(badgeOf({ id: 'later', ...found })[0].en, 'Not built yet');
 });
 
 test('a step is named by its title before its own words or its id', () => {

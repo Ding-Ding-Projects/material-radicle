@@ -12,6 +12,8 @@ import wordsCss from './styles/words.css?inline';
 import githubCss from './styles/github.css?inline';
 import personalCss from './styles/personal.css?inline';
 import lookCss from './styles/modern.css?inline';
+import workspaceCss from './styles/workspace.css?inline';
+import dockviewCss from './styles/dockview.css?inline';
 import { applyTheme, watchSystem } from './theme';
 import { settings } from './settings';
 import { startShell, initTabs } from './shell';
@@ -25,7 +27,7 @@ import { startWatching } from './watch';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
-modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, lookCss, wordsCss, githubCss, personalCss].join('\n');
+modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss].join('\n');
 document.head.append(modern);
 applyTheme();
 watchSystem();

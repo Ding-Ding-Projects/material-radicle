@@ -96,7 +96,7 @@ function connected(): TemplateResult {
   return card(html`${canAct()
     ? load('people:follows-hub', () => runBridge({ op: 'follow-list' }), (r) => view(new Map(r.ok ? parseFollowPolicies(r.output).filter((p) => p.label).map((p) => [p.id.replace(/^did:key:/, ''), p.label]) : [])), () => view(new Map()))
     : html`<h2>${bi('Connected servers', '已連接嘅伺服器')}</h2>${whyNoHost()}`}
-    <div class="hub-connect">${connectForm()}</div>`);
+    <div class="hub-connect">${connectForm(bi('Server address', '伺服器地址'), bi('Connect', '連接'))}</div>`);
 }
 
 function runsOn(): string {

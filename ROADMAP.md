@@ -8,8 +8,12 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [x] New repository from the Repositories page, one-click setup in Docker and host update, tried in the packaged Windows app
 - [ ] One-click setup on a computer without Docker: covered by tests with a stand-in installer only
 - [x] GitHub mode: every page in GitHub words and layout
-- [ ] GitHub mode: independent audit, and Your server against a real node
-- [ ] Workspace, personal and records features: partly built on `work/feat-*`
+- [x] GitHub mode: independent audit
+- [ ] GitHub mode: Your server against a real node
+- [x] Workspace: docked and split tabs, saved layouts, drawing, extensions, path drop targets, start points, settings inside search
+- [ ] Workspace: opening files in an editor and dropping files, tried in the installed Windows app
+- [ ] Download hand-off, publishing to other Git hosts and a rich text editor (licence needs an owner decision): not built
+- [ ] Personal and records features: partly built on `work/feat-*`
 - [ ] Local tools, API client, test machines, game servers: design only
 - [ ] Chinese text on every page
 - [ ] Open the installed Windows app on a real desktop
@@ -17,8 +21,6 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 ## Deploy app
 - [x] Docker on this computer and over SSH, VMware, VirtualBox, tested with stand-in tools
 - [ ] One real deployment on each target
-- [ ] USB and Raspberry Pi: on `work/deploy-flash`, not merged
-- [ ] AWS container and AWS virtual machine: on `work/deploy-aws`, not merged
 - [x] Independent audit of the rebuilt window (with a fake Docker engine; no real deploy, VM, SSH or keyboard-only pass)
 
 ## Host
@@ -28,3 +30,6 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 ## Website
 - [x] New pages, documentation, wiki content and link check
 - [x] Independent audit (local build; the PDF pages were not inspected by eye)
+- [x] Deploy app: USB, Raspberry Pi and both AWS targets, tested against stand-ins
+- [ ] Deploy app: first real run of each target (a spare drive, a Raspberry Pi, an AWS account, a virtual machine)
+- [ ] Deploy app: monthly AWS amounts on the plan, and a clearer payment question

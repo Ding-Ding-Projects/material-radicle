@@ -23,7 +23,7 @@ import { buildCommands } from '../src/commands';
 
 const EXTRA_ROWS = ['studio', 'locksLink', 'drumroll', 'narratorTest'];
 const ROWS = [
-  'api', 'test', 'demo', 'look', 'theme', 'colour', 'density', 'textSize', 'motion', 'motionSpeed', 'motionEach', 'shine',
+  'api', 'test', 'demo', 'look', 'theme', 'colour', 'layoutStart', 'editor', 'extensions', 'density', 'textSize', 'motion', 'motionSpeed', 'motionEach', 'shine',
   'language', 'funnyEn', 'funnyYue', 'dialogEmoji', 'documentLabel', 'wording',
   'aid-focus', 'aid-lowStimulation', 'aid-timeAwareness', 'aid-oneThing', 'aid-momentum', 'contrast', 'ring', 'targets', 'accessBtn',
   'sounds', 'narration', 'voiceEn', 'voiceYue', 'rate', 'pitch', 'zone', 'clock', 'schedules', 'school', 'appName', 'dimSum', 'backup', 'resetAll', 'words',

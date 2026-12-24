@@ -8,7 +8,7 @@ import { load, refresh } from '../load';
 import { superConfirm, toast } from '../ui';
 import { t } from '../i18n';
 import { card } from './parts';
-import { html } from '../words';
+import { html, say } from '../words';
 import { showHostResult } from './host-result';
 
 let port = 8080;
@@ -55,7 +55,7 @@ function deployBody(docker: DockerHost, s: DockerStatus, update: () => void): Te
   return html`<p>Material Radicle Deploy puts a host on this computer, another machine over SSH, a VM, a USB stick or the cloud. It can make the host account for you, then gives back a link that was checked. Add that link above to use the host here.</p>
     <div class="row">${btn('Open Material Radicle Deploy', async () => { const r = await (docker.openDeploy?.() ?? Promise.resolve({ ok: false, error: 'This version cannot open the deploy app.' })); if (r.ok) toast(r.message ?? 'Opening'); else { failure = r.error ?? 'That did not work.'; update(); } }, { icon: 'rocket_launch', important: true })}
     ${s.docker ? btn('Delete data from an earlier host', async () => {
-      if (await superConfirm('the Radicle identity, repositories and owner account of the local host', 'delete', 'Delete')) await run('Deleting data', docker, () => docker.deleteData(), 'Data deleted', update);
+      if (await superConfirm(say('the Radicle identity, repositories and owner account of the local host'), 'delete', 'Delete')) await run('Deleting data', docker, () => docker.deleteData(), 'Data deleted', update);
     }, { kind: 'text', icon: 'delete_forever', disabled: Boolean(busy) }) : nothing}</div>`;
 }
 
@@ -74,7 +74,7 @@ function dockerBody(docker: DockerHost, s: DockerStatus, update: () => void): Te
       ${s.container === 'running' ? btn('Stop', () => run('Stopping', docker, () => docker.stop(), 'Stopped. Your data is kept.', update), { kind: 'tonal', icon: 'stop', disabled: off }) : nothing}
       ${s.container !== 'none' ? btn('Remove container', () => run('Removing the container', docker, () => docker.remove(), 'Container removed. Your data is kept.', update), { kind: 'text', icon: 'delete', disabled: off }) : nothing}
       ${s.container === 'none' ? btn('Delete data', async () => {
-        if (await superConfirm('the Radicle identity, repositories and owner account of the local host', 'delete', 'Delete')) await run('Deleting data', docker, () => docker.deleteData(), 'Data deleted', update);
+        if (await superConfirm(say('the Radicle identity, repositories and owner account of the local host'), 'delete', 'Delete')) await run('Deleting data', docker, () => docker.deleteData(), 'Data deleted', update);
       }, { kind: 'text', icon: 'delete_forever', disabled: off }) : nothing}
     </div>`;
 }

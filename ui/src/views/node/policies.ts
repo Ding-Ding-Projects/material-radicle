@@ -34,7 +34,7 @@ async function seed() {
 async function block(target: string, key: 'follows' | 'seeds' | '') {
   const what = target.startsWith('rad:') ? 'repository' : 'node';
   if (what === 'repository' ? !RID.test(target) : !NID.test(target)) { toast(say('Give a repository id (rad:z…) or a node id (z6Mk…).'), { tone: 'error' }); return; }
-  if (!(await confirm(`Block this ${what}?`, `${target} will no longer be ${what === 'node' ? say('followed: your node stops fetching what it publishes') : say('seeded: your node stops fetching and serving it')}. Its current policy is replaced.`, 'Block'))) return;
+  if (!(await confirm(what === 'node' ? say('Block this node?') : 'Block this repository?', `${target} will no longer be ${what === 'node' ? say('followed: your node stops fetching what it publishes') : say('seeded: your node stops fetching and serving it')}. Its current policy is replaced.`, 'Block'))) return;
   if (await act({ op: 'block', target }, 'Blocked', ...(key ? [key] : ['follows', 'seeds']))) { add.block = ''; redraw(); }
 }
 

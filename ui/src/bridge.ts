@@ -2,6 +2,7 @@
 // Radicle identity on the machine. The desktop app and the Docker host run the `rad` command line
 // tool for these. In a plain browser with no host, the controls say why they are unavailable.
 import { reportAnswer } from './personal/drumroll';
+import { hostMessage } from './words';
 import { jobs } from './jobs';
 import { offerNext } from './momentum';
 import { apiBase, isDemo, setRemoteBase } from './api';
@@ -32,6 +33,7 @@ export type BridgeOp =
   | { op: 'node-connect'; address: string }
   // People pages: inbox, policies, configuration and repository identity.
   | { op: 'inbox-show' | 'inbox-clear' | 'seed-list' | 'follow-list' | 'seed-policy' | 'config-set' | 'id-show' | 'id-accept' | 'id-reject' | 'id-redact' | 'id-edit' | 'id-update'; [k: string]: unknown }
+  | { op: `ext-${string}`; [k: string]: unknown }
   | { op: `git-${string}` | `lfs-${string}`; dir?: string; [k: string]: unknown }
   | { op: 'issue-label' | 'issue-assign' | 'issue-edit' | 'issue-delete' | 'patch-archive' | 'patch-ready' | 'patch-label' | 'patch-checkout' | 'sync' | 'sync-status' | 'node-routing' | 'node-sessions' | 'node-logs' | 'node-inventory' | 'node-config' | 'inspect' | 'config' | 'path' | 'ls' | 'id-list' | 'block' | 'clean' | 'fork' | 'publish' | 'node-events' | 'cob-list' | 'patch-edit' | 'patch-redact' | 'patch-assign' | 'patch-delete' | 'issue-comment-edit' | 'clone' | 'auth' | 'watch' | 'seeding-default' | 'seeding-scope'; [k: string]: unknown };
 
@@ -148,6 +150,7 @@ export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
     if (isDemo()) r = (await import('./demo-bridge')).answerDemo(op);
     else if (d) r = await d.run(op);
     else r = await runOnHost(op);
+    if (!r.ok && r.error) r = { ...r, error: hostMessage(r.error) };
     if (r.ok) { jobs.finish(job); offerNext(op); }
     else jobs.fail(job, r.error ?? r.output);
     reportAnswer(r.ok, `${r.error ?? ''}\n${r.output ?? ''}`, op.op);

@@ -1,4 +1,5 @@
 // Persisted, versioned settings. Every value here is a user choice; nothing is sent anywhere.
+import { WorkspacePrefs, workspaceDefaults, sanitizeWorkspace } from './workspace-prefs';
 import { DEFAULT_MOTION, MotionPrefs, sanitizeMotion } from './motion-model';
 
 export type LanguageMode = 'en' | 'yue' | 'both';
@@ -45,6 +46,7 @@ export interface Settings {
   schedules: ScheduleRule[];
   favourites: string[];
   locks: string[];
+  workspace: WorkspacePrefs;
   contrast: boolean;
   strongFocus: boolean;
   largeTargets: boolean;
@@ -118,6 +120,7 @@ export const defaults: Settings = {
   schedules: [],
   favourites: [],
   locks: [],
+  workspace: workspaceDefaults,
   contrast: false,
   strongFocus: false,
   largeTargets: false,
@@ -186,6 +189,7 @@ export function sanitize(raw: unknown): Settings {
     schedules: Array.isArray(r.schedules) ? r.schedules.filter(validRule).slice(0, 50) : [],
     favourites: strList(r.favourites),
     locks: strList(r.locks),
+    workspace: sanitizeWorkspace(r.workspace),
     contrast: bool(r.contrast, false),
     strongFocus: bool(r.strongFocus, false),
     largeTargets: bool(r.largeTargets, false),

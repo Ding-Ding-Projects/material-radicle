@@ -93,7 +93,17 @@ export const appearance = createStore<Appearance>('material-radicle.appearance.v
   presets: (Array.isArray(obj(raw).presets) ? obj(raw).presets : []).slice(0, 40).map((p: unknown) => ({ name: text(obj(p).name, 'preset', 60), style: cleanStyle(obj(p).style) })),
 }));
 
-const scoped = (r: Rule, suffix: string) => `${r.page === '*' ? '' : `html[data-page="${r.page}"] `}${r.selector}${suffix}`;
+/** Which page an element is on. Docked panels show several pages at once, so each names its own. */
+export const pageOf = (el: Element): string => el.closest<HTMLElement>('[data-route]')?.dataset.route?.split('/')[0] || (el.closest('main') && document.documentElement.dataset.page) || '*';
+
+/** The style sheet selector of a rule, which also finds its elements in every panel showing its page. */
+export const scoped = (selector: string, page: string, suffix = '') => {
+  if (selector === '.dock-page' || selector.startsWith('.dock-page ')) {
+    const panel = page === '*' ? '.dock-page' : `.dock-page:is([data-route="${page}"], [data-route^="${page}/"])`;
+    return `${panel}${selector.slice('.dock-page'.length)}${suffix}`;
+  }
+  return `${page === '*' ? '' : `html[data-page="${page}"] `}${selector}${suffix}`;
+};
 const hexAlpha = (hex: string, opacity: number) => `${hex.slice(0, 7)}${Math.round(opacity * 2.55).toString(16).padStart(2, '0')}`;
 
 export function appearanceCss(a: Appearance, reduced: boolean): string {
@@ -106,7 +116,7 @@ export function appearanceCss(a: Appearance, reduced: boolean): string {
       // The first layer in the list is the top one, as in an image editor.
       if (layers.length) lines.push(`background-image: ${layers.map((l) => `linear-gradient(${l.angle}deg, ${hexAlpha(l.from, l.opacity)}, ${hexAlpha(l.to, l.opacity)})`).join(', ')} !important;`, `background-blend-mode: ${layers.map((l) => l.blend).join(', ')} !important;`);
     }
-    return lines.length ? `${scoped(r, PSEUDO[state])} { ${lines.join(' ')} }` : '';
+    return lines.length ? `${scoped(r.selector, r.page, PSEUDO[state])} { ${lines.join(' ')} }` : '';
   }).filter(Boolean).join('\n')).filter(Boolean).join('\n');
   return rules ? `${frames}\n${rules}` : '';
 }
@@ -116,6 +126,8 @@ export function selectorFor(el: Element): string {
   const parts: string[] = [];
   let at: Element | null = el;
   while (at && at !== document.body && at.id !== 'app') {
+    // Inside a docked panel the path starts at the panel, so moving or splitting tabs keeps it.
+    if (at.classList.contains('dock-page')) { parts.unshift('.dock-page'); return parts.join(' > '); }
     if (at.id && /^[A-Za-z][A-Za-z0-9_-]*$/.test(at.id) && !/^(cmd|notice)-/.test(at.id)) { parts.unshift(`#${at.id}`); return parts.join(' > '); }
     const tag = at.tagName.toLowerCase();
     const same = at.parentElement ? [...at.parentElement.children].filter((x) => x.tagName === at!.tagName) : [];

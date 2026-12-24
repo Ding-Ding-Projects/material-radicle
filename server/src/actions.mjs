@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { buildArgs } from './bridge.mjs';
 import { runGit, workingCopies, run, WORKSPACE } from './git.mjs';
 import { mergePatch } from './merge.mjs';
+import { runExtensions } from './extensions.mjs';
 
 const RAD = process.env.RAD_BIN ?? 'rad';
 const RAD_HOME = process.env.RAD_HOME ?? join(homedir(), '.radicle');
@@ -55,6 +56,7 @@ export async function auth(op) {
 export async function runAction(op, rad = (args) => run(RAD, args, undefined, undefined, 60_000)) {
   if (typeof op?.op !== 'string') return { ok: false, output: '', error: 'That action is not allowed.' };
   if (op.op.startsWith('git-') || op.op.startsWith('lfs-')) return runGit(op);
+  if (op.op.startsWith('ext-')) return runExtensions(op);
   if (op.op === 'node-logs') return nodeLogs(op.lines);
   if (op.op === 'patch-checkout') return patchCheckout(op);
   if (op.op === 'clone') return clone(op);

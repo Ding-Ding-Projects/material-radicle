@@ -15,7 +15,7 @@
         "en": "A pull request here has an ID made of letters and digits instead of a number.",
         "zh": "這裏的拉取請求用字母和數字組成的 ID，不是編號。"
       },
-      "where": [ "api.ts:225", "changelog.ts:10", "i18n-modern.ts:22,58", "i18n-settings.ts:22", "i18n-shell.ts:144", "i18n.ts:35,54,55", "views/git.ts:69,70", "views/github/dashboard.ts:29", "views/github/pull.ts:197", "views/help.ts:12", "views/node/inbox.ts:64", "views/repo/lists.ts:95", "views/repo/other.ts:52,67,68", "views/repo/patch-merge.ts:27,28,29,58,62,73", "views/repo/patch.ts:109,125,172,178,196,201,204,214,215,216", "views/repos.ts:19,37" ]
+      "where": [ "api.ts:225", "changelog.ts:10", "i18n-modern.ts:22,58", "i18n-settings.ts:22", "i18n-shell.ts:144", "i18n.ts:35,54,55", "views/git.ts:69,70", "views/github/dashboard.ts:29", "views/github/pull.ts:197", "views/help.ts:12", "views/node/inbox.ts:64", "views/repo/lists.ts:95", "views/repo/other.ts:52,68,69", "views/repo/patch-merge.ts:27,28,29,58,62,73", "views/repo/patch.ts:109,125,172,178,196,201,204,214,215,216", "views/repos.ts:19,37" ]
     },
     {
       "id": "open-patch",
@@ -38,7 +38,7 @@
         "en": "Each push to a pull request is kept as its own update, so an older one can still be opened and reviewed.",
         "zh": "每次推送都會保留成獨立的更新，舊的仍可打開和審閱。"
       },
-      "where": [ "views/git.ts:70", "views/github/pull.ts:91,197", "views/node/identity-doc.ts:67,68,69,72,78,82,86,98,115", "views/repo/other.ts:67", "views/repo/patch-merge.ts:58,73,77", "views/repo/patch.ts:55,63,83,86,91,95,96,104,109,118,125,138,148,149,160,196,215" ]
+      "where": [ "views/git.ts:70", "views/github/pull.ts:91,197", "views/node/identity-doc.ts:67,68,69,72,78,82,86,98,115", "views/repo/other.ts:68", "views/repo/patch-merge.ts:58,73,77", "views/repo/patch.ts:55,63,83,86,91,95,96,104,109,118,125,138,148,149,160,196,215" ]
     },
     {
       "id": "identity-revision",
@@ -64,7 +64,7 @@
         "en": "An approval is advice. The network does not count approvals before a merge.",
         "zh": "批准只是意見。網絡不會在合併前計算批准數目。"
       },
-      "where": [ "views/git/branches.ts:93", "views/node/identity-doc.ts:67,72,83,85,113,114,135", "views/repo/lists.ts:101,102", "views/repo/other.ts:68", "views/repo/patch.ts:97,162" ]
+      "where": [ "views/git/branches.ts:93", "views/node/identity-doc.ts:67,72,83,85,113,114,135", "views/repo/lists.ts:101,102", "views/repo/other.ts:69", "views/repo/patch.ts:97,162" ]
     },
     {
       "id": "reject",
@@ -77,7 +77,7 @@
         "en": "Requesting changes does not lock the merge button. Maintainers decide.",
         "zh": "要求修改不會鎖住合併按鈕，由維護者決定。"
       },
-      "where": [ "views/node/identity-doc.ts:68,72,83", "views/repo/lists.ts:101,102", "views/repo/other.ts:68", "views/repo/patch.ts:97,162" ]
+      "where": [ "views/node/identity-doc.ts:68,72,83", "views/repo/lists.ts:101,102", "views/repo/other.ts:69", "views/repo/patch.ts:97,162" ]
     },
     {
       "id": "review-comment",
@@ -87,7 +87,7 @@
         "zh": "已留言"
       },
       "truth": null,
-      "where": [ "views/github/pull.ts:97", "views/repo/other.ts:68", "views/repo/patch.ts:97" ]
+      "where": [ "views/github/pull.ts:97", "views/repo/other.ts:69", "views/repo/patch.ts:97" ]
     },
     {
       "id": "redact",
@@ -314,7 +314,7 @@
         "en": "Your account is a key on your own device. No company can reset the passphrase for you.",
         "zh": "帳戶是你裝置上的一條金鑰，沒有公司可以替你重設密碼短語。"
       },
-      "where": [ "bridge.ts:75", "i18n.ts:23", "views/confusion.ts:28", "views/connect-docker.ts:58,77", "views/help.ts:15", "views/home.ts:50", "views/node/identity.ts:20,29,33,52,59,60,64", "views/node/lookup.ts:16" ]
+      "where": [ "bridge.ts:76", "i18n.ts:23", "views/confusion.ts:28", "views/connect-docker.ts:58,77", "views/help.ts:15", "views/home.ts:50", "views/node/identity.ts:20,29,33,52,59,60,64", "views/node/lookup.ts:16" ]
     },
     {
       "id": "identity-document",
@@ -384,7 +384,7 @@
         "zh": "其他伺服器"
       },
       "truth": null,
-      "where": [ "changelog.ts:10", "i18n-modern.ts:61", "i18n.ts:36,61", "views/git/share.ts:21,22,24,25", "views/help.ts:12", "views/node/identity.ts:34", "views/node/nodes.ts:15", "views/node/peers.ts:25,48,49,75,81", "views/repo/index.ts:49", "views/repo/other.ts:21,50", "views/repo/source.ts:45,54" ]
+      "where": [ "changelog.ts:10", "i18n-modern.ts:61", "i18n.ts:36,61", "views/git/share.ts:21,22,24,25", "views/help.ts:12", "views/node/identity.ts:34", "views/node/nodes.ts:15", "views/node/peers.ts:25,48,49,73,81", "views/repo/index.ts:49", "views/repo/other.ts:21,50", "views/repo/source.ts:45,54" ]
     },
     {
       "id": "repo-peers",
@@ -420,7 +420,7 @@
         "en": "Following also makes your server copy that person's branches in repositories set to people you follow.",
         "zh": "追蹤也會令伺服器在設定為「我追蹤的人」的倉庫中複製該人的分支。"
       },
-      "where": [ "bridge.ts:24", "i18n-modern.ts:26,30", "views/github/profile.ts:37", "views/github/server.ts:19,54,74", "views/node/identity.ts:34,65", "views/node/inbox.ts:64", "views/node/nodes.ts:22,33", "views/node/policies.ts:14,18,19,26,37,43,44,45,55,61,64,74,78", "views/repo/other.ts:16,40,41", "views/repo/settings-page.ts:76", "views/user.ts:16,18" ]
+      "where": [ "bridge.ts:25", "i18n-modern.ts:26,30", "views/github/profile.ts:37", "views/github/server.ts:19,54,74", "views/node/identity.ts:34,65", "views/node/inbox.ts:64", "views/node/nodes.ts:22,33", "views/node/policies.ts:14,18,19,26,37,43,44,45,55,61,64,74,78", "views/repo/other.ts:16,40,41", "views/repo/settings-page.ts:76", "views/user.ts:16,18" ]
     },
     {
       "id": "block",
@@ -645,7 +645,7 @@
         "zh": "這個程式背後沒有中央網站，倉庫存在於鏡像它們的伺服器上。"
       },
       "where": [
-        "bridge.ts:75,76,78",
+        "bridge.ts:76,77,79",
         "changelog.ts:3,4,10",
         "i18n-modern.ts:22,47",
         "i18n-settings.ts:21,22",
@@ -2270,6 +2270,46 @@
       "key": "quick.address",
       "en": "Server address",
       "zh": "伺服器地址"
+    },
+    {
+      "source": "Create your identity:",
+      "en": "Create your account:",
+      "zh": "建立帳戶："
+    },
+    {
+      "source": "Create an identity",
+      "en": "Create an account",
+      "zh": "建立帳戶"
+    },
+    {
+      "source": "Create identity",
+      "en": "Create account",
+      "zh": "建立帳戶"
+    },
+    {
+      "source": "Identity document",
+      "en": "Repository settings and maintainers",
+      "zh": "倉庫設定和維護者"
+    },
+    {
+      "source": "The id starts with z6Mk. Yours is on the Identity page.",
+      "en": "The ID starts with z6Mk. Yours is on the Profile page.",
+      "zh": "ID 以 z6Mk 開頭，你的在個人檔案頁。"
+    },
+    {
+      "source": "They need a Radicle identity on the machine. The desktop app and the Docker host provide one.",
+      "en": "They need an account on the computer. The desktop app and the Docker host create one for you.",
+      "zh": "電腦上要有帳戶。桌面程式和 Docker 主機會為你建立。"
+    },
+    {
+      "source": "the Radicle identity, repositories and owner account of the local host",
+      "en": "the account, repositories and owner sign-in of the local host",
+      "zh": "本機主機的帳戶、倉庫和擁有者登入"
+    },
+    {
+      "source": "Block this node?",
+      "en": "Block this user?",
+      "zh": "封鎖這個用戶？"
     },
     {
       "key": "quick.saved",

@@ -131,7 +131,7 @@ function proposeForm(rid: string) {
 /** The identity of one repository. The repository page places this wherever it shows the network. */
 export function identityPanel(rid: string) {
   return html`<div class="identity-doc">
-    ${panel('Identity document', say('The signed document that says who can change this repository and who can see it.'), hostData(`id-doc:${rid}`, { op: 'inspect', rid, what: 'identity' }, (o) => document(parseIdentityDoc(o))), `id-doc:${rid}`)}
+    ${panel(say('Identity document'), say('The signed document that says who can change this repository and who can see it.'), hostData(`id-doc:${rid}`, { op: 'inspect', rid, what: 'identity' }, (o) => document(parseIdentityDoc(o))), `id-doc:${rid}`)}
     ${panel('Proposed changes', say('A change takes effect when more than half of the delegates accept it.'), hostData(`id-list:${rid}`, { op: 'id-list', rid }, proposals(rid)), `id-list:${rid}`)}
     ${panel('Propose a change', '', proposeForm(rid))}
     ${panel('History', 'Every version of the document.', hostData(`id-history:${rid}`, { op: 'inspect', rid, what: 'history' }, history), `id-history:${rid}`)}
