@@ -1,6 +1,7 @@
 // Renders boards in a headless browser, checks them, and writes one frame per board.
-//   node design/tools/render.mjs [Board ...] [--phone-dir <folder>] [--film-dir <folder>]
+//   node design/tools/render.mjs [Board ...] [--phone-dir <folder>] [--film-dir <folder>] [--play-dir <folder>]
 // --phone-dir also saves each board at 360px. --film-dir saves the dark theme and five moments of the entrance.
+// --play-dir presses Replay on a Motion board, slowed down, and saves sheets of moments after every press.
 // Needs Edge or Chrome (or BROWSER=<path>). No packages. Starts its own browser and stops only that.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -17,6 +18,8 @@ const at = args.indexOf('--phone-dir');
 const phoneDir = at >= 0 ? args.splice(at, 2)[1] : null;
 const fi = args.indexOf('--film-dir');
 const filmDir = fi >= 0 ? args.splice(fi, 2)[1] : null;
+const pi = args.indexOf('--play-dir');
+const playDir = pi >= 0 ? args.splice(pi, 2)[1] : null;
 const index = JSON.parse(readFileSync(join(canvas, 'canvas.json'), 'utf8'));
 const names = args.length ? args : index.order.map((f) => f.replace('.dc.html', ''));
 const heightsFile = join(here, 'heights.json');
@@ -93,6 +96,37 @@ const inspect = (targetSize) => {
 const clickAll = async () => { for (const b of [...document.querySelectorAll('.mr button:not(:disabled)')]) if (b.isConnected) { b.click(); await 0; } return window.__problems.slice(0, 5); };
 const heading = () => { const out = []; if (document.querySelectorAll('h1').length !== 1) out.push(`${document.querySelectorAll('h1').length} h1 headings`); const n = document.querySelectorAll('.shine').length; if (n > 1) out.push(`${n} filled actions`); return out; };
 
+/** One row of moments for every step of Replay. The board runs slowly so each moment can be caught; times are the real ones. */
+async function playSheets(name, b, h, phone) {
+  mkdirSync(playDir, { recursive: true });
+  await send('Emulation.setEmulatedMedia', { features: [] });
+  await size(b.w, h, phone);
+  await open(name);
+  const slow = 8, early = [30, 90, 160, 240, 340, 600], later = [850, 1150, 1400, 2000, 2600, 3200];
+  const steps = await run(`(() => { const c = window.__board, go = c.run.bind(c); c.film = ${slow}; c.run = (x) => { c.__t = performance.now(); c.__steps = x.map((y) => [y[0], typeof y[1] === 'string' ? y[1] : 'script']); go(x); }; c.find('Replay').click(); return c.__steps; })()`);
+  const rows = []; let at = 0;
+  for (const [n, [ms, what]] of steps.entries()) {
+    at += ms; const cells = [], gap = steps[n + 1]?.[0] ?? 3400;
+    for (const m of [...early, ...later].filter((x) => x < gap)) {
+      const left = await run(`${(at + m) * slow} - (performance.now() - window.__board.__t)`);
+      if (left > 0) await wait(left);
+      const real = await run('performance.now() - window.__board.__t');
+      const { data } = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80, clip: { x: 0, y: 0, width: b.w, height: h, scale: phone ? 0.9 : 0.44 } });
+      cells.push(`<figure><img src="data:image/jpeg;base64,${data}"><figcaption>${Math.round(real / slow - at)} ms</figcaption></figure>`);
+    }
+    rows.push(`<h2>${what}</h2><div>${cells.join('')}</div>`);
+  }
+  for (let i = 0; i < rows.length; i += 3) {
+    const { frameTree } = await send('Page.getFrameTree');
+    await size(phone ? 2000 : 1950, 1200);
+    await send('Page.setDocumentContent', { frameId: frameTree.frame.id, html: `<style>body{margin:8px;font:14px system-ui}h2{margin:6px 0;font-size:15px}div{display:grid;grid-template-columns:repeat(${phone ? 6 : 3},auto);justify-content:start;gap:6px}figure{margin:0}img{display:block;border:1px solid #999}</style>${rows.slice(i, i + 3).join('')}` });
+    await wait(300);
+    const tall = await run('document.documentElement.scrollHeight');
+    const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width: phone ? 2000 : 1950, height: tall, scale: 1 } });
+    writeFileSync(join(playDir, `${name}-${i / 3 + 1}.png`), Buffer.from(data, 'base64'));
+  }
+}
+
 let bad = 0;
 for (const name of names) {
   const b = index.boards[`${name}.dc.html`];
@@ -139,6 +173,7 @@ for (const name of names) {
       writeFileSync(join(filmDir, `${name}-${t}.png`), Buffer.from(data, 'base64'));
     }
   }
+  if (playDir && b.page === 'motion') await playSheets(name, b, phone ? b.h : Math.min(h, 780), phone);
   bad += faults.length;
   console.log(`${faults.length ? 'CHECK' : 'ok   '} ${name} ${b.w}x${h}${faults.map((f) => `\n        ${f}`).join('')}`);
 }
