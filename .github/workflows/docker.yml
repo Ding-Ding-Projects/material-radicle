@@ -18,11 +18,20 @@ concurrency:
 jobs:
   image:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+      # The Radicle CI tools take a while to build, so the image layers are kept in the Actions cache.
+      - uses: docker/setup-buildx-action@v3
       - name: Build the image
-        run: docker build -f docker/Dockerfile -t material-radicle:test .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          tags: material-radicle:test
+          load: true
+          cache-from: type=gha,scope=host-image
+          cache-to: type=gha,scope=host-image,mode=max
       - name: Start it and wait for the node to answer
         run: |
           docker run -d --name mr -p 8080:8080 material-radicle:test
@@ -39,6 +48,11 @@ jobs:
           curl -fsS http://127.0.0.1:8080/ | grep -q "Material Radicle"
           # Actions are closed to anyone who is not signed in.
           test "$(curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' http://127.0.0.1:8080/bridge/status)" = 401
+          # Radicle CI is in the image, and the image says how it got there.
+          docker exec mr cib --version
+          docker exec mr cibtool --version
+          docker exec mr radicle-native-ci --version
+          docker exec mr cat /usr/local/bin/RADICLE-CI-SOURCE.txt
       - name: Push to ghcr.io
         if: github.ref == 'refs/heads/main'
         run: |

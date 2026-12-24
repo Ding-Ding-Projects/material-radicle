@@ -17,11 +17,20 @@ concurrency:
 jobs:
   live:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+      # The Radicle CI tools take a while to build, so the image layers are kept in the Actions cache.
+      - uses: docker/setup-buildx-action@v3
       - name: Build the image
-        run: docker build -f docker/Dockerfile -t material-radicle:test .
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          tags: material-radicle:test
+          load: true
+          cache-from: type=gha,scope=host-image
+          cache-to: type=gha,scope=host-image,mode=max
       - name: Pre-made host account, on and off, against a real host start
         run: node deployer/scripts/real-account-test.mjs material-radicle:test
       - name: Start two nodes on an isolated network
@@ -69,6 +78,10 @@ jobs:
           phase older
           docker start peer
           phase caught-up
+      - name: Radicle CI, with a run that passes and one that fails
+        run: |
+          docker cp scripts/live-test.mjs app:/tmp/live-test.mjs
+          docker exec -e OWNER_PASSWORD -e APP=http://127.0.0.1:8080 -e PEER=http://peer:8080 -e PEER_HOST=peer -e LIVE_ONLY=ci -e OUT=/tmp/live-ci.json app node /tmp/live-test.mjs
       - name: Drive every action
         run: |
           docker cp scripts/live-test.mjs app:/tmp/live-test.mjs
@@ -84,6 +97,9 @@ jobs:
           mkdir -p out
           docker cp app:/tmp/live-results.json out/ || true
           for p in copied older caught-up; do docker cp "app:/tmp/live-copies-$p.json" out/ || true; done
+          docker cp app:/tmp/live-ci.json out/ || true
+          docker exec peer sh -c 'cat /radicle/ci/broker.log' > out/peer-ci-broker.log 2>&1 || true
+          docker exec peer sh -c 'cat /radicle/ci/native.log' > out/peer-ci-native.log 2>&1 || true
           docker logs app > out/app.log 2>&1 || true
           docker logs peer > out/peer.log 2>&1 || true
       - uses: actions/upload-artifact@v4

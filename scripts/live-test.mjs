@@ -231,6 +231,7 @@ async function githubSync() {
 
 async function main() {
   if (process.env.COPIES_PHASE) return copiesPhase(process.env.COPIES_PHASE);
+  if (process.env.LIVE_ONLY === 'ci') return radicleCi();
   await signIn(APP);
   if (PEER) await signIn(PEER);
   const anonymous = await fetch(`${APP}/bridge/run`, { method: 'POST', headers: { origin: new URL(APP).origin, 'content-type': 'application/json' }, body: '{"op":"status"}' });
@@ -534,6 +535,79 @@ async function main() {
   if (privRid) await step('rad-publish', 'publish', b({ op: 'publish', rid: privRid }));
 
   await githubSync();
+  await finish();
+}
+
+// Radicle CI. The second node runs the broker: it reacts only to changes it receives from another
+// node, so this host pushes two throwaway repositories with .radicle/native.yaml and the second node
+// fetches them. One script passes and one fails; both results must come back from the broker.
+async function ciRuns(rid, fits, label, seconds = 420) {
+  return step('radicle-ci', label, async () => {
+    const until = Date.now() + seconds * 1000;
+    let runs = [];
+    do {
+      const r = await bridge(PEER, { op: 'ci-runs' });
+      runs = r.ok ? JSON.parse(r.output || '[]').filter((x) => x.rid === rid) : [];
+      const hit = runs.find(fits);
+      if (hit) return { ok: true, output: JSON.stringify(hit) };
+      await new Promise((r) => setTimeout(r, 4000));
+    } while (Date.now() < until);
+    const log = await bridge(PEER, { op: 'ci-log', lines: 60 });
+    return { ok: false, output: '', error: `runs ${JSON.stringify(runs.map((x) => [x.state, x.result, x.branch, x.commit?.slice(0, 7)]))}; broker log: ${log.output?.slice(-600)}` };
+  });
+}
+
+async function ciRepo(name, script) {
+  await bridge(APP, { op: 'git-init', name });
+  await mkdir(join(WORKSPACE, name, '.radicle'), { recursive: true });
+  await writeFile(join(WORKSPACE, name, 'README.md'), `# ${name}\n\nThrowaway repository for the Radicle CI live test.\n`);
+  await writeFile(join(WORKSPACE, name, '.radicle', 'native.yaml'), `shell: |\n${script.split('\n').map((l) => `  ${l}`).join('\n')}\n`);
+  await bridge(APP, { op: 'git-stage', dir: name, files: ['README.md', '.radicle/native.yaml'] });
+  await bridge(APP, { op: 'git-commit', dir: name, message: 'Add a CI script' });
+  await step('radicle-ci', `${name}: rad init`, b({ op: 'git-rad-init', dir: name, name, description: 'Radicle CI live test', branch: 'main' }), has(/rad:z/));
+  const rid = JSON.parse((await bridge(APP, { op: 'git-workspaces' })).output || '[]').find((w) => w.name === name)?.rid;
+  if (!rid) return null;
+  await step('radicle-ci', `${name}: second node seeds it`, p({ op: 'seed', rid }));
+  await step('radicle-ci', `${name}: second node fetches it`, p({ op: 'sync', rid, mode: 'fetch' }));
+  // A push after the first fetch, so the broker also sees a branch update from a delegate.
+  await writeFile(join(WORKSPACE, name, 'pushed.txt'), `${Date.now()}\n`);
+  await bridge(APP, { op: 'git-stage', dir: name, files: ['pushed.txt'] });
+  await bridge(APP, { op: 'git-commit', dir: name, message: 'A push for CI' });
+  await step('radicle-ci', `${name}: push`, b({ op: 'git-push', dir: name, remote: 'rad', branch: 'main' }));
+  await bridge(APP, { op: 'sync', rid, mode: 'announce' });
+  await step('radicle-ci', `${name}: second node fetches the push`, p({ op: 'sync', rid, mode: 'fetch' }));
+  return rid;
+}
+
+async function radicleCi() {
+  await signIn(APP);
+  await signIn(PEER);
+  const status = await step('radicle-ci', 'the broker and the native adapter are installed', p({ op: 'ci-status' }), (r) => { const s = JSON.parse(r.output); return s.installed && s.versions.native ? true : `not installed: ${JSON.stringify(s.versions)}`; });
+  console.log(status.output);
+  await step('radicle-ci', 'settings are saved and read back by cib', p({ op: 'ci-save', settings: { ...JSON.parse(status.output || '{}').settings, max_run_time: '10min' } }));
+  await step('radicle-ci', 'switch the broker on', p({ op: 'ci-on', on: true }));
+  await step('radicle-ci', 'the broker is running', p({ op: 'ci-status' }), (r) => (JSON.parse(r.output).running ? true : `not running: ${r.output}`));
+  const pass = await ciRepo(`ci-pass-${randomBytes(3).toString('hex')}`, 'echo "ci-live-pass"\ntest -f README.md');
+  const fail = await ciRepo(`ci-fail-${randomBytes(3).toString('hex')}`, 'echo "ci-live-fail"\nexit 3');
+  if (pass) {
+    const ok = await ciRuns(pass, (x) => x.state === 'finished' && x.result === 'success', 'a passing script gives a passed run');
+    const run = ok.ok ? JSON.parse(ok.output) : null;
+    if (run) {
+      await step('radicle-ci', 'the run log has the script output', p({ op: 'ci-run', id: run.id }), (r) => (/ci-live-pass/.test(JSON.parse(r.output).log) ? true : `log: ${JSON.parse(r.output).log?.slice(0, 300)}`));
+      await step('radicle-ci', 'job status for the commit', p({ op: 'ci-job', rid: pass, sha: run.commit }), (r) => (JSON.parse(r.output).jobs.some((j) => j.status === 'passed') ? true : r.output));
+      await step('radicle-ci', 'job record (xyz.radworks.job) on the second node', () => bridge(PEER, { op: 'cob-list', rid: pass, type: 'xyz.radworks.job' }), (r) => { console.log(r.output); return true; });
+      const before = JSON.parse((await bridge(PEER, { op: 'ci-runs' })).output || '[]').filter((x) => x.rid === pass).length;
+      await step('radicle-ci', 'run again', p({ op: 'ci-trigger', rid: pass, branch: 'main', commit: run.commit }));
+      await step('radicle-ci', 'the new run is listed', async () => {
+        const until = Date.now() + 240_000;
+        let n = before;
+        do { n = JSON.parse((await bridge(PEER, { op: 'ci-runs' })).output || '[]').filter((x) => x.rid === pass).length; if (n > before) return { ok: true, output: `${n} runs` }; await new Promise((r) => setTimeout(r, 4000)); } while (Date.now() < until);
+        return { ok: false, output: '', error: `still ${n} runs` };
+      });
+    }
+  }
+  if (fail) await ciRuns(fail, (x) => x.state === 'finished' && x.result === 'failure', 'a failing script gives a failed run');
+  await step('radicle-ci', 'switch the broker off', p({ op: 'ci-on', on: false }));
   await finish();
 }
 

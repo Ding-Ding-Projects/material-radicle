@@ -24,7 +24,7 @@ echo "==> Taking the app, Radicle and Node out of $IMAGE"
 cid=$(docker create "$IMAGE")
 mkdir -p "$WORK/root/opt/material-radicle" "$WORK/root/usr/local/bin"
 docker cp "$cid:/app/." "$WORK/root/opt/material-radicle/"
-for b in rad radicle-node git-remote-rad radicle-httpd node; do docker cp "$cid:/usr/local/bin/$b" "$WORK/root/usr/local/bin/$b"; done
+for b in rad radicle-node git-remote-rad radicle-httpd node cib cibtool radicle-native-ci; do docker cp "$cid:/usr/local/bin/$b" "$WORK/root/usr/local/bin/$b"; done
 docker cp "$cid:/entrypoint.sh" "$WORK/root/opt/material-radicle/entrypoint.sh"
 docker rm "$cid" >/dev/null
 cp "$HERE/material-radicle.service" "$WORK/material-radicle.service"
@@ -45,7 +45,7 @@ virt-customize -a "$WORK/disk.qcow2" --network \
   --run-command 'chmod 600 /etc/netplan/50-material-radicle-dhcp.yaml' \
   --run-command 'mkdir -p /etc/cloud/cloud.cfg.d && printf "network: {config: disabled}\n" > /etc/cloud/cloud.cfg.d/99-disable-network-config.cfg' \
   --run-command 'useradd --system --home /var/lib/radicle --create-home --shell /usr/sbin/nologin radicle' \
-  --run-command 'chmod 0755 /usr/local/bin/rad /usr/local/bin/radicle-node /usr/local/bin/git-remote-rad /usr/local/bin/radicle-httpd /usr/local/bin/node' \
+  --run-command 'chmod 0755 /usr/local/bin/rad /usr/local/bin/radicle-node /usr/local/bin/git-remote-rad /usr/local/bin/radicle-httpd /usr/local/bin/node /usr/local/bin/cib /usr/local/bin/cibtool /usr/local/bin/radicle-native-ci' \
   --run-command 'systemctl enable material-radicle.service' \
   --run-command 'mkdir -p /etc/cloud/cloud.cfg.d && printf "datasource_list: [ NoCloud, None ]\n" > /etc/cloud/cloud.cfg.d/90-material-radicle.cfg' \
   --hostname material-radicle \
