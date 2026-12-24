@@ -31,10 +31,11 @@ import apiCss from './styles/api.css?inline';
 import toolsCss from './styles/tools.css?inline';
 import syncCss from './styles/github-sync.css?inline';
 import storageCss from './styles/storage.css?inline';
+import machinesCss from './styles/machines.css?inline';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
-modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, recordsCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss, toolsCss, apiCss, syncCss, storageCss].join('\n');
+modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, recordsCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss, toolsCss, apiCss, syncCss, storageCss, machinesCss].join('\n');
 document.head.append(modern);
 applyTheme();
 watchSystem();

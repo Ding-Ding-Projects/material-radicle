@@ -16,6 +16,7 @@ import { registerHandlers } from './ipc.mjs';
 import { createEditors } from './editors.mjs';
 import { pathInfo } from './paths.mjs';
 import { createVault } from './vault.mjs';
+import { createMachines } from './machines/index.mjs';
 import { openSignInWindow } from './sign-in-window.mjs';
 import { setUpDataFolders, registerRecords } from './records/register.mjs';
 
@@ -121,6 +122,7 @@ async function start() {
     }),
   });
   registerHandlers({
+    machines: createMachines({ appData: app.getPath('appData'), documents: app.getPath('documents') }),
     editors: createEditors({ file: join(app.getPath('userData'), 'editors.json'), exportDir: join(app.getPath('userData'), 'exports'), workspace: WORKSPACE, isInside }),
     pathInfo: (path) => pathInfo(path, { workspace: WORKSPACE, isInside }),
     hosts,

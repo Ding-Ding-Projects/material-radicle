@@ -1,8 +1,10 @@
 {
- "Virtual-Disks": { "empty": { "st": "empty" }, "in-use": { "st": "used", "at": "old" } },
- "New-Virtual-Disk": { "too-large": { "fmt": "vhd", "gb": "3000" }, "making": { "st": "busy" }, "failed": { "st": "bad" } },
- "Quick-Pack": { "packing": { "st": "run" }, "packed": { "st": "done" }, "partly": { "st": "part" }, "no-room": { "st": "room" } },
- "Disk-Change": { "compact": { "op": "compact" }, "convert-refused": { "op": "convert", "big": true }, "identity": { "op": "identity" } },
- "Disk-Chain": { "confirm": { "st": "ask", "k1": true, "k2": true, "slide": 60 }, "parent-moved": { "st": "lost", "at": "b" } },
- "Disk-Boot": { "dev-drive": { "kind": "dev" }, "blocked": { "st": "blocked" }, "preparing": { "st": "busy" } }
+ "Virtual-Disks": { "empty":{ "st": "empty" }, "in-use":{ "st": "used", "at": "old" } },
+ "New-Virtual-Disk": { "too-large":{ "fmt": "vhd", "gb": "3000" }, "making":{ "st": "busy" }, "failed":{ "st": "bad" } },
+ "Quick-Pack": { "packing":{ "st": "run" }, "packed":{ "st": "done" }, "partly":{ "st": "part" }, "no-room":{ "st": "room" } },
+ "Disk-Change": { "compact":{ "op": "compact" }, "convert-refused":{ "op": "convert", "big":true }, "identity":{ "op": "identity" } },
+ "Disk-Chain": { "confirm":{ "st": "ask", "k1":true, "k2":true, "slide":60 }, "parent-moved":{ "st": "lost", "at": "b" } },
+ "Disk-Boot": { "dev-drive":{ "kind": "dev" }, "blocked":{ "st": "blocked" }, "preparing":{ "st": "busy" } },
+ "Disk-Attach": { "files-open":{ "st": "open" }, "cannot-yet":{ "st": "no" } },
+ "Disk-Partitions": { "delete":{ "st": "ask" }, "new-disk":{ "st": "raw" } }
 }

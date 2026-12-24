@@ -9,7 +9,7 @@ import { VOLUME } from './docker-host.mjs';
 import { registerVault } from './vault.mjs';
 import { scheduleFetch } from './schedule-fetch.mjs';
 
-export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn, editors, pathInfo, vault }) {
+export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn, editors, pathInfo, vault, machines }) {
   const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => {
     if (!event.senderFrame?.url.startsWith('app://ui/')) throw new Error('Refused.');
     return fn(event, ...args);
@@ -19,6 +19,7 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
   handle('bridge:capabilities', () => (hosts.activeHost() ? hosts.capabilities() : localCapabilities()));
   handle('bridge:run', (_e, op) => (hosts.activeHost() ? hosts.run(op) : localRun(op)));
 
+  if (machines) handle('machines:run', (_e, request) => machines(request));
   if (vault) registerVault(handle, vault);
   handle('accessibility:screen-reader', () => app.accessibilitySupportEnabled);
   handle('schedule:fetch', (_e, request) => scheduleFetch(request ?? {}));
