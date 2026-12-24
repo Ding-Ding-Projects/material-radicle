@@ -36,7 +36,7 @@ import { accountView } from './views/signin';
 import { connectView } from './views/connect';
 import { toolsView } from './views/tools';
 import { html } from './words';
-import { moving } from './motion/list';
+import { glideMarks, moving } from './motion/list';
 import { changeScreen, scrollFor, watchPresses } from './motion/screens';
 import { useAppMotion } from './motion/setup';
 import { appearanceView, locksView } from './personal/pages';
@@ -140,7 +140,7 @@ let drawnAt = '';
 export function draw(): void {
   // Rows glide only while the same address is redrawn; a new screen has its own movement.
   if (drawnAt === location.hash) moving(root, drawNow);
-  else { drawnAt = location.hash; drawNow(); }
+  else { drawnAt = location.hash; drawNow(); glideMarks(root); }
 }
 
 function drawNow(): void {
