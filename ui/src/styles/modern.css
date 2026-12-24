@@ -133,6 +133,12 @@ md-outlined-text-field, md-outlined-select, md-filled-text-field { max-width: 48
 .demo-toasts { --d: var(--m-toasts-dur); --e: var(--m-toasts-ease); }
 .demo-switches { --d: var(--m-switches-dur); --e: var(--m-switches-ease); }
 .demo-tabs { --d: var(--m-tabs-dur); --e: var(--m-tabs-ease); }
+.demo-open { --d: var(--m-open-dur); --e: var(--m-open-ease); --g: var(--m-open-stagger); }
+.demo-glide { --d: var(--m-glide-dur); --e: var(--m-glide-ease); --g: var(--m-glide-stagger); }
+.demo-counts { --d: var(--m-counts-dur); --e: var(--m-counts-ease); --g: var(--m-counts-stagger); }
+.demo-graph { --d: var(--m-graph-dur); --e: var(--m-graph-ease); --g: var(--m-graph-stagger); }
+.demo-travel { --d: var(--m-travel-dur); --e: var(--m-travel-ease); --g: var(--m-travel-stagger); }
+.demo-reveal { --d: var(--m-reveal-dur); --e: var(--m-reveal-ease); --g: var(--m-reveal-stagger); }
 .demo-charts { --d: var(--m-charts-dur); --e: var(--m-charts-ease); }
 .demo-progress { --d: var(--m-progress-dur); --e: var(--m-progress-ease); }
 .demo-pulses { --d: var(--m-pulses-dur); --e: var(--m-pulses-ease); }
@@ -155,7 +161,7 @@ md-outlined-text-field, md-outlined-select, md-filled-text-field { max-width: 48
 :root[data-targets="large"] :is(.pill, .seg button, .field, .row-icon, .motion-kinds button, .settings-layout nav a, .context-menu button, .state-link) { min-height: 48px; min-width: 48px; }
 
 /* The main button: a breathing glow and a sheen. Never on a disabled button. */
-.shine { position: relative; border-radius: 999px; animation: glow calc(2.6s * var(--motion-scale, 1)) ease-in-out var(--m-shine-delay, 0ms) infinite; }
+.shine { position: relative; border-radius: 999px; animation: glow calc(var(--m-shine-dur) * .72 * var(--motion-scale, 1)) ease-in-out var(--m-shine-delay, 0ms) infinite; }
 .shine::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .16) 50%, transparent 70%) no-repeat; background-size: 220% 100%; background-position: 160% 0; animation: sheen calc(var(--m-shine-dur, 3600ms) * var(--motion-scale, 1)) var(--m-shine-ease, var(--ease)) var(--m-shine-delay, 0ms) infinite; }
 .shine[disabled] { animation: none; }
 .shine[disabled]::after { display: none; }
@@ -267,3 +273,55 @@ a.pill { text-decoration: none; }
 
 mr-select.setting-pick::part(trigger) { min-height: 40px; }
 @media (max-width: 700px) { mr-select.setting-pick::part(trigger) { min-height: 48px; } }
+
+/* The previews of the movements that are played from script. */
+.demo-open span:first-child { width: 40%; animation-name: demo-open; transform-origin: 0 0; }
+.demo-glide span { animation-name: demo-glide; }
+.demo-counts span { width: 3ch; animation-name: demo-counts; }
+.demo-graph span { width: 6px; height: 40px; margin-inline-start: 16px; animation-name: demo-graph; }
+.demo-travel span { width: 22px; border-radius: 999px; animation-name: demo-travel; }
+.demo-travel span:nth-child(n+2) { visibility: hidden; }
+.demo-reveal span { animation-name: demo-reveal; }
+@keyframes demo-open { from { opacity: .4; transform: translateY(72px) scale(2, .8); } }
+@keyframes demo-glide { from { transform: translateY(30px); } }
+@keyframes demo-counts { from { opacity: 0; transform: translateY(12px); } }
+@keyframes demo-graph { from { clip-path: inset(0 0 100% 0); } }
+@keyframes demo-travel { from { transform: translateX(0); } to { transform: translateX(180px); } }
+@keyframes demo-reveal { from { opacity: .25; } }
+:root[data-m-off~="open"] .demo-open span { animation: none; }
+:root[data-m-off~="glide"] .demo-glide span { animation: none; }
+:root[data-m-off~="counts"] .demo-counts span { animation: none; }
+:root[data-m-off~="graph"] .demo-graph span { animation: none; }
+:root[data-m-off~="travel"] .demo-travel span { animation: none; }
+:root[data-m-off~="reveal"] .demo-reveal span { animation: none; }
+
+/* Movement played from script: the layer copies are drawn on, the marks and the big moments. */
+.mr-layer { position: fixed; inset: 0; z-index: 75; pointer-events: none; overflow: hidden; }
+.mr-layer * { animation: none !important; transition: none !important; pointer-events: none; }
+.mr-layer ul, .mr-layer ol { list-style: none; }
+.mr-gone > li { margin: 0; background: var(--md-sys-color-surface-container-high); border-radius: 8px; }
+.sub-tabs a.active, .rail a.active, .dv-active-tab { position: relative; }
+.sub-tabs a.active::after, .dv-active-tab::after { content: ''; position: absolute; inset: auto 8px 0 8px; height: 3px; border-radius: 3px; background: var(--md-sys-color-primary); pointer-events: none; }
+.rail a.active::after { content: ''; position: absolute; inset: 8px auto 8px 0; width: 3px; border-radius: 3px; background: var(--md-sys-color-primary); pointer-events: none; }
+.bottom-bar a.active::after { inset: 0 16px auto 16px; width: auto; height: 3px; }
+.row-key { display: grid; min-width: 0; }
+.outlines { display: grid; gap: 10px; margin-top: 12px; }
+.outlines i { height: 44px; border-radius: 8px; background: var(--md-sys-color-surface-container-high); }
+.carried { margin: 0 0 12px; }
+.mr-moment { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; pointer-events: none; }
+.mr-moment > div { display: grid; justify-items: center; gap: 8px; padding: 24px 32px; border-radius: 28px; background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); box-shadow: 0 16px 48px rgba(0,0,0,.28); }
+.mr-moment svg { width: 96px; height: 96px; fill: none; stroke: currentColor; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.mr-moment.is-failed > div { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); border: 2px dashed currentColor; border-radius: 8px; }
+.mr-travel { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 74; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); font-size: .8125rem; pointer-events: none; white-space: nowrap; }
+.mr-travel i { position: relative; width: 120px; height: 2px; background: currentColor; opacity: .7; }
+.mr-travel b { position: absolute; left: 0; top: -5px; width: 12px; height: 12px; border-radius: 999px; background: currentColor; }
+
+/* One screen becoming the next. The live page keeps taking clicks while the pictures move. */
+::view-transition { pointer-events: none; }
+:root[data-travel] { view-transition-name: none; }
+::view-transition-group(mr-hero), ::view-transition-group(mr-page) { animation-duration: calc(var(--m-open-dur) * var(--motion-scale, 1)); animation-timing-function: var(--m-open-ease); animation-delay: var(--m-open-delay); }
+::view-transition-old(mr-hero), ::view-transition-new(mr-hero) { height: 100%; width: auto; max-width: none; object-fit: none; object-position: left center; animation-duration: calc(var(--m-open-dur) * var(--motion-scale, 1)); }
+::view-transition-old(mr-page) { animation: fade-out calc(var(--m-open-dur) * .4 * var(--motion-scale, 1)) linear both; }
+::view-transition-new(mr-page) { animation: page-in calc(var(--m-open-dur) * .75 * var(--motion-scale, 1)) var(--m-open-ease) calc(var(--m-open-dur) * .25 * var(--motion-scale, 1)) both; }
+:root[data-travel="back"]::view-transition-group(mr-hero), :root[data-travel="back"]::view-transition-group(mr-page) { animation-duration: calc(var(--m-open-dur) * .875 * var(--motion-scale, 1)); }
+@keyframes fade-out { to { opacity: 0; } }

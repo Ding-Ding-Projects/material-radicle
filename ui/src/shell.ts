@@ -35,6 +35,9 @@ import { setupBanner } from './setup';
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
 import { html } from './words';
+import { moving } from './motion/list';
+import { changeScreen, scrollFor, watchPresses } from './motion/screens';
+import { useAppMotion } from './motion/setup';
 
 export { PAGES, type Page } from './pages';
 export { initTabs, closeTab, openEveryTab } from './tabs';
@@ -79,7 +82,7 @@ function navLabel(p: Page) {
 
 function navLink(p: Page) {
   const unread = p.id === 'notifications' ? notifications.unread() : 0;
-  return html`<a href="#/${p.id}" class=${isActive(p) ? 'active' : ''} aria-current=${isActive(p) ? 'page' : nothing}>${p.emojiOnly ? nothing : icon(p.icon)}${navLabel(p)}${unread ? html` <span class="nav-count" aria-label=${tf('notices.unreadCount', { count: unread })}>${unread > 99 ? '99+' : unread}</span>` : nothing}</a>`;
+  return html`<a href="#/${p.id}" class=${isActive(p) ? 'active' : ''} aria-current=${isActive(p) ? 'page' : nothing}>${p.emojiOnly ? nothing : icon(p.icon)}${navLabel(p)}${unread ? html` <span class="nav-count" data-n="unread" aria-label=${tf('notices.unreadCount', { count: unread })}>${unread > 99 ? '99+' : unread}</span>` : nothing}</a>`;
 }
 
 function rail(): TemplateResult {
@@ -120,7 +123,15 @@ function dockBar(): TemplateResult {
 }
 let bannerClosed = false;
 
+let drawnAt = '';
+
 export function draw(): void {
+  // Rows glide only while the same address is redrawn; a new screen has its own movement.
+  if (drawnAt === location.hash) moving(root, drawNow);
+  else { drawnAt = location.hash; drawNow(); }
+}
+
+function drawNow(): void {
   const s = settings.effective();
   const narrow = !!narrowQuery?.matches;
   document.documentElement.lang = s.language === 'yue' && !s.schoolMode ? 'zh-HK' : 'en';
@@ -150,6 +161,7 @@ function arrive(): void {
 
 export function startShell(el: HTMLElement): void {
   root = el;
+  useAppMotion();
   setRerender(draw);
   onAvailability(draw);
   void bridgeAvailable();
@@ -159,16 +171,26 @@ export function startShell(el: HTMLElement): void {
   jobs.subscribe(() => { if (current.name === 'confusion' || current.name === 'home') draw(); else drawBusyOnly(); });
   settings.subscribe(() => draw());
   narrowQuery?.addEventListener('change', draw);
+  watchPresses();
   addEventListener('hashchange', () => {
     const left = current.raw;
-    arrive();
-    draw();
+    const from = drawnAt || `#/${left}`;
+    changeScreen(from, location.hash || '#/home', {
+      page: frontPage,
+      tabs: { from: tabKey(current), to: tabKey(parse()), order: settings.get().openTabs },
+      render: (way) => { arrive(); draw(); settle(left, way, from); },
+    });
+  });
+  function settle(left: string, way: 'back' | 'other', from: string): void {
     // Nothing to say while the page with the unsent text is still on screen in another panel.
     const onScreen = [...root.querySelectorAll<HTMLElement>('.dock-page')].some((p) => p.dataset.route === left);
     if (left !== current.raw && !onScreen && drafts.has(`${left}::`)) toast(t('draft.kept'));
-    document.getElementById('content')?.focus({ preventScroll: true });
-    scrollTop();
-  });
+    // Going back puts the page where it was left, with the keyboard on the row that was opened.
+    const opened = way === 'back' ? [...(frontPage()?.querySelectorAll<HTMLAnchorElement>('a[href]') ?? [])].find((a) => a.getAttribute('href') === from) : undefined;
+    (opened ?? document.getElementById('content'))?.focus({ preventScroll: true });
+    if (way === 'back') frontPage()?.scrollTo?.(0, scrollFor(location.hash));
+    else scrollTop();
+  }
   addEventListener('vocabulary-changed', () => draw());
   addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
@@ -203,6 +225,12 @@ export function startShell(el: HTMLElement): void {
   });
   arrive();
   draw();
+}
+
+/** The docked panel showing the address in the bar. */
+function frontPage(): HTMLElement | undefined {
+  const at = location.hash.replace(/^#\/?/, '') || 'home';
+  return [...root.querySelectorAll<HTMLElement>('.dock-page')].find((p) => p.dataset.route === at);
 }
 
 /** The only place that draws into .busy; the shell template leaves it empty so two renders never share it. */

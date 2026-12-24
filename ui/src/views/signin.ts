@@ -1,5 +1,6 @@
 // The Account page: create the owner account, sign in and out, change the password and decide
 // whether reading needs a sign-in. In the desktop app it shows the selected connection instead.
+import { moment } from '../motion/moment';
 import { nothing, TemplateResult } from 'lit';
 import { changePassword, hostStatus, register, setRequireSignInToRead, signIn, signOut, AuthResult, HostStatus } from '../auth';
 import { apiBase, isDemo } from '../api';
@@ -82,7 +83,7 @@ function webAccount(update: () => void): TemplateResult {
       <div class="row">${btn('Check again', () => refresh('auth:'), { kind: 'tonal', icon: 'refresh' })}</div>`);
     if (!status.hasOwner) return card(html`<h2 class="md-typescale-title-large">Create the owner account</h2>
       <p>This host has no owner yet. <strong>The first account registered owns it</strong>, so create yours before anyone else on the network does.</p>
-      ${ownerForm(busy, (name, password) => apply(() => register(name, password), 'Owner account created', update), (message) => { problem = message; update(); })}`);
+      ${ownerForm(busy, (name, password) => apply(async () => { const done = await register(name, password); moment('account', say('Owner account created')); return done; }, 'Owner account created', update), (message) => { problem = message; update(); })}`);
     if (!status.signedIn) return card(html`<h2 class="md-typescale-title-large">Sign in</h2>
       ${signInForm(busy, (name, password) => apply(() => signIn(name, password), 'Signed in', update))}
       <p class="help">Forgot the password? Delete <code>owner.json</code> in the host data folder, then register again.</p>`);

@@ -6,6 +6,7 @@ import 'material-symbols/rounded.css';
 import './styles.css';
 import '../../ui/src/select-box.ts';
 import { applyTheme } from './theme.mjs';
+import { movingScreen } from './motion.mjs';
 import { api, state, app, tr, tx, icon, button, toast, safely, focusHeading, titleOf, open, errorText, copy } from './common.mjs';
 import { targetScreen, missingScreen, detect, provenance } from './views/target.mjs';
 import { wizardScreen, startWizard, setValue, jobOf, linkBox, sshBox, failureDetail, resultFacts, cancelJob } from './views/wizard.mjs';
@@ -225,7 +226,12 @@ function draw() {
   const log = document.querySelector('pre.log');
   const follow = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 40;
   const commit = state.info.source?.commit;
-  render(html`
+  // Where this screen sits: the navigation order, then detail pages, then the steps of a deployment.
+  const at = NAV.findIndex(([p]) => p === current);
+  const steps = ['options', 'review', 'progress', 'result'];
+  const stage = name === 'wizard' ? steps.indexOf(state.wizard?.stage) : -1;
+  const place = [`${location.hash}|${stage}`, at + (PAGE_OF[name] ? 0.5 : 0) + (stage + 1) / 10];
+  movingScreen(document.querySelector('#root'), place, () => render(html`
     <a class="skip" href="#main" @click=${(e) => { e.preventDefault(); document.querySelector('#main').focus(); }}>${tr('skip')}</a>
     <div class="frame" ?inert=${modal}>
       <header class="titlebar">${icon('rocket_launch', 19)}<span class="brand">${appName()}</span></header>
@@ -233,7 +239,7 @@ function draw() {
         <div class="about wide"><p>${provenance()}</p>${commit && commit !== 'unknown' ? html`<p>${tr('source')} <code>${commit.slice(0, 12)}</code></p>` : nothing}</div></nav>
       <main id="main" tabindex="-1">${page()}</main></div>
     </div>
-    ${overlays()}${cleanCard()}`, document.querySelector('#root'));
+    ${overlays()}${cleanCard()}`, document.querySelector('#root')));
   document.title = appName();
   const after = document.querySelector('pre.log');
   if (after && follow) after.scrollTop = after.scrollHeight;

@@ -17,7 +17,7 @@ let seedScope = 'followed';
 const watching = { ref: 'refs/heads/main', target: '' };
 
 export function peers(repo: RepoSummary): TemplateResult {
-  return load(`remotes:${repo.rid}`, () => api.remotes(repo.rid), (list) => list.length ? card(html`<ul class="peer-list">${list.map((r) => html`<li>${person({ id: r.id, alias: r.alias })}${r.delegate ? html`<span class="badge">${say('delegate')}</span>` : ''}
+  return load(`remotes:${repo.rid}`, () => api.remotes(repo.rid), (list) => list.length ? card(html`<ul class="peer-list">${list.map((r) => html`<li data-m="peer:${r.id}">${person({ id: r.id, alias: r.alias })}${r.delegate ? html`<span class="badge">${say('delegate')}</span>` : ''}
     <span class="heads">${Object.entries(r.heads).map(([b, sha]) => html`<code title=${sha}>${b} ${sha.slice(0, 7)}</code> `)}</span></li>`)}</ul>`) : empty(say('No peers have pushed to this repository yet.'), 'group_off'));
 }
 
