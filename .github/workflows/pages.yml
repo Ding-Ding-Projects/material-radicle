@@ -65,6 +65,9 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     steps:
+      # Only for the script that keeps the account out of this public log.
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts/ci }
       - name: Check for the Cloudflare secret
         id: have
         env:
@@ -83,6 +86,5 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.HUIFLARE_DAY_TEET_HUI }}
         run: |
-          mkdir site && tar -xf artifact.tar -C site
-          npx --yes wrangler@3 pages project create material-radicle --production-branch=main || echo "The project was not created, likely because it exists already."
-          npx --yes wrangler@3 pages deploy site --project-name=material-radicle --branch=main
+          mkdir -p out/cloudflare && tar -xf artifact.tar -C out/cloudflare
+          node scripts/ci/cloudflare-pages.mjs out/cloudflare material-radicle

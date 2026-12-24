@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "build": "npm run build -w ui && npm run build -w server && npm run build -w deployer",
-    "test": "npm test -w ui && npm test -w server && npm test -w desktop && npm test -w deployer",
+    "test": "node --test scripts/ci/cloudflare-pages.test.mjs && npm test -w ui && npm test -w server && npm test -w desktop && npm test -w deployer",
     "lint:public-language": "node scripts/check-public-language.mjs",
     "check": "npm run lint:public-language && npm test && npm run build"
   },
