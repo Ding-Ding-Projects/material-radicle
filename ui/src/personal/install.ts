@@ -45,7 +45,9 @@ export function applyAppearance(): void {
   let el = document.getElementById('user-look') as HTMLStyleElement | null;
   if (!el) { el = document.createElement('style'); el.id = 'user-look'; document.head.append(el); }
   const s = settings.effective();
-  el.textContent = s.look === 'plain' ? '' : appearanceCss(appearance.get(), reducedMotion(s));
+  const css = s.look === 'plain' ? '' : appearanceCss(appearance.get(), reducedMotion(s));
+  // Writing the same text again would still make the browser work out every style afresh.
+  if (el.textContent !== css) el.textContent = css;
 }
 
 /** The right-click entries for whatever was clicked. */
@@ -69,7 +71,7 @@ export function installPersonal(redraw: () => void): void {
   document.head.append(structure);
   applyAppearance();
   appearance.subscribe(applyAppearance);
-  settings.subscribe(() => { applyAppearance(); rainbow(); });
+  settings.subscribe(() => { applyAppearance(); if (rainbowStore.get().on) rainbow(); });
   rainbowStore.subscribe(rainbow);
   if (rainbowStore.get().on) rainbow();
   applyLogo();

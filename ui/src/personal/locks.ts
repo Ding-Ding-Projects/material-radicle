@@ -130,11 +130,15 @@ const find = (l: Lock): Element | null => {
 };
 const lockedElement = (path: EventTarget[]): Lock | undefined => locks().find((l) => !isUnlocked(l.id) && (() => { const el = find(l); return !!el && path.includes(el); })());
 
+let marked = false;
 /** Shows locked things as disabled. */
 export function mark(): void {
   if (typeof document === 'undefined') return;
+  // This runs after every change to the page, so with no locks it must cost next to nothing.
+  if (!locks().length && !marked) return;
   const wanted = new Set(locks().filter((l) => !isUnlocked(l.id)).map(find).filter(Boolean) as Element[]);
   for (const el of document.querySelectorAll('[data-locked]')) if (!wanted.has(el)) { el.removeAttribute('data-locked'); el.removeAttribute('aria-disabled'); }
+  marked = wanted.size > 0;
   for (const el of wanted) if (!el.hasAttribute('data-locked')) { el.setAttribute('data-locked', ''); el.setAttribute('aria-disabled', 'true'); }
 }
 
