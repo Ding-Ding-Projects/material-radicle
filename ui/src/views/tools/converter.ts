@@ -67,17 +67,17 @@ export async function convertAll(): Promise<void> {
     try {
       const bytes = new Uint8Array(await item.file!.arrayBuffer());
       if (stopping) throw new Cancelled('Stopped.');
-      let out: Converted;
+      let out: Converted & { sha?: string };
       if (isMedia(item.from, item.to)) out = await convertMedia(bytes, item.name, item.from, item.to);
       else {
         current = start('convert', [bytes, item.name, item.from, item.to]);
-        out = (await current.done) as Converted;
+        out = (await current.done) as Converted & { sha: string };
       }
       // Pictures and sound run on the page and cannot be stopped part way, so their result is dropped.
       if (stopping) throw new Cancelled('Stopped.');
       out.name = freeName(out.name, taken);
       Object.assign(item, { out, state: 'done' });
-      record.add({ tool: 'converter', what: `Converted to ${TARGETS[item.to].name}`, name: out.name, before: item.size, after: out.bytes.length, kind: item.from, sha: sha256(out.bytes) });
+      record.add({ tool: 'converter', what: `Converted to ${TARGETS[item.to].name}`, name: out.name, before: item.size, after: out.bytes.length, kind: item.from, sha: out.sha ?? sha256(out.bytes) });
     } catch (e) {
       // A cancelled file starts over: half a result is never kept.
       if (e instanceof Cancelled) item.state = 'ready';

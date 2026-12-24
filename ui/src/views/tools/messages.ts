@@ -6,7 +6,6 @@ const NAMES: Record<string, string> = {
   'Plain text': '純文字', 'OpenDocument text': 'OpenDocument 文件', 'Rich text': '格式文字', 'E-book': '電子書', 'Icon': '圖示', 'iPhone photo': 'iPhone 相', 'Camera raw': '相機原始檔',
   'Ogg Vorbis and Opus': 'Ogg Vorbis 同 Opus', 'MP4 video': 'MP4 影片', 'WebM video': 'WebM 影片', 'Source code': '程式原始碼', 'Other file': '其他檔案', 'Word': 'Word', 'a spreadsheet reader': '試算表讀取器', 'a Parquet reader': 'Parquet 讀取器',
   'LF line endings': 'LF 換行', 'CRLF line endings': 'CRLF 換行', 'Tabs to spaces': 'Tab 轉空格', 'Spaces to tabs': '空格轉 Tab', 'Still as PNG': '截圖做 PNG', 'Still as JPEG': '截圖做 JPEG', 'The file inside': '入面嗰個檔', 'JSON, 2 spaces': 'JSON，2 格', 'JSON, 4 spaces': 'JSON，4 格', 'JSON on one line': 'JSON 一行過', 'The original file': '原本個檔',
-  std: '標準',
 };
 export const named = (name: string): string => tp(name, NAMES[name] ?? name);
 
