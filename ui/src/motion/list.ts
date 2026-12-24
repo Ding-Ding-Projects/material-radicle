@@ -2,7 +2,7 @@
 // measured before and after, so filtering, sorting, staging, adding, removing and undo all show
 // where things went. Also carries the things that travel with a redraw: data-n numbers, data-appear
 // drawings, loading outlines, the gliding tab marks, and keyboard focus staying with its row.
-import { ghost, insideScroller, onScreen, play, timing } from './play';
+import { ghost, insideScroller, onScreen, play, stop, timing } from './play';
 import { roll } from './numbers';
 
 export interface Placed { key: string; area: string }
@@ -42,13 +42,24 @@ function items(root: ParentNode, copies: boolean): Item[] {
   });
 }
 
-function marks(root: ParentNode): Map<Element, DOMRect> {
-  const out = new Map<Element, DOMRect>();
+// Where each bar's mark was last drawn, measured inside the bar. Remembered between draws because a
+// change of tab or section has often moved the mark by the time the page is drawn again.
+const drawnMarks = new WeakMap<Element, { x: number; y: number; w: number }>();
+
+/** After any draw: a mark that is somewhere new glides there from where it was. */
+export function glideMarks(root: ParentNode): void {
   for (const sel of MARKS) for (const bar of root.querySelectorAll(sel)) {
     const on = bar.querySelector(MARKED[sel]);
-    if (on) out.set(bar, on.getBoundingClientRect());
+    if (!on) continue;
+    const r = on.getBoundingClientRect();
+    if (!r.width) continue;
+    const box = bar.getBoundingClientRect();
+    const now = { x: r.left - box.left, y: r.top - box.top, w: r.width };
+    const old = drawnMarks.get(bar);
+    drawnMarks.set(bar, now);
+    if (!old || (Math.abs(old.x - now.x) < 1 && Math.abs(old.y - now.y) < 1)) continue;
+    play(on, 'tabs', [{ transform: `translate(${old.x - now.x}px, ${old.y - now.y}px) scaleX(${old.w / now.w})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { pseudoElement: '::after' });
   }
-  return out;
 }
 
 let sendTo = '';
@@ -64,7 +75,6 @@ export function moving(root: HTMLElement, redraw: () => void): void {
   }));
   const appeared = new Set([...root.querySelectorAll<HTMLElement>('[data-appear]')].map((el) => el.dataset.appear));
   const waiting = [...root.querySelectorAll('[data-loading]')].map((el) => el.parentElement!);
-  const bars = marks(root);
   const active = document.activeElement as HTMLElement | null;
   const row = active && root.contains(active) ? active.closest<HTMLElement>('[data-m]') : null;
   const focus = row ? { key: row.dataset.m!, at: [...row.querySelectorAll(FOCUSABLE)].indexOf(active!) } : null;
@@ -72,6 +82,9 @@ export function moving(root: HTMLElement, redraw: () => void): void {
   redraw();
 
   if (focus) keepFocus(root, focus);
+  // A row still gliding would be measured where it is drawn, not where it now belongs, and would
+  // jump. Its old movement ends here; the new one starts from where it was seen.
+  for (const el of root.querySelectorAll('[data-m]')) stop(el, 'mr-glide');
   glide(was, items(root, false));
   for (const el of root.querySelectorAll<HTMLElement>('[data-n]')) {
     const old = numbers.get(el.dataset.n!);
@@ -82,12 +95,7 @@ export function moving(root: HTMLElement, redraw: () => void): void {
     if (!host.isConnected || host.querySelector('[data-loading]')) continue;
     for (const child of host.children) if (onScreen(child.getBoundingClientRect())) play(child, 'reveal', [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }]);
   }
-  for (const [bar, now] of marks(root)) {
-    const old = bars.get(bar);
-    if (!old || !now.width || (Math.abs(old.left - now.left) < 1 && Math.abs(old.top - now.top) < 1)) continue;
-    const on = bar.querySelector(MARKED[MARKS.find((s) => bar.matches(s))!]);
-    play(on, 'tabs', [{ transform: `translate(${old.left - now.left}px, ${old.top - now.top}px) scaleX(${old.width / now.width})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { pseudoElement: '::after' });
-  }
+  glideMarks(root);
 }
 
 function keepFocus(root: HTMLElement, focus: { key: string; at: number }): void {
