@@ -96,8 +96,9 @@ api.onEvent((event) => {
     const next = { ...before, ...event.step };
     if (next.state === 'running' && before?.state !== 'running') next.startedAt = Date.now();
     if (next.state === 'done' || next.state === 'failed') next.endedAt = Date.now();
+    const planned = job.kind === 'deploy' ? state.wizard?.plan?.steps.find((s) => s.id === event.step.id) : undefined;
+    if (planned) next.title = planned.title;
     job.steps.set(event.step.id, next);
-    const planned = state.wizard?.plan?.steps.find((s) => s.id === event.step.id);
     state.announce = `${tx(planned?.title ?? event.step.detail)}: ${tr(event.step.state)}`;
     return drawSoon();
   }
@@ -164,7 +165,7 @@ function overlays() {
         <p class="muted">${tr('clickToContinue')}</p>${button(tr('close'), { kind: 'filled', on: closeMoment })}</div></div>` : nothing}
     ${m && m.type === 'failure' ? html`<div class="moment failure" role="alertdialog" aria-modal="true" aria-labelledby="moment-title" tabindex="-1">
       <div>${icon('heart_broken', 96)}<h1 id="moment-title">${tr('failedTitle')}</h1>
-        <p><strong>${tx(m.failure.message)}</strong></p>${failureDetail(m.failure, m.left, state.wizard?.plan?.steps ?? [])}
+        <p><strong>${tx(m.failure.message)}</strong></p>${failureDetail(m.failure, m.left, m.action ? [] : state.wizard?.plan?.steps ?? [], !m.action)}
         ${button(tr('dismiss'), { kind: 'filled', on: closeMoment })}</div></div>` : nothing}
     ${q ? html`<div class="scrim"><div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="ask-title">
       <h2 id="ask-title">${tx(q.title)}</h2><p>${tx(q.body)}</p>

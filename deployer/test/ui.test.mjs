@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { duration, statusOf, badgeOf, routeStates, submitted, filterInstances } from '../ui/format.mjs';
+import { duration, statusOf, badgeOf, routeStates, submitted, filterInstances, stepName } from '../ui/format.mjs';
 import { STRINGS } from '../ui/strings.mjs';
 import { defaultPreview } from '../src/core/preview.mjs';
 import { appVersion } from '../src/core/version.mjs';
@@ -101,4 +101,18 @@ test('deleting data needs the instance name, checked by the main process', () =>
 
 test('the version shown is this app, not Electron', () => {
   assert.equal(appVersion(), JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
+});
+
+test('a choice that is not built says so, with nothing to check again', async () => {
+  for (const id of ['usb', 'raspberry-pi', 'aws-container', 'aws-appliance']) {
+    const found = await (await import(`../src/targets/${id}/index.mjs`)).detect();
+    assert.equal(found.unbuilt, true, id);
+    assert.equal(badgeOf({ id, ...found })[0].en, 'Not built yet');
+  }
+});
+
+test('a step is named by its title before its own words or its id', () => {
+  assert.equal(stepName('image', { title: 'Download the image', detail: 'x' }), 'Download the image');
+  assert.equal(stepName('image', { detail: 'ghcr image' }), 'ghcr image');
+  assert.equal(stepName('image', {}), 'image');
 });
