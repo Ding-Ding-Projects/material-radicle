@@ -92,7 +92,7 @@ const draft = { kind: 'vanilla' as Kind, name: '', version: '', port: '25565', m
 function create(): TemplateResult {
   return html`${head(tp('New server', '新伺服器'), tp('Nothing is downloaded until you press the download button.', '你唔撳下載，乜都唔會落。'))}
     ${status()}
-    <div class="t-pad mc-form">${select(tp('Server type', '伺服器種類'), draft.kind, [['vanilla', tp('Vanilla, from Mojang', 'Vanilla（Mojang 原版）')], ['paper', tp('Paper, runs plugins', 'Paper（行插件）')], ['fabric', tp('Fabric, runs mods', 'Fabric（行模組）')]], (v) => { draft.kind = v as Kind; draft.version = ''; redraw(); })}</div>
+    ${panel(tp('Kind', '種類'), html`<div class="t-pad mc-form">${select(tp('Server type', '伺服器種類'), draft.kind, [['vanilla', tp('Vanilla, from Mojang', 'Vanilla（Mojang 原版）')], ['paper', tp('Paper, runs plugins', 'Paper（行插件）')], ['fabric', tp('Fabric, runs mods', 'Fabric（行模組）')]], (v) => { draft.kind = v as Kind; draft.version = ''; redraw(); })}</div>`)}
     ${load<Version[]>(`mc:versions:${draft.kind}`, () => ask('mc-versions', { kind: draft.kind }), (all) => {
       const shown = all.filter((v) => draft.snapshots || v.type === 'release');
       if (!shown.some((v) => v.id === draft.version)) draft.version = shown[0]?.id ?? '';
