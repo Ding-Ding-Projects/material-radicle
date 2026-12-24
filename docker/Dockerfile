@@ -26,7 +26,8 @@ RUN sh /fetch-ci.sh /opt/ci/bin
 
 # Radicle 1.11 needs Git 2.47 or later. Debian 13 (trixie) has it; Debian 12 does not.
 FROM node:22-trixie-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git openssh-client tini bash && rm -rf /var/lib/apt/lists/*
+# The headless Java runtime runs the game servers made on the Minecraft servers page.
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git openssh-client tini bash openjdk-25-jre-headless && rm -rf /var/lib/apt/lists/*
 COPY --from=radicle /opt/radicle/bin/ /usr/local/bin/
 COPY --from=ci /opt/ci/bin/ /usr/local/bin/
 COPY --from=build /src/ui/dist /app/ui
@@ -34,7 +35,7 @@ COPY server/src /app/server/src
 COPY docker/entrypoint.sh /entrypoint.sh
 ENV RAD_HOME=/radicle PORT=8080 HOST=0.0.0.0
 VOLUME /radicle
-EXPOSE 8080 8776
+EXPOSE 8080 8776 25565
 # The node is asked directly, so the check still works when the owner requires sign-in to read.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD node -e "Promise.all(['http://127.0.0.1:8081/api/v1/node','http://127.0.0.1:8080/healthz'].map(u=>fetch(u).then(r=>{if(!r.ok)throw r.status;return r.json()}))).then(([n])=>process.exit(n.state==='stopped'?1:0),()=>process.exit(1))"
 ENTRYPOINT ["tini", "--", "sh", "/entrypoint.sh"]

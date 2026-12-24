@@ -123,7 +123,7 @@ function overview(s: Live): TemplateResult {
         : html`<p class="muted">${tp(`Fetches version ${s.version} from the publisher and checks it.`, `向發行商攞 ${s.version} 版，再校驗。`)}</p>${btn(tp('Download', '下載'), () => void act(tp('Downloading. This can take a minute.', '下載緊，可能要一分鐘。'), 'mc-download', { id: s.id }, () => tp('Downloaded and checked.', '下載好，校驗啱數。')), { icon: 'download', disabled: !!busy || !still })}`)}
       ${step(s.eula, tp('Minecraft licence', 'Minecraft 授權條款'), s.eula ? html`<p class="muted">${tp('You accepted it.', '你同意咗。')}</p>`
         : html`<p><a href="https://aka.ms/MinecraftEULA" target="_blank" rel="noreferrer">${tp('Read the licence', '睇授權條款')}</a></p>${toggle(tp('I have read it and I accept it', '我睇咗，亦都同意'), agreed, (v) => { agreed = v; redraw(); })}${btn(tp('Accept', '同意'), () => void act(tp('Saving', '儲存緊'), 'mc-accept', { id: s.id, accept: agreed }, () => { agreed = false; }), { kind: 'tonal', disabled: !!busy || !agreed || !still })}`)}
-      ${s.java ? step(false, tp(`Java ${s.java} or newer`, `Java ${s.java} 或以上`), html`<p class="muted">${tp('Installed on the host by you. The host checks it at each start.', '要你喺主機自己裝，每次開機主機會查。')}</p>`) : nothing}
+      ${s.java ? step(false, tp(`Java ${s.java} or newer`, `Java ${s.java} 或以上`), html`<p class="muted">${tp('The Docker image and the appliances include Java. Anywhere else, install it on the host. It is checked at each start.', 'Docker 映像同裝置版已經有 Java。其他主機就要自己裝。每次開伺服器都會查。')}</p>`) : nothing}
     </ul>`)}
   </div>`;
 }

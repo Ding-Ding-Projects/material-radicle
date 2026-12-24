@@ -37,7 +37,7 @@ qemu-img convert -O qcow2 "$WORK/$NAME" "$WORK/disk.qcow2"
 qemu-img resize "$WORK/disk.qcow2" 12G
 virt-customize -a "$WORK/disk.qcow2" --network \
   --run-command 'growpart /dev/sda 1 || true; resize2fs /dev/sda1 || true' \
-  --install git,openssh-client,ca-certificates \
+  --install git,openssh-client,ca-certificates,openjdk-25-jre-headless \
   --tar-in "$WORK/payload.tar:/" \
   --upload "$WORK/material-radicle.service:/etc/systemd/system/material-radicle.service" \
   --upload "$WORK/issue:/etc/issue" \
