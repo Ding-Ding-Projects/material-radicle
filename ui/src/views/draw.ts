@@ -11,8 +11,10 @@ import { Drawing, Stroke, Tool, TOOLS, INKS, emptyDrawing, extend, erase, lockAn
 
 export const DRAW_KEY = 'material-radicle.drawing.v1';
 let drawing: Drawing = parseDrawing(localStorage.getItem(DRAW_KEY));
-let past: Stroke[][] = [];
-let future: Stroke[][] = [];
+// Whole drawings, so opening a picture or starting a blank board can be undone as well.
+let past: Drawing[] = [];
+let future: Drawing[] = [];
+const keep = (before: Drawing) => { past = [...past, before].slice(-100); future = []; };
 let tool: Tool = 'pen';
 let ink = INKS[0];
 let size = 1;
@@ -31,6 +33,7 @@ function save(): void {
 }
 
 export function beginStroke(at: { x: number; y: number }): void {
+  endStroke(); // a line started by keyboard and left down is kept
   live = { start: at, before: drawing.strokes, stroke: tool === 'erase' ? null : { tool, ink, pts: [] } };
   if (live.stroke) { extend(live.stroke, at, size); drawing.strokes = [...live.before, live.stroke]; }
   else drawing.strokes = erase(drawing.strokes, at, 14 * size);
@@ -50,33 +53,45 @@ export function moveStroke(to: { x: number; y: number }, shift = false): void {
 
 export function endStroke(): void {
   if (!live) return;
-  if (drawing.strokes !== live.before) { past.push(live.before); past = past.slice(-100); future = []; save(); }
+  if (drawing.strokes !== live.before) { keep({ ...drawing, strokes: live.before }); save(); }
   live = null;
+  keyDown = false;
   redraw();
 }
 
 export function undo(): void {
-  const s = past.pop();
-  if (!s) return;
-  future.push(drawing.strokes);
-  drawing.strokes = s;
+  endStroke();
+  const d = past.pop();
+  if (!d) return;
+  future.push({ ...drawing });
+  drawing = d;
   save(); redraw();
 }
 
 export function redo(): void {
-  const s = future.pop();
-  if (!s) return;
-  past.push(drawing.strokes);
-  drawing.strokes = s;
+  endStroke();
+  const d = future.pop();
+  if (!d) return;
+  past.push({ ...drawing });
+  drawing = d;
+  save(); redraw();
+}
+
+export function blankBoard(): void {
+  endStroke();
+  if (!drawing.strokes.length && !drawing.image) return;
+  keep({ ...drawing });
+  drawing = emptyDrawing();
+  record('drawing', 'blank board');
   save(); redraw();
 }
 
 async function clearAll(): Promise<void> {
   if (!drawing.strokes.length) return;
   if (!(await superConfirm(t('draw.clearWhat'), t('draw.clearName'), t('draw.clear')))) return;
-  past.push(drawing.strokes);
+  endStroke();
+  keep({ ...drawing });
   drawing.strokes = [];
-  future = [];
   record('drawing', 'cleared');
   save(); redraw();
 }
@@ -96,8 +111,11 @@ export async function openPicture(file: Blob): Promise<boolean> {
     img.src = image;
     setTimeout(() => resolve({ w: 1120, h: 630 }), 1500);
   });
+  endStroke();
+  const had = drawing.strokes.length > 0;
+  keep({ ...drawing });
   drawing = { width: box.w, height: box.h, image, strokes: [] };
-  past = []; future = [];
+  if (had) toast(t('draw.replaced'), { action: t('draw.undo'), onAction: undo });
   record('drawing', 'picture opened');
   save(); redraw();
   return true;
@@ -133,13 +151,16 @@ function at(e: PointerEvent): { x: number; y: number } {
 }
 
 function onKey(e: KeyboardEvent): void {
-  if ((e.target as HTMLElement).closest('input, textarea, select, md-slider, button, md-text-button, md-icon-button')) return;
+  if ((e.target as HTMLElement).closest('input, textarea, select, md-slider')) return;
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const found = TOOLS.find((x) => x.key.toLowerCase() === k);
   if (found) { e.preventDefault(); setTool(found.id); return; }
-  // Drawing by keyboard: arrows move a cross, Space puts the pen down and lifts it.
+  // Drawing by keyboard: arrows move a cross, Space puts the pen down and lifts it. Only on the
+  // board, so Space and the arrows still work the buttons around it.
+  if (!(e.target as HTMLElement).closest('.draw-board')) return;
   const step = e.shiftKey ? 40 : 10;
   const move: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
   if (move[e.key]) {
@@ -207,7 +228,7 @@ export function drawView(update: () => void): TemplateResult {
       }}></label>
       ${btn(t('draw.blank'), async () => {
         if (drawing.strokes.length && !(await superConfirm(t('draw.clearWhat'), t('draw.clearName'), t('draw.clear')))) return;
-        resetDrawing(); redraw();
+        blankBoard();
       }, { kind: 'text' })}
       ${btn(t('draw.undo'), undo, { kind: 'outlined', icon: 'undo', disabled: !past.length, title: t('draw.nothingUndo') })}
       ${btn(t('draw.redo'), redo, { kind: 'outlined', icon: 'redo', disabled: !future.length, title: t('draw.nothingUndo') })}

@@ -42,7 +42,8 @@ export function addBelow(before: Record<string, string>, values: Record<string, 
   }));
 }
 
-const used: Partial<Record<PresetSet, { id: string; before: Record<string, string> }>> = {};
+const used: Partial<Record<PresetSet, { before: Record<string, string>; after: Record<string, string> }>> = {};
+const same = (a: Record<string, string>, b: Record<string, string>) => Object.keys(b).every((k) => (a[k] ?? '') === b[k]);
 
 /** `read` returns the editor's current text, `write` replaces it. */
 export async function applyPreset(set: PresetSet, preset: Preset, read: () => Record<string, string>, write: (v: Record<string, string>) => void): Promise<void> {
@@ -51,20 +52,24 @@ export async function applyPreset(set: PresetSet, preset: Preset, read: () => Re
   const written = Object.keys(preset.values).some((k) => before[k]?.trim() && before[k] !== preset.values[k]);
   let next: Record<string, string> = preset.values;
   if (written) {
+    // Two patterns cannot be stacked: the lines between them would become part of the pattern.
+    const below = set === 'pattern' ? [] : [{ label: t('preset.below'), value: 'below' }];
     const choice = await dialog(t('preset.replaceTitle'), tf('preset.replaceBody', { name }), [
-      { label: t('preset.keep'), value: 'keep' }, { label: t('preset.below'), value: 'below' }, { label: t('preset.replace'), value: 'replace', primary: true },
+      { label: t('preset.keep'), value: 'keep' }, ...below, { label: t('preset.replace'), value: 'replace', primary: true },
     ]);
     if (choice === 'below') next = addBelow(before, preset.values);
     else if (choice !== 'replace') return;
   }
-  used[set] = { id: preset.id, before };
+  used[set] = { before, after: { ...before, ...next } };
   write(next);
   record('preset', `${set}: ${preset.id}`);
   toast(tf('preset.used', { name }));
 }
 
 export function presetBar(set: PresetSet, read: () => Record<string, string>, write: (v: Record<string, string>) => void): TemplateResult {
-  const last = used[set];
+  // Offered only while the text is still what the start point wrote. Anything typed since, or
+  // another form of the same kind, must not be overwritten.
+  const last = used[set] && same(read(), used[set]!.after) ? used[set] : undefined;
   return html`<div class="preset-bar" role="group" aria-label=${t('preset.from')}>
     <span class="preset-title">${t('preset.from')}</span>
     ${(PRESETS[set] as Preset[]).map((p) => html`<span class="preset">${btn(t(`preset.${set}.${p.id}`), () => applyPreset(set, p, read, write), { kind: 'outlined' })}<small>${t(`preset.${set}.${p.id}.what`)}</small></span>`)}
