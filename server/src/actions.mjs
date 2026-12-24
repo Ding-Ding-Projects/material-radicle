@@ -8,6 +8,8 @@ import { runGit, workingCopies, unpushedCopies, run, WORKSPACE } from './git.mjs
 import { mergePatch } from './merge.mjs';
 import { createCopies } from './copies.mjs';
 import { runExtensions } from './extensions.mjs';
+import { runApi } from './api-send.mjs';
+import { runOllama } from './ollama.mjs';
 
 const RAD = process.env.RAD_BIN ?? 'rad';
 const RAD_HOME = process.env.RAD_HOME ?? join(homedir(), '.radicle');
@@ -87,6 +89,9 @@ async function copiesAction(op) {
 export async function runAction(op, rad = (args) => run(RAD, args, undefined, undefined, 60_000)) {
   if (typeof op?.op !== 'string') return { ok: false, output: '', error: 'That action is not allowed.' };
   if (op.op === 'copies' || op.op.startsWith('copies-')) return copiesAction(op);
+  // The API client and local models change no repository, so the copy watcher is not told.
+  if (op.op.startsWith('api-')) return runApi(op);
+  if (op.op.startsWith('ollama-')) return runOllama(op);
   if (!MOVES.has(op.op)) {
     try { return await perform(op, rad); } finally { copies?.changed(); }
   }
