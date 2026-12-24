@@ -180,7 +180,7 @@ output. The app never reads or stores an AWS key or password: you sign in in the
 before that, a plan that shows each billed item with its monthly list price (or says it is not known),
 the total of the known amounts and a "See AWS prices" link, then asks a second time. The prices are
 read from the public AWS price lists by `node scripts/read-aws-prices.mjs` and carry that date.
-question. Everything created is tagged `created-by=material-radicle-deploy` and `mrd-instance=<id>`.
+Everything created is tagged `created-by=material-radicle-deploy` and `mrd-instance=<id>`.
 
 - **AWS container** (`aws-container`): the published image is copied by digest into its own ECR
   repository (no Docker needed), then one CloudFormation stack makes a Fargate service behind a load
