@@ -99,6 +99,19 @@ export async function workingCopies() {
   return out;
 }
 
+/** Working copies whose current branch has commits that are not on the `rad` remote. */
+export async function unpushedCopies() {
+  const out = [];
+  for (const w of await workingCopies()) {
+    const dir = safePath(w.name);
+    if (!w.rid || !(await run('git', ['rev-parse', '-q', '--verify', 'HEAD'], dir, undefined, 10_000)).ok) continue;
+    const count = await run('git', ['rev-list', '--count', 'HEAD', '--not', '--remotes=rad'], dir, undefined, 10_000);
+    // A count that cannot be read is not proof that everything was pushed.
+    if (!count.ok || count.output.trim() !== '0') out.push(w);
+  }
+  return out;
+}
+
 const no = (error) => ({ ok: false, output: '', error });
 
 /** True when a folder is empty, or holds only what an earlier try at the same repository left. */
