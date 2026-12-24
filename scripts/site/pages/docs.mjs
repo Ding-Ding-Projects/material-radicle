@@ -9,7 +9,7 @@ export function docsHome(articles, wiki) {
   return ({ base }) => ({
     scripts: ['search.js'],
     body: `<div class="wrap"><div class="head-page"><h1 class="page">${t('What are you trying to do?', '你想做乜？')}</h1>
-${searchBox('Search the documentation', 'review, seed, private')}
+${searchBox('Search the documentation', 'review, seed, private', '搜尋文件', '審閱、做種、私人')}
 <div class="hits" id="results" data-mode="all" data-index="${base}search-index.json" data-root="../" hidden></div>
 <p><a class="go" href="../material-radicle-docs.pdf">${t('All of it as a PDF for a phone', '全部做成手機版 PDF')} ${icon.down}</a></p></div>
 ${CATEGORIES.map(([id, en, yue, shot]) => `<section class="group"><div><h2 id="${id}">${t(en, yue)}</h2><div class="peek"><div class="win"><img src="${base}shots/${shot}.webp" alt="" width="1280" height="860" loading="lazy" style="--x: -90px; --y: ${shot === 'nodes' ? -119 : -262}px"></div></div></div>
