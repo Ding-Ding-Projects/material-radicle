@@ -141,8 +141,8 @@ function detail(d: Disk): TemplateResult {
       ${load<{ attached: boolean | null }>(`machines:state:${d.path}`, () => ask({ op: 'disk-state', path: d.path }), (s) => html`<div class="row">
         ${s.attached ? btn(tp('Detach', '卸載'), () => setAttach(d, false), { kind: 'outlined', icon: 'eject', disabled: !!busy }) : btn(tp('Attach', '掛載'), () => setAttach(d, true), { kind: 'tonal', icon: 'add_link', disabled: !!busy })}
         <span class="muted">${s.attached === null ? tp('Windows did not say whether it is attached.', 'Windows 冇講佢掛載咗未。') : s.attached ? tp('Attached now', '而家掛載緊') : tp('Not attached', '未掛載')}</span></div>
-        ${d.kind === 'ISO' || d.child || s.attached !== false ? nothing : changes(d)}`)}
-      ${d.kind === 'ISO' ? nothing : html`<p class="muted">${tp('Windows asks for permission first. Only you can answer it.', 'Windows 會先問你攞權限，淨係你先答得。')}</p>`}`}
+        ${d.kind === 'ISO' ? nothing : html`<p class="muted">${tp('Windows asks for permission first. Only you can answer it.', 'Windows 會先問你攞權限，淨係你先答得。')}</p>`}
+        ${d.kind === 'ISO' || d.child || s.attached !== false ? nothing : changes(d)}`)}`}
   </div>`);
 }
 
