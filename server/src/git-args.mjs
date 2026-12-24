@@ -55,7 +55,8 @@ export function gitArgs(op, dir) {
     case 'git-pull': return ['pull', ...(op.mode === 'rebase' ? ['--rebase'] : op.mode === 'merge' ? ['--no-rebase', '--no-edit'] : ['--ff-only'])];
     case 'git-push': {
       const remote = op.remote ?? 'rad';
-      if (!isRef(remote) || (op.branch && !isRef(op.branch)) || (op.tag && !isRef(op.tag))) return null;
+      // A leading + in a refspec means force, so it is not taken as part of a branch name.
+      if (!isRef(remote) || (op.branch && (!isRef(op.branch) || op.branch.startsWith('+'))) || (op.tag && !isRef(op.tag))) return null;
       return ['push', ...(op.setUpstream ? ['--set-upstream'] : []), remote, ...(op.tag ? [`refs/tags/${op.tag}`] : op.branch ? [op.branch] : [])];
     }
     case 'git-push-current': return ['push', ...(op.force ? ['--force-with-lease'] : [])];

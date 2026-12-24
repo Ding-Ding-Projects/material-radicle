@@ -1,16 +1,15 @@
 // The history graph, search, and one commit with its changes and actions.
-import { html, nothing, svg, TemplateResult } from 'lit';
+import { nothing, svg, TemplateResult } from 'lit';
 import { btn, icon, textField } from '../../c';
 import { card, empty, when } from '../parts';
 import { confirm, copy, dialog, superConfirm } from '../../ui';
 import { LogEntry, Row, lanes, parseLog, parseRefs, parseShow, Commit } from './parse';
 import { act, ask, read } from './ops';
 import { patchView, viewToggle } from './diffview';
+import { html } from '../../words';
 
-let query = '';
-let serverQuery = '';
-let limit = 300;
-let openDir = '';
+// One record per working copy, so two on screen side by side keep their own search.
+const copies = new Map<string, { query: string; serverQuery: string; limit: number }>();
 const STEP = 14;
 const colour = (i: number) => `var(--md-sys-color-${['primary', 'tertiary', 'error', 'secondary', 'outline'][i % 5]})`;
 
@@ -39,21 +38,23 @@ export function commitRows(dir: string, log: LogEntry[], graph: Row[] | null, ac
 }
 
 export function history(dir: string, oid: string | undefined, update: () => void): TemplateResult {
-  if (openDir !== dir) { openDir = dir; query = ''; serverQuery = ''; limit = 300; }
-  const search = () => { serverQuery = query.trim(); update(); };
+  let c = copies.get(dir);
+  if (!c) copies.set(dir, (c = { query: '', serverQuery: '', limit: 300 }));
+  const mine = c;
+  const search = () => { mine.serverQuery = mine.query.trim(); update(); };
   return html`<form class="row git-search" role="search" @submit=${(e: Event) => { e.preventDefault(); search(); }}>
-      ${textField('Search commits', query, (v) => { query = v; if (!v.trim()) serverQuery = ''; update(); }, { type: 'search', placeholder: 'message, author, branch or id' })}
-      ${btn('Search all messages', search, { kind: 'tonal', icon: 'search', disabled: !query.trim(), why: 'Type something to search for.' })}
-      ${serverQuery ? btn('Clear', () => { query = ''; serverQuery = ''; update(); }, { kind: 'text' }) : nothing}
+      ${textField('Search commits', mine.query, (v) => { mine.query = v; if (!v.trim()) mine.serverQuery = ''; update(); }, { type: 'search', placeholder: 'message, author, branch or id' })}
+      ${btn('Search all messages', search, { kind: 'tonal', icon: 'search', disabled: !mine.query.trim(), why: 'Type something to search for.' })}
+      ${mine.serverQuery ? btn('Clear', () => { mine.query = ''; mine.serverQuery = ''; update(); }, { kind: 'text' }) : nothing}
     </form>
     <div class=${oid ? 'git-columns git-detail-first' : ''}>
-      ${read(`log:${dir}:${limit}:${serverQuery}`, { op: 'git-log', dir, limit, ...(serverQuery ? { grep: serverQuery } : {}) }, parseLog, (log) => {
-        const list = serverQuery ? log : log.filter((c) => matches(c, query));
-        const filtered = !!query.trim();
-        if (!log.length) return card(empty(serverQuery ? 'No commit message matches.' : 'No commits yet. Make the first one on the Changes page.', 'commit'));
+      ${read(`log:${dir}:${mine.limit}:${mine.serverQuery}`, { op: 'git-log', dir, limit: mine.limit, ...(mine.serverQuery ? { grep: mine.serverQuery } : {}) }, parseLog, (log) => {
+        const list = mine.serverQuery ? log : log.filter((x) => matches(x, mine.query));
+        const filtered = !!mine.query.trim();
+        if (!log.length) return card(empty(mine.serverQuery ? 'No commit message matches.' : 'No commits yet. Make the first one on the Changes page.', 'commit'));
         return card(html`<p class="muted" role="status">${filtered ? `${list.length} matching commit(s). The graph is hidden while searching.` : `${list.length} commit(s)`}</p>
           ${list.length ? commitRows(dir, list, filtered ? null : lanes(list), oid) : html`<p>No loaded commit matches. Try "Search all messages".</p>`}
-          ${log.length >= limit && limit < 2000 ? btn('Show older commits', () => { limit = Math.min(limit + 500, 2000); update(); }, { kind: 'text', icon: 'expand_more' }) : nothing}
+          ${log.length >= mine.limit && mine.limit < 2000 ? btn('Show older commits', () => { mine.limit = Math.min(mine.limit + 500, 2000); update(); }, { kind: 'text', icon: 'expand_more' }) : nothing}
           ${log.length >= 2000 ? html`<p class="muted">The newest 2000 commits are shown. Search to find older ones.</p>` : nothing}`, 'git-log-card');
       })}
       ${oid ? read(`show:${dir}:${oid}`, { op: 'git-show', dir, oid }, parseShow, (c) => details(dir, c, update)) : nothing}

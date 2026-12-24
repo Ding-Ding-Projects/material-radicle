@@ -1,10 +1,14 @@
 // The requests the app page may make of the main process. Every one checks that it comes from the
 // app's own page.
-import { BrowserWindow, dialog, ipcMain } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { LOCAL } from './hosts.mjs';
 import { VOLUME } from './docker-host.mjs';
+import { registerVault } from './vault.mjs';
+import { scheduleFetch } from './schedule-fetch.mjs';
 
-export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow }) {
+export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn, editors, pathInfo, vault }) {
   const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => {
     if (!event.senderFrame?.url.startsWith('app://ui/')) throw new Error('Refused.');
     return fn(event, ...args);
@@ -13,6 +17,10 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
 
   handle('bridge:capabilities', () => (hosts.activeHost() ? hosts.capabilities() : localCapabilities()));
   handle('bridge:run', (_e, op) => (hosts.activeHost() ? hosts.run(op) : localRun(op)));
+
+  if (vault) registerVault(handle, vault);
+  handle('accessibility:screen-reader', () => app.accessibilitySupportEnabled);
+  handle('schedule:fetch', (_e, request) => scheduleFetch(request ?? {}));
 
   handle('hosts:list', () => hosts.list());
   handle('hosts:add', (_e, host) => hosts.add(host));
@@ -31,8 +39,39 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
   });
   handle('hosts:sign-out', (_e, id) => hosts.signOut(id));
   handle('hosts:set-require-sign-in', (_e, id, on) => hosts.setRequireSignIn(id, on));
+  handle('hosts:copy-sign-in', (_e, id) => copySignIn(id));
+  handle('setup:run', (event) => setup.run((line) => { if (!event.sender.isDestroyed()) event.sender.send('setup:progress', line); }));
   handle('hosts:api', (_e, path) => hosts.api(path));
 
+  // While another host is in use its files are not on this computer, so there is nothing to open.
+  const here = (fn) => (...args) => (hosts.activeHost() ? { ok: false, message: 'The working copies are on another host, not on this computer.' } : fn(...args));
+  handle('editor:list', () => editors.list());
+  handle('editor:choose', (_e, id) => editors.choose(id));
+  handle('editor:add', async (event, args) => {
+    // The program is picked in a dialog the main process opens, so the page cannot name one.
+    const r = await dialog.showOpenDialog(windowOf(event), { title: 'Choose your editor program', properties: ['openFile'] });
+    return r.canceled ? { ok: false, message: '' } : editors.add(r.filePaths[0], args || undefined);
+  });
+  handle('editor:open', here((_e, target) => editors.open(target ?? {})));
+  handle('editor:export', (_e, file) => editors.openExport(file ?? {}));
+  handle('paths:info', (_e, path) => pathInfo(path));
+  handle('paths:browse', async (event, kind) => {
+    const r = await dialog.showOpenDialog(windowOf(event), { properties: [kind === 'folder' ? 'openDirectory' : 'openFile'] });
+    return r.canceled ? { exists: false } : pathInfo(r.filePaths[0]);
+  });
+
+  // New hosts are made with the separate Material Radicle Deploy app. Opens it when it is installed,
+  // otherwise its download page.
+  handle('deploy:open', async () => {
+    const folder = join(process.env.LOCALAPPDATA ?? '', 'MaterialRadicleDeploy');
+    const exe = existsSync(folder) ? readdirSync(folder).find((f) => f.toLowerCase().endsWith('.exe') && f.toLowerCase() !== 'update.exe') : undefined;
+    if (process.platform === 'win32' && exe) {
+      const error = await shell.openPath(join(folder, exe));
+      if (!error) return { ok: true, message: 'Material Radicle Deploy is opening.' };
+    }
+    await shell.openExternal('https://github.com/Ding-Ding-Projects/material-radicle/releases');
+    return { ok: true, message: 'Material Radicle Deploy is not installed here, so its download page opened. Pick the Material-Radicle-Deploy Setup or portable file.' };
+  });
   handle('docker:status', () => dockerHost.status());
   handle('docker:start', async (event, options) => {
     const r = await dockerHost.start(options ?? {}, (line) => { if (!event.sender.isDestroyed()) event.sender.send('docker:progress', line); });

@@ -6,6 +6,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 export const LOCAL = 'local';
+const LEVEL = 2; // the host level this app needs, see server/src/auth.mjs
 const LOOPBACK = /^(localhost|127(\.\d{1,3}){3}|\[::1\])$/;
 const SHORT = 8000;
 const LONG = 6 * 60_000; // cloning a large repository takes a while
@@ -27,8 +28,11 @@ export function isInsecure(origin) {
   return url.protocol === 'http:' && !LOOPBACK.test(url.hostname);
 }
 
-export async function createHosts({ file, fetchImpl = fetch }) {
+const NOTHING_SAVED = { get: () => null, set: async () => false, delete: async () => {} };
+
+export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHING_SAVED }) {
   const sessions = new Map();
+  const signingIn = new Map();
   let state = { active: LOCAL, hosts: [] };
   try {
     const saved = JSON.parse(await readFile(file, 'utf8'));
@@ -94,6 +98,22 @@ export async function createHosts({ file, fetchImpl = fetch }) {
     catch (error) { return { ok: false, error: reason(error) }; }
   }
 
+  /** Like statusOf, and signs in again with the details setup saved for a host on this computer. */
+  async function currentStatus(host) {
+    const status = await statusOf(host);
+    if (!status.ok || !status.hasOwner || (status.signedIn && sessions.has(host.id))) return status;
+    const account = credentials.get(host.id);
+    if (!account) return status;
+    if (!signingIn.has(host.id)) {
+      signingIn.set(host.id, (async () => {
+        const r = await request(host, 'POST', '/auth/login', account);
+        if (r.status === 401) await credentials.delete(host.id); // the password was changed elsewhere
+        return keep(host, r);
+      })().catch(() => ({ ok: false })).finally(() => signingIn.delete(host.id)));
+    }
+    return (await signingIn.get(host.id)).ok ? { ...status, signedIn: true } : status;
+  }
+
   async function change(host, path, body) {
     if (!sessions.has(host.id)) return { ok: false, error: 'Sign in to this host first.' };
     try {
@@ -104,12 +124,14 @@ export async function createHosts({ file, fetchImpl = fetch }) {
 
   return {
     activeHost: () => find(state.active) ?? null,
+    addressOf: (id) => need(id).url,
+    isLocal: (id) => LOOPBACK.test(new URL(need(id).url).hostname),
 
     async list() {
       const hosts = await Promise.all(state.hosts.map(async (h) => {
-        const status = await statusOf(h);
+        const status = await currentStatus(h);
         const session = sessions.get(h.id);
-        return { id: h.id, name: h.name, url: h.url, insecure: isInsecure(h.url), signedIn: Boolean(status.signedIn && session), user: session?.user, requireSignInToRead: Boolean(status.requireSignInToRead) };
+        return { id: h.id, name: h.name, url: h.url, insecure: isInsecure(h.url), signedIn: Boolean(status.signedIn && session), user: session?.user, savedSignIn: Boolean(credentials.get(h.id)), requireSignInToRead: Boolean(status.requireSignInToRead) };
       }));
       return { active: state.active, hosts };
     },
@@ -128,12 +150,15 @@ export async function createHosts({ file, fetchImpl = fetch }) {
       return { ok: true, message: status.hasOwner ? `Added ${label}. Sign in to use its actions.` : `Added ${label}. It has no owner yet: sign in to create the owner account.` };
     },
 
-    /** Saves a host the app started itself, without asking it anything. */
+    /** Saves a host the app started itself, without asking it anything. Returns its id. */
     async remember(name, url) {
       const origin = hostOrigin(url);
-      if (state.hosts.some((h) => h.url === origin)) return;
-      state.hosts.push({ id: randomUUID(), name, url: origin });
+      const known = state.hosts.find((h) => h.url === origin);
+      if (known) return known.id;
+      const id = randomUUID();
+      state.hosts.push({ id, name, url: origin });
       await save();
+      return id;
     },
 
     async remove(id) {
@@ -141,6 +166,7 @@ export async function createHosts({ file, fetchImpl = fetch }) {
       if (!host) return { ok: false, error: 'That host is no longer saved.' };
       if (sessions.has(id)) await change(host, '/auth/logout', {});
       sessions.delete(id);
+      await credentials.delete(id);
       state.hosts = state.hosts.filter((h) => h.id !== id);
       if (state.active === id) state.active = LOCAL;
       await save();
@@ -171,8 +197,15 @@ export async function createHosts({ file, fetchImpl = fetch }) {
       return { ok: true, mode: status.hasOwner ? 'signin' : 'register', name: host.name, url: host.url, insecure: isInsecure(host.url) };
     },
     signIn: (id, { username, password, register } = {}) => send(need(id), register ? '/auth/register' : '/auth/login', { username, password }),
-    changePassword: (id, { current, next } = {}) => (sessions.has(id) ? send(need(id), '/auth/password', { current, next }) : Promise.resolve({ ok: false, error: 'Sign in to this host first.' })),
+    async changePassword(id, { current, next } = {}) {
+      if (!sessions.has(id)) return { ok: false, error: 'Sign in to this host first.' };
+      const r = await send(need(id), '/auth/password', { current, next });
+      const account = credentials.get(id);
+      if (r.ok && account) await credentials.set(id, { ...account, password: next });
+      return r;
+    },
     async signOut(id) {
+      await credentials.delete(id); // otherwise the app would sign straight back in
       const r = await change(need(id), '/auth/logout', {});
       sessions.delete(id);
       return r;
@@ -191,10 +224,17 @@ export async function createHosts({ file, fetchImpl = fetch }) {
       } catch (error) { return { status: 0, body: { error: reason(error) }, url: target.href }; }
     },
 
+    /** True for a host too old to make a new repository. */
+    async outdated(id) {
+      const status = await statusOf(need(id));
+      return status.ok && !(status.level >= LEVEL);
+    },
+
     async capabilities() {
       const host = need(state.active);
       const none = { git: false, rad: false, docker: false, hostUrl: host.url };
-      const status = await statusOf(host);
+      const status = await currentStatus(host);
+      none.outdated = status.ok && !(status.level >= LEVEL);
       if (!status.ok) return { ...none, state: 'no-host' };
       if (!status.signedIn || !sessions.has(host.id)) return { ...none, state: 'signed-out' };
       try {

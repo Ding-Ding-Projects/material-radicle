@@ -1,6 +1,6 @@
 // Material Radicle desktop: a frameless Material 3 window around the web app. Actions run either on
 // this computer (allow-listed Git and `rad` commands) or on a signed-in Material Radicle host.
-import { app, BrowserWindow, ipcMain, shell, protocol, net, session } from 'electron';
+import { app, BrowserWindow, clipboard, dialog, ipcMain, safeStorage, shell, protocol, net, session } from 'electron';
 import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -9,7 +9,13 @@ import { localCapabilities } from './capabilities.mjs';
 import { POLICIES, resolveInside } from './app-protocol.mjs';
 import { createHosts } from './hosts.mjs';
 import { createDockerHost } from './docker-host.mjs';
+import { createCredentials } from './credentials.mjs';
+import { createSetup } from './setup.mjs';
+import { runSetupStep, setupStep } from './squirrel.mjs';
 import { registerHandlers } from './ipc.mjs';
+import { createEditors } from './editors.mjs';
+import { pathInfo } from './paths.mjs';
+import { createVault } from './vault.mjs';
 import { openSignInWindow } from './sign-in-window.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -17,16 +23,7 @@ const roots = { ui: join(here, '..', 'app-ui'), prompt: join(here, 'prompt') };
 const serverDir = app.isPackaged ? join(process.resourcesPath, 'server') : join(here, '..', '..', 'server', 'src');
 const actionsPath = join(serverDir, 'actions.mjs');
 
-// Squirrel.Windows runs the app with these flags during install, update and uninstall.
-const squirrel = process.argv.find((a) => a.startsWith('--squirrel-'));
-if (squirrel) {
-  const update = join(dirname(process.execPath), '..', 'Update.exe');
-  const exe = process.execPath.split(/[\\/]/).pop();
-  const run = (args) => spawn(update, args, { detached: true });
-  if (squirrel === '--squirrel-install' || squirrel === '--squirrel-updated') run(['--createShortcut', exe]);
-  if (squirrel === '--squirrel-uninstall') run(['--removeShortcut', exe]);
-  setTimeout(() => app.quit(), 1000);
-}
+const step = setupStep(process.argv);
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
@@ -57,7 +54,7 @@ function createWindow() {
   return win;
 }
 
-app.whenReady().then(async () => {
+async function start() {
   protocol.handle('app', async (req) => {
     const u = new URL(req.url);
     const root = roots[u.hostname];
@@ -72,12 +69,42 @@ app.whenReady().then(async () => {
   });
   session.defaultSession.setPermissionRequestHandler((_contents, permission, allow) => allow(permission === 'clipboard-sanitized-write'));
   const { runAction } = await import(pathToFileURL(actionsPath).toString());
+  const { WORKSPACE, isInside } = await import(pathToFileURL(join(serverDir, 'git-safe.mjs')).toString());
+  const credentials = await createCredentials(join(app.getPath('userData'), 'sign-in.json'), safeStorage);
+  const hosts = await createHosts({ file: join(app.getPath('userData'), 'hosts.json'), credentials });
+  const dockerHost = createDockerHost();
+  const signInWindow = (parent, config, submit) => openSignInWindow(parent, join(here, 'preload-prompt.cjs'), config, submit);
+  const main = () => BrowserWindow.getAllWindows().find((w) => !w.getParentWindow());
+  const setup = createSetup({
+    hosts, dockerHost, credentials,
+    confirmInstall: async () => (await dialog.showMessageBox(main(), {
+      type: 'question', buttons: ['Install and set up', 'Cancel'], defaultId: 0, cancelId: 1,
+      message: 'Install Docker Desktop?',
+      detail: 'Radicle has no version for Windows, so it runs in Docker. Setup installs Docker Desktop with Chocolatey (about 600 MB) and accepts its licence for you. It is free for personal use and small businesses. Windows asks for permission once.',
+    })).response === 0,
+    // Kept for hosts on this computer only, so the next start signs in by itself.
+    askSignIn: (id, what) => signInWindow(main(), what, async (values) => {
+      const r = await hosts.signIn(id, values);
+      if (r.ok && hosts.isLocal(id)) await credentials.set(id, values);
+      return r;
+    }),
+  });
   registerHandlers({
-    hosts: await createHosts({ file: join(app.getPath('userData'), 'hosts.json') }),
-    dockerHost: createDockerHost(),
+    editors: createEditors({ file: join(app.getPath('userData'), 'editors.json'), exportDir: join(app.getPath('userData'), 'exports'), workspace: WORKSPACE, isInside }),
+    pathInfo: (path) => pathInfo(path, { workspace: WORKSPACE, isInside }),
+    hosts,
+    dockerHost,
+    setup,
+    copySignIn: (id) => {
+      const account = credentials.get(id);
+      if (!account) return { ok: false, error: 'No sign-in details are saved for this host.' };
+      clipboard.writeText(`Name: ${account.username}\r\nPassword: ${account.password}`);
+      return { ok: true, message: 'Name and password copied. Paste them somewhere safe.' };
+    },
     localRun: (op) => runAction(op, (args) => rad(args)),
     localCapabilities,
-    signInWindow: (parent, config, submit) => openSignInWindow(parent, join(here, 'preload-prompt.cjs'), config, submit),
+    vault: { vault: createVault({ file: join(app.getPath('userData'), 'vault.json'), safeStorage }), dataDir: app.getPath('userData'), shell },
+    signInWindow,
   });
   ipcMain.on('window', (e, what) => {
     const w = BrowserWindow.fromWebContents(e.sender);
@@ -88,6 +115,10 @@ app.whenReady().then(async () => {
   });
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
-});
+}
 
-app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+if (step) runSetupStep(step, { app, shell });
+else {
+  app.whenReady().then(start);
+  app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+}

@@ -1,10 +1,12 @@
 // A source file with line numbers. Selecting a number (Shift for a range) puts it in the address,
 // so the link can be shared.
-import { html, nothing, TemplateResult } from 'lit';
+import { viewHash } from '../../router';
+import { nothing, TemplateResult } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { highlightLines, escapeCode, textLines } from '../../highlight';
 import { load } from '../../load';
 import { btn } from '../../c';
+import { html } from '../../words';
 
 export interface Range { from: number; to: number }
 const PIECE = 3000;
@@ -47,7 +49,8 @@ export function codeView(code: string, name: string, sha: string, update: () => 
 }
 
 function codeLines(lines: string[], key: string, sha: string, update: () => void): TemplateResult {
-  const { range } = parseSuffix(location.hash);
+  const at = viewHash();
+  const { range } = parseSuffix(at);
   const limit = Math.max(limits.get(key) ?? PIECE, range?.to ?? 0);
   const select = (e: MouseEvent, n: number) => {
     e.preventDefault();
@@ -59,7 +62,7 @@ function codeLines(lines: string[], key: string, sha: string, update: () => void
   return html`<pre class="code source-code" tabindex="0" aria-label="File contents"><code>${lines.slice(0, limit).map((l, i) => {
     const n = i + 1;
     const on = range && n >= range.from && n <= range.to;
-    return html`<span class="code-line ${on ? 'selected' : ''}" id="L${n}"><a class="ln" href=${lineAddress(location.hash, sha, { from: n, to: n })} aria-label="Line ${n}" aria-current=${on ? 'true' : nothing} @click=${(e: MouseEvent) => select(e, n)}>${n}</a><span>${unsafeHTML(l)}</span>\n</span>`;
+    return html`<span class="code-line ${on ? 'selected' : ''}" id="L${n}"><a class="ln" href=${lineAddress(at, sha, { from: n, to: n })} aria-label="Line ${n}" aria-current=${on ? 'true' : nothing} @click=${(e: MouseEvent) => select(e, n)}>${n}</a><span>${unsafeHTML(l)}</span>\n</span>`;
   })}</code></pre>
   ${lines.length > limit ? html`<div class="row load-more">${btn(`Show ${Math.min(PIECE, lines.length - limit)} more lines`, () => { limits.set(key, limit + PIECE); update(); }, { kind: 'outlined' })}</div>` : nothing}`;
 }

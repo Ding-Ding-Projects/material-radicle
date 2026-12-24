@@ -1,9 +1,10 @@
 // Running git actions from the page: one way to change things, one way to read and show them.
-import { html, TemplateResult } from 'lit';
+import { TemplateResult } from 'lit';
 import { load, refresh } from '../../load';
 import { btn, textField } from '../../c';
 import { runBridge, BridgeResult } from '../../bridge';
 import { dialog, record, sound, toast } from '../../ui';
+import { html } from '../../words';
 
 export type Op = Record<string, unknown> & { op: string };
 export const send = (o: Op): Promise<BridgeResult> => runBridge(o as any);

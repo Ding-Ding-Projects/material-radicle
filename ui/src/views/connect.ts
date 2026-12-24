@@ -1,6 +1,6 @@
 // The Hosts page: in the desktop app, choose whether actions run on this computer or on a remote
 // Material Radicle host, and add, test, sign in to or remove hosts.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { apiBase, isDemo } from '../api';
 import { bridgeCapabilities, capabilities, resetBridgeCache } from '../bridge';
 import { btn, textField } from '../c';
@@ -10,6 +10,7 @@ import { t } from '../i18n';
 import { confirm, toast } from '../ui';
 import { card, pageHeader } from './parts';
 import { dockerCard } from './connect-docker';
+import { html, say } from '../words';
 
 let name = '';
 let url = '';
@@ -19,7 +20,7 @@ const results = new Map<string, Outcome>();
 export function connectView(update: () => void): TemplateResult {
   const hosts = isDemo() ? demoHosts : desktopHosts();
   const docker = isDemo() ? demoDocker : desktopDocker();
-  return html`${pageHeader(t('nav.hosts'), 'Where your node actions run: this computer, or another Material Radicle host.')}
+  return html`${pageHeader(t('nav.hosts'), say('Where your node actions run: this computer, or another Material Radicle host.'))}
     ${hosts ? load('hosts:list', async () => ({ list: await hosts.list(), can: await bridgeCapabilities() }), ({ list }) => html`
         ${isDemo() ? html`<p class="help">Sample hosts shown because demo data is on.</p>` : nothing}
         ${localCard(hosts, list, update)}
@@ -66,7 +67,7 @@ function localCard(hosts: Hosts, list: HostList, update: () => void): TemplateRe
   // The sample matches the sample Docker card below it.
   const can = isDemo() ? { git: true, rad: false, docker: true } : capabilities();
   return card(html`<div class="host-head"><h2 class="md-typescale-title-large">This computer</h2>${active ? inUse : nothing}</div>
-    ${active ? html`<dl class="facts"><dt>Git</dt><dd>${yesNo(can.git)}</dd><dt>Radicle (rad)</dt><dd>${can.rad ? 'available' : 'not found. There is no Radicle node for Windows; use a host for Radicle actions.'}</dd><dt>Docker</dt><dd>${yesNo(can.docker)}</dd></dl>`
+    ${active ? html`<dl class="facts"><dt>Git</dt><dd>${yesNo(can.git)}</dd><dt>Radicle (rad)</dt><dd>${can.rad ? 'available' : say('not found. There is no Radicle node for Windows; use a host for Radicle actions.')}</dd><dt>Docker</dt><dd>${yesNo(can.docker)}</dd></dl>`
       : html`<p>Run Git and Radicle actions with the tools installed here.</p>`}
     ${active ? nothing : html`<div class="row">${btn('Use this computer', () => run(LOCAL, () => hosts.select(LOCAL), 'Using this computer', update), { kind: 'tonal', icon: 'computer', disabled: Boolean(busy) })}</div>`}
     ${outcome(LOCAL)}`);
@@ -85,6 +86,7 @@ function hostCard(hosts: Hosts, list: HostList, h: SavedHost, update: () => void
       ${h.signedIn
         ? btn('Sign out', () => run(h.id, () => hosts.signOut(h.id), 'Signed out', update), { kind: 'text', icon: 'logout', disabled: off })
         : btn('Sign in', () => run(h.id, () => hosts.signIn(h.id), 'Signed in', update), { kind: 'tonal', icon: 'login', disabled: off })}
+      ${h.savedSignIn && hosts.copySignIn ? btn('Copy sign-in details', () => run(h.id, () => hosts.copySignIn!(h.id), '', update, false), { kind: 'text', icon: 'key', disabled: off }) : nothing}
       ${btn('Remove', async () => {
         if (await confirm(`Remove ${h.name}?`, 'The app forgets this address and signs out of it. Nothing on the host itself is deleted.', 'Remove')) await run(h.id, () => hosts.remove(h.id), 'Host removed', update);
       }, { kind: 'text', icon: 'delete', disabled: off })}
@@ -99,6 +101,6 @@ function addCard(hosts: Hosts, update: () => void): TemplateResult {
     }}>
       ${textField('Name', name, (v) => { name = v; }, { placeholder: 'Office server' })}
       ${textField('Address', url, (v) => { url = v; }, { placeholder: 'https://radicle.example.org:8080' })}
-      <div class="row">${btn('Add host', () => {}, { icon: 'add', important: true, disabled: Boolean(busy) })}</div>
+      <div class="row">${btn('Add host', () => {}, { icon: 'add', disabled: Boolean(busy) })}</div>
     </form>${outcome('add')}`);
 }

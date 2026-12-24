@@ -1,10 +1,12 @@
 // Shared feedback: snackbars, dialogs, sounds, narration, clipboard and context menus.
-import { html, render, nothing, TemplateResult } from 'lit';
+import { render, nothing, TemplateResult } from 'lit';
 import { settings } from './settings';
 import { plain } from './c';
 import { history } from './history';
 import { t, tf } from './i18n';
 import { openModal } from './modal';
+import { say } from './personal/narrator';
+import { html } from './words';
 
 let toastHost: HTMLElement | null = null;
 
@@ -41,7 +43,7 @@ export function dialog(title: string, body: TemplateResult | string, actions: { 
       <div slot="headline">${emoji}${title}</div>
       <form slot="content" id="dlg-form" method="dialog">${body}</form>
       <div slot="actions">${actions.map((a) => a.primary
-        ? html`<md-filled-button form="dlg-form" value=${a.value}>${a.label}</md-filled-button>`
+        ? html`<md-filled-button class=${kind === 'info' ? 'shine' : ''} form="dlg-form" value=${a.value}>${a.label}</md-filled-button>`
         : html`<md-text-button form="dlg-form" value=${a.value}>${a.label}</md-text-button>`)}</div>
     </md-dialog>`, host);
   });
@@ -124,7 +126,6 @@ export function sound(name: keyof typeof CUES): void {
 }
 
 // Narration: one utterance at a time, rate-limited per category, off unless the person turns it on.
-const lastSpoken = new Map<string, number>();
 export function voices(): SpeechSynthesisVoice[] {
   return typeof speechSynthesis === 'undefined' ? [] : speechSynthesis.getVoices();
 }
@@ -136,22 +137,7 @@ export function pickVoice(lang: 'en' | 'yue'): SpeechSynthesisVoice | undefined 
   return lang === 'en' ? list.find((v) => v.lang.startsWith('en')) : list.find((v) => /^(yue|zh-HK)/i.test(v.lang));
 }
 export function narrate(text: string, category = 'info'): void {
-  const s = settings.effective();
-  if (!s.narration || typeof speechSynthesis === 'undefined') return;
-  const now = Date.now();
-  if (category !== 'error' && now - (lastSpoken.get(category) ?? 0) < 4000) return;
-  lastSpoken.set(category, now);
-  speechSynthesis.cancel();
-  const langs: ('en' | 'yue')[] = s.language === 'both' ? ['en', 'yue'] : s.language === 'yue' ? ['yue'] : ['en'];
-  for (const l of langs) {
-    const u = new SpeechSynthesisUtterance(text);
-    const v = pickVoice(l);
-    if (v) u.voice = v;
-    u.lang = l === 'yue' ? 'zh-HK' : 'en';
-    u.rate = s.narrationRate;
-    u.pitch = s.narrationPitch;
-    speechSynthesis.speak(u);
-  }
+  say(text, category);
 }
 
 // Context menus: every element can be right-clicked. Items show their keyboard shortcut.
@@ -164,7 +150,7 @@ export function contextMenu(x: number, y: number, items: MenuItem[]): void {
   menuHost.setAttribute('role', 'menu');
   const w = 260;
   menuHost.style.left = `${Math.min(x, innerWidth - w - 8)}px`;
-  menuHost.style.top = `${Math.min(y, innerHeight - items.length * 40 - 16)}px`;
+  menuHost.style.top = `${Math.max(8, Math.min(y, innerHeight - items.length * 40 - 16))}px`;
   render(html`${items.map((i) => html`<button role="menuitem" ?disabled=${!!i.disabled} title=${i.disabled ?? nothing} @click=${() => { menuHost?.remove(); i.run(); }}><span>${i.label}</span>${i.shortcut ? html`<kbd>${i.shortcut}</kbd>` : nothing}</button>`)}`, menuHost);
   document.body.append(menuHost);
   (menuHost.querySelector('button:not([disabled])') as HTMLElement | null)?.focus();

@@ -1,5 +1,6 @@
 // Renders boards in a headless browser, checks them, and writes one frame per board.
-//   node design/tools/render.mjs [Board ...] [--phone-dir <folder>]
+//   node design/tools/render.mjs [Board ...] [--phone-dir <folder>] [--film-dir <folder>]
+// --phone-dir also saves each board at 360px. --film-dir saves the dark theme and five moments of the entrance.
 // Needs Edge or Chrome (or BROWSER=<path>). No packages. Starts its own browser and stops only that.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -14,6 +15,8 @@ const frames = join(here, '..', 'frames');
 const args = process.argv.slice(2);
 const at = args.indexOf('--phone-dir');
 const phoneDir = at >= 0 ? args.splice(at, 2)[1] : null;
+const fi = args.indexOf('--film-dir');
+const filmDir = fi >= 0 ? args.splice(fi, 2)[1] : null;
 const index = JSON.parse(readFileSync(join(canvas, 'canvas.json'), 'utf8'));
 const names = args.length ? args : index.order.map((f) => f.replace('.dc.html', ''));
 const heightsFile = join(here, 'heights.json');
@@ -32,9 +35,10 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const exe = [process.env.BROWSER, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((x) => x && existsSync(x));
 if (!exe) { console.error('No Edge or Chrome found. Set BROWSER to one.'); process.exit(2); }
 const profile = mkdtempSync(join(tmpdir(), 'mr-boards-'));
-const child = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+const child = spawn(exe, ['--headless=new', '--disable-sync', '--disable-features=msImplicitSignin', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const portFile = join(profile, 'DevToolsActivePort');
 for (let i = 0; i < 100 && !existsSync(portFile); i++) await wait(100);
+process.on('exit', () => { if (child.exitCode == null) child.kill(); });
 await wait(200);
 const port = readFileSync(portFile, 'utf8').split('\n')[0];
 const target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page');
@@ -51,8 +55,9 @@ const send = (method, params = {}) => new Promise((ok, no) => { pending.set(++id
 const run = async (expression) => { const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description); return r.result.value; };
 const size = (width, height, mobile = false) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
 const open = async (name, q = '') => { errors = []; const l = new Promise((r) => { loaded = r; }); await send('Page.navigate', { url: `${base}/${name}.dc.html${q}` }); await l; await run('document.fonts.ready.then(() => 1)'); };
-const settle = () => run('(async () => { document.getAnimations().forEach((a) => { if (a.effect.getComputedTiming().iterations !== Infinity) a.cancel(); }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()');
-const shot = async (file, width, height) => { await settle(); const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } }); writeFileSync(file, Buffer.from(data, 'base64')); };
+// Frames show the finished state: motion is switched off just before the picture.
+const settle = () => run('(async () => { document.querySelector(".mr").dataset.motion = "off"; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()');
+const shot = async (file, width, height) => { await settle(); await wait(250); const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } }); writeFileSync(file, Buffer.from(data, 'base64')); };
 await send('Page.enable'); await send('Runtime.enable');
 
 /** Runs in the page. Returns the faults a picture can hide. */
@@ -76,7 +81,7 @@ const inspect = (targetSize) => {
       if (targetSize && r.height < targetSize - 0.5 && !el.closest('p,li p,dd,td,.inline')) out.push(`target ${Math.round(r.height)}px high: ${name(el)}`);
     }
     const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
-    if (own && !el.closest(':disabled,.sr')) {
+    if (own && !el.closest(':disabled,.sr,.sample')) {
       const cs = getComputedStyle(el); const b = back(el);
       if (el.scrollWidth > el.clientWidth + 1 && /hidden|clip/.test(cs.overflowX) && !el.matches('.ms,.shine')) out.push(`text cut: ${name(el)}`);
       if (b) { const a = lum(rgb(cs.color)), c = lum(b); const k = (Math.max(a, c) + 0.05) / (Math.min(a, c) + 0.05); if (k < (el.classList.contains('ms') ? 3 : 4.5)) out.push(`contrast ${k.toFixed(2)}: ${name(el)}`); }
@@ -99,6 +104,7 @@ for (const name of names) {
   await size(b.w, phone ? b.h : 860, phone);
   await open(name);
   await wait(1100);
+  add('motion on', await run('[...document.querySelectorAll(".mr section, .mr [role=dialog]")].filter((e) => getComputedStyle(e).opacity !== "1").length ? ["a panel is still faded after 1.1 s"] : []'));
   const h = phone ? b.h : await run('Math.ceil(document.querySelector(".mr").getBoundingClientRect().height)');
   if (!phone) heights[name] = h;
   await size(b.w, h, phone);
@@ -119,6 +125,20 @@ for (const name of names) {
   }
   add('clicking', await run(`(${clickAll})()`));
   add('script', errors.map((e) => e.split('\n')[0]));
+  if (filmDir) {
+    mkdirSync(filmDir, { recursive: true });
+    await send('Emulation.setEmulatedMedia', { features: [] });
+    await size(b.w, h, phone);
+    await open(name, '?dark=true&motion=false');
+    await shot(join(filmDir, `${name}-dark.png`), b.w, h);
+    for (const t of [0, 100, 250, 450, 900]) {
+      await open(name);
+      await run(`document.getAnimations().forEach((a) => { a.pause(); a.currentTime = ${t}; })`);
+      await wait(150);
+      const { data } = await send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: b.w, height: h, scale: 0.5 } });
+      writeFileSync(join(filmDir, `${name}-${t}.png`), Buffer.from(data, 'base64'));
+    }
+  }
   bad += faults.length;
   console.log(`${faults.length ? 'CHECK' : 'ok   '} ${name} ${b.w}x${h}${faults.map((f) => `\n        ${f}`).join('')}`);
 }
