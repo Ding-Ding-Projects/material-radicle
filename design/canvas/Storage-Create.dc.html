@@ -69,7 +69,7 @@ body{margin:0}
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end"><button type="button" style="min-height:38px;padding:0 10px 0 10px;border-radius:999px;background:transparent;color:var(--md-sys-color-primary);border:0;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;">Cancel</button><button type="button" class="shine" disabled="{{ blocked }}" style="min-height:38px;padding:0 16px 0 12px;border-radius:999px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);border:0;font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;"><span class="ms" aria-hidden="true" style="font-size:18px;font-variation-settings:'FILL' 0;">lock</span>Create the disk</button></div></aside></div></main></div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4d4fc5","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4d4fc5","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":860}}'>
 class Component extends DCLogic {
   state = { pw: '', pw2: '', vis: 'private', auto: true };
   rootRef = (el) => { this.root = el; this.paint(); };
@@ -86,7 +86,7 @@ class Component extends DCLogic {
       darkState: (this.props.dark ?? false) ? 'on' : 'off',
       pw: s.pw, pw2: s.pw2, setPw: (e) => this.setState({ pw: e.target.value }), setPw2: (e) => this.setState({ pw2: e.target.value }), isPriv: s.vis === 'private', isPub: s.vis === 'public', priv: set({ vis: 'private' }), pub: set({ vis: 'public' }), auto: s.auto, flipAuto: flip('auto'),
       ...(() => { const w = s.pw; let sc = 0; if (w.length >= 8) sc++; if (w.length >= 14) sc++; if (/[A-Z]/.test(w) && /[a-z]/.test(w)) sc++; if (/[0-9]/.test(w) && /[^A-Za-z0-9]/.test(w)) sc++; if (!w) sc = 0;
-      const words = ['Type a password', 'Very weak', 'Weak', 'Good', 'Unbreakable']; const faces = ['🔒', '😱', '😬', '🙂', '🦾']; const cols = ['var(--md-sys-color-outline)', '#c62828', '#ef6c00', '#2e7d32', '#6a1b9a']; const crack = ['', 'Guessed in under a second', 'Guessed in a few hours', 'About 300 years to guess', 'Longer than the age of the universe'];
+      const words = ['Type a password', 'Very weak', 'Weak', 'Good', 'Unbreakable']; const faces = ['🔒', '😱', '😬', '🙂', '🦾']; const cols = ['var(--md-sys-color-on-surface-variant)', '#c62828', '#ef6c00', '#2e7d32', '#6a1b9a']; const crack = ['', 'Guessed in under a second', 'Guessed in a few hours', 'About 300 years to guess', 'Longer than the age of the universe'];
       return { score: sc, word: words[w ? Math.max(1, sc) : 0], face: faces[w ? Math.max(1, sc) : 0], colour: cols[w ? Math.max(1, sc) : 0], crack: crack[w ? Math.max(1, sc) : 0], width: (w ? Math.max(1, sc) * 25 : 0) + '%', mismatch: !!s.pw2 && s.pw !== s.pw2, blocked: !w || s.pw !== s.pw2 || sc < 2 }; })(),
     };
   }
