@@ -13,6 +13,7 @@ import { newSearch, searchBox, filterBy } from './regex/search-box';
 import { parse, inRoute, Location } from './router';
 import { PAGES } from './pages';
 import { tabKey, tabHref, tabTitle, tabMenu, closeTab, pinTab, reopenTab, ensureTab, moveTo } from './tabs';
+import { lockedRoute, promptUnlock, Lock } from './personal/locks';
 import { WorkspacePrefs, SavedLayout } from './workspace-prefs';
 
 let api: DockviewApi | null = null;
@@ -134,6 +135,9 @@ export function dockMenu(key: string): MenuItem[] {
   ];
 }
 
+/** What a panel shows while its page is locked. */
+const lockedPage = (lock: Lock) => html`<div class="dock-locked"><p>${tf('dock.pageLocked', { name: lock.name })}</p>${btn(t('dock.pageUnlock'), (e: Event) => promptUnlock(lock, e.currentTarget as Element, drawBodies))}</div>`;
+
 /** Draws the page of every panel that is on screen. Hidden tabs are drawn when they come forward. */
 function drawBodies(): void {
   if (!api) return;
@@ -143,8 +147,10 @@ function drawBodies(): void {
     if (!el || (!panel.api.isVisible && panel.id !== active)) continue;
     const raw = panel.id === active ? location.hash : hashFor(panel.id);
     el.dataset.route = raw.replace(/^#\/?/, '') || 'home';
+    el.dataset.page = parse(raw).name;
+    const lock = lockedRoute(raw);
     // Pages read their own address while they draw, not the address of the panel in front.
-    inRoute(raw, () => render(content(parse(raw)), el.firstElementChild as HTMLElement));
+    inRoute(raw, () => render(lock ? lockedPage(lock) : content(parse(raw)), el.firstElementChild as HTMLElement));
   }
 }
 

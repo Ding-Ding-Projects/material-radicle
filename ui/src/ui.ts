@@ -7,6 +7,7 @@ import { plain } from './c';
 import { history } from './history';
 import { t, tf } from './i18n';
 import { openModal } from './modal';
+import { say } from './personal/narrator';
 import { html } from './words';
 
 let toastHost: HTMLElement | null = null;
@@ -144,7 +145,6 @@ export function sound(name: keyof typeof CUES): void {
 }
 
 // Narration: one utterance at a time, rate-limited per category, off unless the person turns it on.
-const lastSpoken = new Map<string, number>();
 export function voices(): SpeechSynthesisVoice[] {
   return typeof speechSynthesis === 'undefined' ? [] : speechSynthesis.getVoices();
 }
@@ -156,22 +156,7 @@ export function pickVoice(lang: 'en' | 'yue'): SpeechSynthesisVoice | undefined 
   return lang === 'en' ? list.find((v) => v.lang.startsWith('en')) : list.find((v) => /^(yue|zh-HK)/i.test(v.lang));
 }
 export function narrate(text: string, category = 'info'): void {
-  const s = settings.effective();
-  if (!s.narration || typeof speechSynthesis === 'undefined') return;
-  const now = Date.now();
-  if (category !== 'error' && now - (lastSpoken.get(category) ?? 0) < 4000) return;
-  lastSpoken.set(category, now);
-  speechSynthesis.cancel();
-  const langs: ('en' | 'yue')[] = s.language === 'both' ? ['en', 'yue'] : s.language === 'yue' ? ['yue'] : ['en'];
-  for (const l of langs) {
-    const u = new SpeechSynthesisUtterance(text);
-    const v = pickVoice(l);
-    if (v) u.voice = v;
-    u.lang = l === 'yue' ? 'zh-HK' : 'en';
-    u.rate = s.narrationRate;
-    u.pitch = s.narrationPitch;
-    speechSynthesis.speak(u);
-  }
+  say(text, category);
 }
 
 // Context menus: every element can be right-clicked. Items show their keyboard shortcut.

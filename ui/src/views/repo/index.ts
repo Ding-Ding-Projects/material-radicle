@@ -21,6 +21,7 @@ import { hub } from '../github/l';
 import { hubHeader } from '../github/header';
 import { hubCodeView } from '../github/code';
 import { settingsPage } from './settings-page';
+import { copyPanel, copyStrip } from '../copies/view';
 
 const SECTIONS: [string, string, string, string[]][] = [
   ['source', 'repo.source', 'code', ['source', 'tree', 'blob']], ['commits', 'repo.commits', 'commit', ['commits', 'commit']],
@@ -34,8 +35,9 @@ export function repoView(params: string[], update: () => void): TemplateResult {
   if (!rid) return empty('No repository chosen.');
   // "#/repo/<rid>/tree?at=<commit>" puts the query on the section name.
   const name = section.replace(/\?.*$/, '');
-  return load(`repo:${rid}`, () => api.repo(rid), (repo) => (hub() ? html`${hubHeader(repo, name, update)}<div class="repo-body hub-body">${body(repo, name, rest, update)}</div>` : html`
+  return load(`repo:${rid}`, () => api.repo(rid), (repo) => (hub() ? html`${hubHeader(repo, name, update)}${name === 'network' ? nothing : copyStrip(rid)}<div class="repo-body hub-body">${body(repo, name, rest, update)}</div>` : html`
     ${header(repo, update)}
+    ${name === 'network' ? nothing : copyStrip(rid)}
     <nav class="sub-tabs" aria-label="Repository sections">${SECTIONS.map(([id, key, ic, owns]) => html`<a href=${ridPath(rid, id)} class=${owns.includes(name) ? 'active' : ''} aria-current=${owns.includes(name) ? 'page' : nothing}>${icon(ic)}${key ? t(key) : say('Identity document')}${id === 'issues' ? html`<span class="count-pill" data-n="issues:${repo.rid}">${repo.issues.open}</span>` : id === 'patches' ? html`<span class="count-pill" data-n="patches:${repo.rid}">${repo.patches.open}</span>` : nothing}</a>`)}</nav>
     <div class="repo-body">${body(repo, name, rest, update)}</div>`));
 }
@@ -68,7 +70,7 @@ function body(repo: RepoSummary, section: string, rest: string[], update: () => 
     case 'patch': return patchDetail(repo, rest[0], rest[1] ?? 'talk', update);
     case 'peers': return peers(repo);
     case 'git': return gitLink(repo);
-    case 'network': return repoNetwork(repo);
+    case 'network': return html`${copyPanel(repo.rid)}${repoNetwork(repo)}`;
     case 'activity': return activity(repo);
     default: return hub() ? hubCodeView(repo, update) : folderView(repo, '', update);
   }

@@ -8,6 +8,7 @@ import { bridgeCapabilities, resetBridgeCache } from '../bridge';
 import { btn, toggle } from '../c';
 import { DEMO_REFUSAL, desktopHosts, Hosts, LOCAL, Outcome, SavedHost } from '../hosts';
 import { load, refresh } from '../load';
+import { createGame, hostGameClient } from '../personal/ladder-ui';
 import { t } from '../i18n';
 import { toast } from '../ui';
 import { card, pageHeader } from './parts';
@@ -16,6 +17,7 @@ import { html, say } from '../words';
 
 let problem = '';
 let busy = false;
+let game: ReturnType<typeof createGame> | null = null;
 
 /** Runs a sign-in change, reports it and reloads everything that depends on it. */
 async function apply(action: () => Promise<AuthResult | Outcome>, done: string, update: () => void): Promise<boolean> {
@@ -26,6 +28,8 @@ async function apply(action: () => Promise<AuthResult | Outcome>, done: string, 
   const r = isDemo() ? { ok: false, error: DEMO_REFUSAL } : await action();
   busy = false;
   if (r.ok) {
+    game?.stop();
+    game = null;
     toast(done);
     resetBridgeCache();
     refresh();
@@ -36,10 +40,18 @@ async function apply(action: () => Promise<AuthResult | Outcome>, done: string, 
   return r.ok;
 }
 
+/** While the host makes this browser wait, a game can end the wait. It never signs anyone in. */
+function waitGame(update: () => void): TemplateResult | typeof nothing {
+  if (!/Too many attempts/.test(problem) && !game) return nothing;
+  game ??= createGame(hostGameClient(apiBase()), update, () => { problem = ''; update(); });
+  return card(game.view());
+}
+
 export function accountView(update: () => void): TemplateResult {
   const hosts = isDemo() ? undefined : desktopHosts();
   return html`${pageHeader(t('nav.account'), say('The sign-in of the host that runs your node actions.'))}
     ${problem ? html`<p class="account-problem" role="alert">${problem}</p>` : nothing}
+    ${waitGame(update)}
     ${hosts ? desktopAccount(hosts, update) : webAccount(update)}`;
 }
 

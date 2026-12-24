@@ -330,3 +330,6 @@ mr-select.setting-pick::part(trigger) { min-height: 40px; }
 @keyframes fade-out { to { opacity: 0; } }
 /* Rows on the move need a stacking order of their own, so a lifted one passes over the rest. */
 .git-list li, .git-group-head { position: relative; }
+:root[data-m-off~="pulses"] :is(.live-mark i, .es .cr, .es .mo) { animation: none; }
+:root[data-m-off~="progress"] .es::before { transition: none; }
+:root[data-m-off~="result"] :is(.eat, .es .mo, .drum) { animation: none; }

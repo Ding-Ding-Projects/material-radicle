@@ -80,7 +80,7 @@ export const MOTION_COPY: Record<string, [string, string]> = {
   'motion.kind.counts.help': ['A number that changes rolls to its new value.', '數字一變就轉去新值。'],
   'motion.kind.graph': ['Commit graph', '提交圖線'],
   'motion.kind.graph.help': ['The commit graph draws down its lines.', '提交圖順住條線畫落嚟。'],
-  'motion.kind.travel': ['Between nodes', '節點之間傳送'],
+  'motion.kind.travel': ['Between computers', '電腦之間傳送'],
   'motion.kind.travel.help': ['A mark travels when a sync, fetch or push really happens.', '真係同步、攞取或者推送咗，先有個點行過去。'],
   'motion.kind.reveal': ['Outline to content', '載入完成'],
   'motion.kind.reveal.help': ['The loading outline turns into the content.', '載入嘅輪廓變返做內容。'],

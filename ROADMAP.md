@@ -7,15 +7,20 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [x] New Settings page and modern look
 - [x] New repository from the Repositories page, one-click setup in Docker and host update, tried in the packaged Windows app
 - [ ] One-click setup on a computer without Docker: covered by tests with a stand-in installer only
+- [x] Who holds a copy: eating progress bar, switch-off answer, live questions and automatic retry
+- [ ] Who holds a copy: independent audit, and a blocked node told apart from one that has not started
 - [x] GitHub mode: every page in GitHub words and layout
-- [ ] GitHub mode: independent audit, and Your server against a real node
+- [x] GitHub mode: independent audit
+- [ ] GitHub mode: Your server against a real node
 - [x] Workspace: docked and split tabs, saved layouts, drawing, extensions, path drop targets, start points, settings inside search
 - [ ] Workspace: opening files in an editor and dropping files, tried in the installed Windows app
 - [ ] Download hand-off, publishing to other Git hosts and a rich text editor (licence needs an owner decision): not built
-- [ ] Personal and records features: partly built on `work/feat-*`
+- [x] Personal features: colours and looks for any element, app mark, toy locks, support tickets, authenticator, schedules, focus and narrator aids
+- [ ] Personal features tried in the installed Windows app; records features on `work/feat-records`
 - [ ] Local tools, API client, test machines, game servers: design only
 - [ ] Chinese text on every page
 - [ ] Open the installed Windows app on a real desktop
+- [ ] Who holds a copy, the switch-off answer and its live questions: built and unit tested; the two-node live steps have not run yet.
 
 ## Deploy app
 - [x] Docker on this computer and over SSH, VMware, VirtualBox, tested with stand-in tools

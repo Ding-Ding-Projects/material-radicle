@@ -21,11 +21,12 @@ import { readDish } from '../src/dimsum';
 import { hasKey, tr } from '../src/i18n';
 import { buildCommands } from '../src/commands';
 
+const EXTRA_ROWS = ['studio', 'locksLink', 'drumroll', 'narratorTest'];
 const ROWS = [
   'api', 'test', 'demo', 'look', 'theme', 'colour', 'layoutStart', 'editor', 'extensions', 'density', 'textSize', 'motion', 'motionSpeed', 'motionEach', 'shine',
   'language', 'funnyEn', 'funnyYue', 'dialogEmoji', 'documentLabel', 'wording',
   'aid-focus', 'aid-lowStimulation', 'aid-timeAwareness', 'aid-oneThing', 'aid-momentum', 'contrast', 'ring', 'targets', 'accessBtn',
-  'sounds', 'narration', 'voiceEn', 'voiceYue', 'rate', 'pitch', 'zone', 'clock', 'schedules', 'school', 'appName', 'dimSum', 'backup', 'resetAll', 'words',
+  'copies-retry', 'sounds', 'narration', 'voiceEn', 'voiceYue', 'rate', 'pitch', 'zone', 'clock', 'schedules', 'school', 'appName', 'dimSum', 'backup', 'resetAll', 'words',
 ];
 
 const source = (path: string) => readFileSync(join(__dirname, '..', 'src', path), 'utf8');
@@ -43,7 +44,7 @@ beforeEach(() => {
 
 describe('settings rows', () => {
   it('has exactly the listed rows, each with help, an explanation and a source line in both languages', () => {
-    expect(ITEMS.map((i) => i.id).sort()).toEqual([...ROWS].sort());
+    expect(ITEMS.map((i) => i.id).sort()).toEqual([...ROWS, ...EXTRA_ROWS].sort());
     for (const i of ITEMS) {
       const help = helpKey(i);
       expect(help, `${i.id} has no one-line help`).toBeTruthy();

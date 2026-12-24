@@ -61,13 +61,14 @@ export function activity(repo: RepoSummary): TemplateResult {
       Promise.all(['open', 'draft', 'merged', 'archived'].map((s) => listPatches(repo.rid, s).catch(() => [] as Patch[]))).then((x) => x.flat()),
       api.commits(repo.rid, repo.head || undefined).catch(() => [] as Commit[]),
     ]);
-    const ev: { at: number; icon: string; text: string; href: string }[] = [];
-    for (const i of issues) for (const [n, c] of i.discussion.entries()) ev.push({ at: c.timestamp, icon: n ? 'chat' : 'adjust', text: `${authorName(c.author)} ${n ? 'commented on' : 'opened'} issue ${i.title}`, href: ridPath(repo.rid, 'issue', i.id) });
+    // The words are chosen when the list is drawn, so switching them rewrites what is already loaded.
+    const ev: { at: number; icon: string; text: () => string; href: string }[] = [];
+    for (const i of issues) for (const [n, c] of i.discussion.entries()) ev.push({ at: c.timestamp, icon: n ? 'chat' : 'adjust', text: () => `${authorName(c.author)} ${n ? 'commented on' : 'opened'} issue ${i.title}`, href: ridPath(repo.rid, 'issue', i.id) });
     for (const p of patches) for (const [n, r] of p.revisions.entries()) {
-      ev.push({ at: r.timestamp, icon: 'merge', text: say`${authorName(r.author)} ${n ? say`pushed revision ${n + 1} of` : 'opened'} patch ${p.title}`, href: ridPath(repo.rid, 'patch', p.id) });
-      for (const v of r.reviews) ev.push({ at: v.timestamp, icon: 'rate_review', text: v.verdict === 'accept' ? say`${authorName(v.author)} accepted patch ${p.title}` : v.verdict === 'reject' ? say`${authorName(v.author)} rejected patch ${p.title}` : say`${authorName(v.author)} reviewed patch ${p.title}`, href: ridPath(repo.rid, 'patch', p.id) });
+      ev.push({ at: r.timestamp, icon: 'merge', text: () => say`${authorName(r.author)} ${n ? say`pushed revision ${n + 1} of` : 'opened'} patch ${p.title}`, href: ridPath(repo.rid, 'patch', p.id) });
+      for (const v of r.reviews) ev.push({ at: v.timestamp, icon: 'rate_review', text: () => v.verdict === 'accept' ? say`${authorName(v.author)} accepted patch ${p.title}` : v.verdict === 'reject' ? say`${authorName(v.author)} rejected patch ${p.title}` : say`${authorName(v.author)} reviewed patch ${p.title}`, href: ridPath(repo.rid, 'patch', p.id) });
     }
-    for (const c of commits) ev.push({ at: c.committer.time, icon: 'commit', text: `${c.author.name} committed ${c.summary}`, href: ridPath(repo.rid, 'commit', c.id) });
+    for (const c of commits) ev.push({ at: c.committer.time, icon: 'commit', text: () => `${c.author.name} committed ${c.summary}`, href: ridPath(repo.rid, 'commit', c.id) });
     return ev.sort((a, b) => b.at - a.at).slice(0, 200);
-  }, (ev) => ev.length ? card(html`<ol class="activity">${ev.map((e) => html`<li>${icon(e.icon)}<a href=${e.href}>${e.text}</a>${when(e.at)}</li>`)}</ol>`) : empty('No activity yet.', 'bolt'));
+  }, (ev) => ev.length ? card(html`<ol class="activity">${ev.map((e) => html`<li>${icon(e.icon)}<a href=${e.href}>${e.text()}</a>${when(e.at)}</li>`)}</ol>`) : empty('No activity yet.', 'bolt'));
 }

@@ -1,6 +1,8 @@
 // The GitHub layout extras: sync wording, list order and filters, Viewed ticks and Go to file.
 import { describe, it, expect, vi } from 'vitest';
 import { api } from '../src/api';
+import { settings } from '../src/settings';
+import { hostMessage, jobName } from '../src/words';
 import { applyFilters, noFilters, sortItems } from '../src/views/repo/filters';
 import { isViewed, setViewed } from '../src/views/repo/viewed';
 import { allFiles } from '../src/views/github/find-file';
@@ -42,5 +44,25 @@ describe('GitHub layout extras', () => {
     const spy = vi.spyOn(api, 'tree').mockImplementation(async (_r, _s, path = '') => ({ entries: trees[path] }) as never);
     expect(await allFiles('rad:x', 'h')).toEqual({ files: ['src/a.ts', 'z.md'], cut: false });
     spy.mockRestore();
+  });
+});
+
+describe('text that reaches the screen from outside a template', () => {
+  it('names a finished job the GitHub way, and leaves it alone with Radicle words', () => {
+    settings.set({ words: 'github' });
+    expect(jobName('seed-list finished')).toBe('mirror-list finished');
+    expect(jobName('inbox failed')).toBe('notification failed');
+    expect(jobName('patch-delete')).toBe('pull-request-delete');
+    expect(jobName('demo-garden: alice/main changed')).toBe('demo-garden: alice/main changed');
+    settings.set({ words: 'radicle' });
+    expect(jobName('seed-list finished')).toBe('seed-list finished');
+  });
+
+  it('rewords the host\'s own messages and keeps program output as it is', () => {
+    settings.set({ words: 'github' });
+    expect(hostMessage('The patch conflicts with main. CONFLICT in node.js')).toBe('The pull request conflicts with main. CONFLICT in node.js');
+    expect(hostMessage('error: no seed for patch')).toBe('error: no seed for patch');
+    settings.set({ words: 'radicle' });
+    expect(hostMessage('Connect your own node to do this for real.')).toBe('Connect your own node to do this for real.');
   });
 });

@@ -95,4 +95,25 @@ export function say(input: string | TemplateStringsArray, ...values: unknown[]):
   return joined.split('\u0001').map((s, i) => (i ? String(values[i - 1]) : '') + s).join('');
 }
 
+/** Job names are operation ids such as "seed-list"; GitHub words name them the GitHub way. */
+const JOB_WORDS: Record<string, string> = { inbox: 'notification', patch: 'pull-request', node: 'server', seed: 'mirror', unseed: 'unmirror' };
+export function jobName(title: string): string {
+  if (wordsMode() !== 'github') return title;
+  return title.replace(/^[a-z]+(-[a-z]+)*(?=$| finished$| failed$)/, (id) => id.split('-').map((w) => JOB_WORDS[w] ?? w).join('-'));
+}
+
+// Messages the app's own host and sample data send back. Anything else in an error is the
+// original output of a program and stays as it is.
+const HOST_MESSAGES: Array<[string, string]> = [
+  ['Connect your own node to do this for real.', 'Connect your own server to do this for real.'],
+  ['The node has not written a log file on this computer yet.', 'Your server has not written a log file on this computer yet.'],
+  ['Check this repository out on the Git page first, then check out the patch.', 'Clone this repository on the Local clones page first, then check out the pull request.'],
+  ['Check this repository out on the Git page first, then merge the patch.', 'Clone this repository on the Local clones page first, then merge the pull request.'],
+  ['Pick an alias of up to 32 letters', 'Pick a username of up to 32 letters'],
+  ['The patch commit is not available in the working copy.', 'The pull request commit is not in the local clone.'],
+  ['The patch conflicts with ', 'The pull request conflicts with '],
+  ['Resolve it on a branch from the Git page and push a new revision.', 'Resolve it on a branch from the Local clones page and push an update.'],
+];
+export const hostMessage = (s: string): string => (wordsMode() === 'github' ? HOST_MESSAGES.reduce((t, [a, b]) => t.split(a).join(b), s) : s);
+
 export const toGitHub = (s: string) => github.text(s);

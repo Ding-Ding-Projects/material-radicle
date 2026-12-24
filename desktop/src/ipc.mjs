@@ -1,12 +1,14 @@
 // The requests the app page may make of the main process. Every one checks that it comes from the
 // app's own page.
-import { BrowserWindow, dialog, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { LOCAL } from './hosts.mjs';
 import { VOLUME } from './docker-host.mjs';
+import { registerVault } from './vault.mjs';
+import { scheduleFetch } from './schedule-fetch.mjs';
 
-export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn, editors, pathInfo }) {
+export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn, editors, pathInfo, vault }) {
   const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => {
     if (!event.senderFrame?.url.startsWith('app://ui/')) throw new Error('Refused.');
     return fn(event, ...args);
@@ -15,6 +17,10 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
 
   handle('bridge:capabilities', () => (hosts.activeHost() ? hosts.capabilities() : localCapabilities()));
   handle('bridge:run', (_e, op) => (hosts.activeHost() ? hosts.run(op) : localRun(op)));
+
+  if (vault) registerVault(handle, vault);
+  handle('accessibility:screen-reader', () => app.accessibilitySupportEnabled);
+  handle('schedule:fetch', (_e, request) => scheduleFetch(request ?? {}));
 
   handle('hosts:list', () => hosts.list());
   handle('hosts:add', (_e, host) => hosts.add(host));

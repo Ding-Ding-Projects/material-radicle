@@ -12,6 +12,8 @@ const cache = new Map<string, Entry<unknown>>();
 let rerender: () => void = () => {};
 
 export function setRerender(fn: () => void): void { rerender = fn; }
+/** Draws the page again without dropping what was loaded. */
+export const redraw = (): void => rerender();
 /** With keep, the old answer stays on screen until the new one arrives, so changed rows can move. */
 export function refresh(prefix = '', keep = false): void {
   for (const [k, e] of [...cache]) {
