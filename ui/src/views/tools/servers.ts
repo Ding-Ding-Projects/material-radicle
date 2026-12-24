@@ -3,6 +3,7 @@
 import { TemplateResult, nothing } from 'lit';
 import { html } from '../../words';
 import { tp } from '../../i18n';
+import { cantonese } from '../../cantonese';
 import { btn, icon, select, textField, toggle } from '../../c';
 import { load, redraw, refresh } from '../../load';
 import { confirm } from '../../ui';
@@ -45,7 +46,7 @@ const status = () => html`<div class="mc-said">${busy ? html`<p class="t-pad" ro
 const stateName = (s: Server['state']) => ({ stopped: tp('Stopped', '停咗'), starting: tp('Starting', '開緊'), running: tp('Running', '行緊'), stopping: tp('Saving and stopping', '儲存緊，準備停'), unknown: tp('Not known', '唔清楚') })[s];
 const stateIcon = (s: Server['state']) => ({ stopped: 'stop_circle', starting: 'hourglass_top', running: 'play_circle', stopping: 'hourglass_bottom', unknown: 'help' })[s];
 const megabytes = (n: number) => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.ceil(n / 1024)} KB`;
-const when = (at: string) => new Date(at).toLocaleString(undefined, { hour12: false, dateStyle: 'medium', timeStyle: 'short' });
+const when = (at: string) => new Date(at).toLocaleString(cantonese() ? 'zh-HK' : undefined, { hour12: false, dateStyle: 'medium', timeStyle: 'short' });
 
 /** Asks the host again while a server is doing something, for as long as its page is on screen. */
 let timer: number | undefined;

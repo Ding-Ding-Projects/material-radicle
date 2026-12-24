@@ -61,3 +61,18 @@ Phone layouts: Phone-Servers, Phone-Server and Phone-Area. All other boards also
 Export, copy, open folder, and the single commands in the console do nothing on a board. The boards are
 in English; every text needs English and written Hong Kong Cantonese when it is built, the page players
 open included.
+
+## After the audit of 2026-12-24
+
+Fixed: a world folder setting could point outside what a backup copies; backups followed neither links
+nor deeper folders named like logs; player chat could imitate the server's own lines; the container
+killed game servers instead of asking them to save.
+
+Still open:
+
+- No real server has run with real Java, and the container stop was not tried in a container.
+- The container image has no Java, so servers cannot start there yet.
+- A settings file written in an old encoding with accented letters may not survive a save.
+- After a host restart a reused process number can leave a server "Not known" until `server.pid` is
+  removed by hand.
+- A backup is only checked for file count and total size before it is restored, not for each file.
