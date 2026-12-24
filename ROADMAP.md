@@ -18,7 +18,7 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [ ] One real deployment on each target
 - [ ] USB and Raspberry Pi: on `work/deploy-flash`, not merged
 - [ ] AWS container and AWS virtual machine: on `work/deploy-aws`, not merged
-- [ ] Independent audit of the rebuilt window
+- [x] Independent audit of the rebuilt window (with a fake Docker engine; no real deploy, VM, SSH or keyboard-only pass)
 
 ## Host
 - [x] Docker image that runs Radicle 1.11, checked by the live test
@@ -26,4 +26,4 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 
 ## Website
 - [x] New pages, documentation, wiki content and link check
-- [ ] Independent audit
+- [x] Independent audit (local build; the Cloudflare job fix has not run on GitHub yet, and the PDF pages were not inspected by eye)
