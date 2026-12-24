@@ -7,6 +7,7 @@ import { openModal, Modal } from './modal';
 import { newSearch, searchBox, filterBy } from './regex/search-box';
 import { buildCommands, remember, withRecents, Command } from './commands';
 import { openCatalog } from './catalog';
+import { ITEMS } from './views/settings-items';
 import { otherName } from './words';
 import { html } from './words';
 
@@ -21,6 +22,7 @@ export function openPalette(): void {
   sel = 0;
   const run = (c: Command) => { modal?.close(); remember(c.id); c.run(); };
   const redraw = () => modal?.redraw();
+  let unsubscribe = () => {};
   modal = openModal(() => {
     const all = buildCommands(repos, { newTab: openCatalog });
     const ordered = search.text ? all.map((command) => ({ command, recent: false })) : withRecents(all, settings.get().recentCommands);
@@ -36,18 +38,30 @@ export function openPalette(): void {
     };
     return html`<div @keydown=${(e: KeyboardEvent) => {
       if (!(e.target as HTMLElement).closest('.search-row') && !(e.target as HTMLElement).closest('[role="listbox"]')) return;
+      if ((e.target as HTMLElement).closest('.palette-control')) return; // arrows belong to the control
       if (e.key === 'ArrowDown') { move(sel + 1); e.preventDefault(); }
       if (e.key === 'ArrowUp') { move(sel - 1); e.preventDefault(); }
-      if (e.key === 'Enter' && list[sel] && !(e.target as HTMLElement).closest('button, md-filter-chip')) { e.preventDefault(); run(list[sel].command); }
+      if (e.key === 'Enter' && list[sel] && !(e.target as HTMLElement).closest('button, md-filter-chip, .palette-control')) { e.preventDefault(); run(list[sel].command); }
     }}>
       <div class="sheet-head">${searchBox({ label: t('palette.placeholder'), state: search, onChange: () => { sel = 0; redraw(); }, id: 'palette-input' })}
         <button class="plain-btn sheet-close" aria-label=${t('action.close')} @click=${() => modal?.close()}>×</button></div>
       <ul role="listbox" aria-label=${t('palette.placeholder')}>${list.map((x, n) => { const { command: c, recent } = x; return html`<li role="option" id="cmd-${n}" tabindex="-1" aria-selected=${String(n === sel)} class=${n === sel ? 'sel' : ''} @click=${() => run(c)}>
-        <span class="group">${recent ? t('command.recent') : t(`command.group.${c.group}`)}</span><span class="label">${c.label}</span>${c.detail ? html`<span class="detail">${c.detail}</span>` : nothing}${search.text && c.other && !direct.has(x) ? html`<span class="detail also-called">${otherName(c.other)}</span>` : nothing}</li>`; })}</ul>
+        <span class="group">${recent ? t('command.recent') : t(`command.group.${c.group}`)}</span>${valueControl(c, redraw) ?? html`<span class="label">${c.label}</span>`}${c.detail ? html`<span class="detail">${c.detail}</span>` : nothing}${search.text && c.other && !direct.has(x) ? html`<span class="detail also-called">${otherName(c.other)}</span>` : nothing}</li>`; })}</ul>
       <p class="muted" role="status">${found.pending ? t('regex.running') : list.length ? '' : t('command.none')}</p></div>`;
-  }, { label: t('palette.placeholder'), className: 'palette', onClose: () => { modal = null; } });
+  }, { label: t('palette.placeholder'), className: 'palette', onClose: () => { modal = null; unsubscribe(); } });
+  unsubscribe = settings.subscribe(redraw);
   focusInput();
   api.repos('all').then((r) => { repos = r; modal?.redraw(); }, () => {});
+}
+
+/**
+ * A setting found by a search is changed where it is found: the row holds the same control as the
+ * settings page, so validation, saving and history are the same.
+ */
+function valueControl(c: Command, redraw: () => void) {
+  if (!search.text || !c.id.startsWith('setting:')) return undefined;
+  const item = ITEMS.find((i) => `setting:${i.id}` === c.id);
+  return item && html`<div class="label palette-control" @click=${(e: Event) => e.stopPropagation()}><span>${c.label}</span> ${item.control(settings.get(), redraw)}</div>`;
 }
 
 function focusInput(): void {

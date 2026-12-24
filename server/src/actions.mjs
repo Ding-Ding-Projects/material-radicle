@@ -7,6 +7,7 @@ import { buildArgs } from './bridge.mjs';
 import { runGit, workingCopies, run, WORKSPACE } from './git.mjs';
 import { mergePatch } from './merge.mjs';
 import { createCopies } from './copies.mjs';
+import { runExtensions } from './extensions.mjs';
 
 const RAD = process.env.RAD_BIN ?? 'rad';
 const RAD_HOME = process.env.RAD_HOME ?? join(homedir(), '.radicle');
@@ -94,6 +95,7 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
 
 async function perform(op, rad) {
   if (op.op.startsWith('git-') || op.op.startsWith('lfs-')) return runGit(op);
+  if (op.op.startsWith('ext-')) return runExtensions(op);
   if (op.op === 'node-logs') return nodeLogs(op.lines);
   if (op.op === 'patch-checkout') return patchCheckout(op);
   if (op.op === 'clone') return clone(op);

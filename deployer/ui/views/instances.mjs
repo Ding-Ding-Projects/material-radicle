@@ -21,6 +21,8 @@ export const act = (id, name) => safely(async () => { state.menu = null; await a
 const status = (item) => {
   const word = statusOf(item, state.health[item.id]);
   const [tone, name] = STATUS_LOOK[word];
+  // A written drive whose address nobody has typed or found yet is not "not answering".
+  if (state.health[item.id]?.pending) return badge(tr('waitingAddress'), 'plain', 'search');
   return badge(tr(`is_${word}`), tone, name);
 };
 const where = (item) => [titleOf(item.target), item.connection?.sshHost].filter(Boolean).join(', ');
@@ -32,6 +34,15 @@ export function removeAction(item) {
   go(`remove/${item.id}`);
 }
 
+const panels = import.meta.glob('../targets/*.mjs', { eager: true, import: 'default' });
+const needsAddress = (item) => !item.url && !!panels[`../targets/${item.target}.mjs`]?.after;
+function findAddress(item) {
+  state.menu = null;
+  state.find = item;
+  draw();
+  document.querySelector('#find-close')?.focus();
+}
+
 function menu(item) {
   const can = (n) => item.actions.includes(n);
   const run = (n) => () => act(item.id, n);
@@ -40,7 +51,10 @@ function menu(item) {
     can('start') && [tr('start'), run('start')],
     can('stop') && [tr('stop'), run('stop')],
     can('restart') && [tr('restart'), run('restart')],
+    needsAddress(item) && [tr('findAddress'), () => findAddress(item)],
     can('logs') && [tr('logs'), () => go(`instance/${item.id}`)],
+    can('terminal') && [tr('terminal'), run('terminal')],
+    can('workflow') && [tr('workflow'), run('workflow')],
     can('update') && [tr('update'), run('update')],
     can('duplicate') && [tr('duplicate'), run('duplicate')],
     [tr('refresh'), () => { state.menu = null; checkHealth(item.id); }],
@@ -110,8 +124,11 @@ export function detailScreen(id) {
   return screen({
     top: head(item.name, where(item), html`
       ${can('start') && health && !health.ok ? button(tr('start'), { kind: 'outlined', icon: 'play_arrow', off, on: () => act(id, 'start') }) : nothing}
+      ${needsAddress(item) ? button(tr('findAddress'), { kind: 'tonal', icon: 'search', on: () => findAddress(item) }) : nothing}
       ${can('stop') ? button(tr('stop'), { kind: 'outlined', icon: 'stop', off, on: () => act(id, 'stop') }) : nothing}
       ${can('restart') ? button(tr('restart'), { kind: 'outlined', icon: 'restart_alt', off, on: () => act(id, 'restart') }) : nothing}
+      ${can('terminal') ? button(tr('terminal'), { kind: 'outlined', icon: 'terminal', off, on: () => act(id, 'terminal') }) : nothing}
+      ${can('workflow') ? button(tr('workflow'), { kind: 'outlined', icon: 'description', off, on: () => act(id, 'workflow') }) : nothing}
       ${can('update') ? button(tr('update'), { kind: 'filled', icon: 'upgrade', off, on: () => act(id, 'update') }) : nothing}`),
     body: html`<div class="box status-box"><div class="row">${status(item)}<code class="grow">${address(item) || tr('noAddress')}</code>
         ${item.url ? html`${button(tr('copy'), { kind: 'text', icon: 'content_copy', on: () => copy(item.url) })}${button(tr('open'), { kind: 'tonal', icon: 'open_in_new', on: () => open(item.url) })}` : nothing}

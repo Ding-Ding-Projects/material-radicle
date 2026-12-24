@@ -80,3 +80,45 @@ jobs:
           NOTES
           echo "Unsigned, unofficial build. Source: $SHA" >> "$RUNNER_TEMP/notes.md"
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "Appliance $tag" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/out/*
+
+  # The Raspberry Pi 4 and 5 image. It has its own release, tag and checksums, so a failure here
+  # never holds back the PC image above, and the two are never mistaken for each other.
+  arm64:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+      - name: Install image tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-system-arm zstd xz-utils >/dev/null
+      - name: Build the arm64 host image
+        run: docker build -f docker/Dockerfile -t material-radicle:arm64 .
+      - name: Build the appliance
+        run: sudo appliance/build-arm64.sh material-radicle:arm64 "$RUNNER_TEMP/out"
+      - name: Boot a copy in QEMU and wait for the node to answer
+        timeout-minutes: 45
+        run: |
+          sudo appliance/boot-arm64.sh "$RUNNER_TEMP/out/check.img"
+          sudo rm "$RUNNER_TEMP/out/check.img"
+      - name: Publish the release
+        run: |
+          set -eu
+          tag="appliance-arm64-${{ github.run_number }}-${SHA::12}"
+          cat > "$RUNNER_TEMP/notes.md" <<NOTES
+          ## Material Radicle appliance for Raspberry Pi 4 and 5
+
+          Ubuntu 26.04 for Raspberry Pi that starts a real Radicle node, radicle-httpd and Material Radicle on boot.
+
+          - Decompress \`material-radicle-appliance-arm64.img.zst\` and write it to a card or drive of 16 GB or more. The deploy app does this for you.
+          - No login user is made. The first account created in the browser owns the host.
+          - **Boot check:** this image's files were booted in QEMU on a generic arm64 machine with Ubuntu's generic kernel, and the Radicle node answered through the app. It has **not** been started on a real Raspberry Pi, and the check does not cover the Raspberry Pi firmware, kernel or hardware.
+          NOTES
+          echo "Unsigned, unofficial build. Source: $SHA" >> "$RUNNER_TEMP/notes.md"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SHA" --latest=false --title "Appliance $tag" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/out/*

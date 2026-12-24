@@ -1,5 +1,6 @@
 // Every setting, grouped by the task it helps with. The settings page, its search, per-setting reset
 // and the command palette all read this one list.
+import { editorSetting } from '../editor';
 import { nothing, TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { live } from 'lit/directives/live.js';
@@ -67,6 +68,7 @@ export function resetItem(item: SettingItem): void {
   const s = settings.get();
   const patch: Record<string, any> = {};
   for (const k of item.keys ?? []) {
+    if (k.startsWith('workspace.')) { patch.workspace = { ...(patch.workspace ?? s.workspace), [k.slice(10)]: (defaults.workspace as any)[k.slice(10)] }; continue; }
     if (k === 'motion.kinds.shine') { const { shine: _gone, ...kinds } = s.motion.kinds; patch.motion = { ...s.motion, kinds }; continue; }
     if (k.startsWith('adhd.')) patch.adhd = { ...(patch.adhd ?? s.adhd), [k.slice(5)]: false };
     else patch[k] = (defaults as any)[k];
@@ -185,6 +187,12 @@ export const ITEMS: SettingItem[] = [
     control: (s) => html`<input type="color" aria-label=${t('set.colour')} .value=${s.seedColor} @change=${(e: Event) => set({ seedColor: (e.target as HTMLInputElement).value }, 'theme colour')}>`,
     wide: (s) => html`<div class="swatches" role="group" aria-label=${t('set.colour')}>${SEEDS.map((c) => html`<button class="swatch" style="--swatch:${c}" aria-label="${t('set.colour')} ${c}" aria-pressed=${String(c === s.seedColor)} @click=${() => set({ seedColor: c }, 'theme colour')}></button>`)}</div>${plainNote()}`,
   },
+  {
+    id: 'layoutStart', section: 'appearance', label: 'set.layoutStart', help: 'set.layoutStart.help', keys: ['workspace.start'],
+    control: (s) => pickOne(t('set.layoutStart'), s.workspace.start, [['restore', t('layouts.startRestore')], ['default', t('layouts.startDefault')]], (v) => set({ workspace: { ...settings.get().workspace, start: v === 'default' ? 'default' : 'restore' } }, 'layout at start'), 'set-layoutStart'),
+  },
+  { id: 'editor', section: 'data', label: 'set.editor', help: 'set.editor.help', control: () => html``, show: () => t('value.none'), wide: (_s, update) => editorSetting(update) },
+  { id: 'extensions', section: 'data', label: 'set.extensions', help: 'set.extensions.help', control: () => html`<a href="#/extensions">${t('ext.manage')}</a>` },
   { ...choice('density', 'appearance', 'density', () => [['comfortable', t('set.density.comfortable')], ['compact', t('set.density.compact')]]), wide: plainNote },
   range('textSize', 'appearance', 'fontScale', 0.8, 1.6, 0.1),
   choice('motion', 'appearance', 'reducedMotion', () => [['system', t('set.system')], ['on', t('set.motion.reduce')], ['off', t('set.motion.full')]]),

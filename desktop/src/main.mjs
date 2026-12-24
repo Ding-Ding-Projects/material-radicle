@@ -13,6 +13,8 @@ import { createCredentials } from './credentials.mjs';
 import { createSetup } from './setup.mjs';
 import { runSetupStep, setupStep } from './squirrel.mjs';
 import { registerHandlers } from './ipc.mjs';
+import { createEditors } from './editors.mjs';
+import { pathInfo } from './paths.mjs';
 import { openSignInWindow } from './sign-in-window.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -66,6 +68,7 @@ async function start() {
   });
   session.defaultSession.setPermissionRequestHandler((_contents, permission, allow) => allow(permission === 'clipboard-sanitized-write'));
   const { runAction } = await import(pathToFileURL(actionsPath).toString());
+  const { WORKSPACE, isInside } = await import(pathToFileURL(join(serverDir, 'git-safe.mjs')).toString());
   const credentials = await createCredentials(join(app.getPath('userData'), 'sign-in.json'), safeStorage);
   const hosts = await createHosts({ file: join(app.getPath('userData'), 'hosts.json'), credentials });
   const dockerHost = createDockerHost();
@@ -86,6 +89,8 @@ async function start() {
     }),
   });
   registerHandlers({
+    editors: createEditors({ file: join(app.getPath('userData'), 'editors.json'), exportDir: join(app.getPath('userData'), 'exports'), workspace: WORKSPACE, isInside }),
+    pathInfo: (path) => pathInfo(path, { workspace: WORKSPACE, isInside }),
     hosts,
     dockerHost,
     setup,

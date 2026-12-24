@@ -71,6 +71,30 @@
    "name": "Shared look"
   },
   {
+   "id": "controls",
+   "name": "Values and paths"
+  },
+  {
+   "id": "editing",
+   "name": "Editing and drawing"
+  },
+  {
+   "id": "extensions",
+   "name": "Extensions"
+  },
+  {
+   "id": "handoff",
+   "name": "Editors and downloads"
+  },
+  {
+   "id": "publishing",
+   "name": "Publishing elsewhere"
+  },
+  {
+   "id": "workspace",
+   "name": "Workspace and docking"
+  },
+  {
    "id": "phone",
    "name": "Phone, 360px"
   },
@@ -608,6 +632,145 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Live-Values.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 896,
+   "title": "Change it where you see it",
+   "page": "controls",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Path-Drop.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 925,
+   "title": "Path boxes with a drop target",
+   "page": "controls",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Editor-Presets.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 920,
+   "title": "Start points for empty editors",
+   "page": "editing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Draw-On-Image.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Draw on a picture",
+   "page": "editing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Extensions.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 879,
+   "title": "Extensions",
+   "page": "extensions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Extension-Consent.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "What an extension asks for",
+   "page": "extensions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Open-In-Editor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Editors on this computer",
+   "page": "handoff",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Export-To-Editor.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Export and open",
+   "page": "handoff",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Downloads.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Downloads",
+   "page": "handoff",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Forge-Accounts.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Accounts on other Git hosts",
+   "page": "publishing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Forge-Publish.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Publish a copy",
+   "page": "publishing",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Workspace-Layout.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Docked workspace",
+   "page": "workspace",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Workspace-Saved-Layouts.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Saved layouts",
+   "page": "workspace",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Workspace-Phone.dc.html": {
+   "x": 3880,
+   "y": 0,
+   "w": 360,
+   "h": 780,
+   "title": "Workspace on a phone",
+   "page": "workspace",
+   "is_interactive": true
+  },
   "Phone-Navigation.dc.html": {
    "x": 0,
    "y": 0,
@@ -719,6 +882,20 @@
   "Motion.dc.html",
   "Install-Result.dc.html",
   "Shared-Look.dc.html",
+  "Live-Values.dc.html",
+  "Path-Drop.dc.html",
+  "Editor-Presets.dc.html",
+  "Draw-On-Image.dc.html",
+  "Extensions.dc.html",
+  "Extension-Consent.dc.html",
+  "Open-In-Editor.dc.html",
+  "Export-To-Editor.dc.html",
+  "Downloads.dc.html",
+  "Forge-Accounts.dc.html",
+  "Forge-Publish.dc.html",
+  "Workspace-Layout.dc.html",
+  "Workspace-Saved-Layouts.dc.html",
+  "Workspace-Phone.dc.html",
   "Phone-Navigation.dc.html",
   "Phone-Patch.dc.html",
   "Phone-Git.dc.html",
@@ -1150,6 +1327,118 @@
    "page": "look",
    "fill": "blue",
    "text": "Shared parts\n\nShows: The parts every page is made of: the tab strip when it is full, the sample data line, a list in its four states, a form, and unsaved text that was thrown away.\n\nTry: Press the arrow at the end of the tabs to see all fourteen. Choose one that is off the screen: the strip moves to it. Switch the list between its states. Discard the text, then bring it back.\n\nStill unbuilt: The look. Today titles are 48 px, cards have a border and a shadow with 28 px corners, the tab strip has a visible scrollbar, and an empty list is one grey line with nothing to press."
+  },
+  "note-live-values": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "controls",
+   "fill": "blue",
+   "text": "Change it where you see it\n\nShows: Real controls inside list rows and search results, each doing what its Settings page does. A plain value appears only where it cannot be changed, and says why.\n\nTry: Change Text size in the search results and watch the same value on the right. Change who is seeded in a row. Switch to \"Refused by the node\".\n\nStill unbuilt: Search results can turn a switch on or off, but show no control. Seeding is changed on its own page, not in the list."
+  },
+  "note-path-drop": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "controls",
+   "fill": "blue",
+   "text": "Path boxes with a drop target\n\nShows: Every box that takes a folder or a file has a drop target beside it. Typing and Browse stay.\n\nTry: Drag a real file or folder from your computer onto a target, or use the switches at the top. A wrong drop leaves the box as it was and says why.\n\nStill unbuilt: Everything here. Paths are typed by hand today, and a dropped file is only read as a wording file. On the board the full path is made up, because a browser never tells a page where a file is."
+  },
+  "note-editor-presets": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "editing",
+   "fill": "blue",
+   "text": "Start points for empty editors\n\nShows: A new issue starts with a choice of three start points, each saying exactly what it fills in. The description is plain Markdown with a preview.\n\nTry: Pick Bug report, look at what it set, then undo it. Type something first and pick another: it asks before replacing your words.\n\nStill unbuilt: The three start points and undo. The form, the description box and labels exist. A start point is a normal change in History."
+  },
+  "note-draw-on-image": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "editing",
+   "fill": "blue",
+   "text": "Draw on a picture\n\nShows: Drawing on a picture from the repository before adding it to an issue. One toolbar changes shape for pens, colours and sizes, and folds to a disc.\n\nTry: Draw with each pen, slowly and fast. Hold Shift for straight lines. Rub out part of a line. Use the letter keys. Undo, clear, and open \"Save a copy\".\n\nStill unbuilt: All of it. A picture can only be looked at today. The app draws this natively, because the known drawing package needs React. Saving a file does nothing on the board."
+  },
+  "note-extensions": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "extensions",
+   "fill": "blue",
+   "text": "Extensions\n\nShows: Every extension with what it adds, what it may see and how its last runs went. Three come with the app, one was added from a folder.\n\nTry: Choose an extension to see its details. Turn one off, then turn all of them off. Search for something.\n\nStill unbuilt: All of it. Extensions run as separate programs with one question in and one answer out, so a broken one cannot take the app down."
+  },
+  "note-extension-consent": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "extensions",
+   "fill": "blue",
+   "text": "What an extension asks for\n\nShows: The question before an extension runs for the first time, or after it starts asking for more. It stays off until you say yes.\n\nTry: Compare \"New\" with \"Asks for more\", where only the new line is marked. Then allow it.\n\nStill unbuilt: All of it. The app checks what it hands over and what it takes back. It cannot stop the program doing other things, and the page says so."
+  },
+  "note-open-in-editor": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "handoff",
+   "fill": "blue",
+   "text": "Editors on this computer\n\nShows: Editors the desktop app found, which one opens files and folders, and what happens when there is none or it does not start.\n\nTry: Pick another default and watch the button name change. Look at \"None found\" and \"Would not start\".\n\nStill unbuilt: All of it. The desktop app does not look for editors today. In a browser this page says it needs the desktop app."
+  },
+  "note-export-to-editor": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "handoff",
+   "fill": "blue",
+   "text": "Export and open\n\nShows: An export that is written and then opened in the default editor. A folder opens as a workspace, and a failed opening never loses the file.\n\nTry: Choose a different format and look at the preview. Step through writing, opened, and saved but not opened.\n\nStill unbuilt: Opening afterwards, and exporting a folder. Exports to CSV, Markdown, HTML and JSON already download."
+  },
+  "note-downloads": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "handoff",
+   "fill": "blue",
+   "text": "Downloads\n\nShows: Three separate windows for one download: asking first, the transfer with pause and cancel, and the finished file. The page behind lists them all.\n\nTry: Go through Start, Downloading, Finished. Pause and carry on. Look at a download that stopped part way.\n\nStill unbuilt: All of it, and the browser extension that hands downloads over. The app saves files straight through the browser today."
+  },
+  "note-forge-accounts": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "publishing",
+   "fill": "blue",
+   "text": "Accounts on other Git hosts\n\nShows: Every account used to publish outside Radicle, in one searchable list. One is active, and each can be refreshed or signed out alone.\n\nTry: Search, choose an account, make it active. Look at \"Signing in\" and \"Sign-in ran out\".\n\nStill unbuilt: All of it. Today a remote is added by address and Git asks for the rest. On a Docker host there is no system password store, so accounts can only be added in the desktop app."
+  },
+  "note-forge-publish": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "publishing",
+   "fill": "blue",
+   "text": "Publish a copy\n\nShows: Putting a repository on another Git host: which owner, how, and what came of it. The page always says which way was used.\n\nTry: Choose the last owner to see a server that cannot fork. Then look at Publishing, Published and Refused.\n\nStill unbuilt: Choosing an owner, forking there, and the result page. Adding a remote and pushing to it already work on the Git page."
+  },
+  "note-workspace-layout": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Docked workspace\n\nShows: The page area as movable groups of tabs. The tabs keep everything they have today: close, pin, menus with shortcuts, reopening and one tab per repository.\n\nTry: Drag a tab onto another group, or use the three dots to move, float or pin it. Drag the bars between groups, or focus one and press the arrow keys. Press Reset layout. Narrow the window: all tabs join one group.\n\nStill unbuilt: All of the docking. Today there is one tab strip and one page. The app would use the public dockview-core package, pinned, with these tokens as its theme."
+  },
+  "note-workspace-saved-layouts": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Saved layouts\n\nShows: The layouts a person has saved, what each one holds, and what happens when one cannot be restored.\n\nTry: Use another layout. Switch to \"Would not load\" to see the fallback, and to \"None saved\" for a new account.\n\nStill unbuilt: Everything here. The app only remembers the order of the tab strip and which tabs are pinned."
+  },
+  "note-workspace-phone": {
+   "x": 4280,
+   "y": 0,
+   "w": 340,
+   "page": "workspace",
+   "fill": "blue",
+   "text": "Workspace on a phone\n\nShows: The same workspace at 360px: one group, with every tab one press away.\n\nTry: Open the tab button to see all tabs by where they sit on a wide window, then pick one.\n\nStill unbuilt: Today the tab strip scrolls sideways on a phone and there is no list of tabs."
   },
   "note-phone-navigation": {
    "x": 400,
