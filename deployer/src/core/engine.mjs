@@ -7,7 +7,7 @@ import { StepError, CancelledError } from './errors.mjs';
 import { newId } from './registry.mjs';
 import { L } from './text.mjs';
 
-export const ACTIONS = ['start', 'stop', 'restart', 'logs', 'update', 'duplicate', 'remove', 'health'];
+export const ACTIONS = ['start', 'stop', 'restart', 'logs', 'update', 'duplicate', 'remove', 'health', 'terminal', 'workflow'];
 
 export function failureOf(error, step) {
   const known = error instanceof StepError;
@@ -139,7 +139,7 @@ export function createEngine({ targets, base, emit = () => {} }) {
         const done = await plugin.deploy(ctx, saved.plan, saved.values);
         if (!done?.record) throw new StepError('The target finished without an instance record.');
         const stored = base.registry.add({ status: 'ready', ...done.record, target: saved.id });
-        return { url: done.url, ssh: done.ssh, notes: done.notes ?? [], record: stored };
+        return { title: done.title, url: done.url, ssh: done.ssh, notes: done.notes ?? [], record: stored };
       }, saved.secretValues);
     },
     cancel(jobId) {

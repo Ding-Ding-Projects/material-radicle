@@ -13,7 +13,8 @@ export function createContext(base, { signal, onStep = () => {}, onLog = () => {
   const ctx = {
     signal,
     log,
-    step: (id, state, detail) => onStep({ id, state, detail: typeof detail === 'string' ? hide(detail) : detail }),
+    // `progress` is 0 to 1 for a step that can tell how far it is.
+    step: (id, state, detail, progress) => onStep({ id, state, detail: typeof detail === 'string' ? hide(detail) : detail, progress }),
     confirm,
     // Records what a failed or cancelled run leaves behind. Pass null to clear a note.
     left: (key, text) => (text ? left.set(key, text) : left.delete(key)),
@@ -27,6 +28,9 @@ export function createContext(base, { signal, onStep = () => {}, onLog = () => {
       check: (url, opts) => checkHealth(url, { signal, fetchImpl: base.fetch, ...opts }),
       wait: (url, opts) => waitForHealth(url, { signal, fetchImpl: base.fetch, ...base.healthOptions, ...opts }),
     },
+    fetch: base.fetch ?? fetch,
+    // Where a written card's boot partition is opened. Tests point this at a folder.
+    bootRoot: base.bootRoot ?? ((letter) => `${letter}:\\`),
     download: (url, opts) => download(url, { signal, folder: base.settings.get().downloads, ...opts }),
     secrets: base.secrets,
     source: base.source,

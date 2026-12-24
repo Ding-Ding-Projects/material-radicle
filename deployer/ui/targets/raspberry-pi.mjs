@@ -1,3 +1,3 @@
-// Extra wizard panel for the raspberry-pi target, for what the generic form cannot show.
-// Export default { mount(element, api) } to use it (see deployer/README.md). null means none.
-export default null;
+import { drivePanel, findPanel, stopWarning } from './usb.mjs';
+
+export default { mount: drivePanel, after: (element, api) => findPanel(element, api, true), stopWarning };
