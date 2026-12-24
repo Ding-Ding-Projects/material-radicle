@@ -16,7 +16,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, readFile, readdir, rename, rm, stat, open, statfs } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { fetchLimit, partSizeFor, splitToParts, hashSegments, makeManifest, masterFiles, GiB } from './split-parts.mjs';
+import { fetchLimit, partSizeFor, splitToParts, hashSegments, makeManifest, masterFiles, rejoin, GiB } from './split-parts.mjs';
 import { radicleParts, isDid, toDid } from './split-radicle.mjs';
 import { beginEncryptedUpload, encryptedUploadWriter, finishEncryptedUpload, isUnlocked } from './storage-disk.mjs';
 
@@ -94,7 +94,9 @@ export async function startUpload(op) {
   const id = randomBytes(12).toString('hex');
   await mkdir(dirOf(id), { recursive: true });
   if (target.kind === 'disk') target = { kind: 'disk', ...(await beginEncryptedUpload(target.disk, target.path, size)) };
-  const j = { id, name, size, lastModified, target, state: 'receiving', created: Date.now(), updated: Date.now() };
+  // A smaller part size may be asked for (the live check uses one); it is checked against the limit.
+  const partSize = Number.isSafeInteger(op.partSize) ? partSizeFor(await fetchLimit(), op.partSize) : undefined;
+  const j = { id, name, size, lastModified, target, state: 'receiving', created: Date.now(), updated: Date.now(), ...(partSize ? { partSize } : {}) };
   if (target.kind === 'split') await (await open(join(dirOf(id), 'data.bin'), 'a')).close();
   await save(j);
   if (size === 0) await receivePiece(id, 0, (async function* () {})());
@@ -274,6 +276,27 @@ export async function diskUnlocked(name) {
 /** Whether an upload into this disk is in progress, so idle sync waits. */
 export const uploadingInto = (name) => [...diskOf.values()].includes(name);
 
+/**
+ * Fetches a split file from Radicle by its master repository, checks every part and joins it into
+ * the host's folder of joined files. Returns where it is and its SHA-256.
+ */
+export async function joinSplit(op) {
+  const work = join(UPLOADS(), 'joining', randomBytes(6).toString('hex'));
+  try {
+    const got = await radicleParts({ workRoot: work, run: toolsRun }).fetchAll({ master: op.master, into: work, seeds: Array.isArray(op.seeds) ? op.seeds : [] });
+    if (got.manifest.kind !== 'file') throw new Error('That master repository holds an encrypted disk or Git history, not one file. Open a disk on the Encrypted storage page.');
+    const safe = String(got.manifest.name).replace(/[^A-Za-z0-9._ -]/g, '_').replace(/^\.+/, '') || 'joined.bin';
+    const outDir = join(UPLOADS(), 'joined');
+    await mkdir(outDir, { recursive: true });
+    const dest = join(outDir, `${Date.now().toString(36)}-${safe}`);
+    const r = await rejoin(got.manifest, got.files, dest);
+    return { path: dest, name: got.manifest.name, size: r.size, sha256: r.sha256, parts: got.manifest.parts.length };
+  } finally { await rm(work, { recursive: true, force: true }); }
+}
+let toolsRun;
+/** Tests give joinSplit the stand-in rad. */
+export function setJoinRun(run) { toolsRun = run; }
+
 /** Bridge actions for uploads that need no streamed body. */
 export async function runUploads(op) {
   const ok = (v) => ({ ok: true, output: JSON.stringify(v) });
@@ -283,6 +306,7 @@ export async function runUploads(op) {
     if (op.op === 'upload-start') return ok(await startUpload(op));
     if (op.op === 'upload-status') return ok(await uploadStatus(op.id));
     if (op.op === 'upload-cancel') return ok(await cancelUpload(op.id));
+    if (op.op === 'upload-join') return ok(await joinSplit(op));
     if (op.op === 'upload-retry') { const j = await journal(op.id); if (['received', 'cutting', 'sending'].includes(j.state)) queue(j.id); return ok(await view(j)); }
     // The desktop app sends pieces through the same bridge, as bytes.
     if (op.op === 'upload-piece') {

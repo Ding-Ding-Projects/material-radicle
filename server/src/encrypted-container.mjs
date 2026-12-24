@@ -141,7 +141,10 @@ export async function chunkWriter(path, { key, header, size }) {
   const { chunkSize } = parseHeader(header);
   const record = 4 + chunkSize + TAG_BYTES;
   const count = Math.max(1, Math.ceil(size / chunkSize));
-  const fh = await open(path, 'a+');
+  // Made if missing, then opened for positioned writes. Append mode would not allow truncating on
+  // Windows, and on Linux it would ignore the write positions.
+  await (await open(path, 'a')).close();
+  const fh = await open(path, 'r+');
   let st = await fh.stat();
   if (st.size === 0) { await fh.write(header, 0, header.length, 0); st = await fh.stat(); }
   const onDisk = await readExactly(fh, HEADER_BYTES, 0);

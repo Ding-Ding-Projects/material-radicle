@@ -176,6 +176,10 @@ describe('uploads', () => {
     await sp.rejoin(got.manifest, got.files, join(root, 'joined.mp4'));
     assert.deepEqual(await readFile(join(root, 'joined.mp4')), data);
     assert.equal(await stat(join(process.env.UPLOAD_DIR, u.id, 'data.bin')).catch(() => null), null, 'the uploaded copy is removed after publishing');
+    up.setJoinRun(net.run);
+    const joined = await up.joinSplit({ master: done.master });
+    assert.equal(joined.size, data.length);
+    assert.deepEqual(await readFile(joined.path), data);
   });
 
   test('a host restart during splitting resumes from the journal without sending a part twice', async () => {

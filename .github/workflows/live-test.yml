@@ -82,6 +82,10 @@ jobs:
         run: |
           docker cp scripts/live-test.mjs app:/tmp/live-test.mjs
           docker exec -e OWNER_PASSWORD -e APP=http://127.0.0.1:8080 -e PEER=http://peer:8080 -e PEER_HOST=peer -e LIVE_ONLY=ci -e OUT=/tmp/live-ci.json app node /tmp/live-test.mjs
+      - name: Encrypted storage and big files split into parts, fetched and joined on the second node
+        run: |
+          docker cp scripts/live-test.mjs app:/tmp/live-test.mjs
+          docker exec -e OWNER_PASSWORD -e APP=http://127.0.0.1:8080 -e PEER=http://peer:8080 -e PEER_HOST=peer -e LIVE_ONLY=storage -e OUT=/tmp/live-storage.json app node /tmp/live-test.mjs
       - name: Drive every action
         run: |
           docker cp scripts/live-test.mjs app:/tmp/live-test.mjs
@@ -98,6 +102,7 @@ jobs:
           docker cp app:/tmp/live-results.json out/ || true
           for p in copied older caught-up; do docker cp "app:/tmp/live-copies-$p.json" out/ || true; done
           docker cp app:/tmp/live-ci.json out/ || true
+          docker cp app:/tmp/live-storage.json out/ || true
           docker exec peer sh -c 'cat /radicle/ci/broker.log' > out/peer-ci-broker.log 2>&1 || true
           docker exec peer sh -c 'cat /radicle/ci/native.log' > out/peer-ci-native.log 2>&1 || true
           docker logs app > out/app.log 2>&1 || true

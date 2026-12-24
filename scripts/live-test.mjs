@@ -4,7 +4,7 @@
 //
 //   APP=http://127.0.0.1:8080 PEER=http://peer:8080 PEER_HOST=peer node scripts/live-test.mjs
 import { writeFile, mkdir, readFile, rm } from 'node:fs/promises';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash } from 'node:crypto';
 import { join, normalize } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import http from 'node:http';
@@ -232,6 +232,7 @@ async function githubSync() {
 async function main() {
   if (process.env.COPIES_PHASE) return copiesPhase(process.env.COPIES_PHASE);
   if (process.env.LIVE_ONLY === 'ci') return radicleCi();
+  if (process.env.LIVE_ONLY === 'storage') return storageLive();
   await signIn(APP);
   if (PEER) await signIn(PEER);
   const anonymous = await fetch(`${APP}/bridge/run`, { method: 'POST', headers: { origin: new URL(APP).origin, 'content-type': 'application/json' }, body: '{"op":"status"}' });
@@ -608,6 +609,86 @@ async function radicleCi() {
   }
   if (fail) await ciRuns(fail, (x) => x.state === 'finished' && x.result === 'failure', 'a failing script gives a failed run');
   await step('radicle-ci', 'switch the broker off', p({ op: 'ci-on', on: false }));
+  await finish();
+}
+
+// Encrypted storage and big files, between two real nodes. Throwaway random data only. The part
+// size is lowered to 200 KiB (the nodes keep Radicle's real 500 MiB fetch limit), so about 1 MiB
+// of data spans several part repositories. The second node fetches the master and every part,
+// checks them and joins them; a wrong password is refused there.
+async function storageLive() {
+  await signIn(APP);
+  await signIn(PEER);
+  const nidOf = async (base) => ((await bridge(base, { op: 'self' })).output.match(/z6Mk\w+/) ?? [''])[0];
+  const appNid = await nidOf(APP);
+  const peerNid = await nidOf(PEER);
+  await step('storage', 'connect to the second node', b({ op: 'node-connect', address: `${peerNid}@${PEER_HOST}:8776` }));
+  const json = (r) => { try { return JSON.parse(r.output); } catch { return null; } };
+  const sha = (buf) => createHash('sha256').update(buf).digest('hex');
+  const put = async (base, id, offset, body) => fetch(`${base}/bridge/upload/${id}?offset=${offset}`, { method: 'PUT', headers: { ...sessions.get(base), 'content-type': 'application/octet-stream' }, body });
+  const PART = 200 * 1024;
+  const password = `${randomBytes(15).toString('base64url')} Live-7!`;
+  const disk = `live-disk-${randomBytes(3).toString('hex')}`;
+  await step('storage', 'a weak password is refused', async () => { const r = await bridge(APP, { op: 'storage-create', name: `${disk}-weak`, password: 'short' }); return { ok: !r.ok && !`${r.error}`.includes('short'), output: r.error }; });
+  await step('storage', 'create a private disk that allows the second node', b({ op: 'storage-create', name: disk, password, visibility: 'private', allow: [`did:key:${peerNid}`], partSize: PART, auto: false }), (r) => (json(r)?.locked === false ? true : r.output));
+  const files = [['photos/one.bin', randomBytes(600 * 1024)], ['two.bin', randomBytes(350 * 1024)]];
+  for (const [path, data] of files) {
+    await step('storage', `upload ${path} into the disk in pieces`, async () => {
+      const u = json(await bridge(APP, { op: 'upload-start', name: path.split('/').pop(), size: data.length, target: { kind: 'disk', disk, path } }));
+      if (!u) return { ok: false, error: 'not started' };
+      let at = 0;
+      while (at < data.length) {
+        const r = await put(APP, u.id, at, data.subarray(at, at + 256 * 1024));
+        const v = await r.json();
+        if (typeof v.received !== 'number') return { ok: false, error: JSON.stringify(v) };
+        at = v.received;
+      }
+      return { ok: true, output: `${at} bytes` };
+    });
+  }
+  await step('storage', 'the disk lists its files', b({ op: 'storage-files', name: disk }), (r) => (json(r)?.length === 2 ? true : r.output));
+  await step('storage', 'sync the disk to Radicle', b({ op: 'storage-sync', name: disk }));
+  const synced = await step('storage', 'the sync finishes with several parts', async () => {
+    const until = Date.now() + 300_000;
+    let s;
+    do { s = json(await bridge(APP, { op: 'storage-sync-status', name: disk })); if (s?.state === 'done' && s.master) return { ok: true, output: JSON.stringify(s) }; if (s?.error && !s.running) break; await new Promise((r) => setTimeout(r, 2000)); } while (Date.now() < until);
+    return { ok: false, error: JSON.stringify(s) };
+  }, (r) => (JSON.parse(r.output).parts.length >= 4 ? true : `only ${JSON.parse(r.output).parts.length} parts`));
+  const master = json(synced)?.master;
+  if (master) {
+    await step('storage', 'second node: a wrong password is refused', async () => { const r = await bridge(PEER, { op: 'storage-import', name: `${disk}-wrong`, master, password: `${password}x`, seeds: [appNid] }); return { ok: !r.ok, output: r.error }; });
+    await step('storage', 'second node: fetch the master and every part, check and open', p({ op: 'storage-import', name: disk, master, password, seeds: [appNid] }), (r) => (json(r)?.readOnly ? true : r.output));
+    for (const [path, data] of files) {
+      await step('storage', `second node: ${path} comes back the same`, async () => {
+        const t = json(await bridge(PEER, { op: 'storage-download', name: disk, path }));
+        if (!t) return { ok: false, error: 'no download' };
+        const got = Buffer.from(await (await fetch(`${PEER}${t.url}`)).arrayBuffer());
+        return { ok: sha(got) === sha(data), output: `${got.length} bytes`, error: 'different bytes' };
+      });
+    }
+    await step('storage', 'lock the disk', b({ op: 'storage-lock', name: disk }));
+    await step('storage', 'a locked disk lists nothing', async () => { const r = await bridge(APP, { op: 'storage-files', name: disk }); return { ok: !r.ok && /locked/i.test(r.error), output: r.error }; });
+  }
+
+  // A big file through the host: uploaded in pieces with a break in the middle, split in the background.
+  const big = randomBytes(1100 * 1024);
+  const repo = `live-big-${randomBytes(3).toString('hex')}`;
+  const started = await step('host-upload-split', 'announce a big upload', b({ op: 'upload-start', name: 'live-video.bin', size: big.length, lastModified: 1, partSize: 256 * 1024, target: { kind: 'split', name: repo, visibility: 'public' } }));
+  const id = json(started)?.id;
+  if (id) {
+    await step('host-upload-split', 'first piece', async () => { const r = await put(APP, id, 0, big.subarray(0, 300 * 1024)); return { ok: r.ok, output: JSON.stringify(await r.json()) }; });
+    await step('host-upload-split', 'the same file again continues the same upload', b({ op: 'upload-start', name: 'live-video.bin', size: big.length, lastModified: 1, target: { kind: 'split', name: repo, visibility: 'public' } }), (r) => (json(r)?.id === id && json(r)?.received === 300 * 1024 ? true : r.output));
+    await step('host-upload-split', 'a piece at the wrong place is refused with where to go on', async () => { const r = await put(APP, id, 0, big.subarray(0, 10)); const v = await r.json(); return { ok: r.status === 409 && v.received === 300 * 1024, output: JSON.stringify(v) }; });
+    await step('host-upload-split', 'the rest', async () => { const r = await put(APP, id, 300 * 1024, big.subarray(300 * 1024)); return { ok: r.ok, output: JSON.stringify(await r.json()) }; });
+    const done = await step('host-upload-split', 'split, published and told to the network in the background', async () => {
+      const until = Date.now() + 300_000;
+      let s;
+      do { s = json(await bridge(APP, { op: 'upload-status', id })); if (s?.state === 'done') return { ok: true, output: JSON.stringify(s) }; await new Promise((r) => setTimeout(r, 2000)); } while (Date.now() < until);
+      return { ok: false, error: JSON.stringify(s) };
+    }, (r) => (JSON.parse(r.output).parts.length === 5 ? true : `parts: ${JSON.parse(r.output).parts.length}`));
+    const bigMaster = json(done)?.master;
+    if (bigMaster) await step('host-upload-split', 'second node: fetch and join, same SHA-256', p({ op: 'upload-join', master: bigMaster, seeds: [appNid] }), (r) => (json(r)?.sha256 === sha(big) ? true : r.output));
+  }
   await finish();
 }
 

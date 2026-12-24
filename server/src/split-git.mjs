@@ -109,3 +109,25 @@ export async function splitRepositoryForRadicle({ dir, name, limit, partSize, wo
   const parts = await splitGitHistory(dir, workDir, { partSize, run });
   return { split: true, size, parts, manifest: gitManifest(name, partSize, parts) };
 }
+
+/**
+ * Everything the GitHub sync needs for a repository over the limit, in one call: measures it,
+ * splits its history into bundles under the part size, publishes the part repositories and the
+ * master (clear manifest; repository names and sizes are visible anyway), and says where they are.
+ * `state` and `save` are the caller's journal entry, so a crash resumes at the part that did not
+ * finish. Answers { split: false } when the repository fits in one fetch as it is.
+ */
+export async function publishGitSplit({ dir, name, visibility = 'public', allow = [], workRoot, state, save, limit, partSize, run = defaultRun, onStep }) {
+  const { fetchLimit, partSizeFor, masterFiles } = await import('./split-parts.mjs');
+  const { radicleParts } = await import('./split-radicle.mjs');
+  limit ??= await fetchLimit();
+  partSize = partSizeFor(limit, partSize);
+  const plan = await splitRepositoryForRadicle({ dir, name, limit, partSize, workDir: join(workRoot, 'bundles'), run });
+  if (!plan.split) return plan;
+  state.parts ??= [];
+  const result = await radicleParts({ workRoot: join(workRoot, 'repos'), run }).publish({
+    name, description: `Git history of ${name}, in ${plan.parts.length} parts`, visibility, allow, parts: plan.parts, state, save, onStep,
+    masterFiles: (rids) => masterFiles(gitManifest(name, partSize, plan.parts.map((p, i) => ({ ...p, rid: rids[i] })))),
+  });
+  return { split: true, size: plan.size, master: result.master, parts: result.parts };
+}

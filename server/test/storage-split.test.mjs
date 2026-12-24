@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import * as c from '../src/encrypted-container.mjs';
 import * as sp from '../src/split-parts.mjs';
-import { splitGitHistory, gitManifest, joinGitHistory } from '../src/split-git.mjs';
+import { splitGitHistory, gitManifest, joinGitHistory, publishGitSplit } from '../src/split-git.mjs';
 import { radicleParts } from '../src/split-radicle.mjs';
 import { fakeRad } from './fake-rad.mjs';
 
@@ -166,6 +166,26 @@ describe('splitting Git history', () => {
     const head = (cwd) => String(spawnSync('git', ['rev-parse', 'main', 'v1'], { cwd }).stdout);
     assert.equal(head(joined), head(repo));
     await assert.rejects(joinGitHistory(manifest, [parts[1].file, parts[0].file, ...parts.slice(2).map((p) => p.file)], join(dir, 'j2.git')));
+  });
+
+  test('the GitHub sync call publishes history parts that fetch and join on another computer', async () => {
+    const dir = await tmp();
+    const repo = join(dir, 'repo');
+    await mkdir(repo);
+    const g = (...a) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a], { cwd: repo });
+    g('init', '-q', '-b', 'main');
+    for (let i = 0; i < 8; i++) { await writeFile(join(repo, `f${i}.bin`), randomBytes(60_000)); g('add', '.'); g('commit', '-q', '-m', `c${i}`); }
+    const limit = 256 * 1024;
+    const net = fakeRad(join(dir, 'net'), { limit });
+    const state = {};
+    const r = await publishGitSplit({ dir: repo, name: 'big-repo', workRoot: join(dir, 'w'), state, save: async () => {}, limit, run: net.run });
+    assert.equal(r.split, true);
+    assert.ok(r.parts.length >= 2);
+    const got = await radicleParts({ workRoot: join(dir, 'f'), run: net.run }).fetchAll({ master: r.master, into: join(dir, 'f') });
+    const joined = await joinGitHistory(got.manifest, got.files, join(dir, 'joined.git'));
+    assert.equal(String(spawnSync('git', ['rev-parse', 'main'], { cwd: joined }).stdout), String(g('rev-parse', 'main').stdout));
+    const small = await publishGitSplit({ dir: repo, name: 'x', workRoot: join(dir, 'w2'), state: {}, save: async () => {}, run: net.run });
+    assert.equal(small.split, false, 'under the real 500 MiB default it fits as it is');
   });
 
   test('a single commit bigger than a part is refused by name', async () => {
