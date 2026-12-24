@@ -13,7 +13,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +37,7 @@ jobs:
           # Connect to the seeds straight away rather than waiting for the node to get round to it.
           rad node connect z6MkrLMMsiPWUcNPHcRajuMi9mDfYckSoJyPwwnknocNYPm7@iris.radicle.network:8776 --timeout 60s || true
           rad node connect z6Mkmqogy2qEM2ummccUthFEaaHvyYmYBYh3dbe9W4ebScxo@rosa.radicle.network:8776 --timeout 60s || true
-          for i in $(seq 1 60); do rad node status | grep -q "✓" && break; sleep 10; done
+          for i in $(seq 1 90); do rad node status | grep -E "radicle.network:8776 +✓" -q && break; sleep 10; done
           rad node status
 
       - name: Create the sample repository
@@ -58,7 +58,7 @@ jobs:
           cd "$RUNNER_TEMP/material-radicle-sample"
           rad sync --announce --timeout 120s || true
           found=""
-          for i in $(seq 1 40); do
+          for i in $(seq 1 80); do
             for seed in iris.radicle.network rosa.radicle.network iris.radicle.xyz rosa.radicle.xyz seed.radicle.garden; do
               code=$(curl -s -o /dev/null -w '%{http_code}' "https://$seed/api/v1/repos/$RID" || true)
               if [ "$code" = "200" ]; then found=$seed; break 2; fi
@@ -75,10 +75,10 @@ jobs:
               echo "Served by $found: https://app.radicle.xyz/nodes/$found/$RID"
             else
               echo ""
-              echo "No public seed served it within 10 minutes."
+              echo "No public seed served it within 20 minutes."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ -z "$found" ]; then echo "No public seed served $RID"; rad node status || true; tail -n 80 "$RAD_HOME/node/node.log" || true; exit 1; fi
+          if [ -z "$found" ]; then echo "No public seed served $RID"; rad sync status --sort-by alias || true; rad node status || true; tail -n 80 "$RAD_HOME/node/node.log" || true; exit 1; fi
           echo "Served by $found"
           curl -s "https://$found/api/v1/repos/$RID" | head -c 600; echo
           curl -s "https://$found/api/v1/repos/$RID/blob/HEAD/index.html" | head -c 300; echo
