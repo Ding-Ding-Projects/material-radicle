@@ -646,7 +646,13 @@ async function storageLive() {
       return { ok: true, output: `${at} bytes` };
     });
   }
-  await step('storage', 'the disk lists its files', b({ op: 'storage-files', name: disk }), (r) => (json(r)?.length === 2 ? true : r.output));
+  // A finished upload is added to the disk in the background, so the list can lag for a moment.
+  await step('storage', 'the disk lists its files', async () => {
+    const until = Date.now() + 60_000;
+    let r;
+    do { r = await bridge(APP, { op: 'storage-files', name: disk }); if (json(r)?.length === 2) return r; await new Promise((w) => setTimeout(w, 1000)); } while (Date.now() < until);
+    return { ok: false, output: r.output, error: 'still not both files' };
+  });
   await step('storage', 'sync the disk to Radicle', b({ op: 'storage-sync', name: disk }));
   const synced = await step('storage', 'the sync finishes with several parts', async () => {
     const until = Date.now() + 300_000;
