@@ -40,7 +40,7 @@ main.dock-main { flex: 1; min-height: 0; padding: 0; position: relative; animati
 .layout-list li > span { flex: 1 1 160px; display: grid; }
 :root[data-motion="reduced"] .mr-dock * { transition: none !important; animation: none !important; }
 @media (max-width: 700px) { .dock-page > div { padding: 16px 16px 48px; } .rail { position: static; } }
-.palette-control { display: block; min-width: 0; cursor: auto; }
+.palette-control { min-width: 0; cursor: auto; }
 .palette-control md-outlined-select, .palette-control md-slider, .palette-control md-outlined-text-field { max-width: 100%; }
 .preset-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
 .preset-title { font-size: .8125rem; font-weight: 600; line-height: 40px; }
@@ -76,3 +76,25 @@ main.dock-main { flex: 1; min-height: 0; padding: 0; position: relative; animati
 .ext-card.bad, .ext-changed { color: var(--md-sys-color-error); }
 .ext-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ext-bar > [role="status"] { flex: 1 1 100%; font-size: .8125rem; }
+/* A docked panel can be narrower than the window, so pages also follow their panel's width. */
+.dock-page { container-type: inline-size; }
+@container (max-width: 700px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .settings-nav { display: none; }
+  .spick { display: block; position: relative; }
+  .spick summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px; border: 1px solid var(--md-sys-color-outline); border-radius: 12px; cursor: pointer; font-weight: 600; font-size: .875rem; list-style: none; }
+  .spick summary .muted { font-weight: 400; }
+  .spick nav { display: grid; margin-top: 4px; padding: 4px; border-radius: 12px; background: var(--md-sys-color-surface-container); }
+  .spick nav a { min-height: 48px; }
+  .setting-row, .setting-row:has(md-switch) { grid-template-columns: minmax(0, 1fr) 40px 40px; }
+  .setting-text { grid-column: 1; grid-row: 1; }
+  .setting-undo { grid-column: 2; grid-row: 1; }
+  .explain-btn, .setting-row:has(md-switch) .explain-btn { grid-column: 3; grid-row: 1; }
+  .setting-control, .setting-row:has(md-switch) .setting-control { grid-column: 1 / -1; grid-row: 2; justify-self: start; justify-content: flex-start; max-width: 100%; }
+  .setting-control .field.mono { width: 100%; }
+}
+@container (max-width: 1000px) {
+  .git-columns, .detail-layout { grid-template-columns: minmax(0, 1fr); }
+}
+.plain-field input { min-height: 40px; padding: 0 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 8px; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font: inherit; }
+.palette-control { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }

@@ -117,7 +117,6 @@ export function dockMenu(key: string): MenuItem[] {
   const grouped = !!(panel && api?.getTabGroupForPanel({ groupId: panel.group.id, panelId: key }));
   return [
     ...tabMenu(key, (d) => neighbour(key, d)),
-    ...settings.get().openTabs.filter((k) => k !== key).map((k) => ({ label: tf('tabs.switchTo', { name: tabTitle(k) }), run: () => { location.hash = tabHref(k); } })),
     { label: locked ? t('dock.unlock') : t('dock.lock'), run: () => toggleLock(key) },
     { label: t('dock.right'), shortcut: 'Alt+Shift+R', run: () => place(key, 'right'), disabled: off },
     { label: t('dock.below'), shortcut: 'Alt+Shift+B', run: () => place(key, 'below'), disabled: off },
@@ -130,6 +129,7 @@ export function dockMenu(key: string): MenuItem[] {
     { label: t('dock.shorter'), run: () => resize(key, 0, -80), disabled: off },
     { label: t('dock.groupNew'), run: () => nameGroup(key) },
     ...(grouped ? [{ label: t('dock.groupLeave'), run: () => api?.removePanelFromTabGroup({ groupId: panel!.group.id, panelId: key }) }] : []),
+    ...settings.get().openTabs.filter((k) => k !== key).map((k) => ({ label: tf('tabs.switchTo', { name: tabTitle(k) }), run: () => { location.hash = tabHref(k); } })),
   ];
 }
 

@@ -129,9 +129,9 @@ export function draw(): void {
     <div class="body">
       ${narrow ? nothing : rail()}
       <div class="main">
-        ${dockBar()}
         ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span class="demo-long" title=${t('demo.banner')}>${t('demo.banner')}</span><span class="demo-short" title=${t('demo.banner')}>${t('shell.demo')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
         ${setupBanner()}
+        ${dockBar()}
         <main id="content" class="dock-main" tabindex="-1"><div class="dock-host"></div></main>
       </div>
       ${narrow ? bottomBar() : nothing}

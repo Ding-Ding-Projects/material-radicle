@@ -32,14 +32,14 @@ let found: { editors: Editor[]; chosen: string } | null = null;
 
 export function editorSetting(update: () => void): TemplateResult {
   const api = editorApi();
-  if (!api) return html`<p>${t('set.editor')}</p><p class="help">${t('editor.desktopOnly')}</p>`;
+  if (!api) return html`<p class="help">${t('editor.desktopOnly')}</p>`;
   const look = async () => { found = await api.list(); update(); };
   if (!found) { found = { editors: [], chosen: '' }; void look(); }
   const after = async (r: Promise<Outcome>) => { report(await r); await look(); };
   return html`<div class="editor-setting">
     ${found.editors.length
       ? select(t('set.editor'), found.chosen, found.editors.map((e) => [e.id, e.name] as [string, string]), (id) => void after(api.choose(id)))
-      : html`<p>${t('set.editor')}</p><p class="help">${t('editor.none')} <a href="https://code.visualstudio.com/Download" target="_blank" rel="noreferrer">${t('editor.get')}</a></p>`}
+      : html`<p class="help">${t('editor.none')} <a href="https://code.visualstudio.com/Download" target="_blank" rel="noreferrer">${t('editor.get')}</a></p>`}
     <div class="row">${btn(t('editor.lookAgain'), () => void look(), { kind: 'text', icon: 'refresh' })}
       ${btn(t('editor.add'), () => void after(api.add()), { kind: 'outlined', icon: 'add' })}
       ${btn(t('editor.openWorkspace'), () => void openInEditor(), { kind: 'tonal', icon: 'open_in_new', shortcut: 'Ctrl+E' })}</div>
