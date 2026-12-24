@@ -1494,5 +1494,7 @@
  "not downloaded": "未下載",
  "at a different commit than recorded": "同記錄嘅 commit 唔同",
  "has conflicts": "有衝突",
- "up to date": "最新"
+ "up to date": "最新",
+ "Finished": "做完",
+ "Failed": "失敗"
 }

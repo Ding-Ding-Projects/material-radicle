@@ -17,7 +17,7 @@ function jobRow(j: Job) {
   return html`<li class="job ${j.state}"><strong>${zh(j.kind)}: <span data-user-text>${jobName(j.title)}</span></strong>
     ${j.waitsOn ? html`<span class="muted">${tf('queue.after', { name: j.waitsOn })}</span>` : nothing}
     ${j.state === 'running' ? progress() : nothing}
-    <ol class="job-steps">${j.steps.map((s) => html`<li>${s.label} <time>${time(s.at)}</time></li>`)}</ol>
+    <ol class="job-steps">${j.steps.map((s) => html`<li>${zh(s.label)} <time>${time(s.at)}</time></li>`)}</ol>
     ${j.error ? html`<p class="plain-words">${t('confusion.wrong')} ${j.error} <a href="#/problems">${t('confusion.log')}</a></p>` : nothing}</li>`;
 }
 
