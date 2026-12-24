@@ -9,6 +9,10 @@ import { t, tf, tp } from '../i18n';
 import { drumStore } from '../personal/drumroll';
 import { say, voiceStatus } from '../personal/narrator';
 import { choose, copies } from '../copies';
+import { change as syncChange, refreshSync, syncState } from './github-sync/state';
+import { ci, refreshCi, ciAction } from '../ci';
+import { showCi } from './ci';
+import { storageAction, storageDisks, refreshStorage } from './storage/state';
 import { btn, toggle, textField, plain, info } from '../c';
 import { kindPrefs, shipped } from '../motion-model';
 import { saveVocabulary, clearVocabulary, loadVocabulary, LIMITS } from '../vocab';
@@ -192,6 +196,52 @@ export const ITEMS: SettingItem[] = [
     id: 'copies-retry', section: 'connection', label: 'set.copies-retry', help: 'set.copies-retry.help',
     from: () => t('copies.from'),
     control: () => { const auto = copies()?.auto ?? true; return sw(t('set.copies-retry'), auto, (on) => { void choose({ op: 'copies-auto', auto: on }); }); },
+  },
+  // Sync from GitHub keeps its settings on the host; these rows change the same values as its page.
+  {
+    id: 'gh-sync-private', section: 'connection', label: 'set.gh-sync-private', help: 'set.gh-sync-private.help',
+    from: () => t('nav.githubSync'),
+    control: () => { const st = syncState(); if (!st) void refreshSync(); return sw(t('set.gh-sync-private'), st?.settings.syncPrivate ?? true, (on) => { void syncChange({ op: 'gh-sync-settings', syncPrivate: on }); }); },
+  },
+  {
+    id: 'gh-sync-ask', section: 'connection', label: 'set.gh-sync-ask', help: 'set.gh-sync-ask.help',
+    from: () => t('nav.githubSync'),
+    control: () => sw(t('set.gh-sync-ask'), syncState()?.settings.askPrivate ?? true, (on) => { void syncChange({ op: 'gh-sync-settings', askPrivate: on }); }),
+  },
+  {
+    id: 'gh-sync-open', section: 'connection', label: 'set.gh-sync-open', help: 'set.gh-sync-open.help',
+    from: () => t('nav.githubSync'),
+    control: () => btn(t('nav.githubSync'), () => { location.hash = '#/github-sync'; }, { kind: 'tonal', icon: 'cloud_sync' }),
+  },
+  {
+    id: 'ci', section: 'connection', label: 'set.ci', help: 'set.ci.help',
+    from: () => t('set.ci.from'),
+    control: (_s, update) => {
+      if (!ci.at && !ci.loading) refreshCi().then(update, update);
+      const on = !!(ci.status?.enabled && ci.status.running);
+      return html`<span class="row">${sw(t('set.ci'), on, (v) => { void ciAction({ op: 'ci-on', on: v }).then(() => refreshCi()).then(update); })}${btn(t('set.ci.open'), () => { showCi('settings'); location.hash = '#/ci'; }, { kind: 'text', icon: 'fact_check' })}</span>`;
+    },
+  },
+  // Encrypted storage keeps its settings per disk on its page; these rows lead there.
+  {
+    id: 'storage-open', section: 'connection', label: 'set.storage-open', help: 'set.storage-open.help',
+    from: () => t('nav.storage'),
+    control: () => btn(t('nav.storage'), () => { location.hash = '#/storage'; }, { kind: 'tonal', icon: 'enhanced_encryption' }),
+  },
+  {
+    id: 'storage-upload', section: 'connection', label: 'set.storage-upload', help: 'set.storage-upload.help',
+    from: () => t('nav.storage'),
+    control: () => btn(t('set.storage-upload'), () => { location.hash = '#/storage/upload'; }, { kind: 'tonal', icon: 'call_split' }),
+  },
+  {
+    id: 'storage-lock-all', section: 'connection', label: 'set.storage-lock-all', help: 'set.storage-lock-all.help',
+    from: () => t('nav.storage'),
+    control: () => btn(t('set.storage-lock-all'), async () => {
+      if (!storageDisks()) await refreshStorage();
+      const open = (storageDisks() ?? []).filter((d) => !d.locked);
+      for (const d of open) await storageAction({ op: 'storage-lock', name: d.name });
+      toast(open.length ? t('set.storage-lock-all.done') : t('set.storage-lock-all.none'));
+    }, { kind: 'tonal', icon: 'lock' }),
   },
   onOff('demo', 'connection', 'demo', () => { resetBridgeCache(); refresh(); }),
   choice('look', 'appearance', 'look', () => [['modern', t('set.look.modern')], ['plain', t('set.look.plain')]], 'set.look.help', 'select'),

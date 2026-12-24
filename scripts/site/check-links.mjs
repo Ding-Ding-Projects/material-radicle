@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const out = resolve(process.argv[2] ?? fileURLToPath(new URL('../../out/site/', import.meta.url)));
 const files = [];
-const walk = (dir) => { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) { if (relative(out, p) !== 'app') walk(p); } else files.push(p); } };
+const walk = (dir) => { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) { const r = relative(out, p).replace(/\\/g, '/'); if (r !== 'app' && r !== 'assets/live') walk(p); } else files.push(p); } };
 walk(out);
 
 const ids = new Map();

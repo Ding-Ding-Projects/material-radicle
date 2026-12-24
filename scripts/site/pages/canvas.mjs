@@ -27,22 +27,59 @@ export function readBoards(root) {
   return sets;
 }
 
-export function copyBoards(sets, assets) {
+export function copyBoards(sets, assets, root) {
   for (const set of sets) {
     mkdirSync(join(assets, 'boards', set.id), { recursive: true });
     for (const b of set.boards) if (existsSync(b.from)) cpSync(b.from, join(assets, b.to));
+    // The real boards, so the page can run them: each board, the canvas index and the small
+    // runtime the boards load as ./support.js. Nothing is fetched from anywhere else.
+    if (!root) continue;
+    const live = join(assets, 'live', set.id);
+    mkdirSync(live, { recursive: true });
+    const canvas = join(root, set.dir, 'canvas');
+    cpSync(canvas, live, { recursive: true });
+    const runtime = [join(root, set.dir, 'tools', 'preview-runtime.js'), join(root, 'design', 'tools', 'preview-runtime.js')].find((f) => existsSync(f));
+    cpSync(runtime, join(live, 'support.js'));
   }
 }
 
-export function canvasPage(sets) {
+/** The pages, boards and notes of one set, from its canvas.json, in the canvas's own order. */
+export function liveSet(root, set) {
+  const c = JSON.parse(readFileSync(join(root, set.dir, 'canvas', 'canvas.json'), 'utf8'));
+  const pages = c.pages?.length ? c.pages : [{ id: '', name: set.en }];
+  const notes = Object.values(c.notes ?? {}).filter((n) => !n.kind && n.text);
+  const near = (n, b) => Math.abs(n.x - (b.x + b.w)) + Math.abs(n.y - b.y) * 2;
+  const used = new Set();
+  return pages.map((p) => {
+    let key = p.id || 'all'; while (used.has(key)) key += '-2'; used.add(key);
+    const boards = (c.order ?? Object.keys(c.boards)).filter((f) => (c.boards[f].page ?? pages[0].id) === p.id).map((f) => ({ file: f, ...c.boards[f] }));
+    const mine = notes.filter((n) => (n.page ?? pages[0].id) === p.id);
+    for (const b of boards) b.notes = [];
+    for (const n of mine) { const b = boards.reduce((a, x) => (!a || near(n, x) < near(n, a) ? x : a), null); if (b) b.notes.push(n.text); }
+    return { id: p.id, key, name: p.name, boards };
+  }).filter((p) => p.boards.length);
+}
+
+function liveWall(base, set, pages) {
+  return `<div class="livepages" role="group" aria-label="Pages of ${esc(set.en)}">${pages.map((p, i) => `<button type="button" class="btn line slim" data-page="${set.id}-${esc(p.key)}" aria-pressed="${i === 0}">${esc(p.name)} <span class="count">${p.boards.length}</span></button>`).join('')}</div>
+${pages.map((p, i) => `<div class="livepage" id="page-${set.id}-${esc(p.key)}" data-page-body="${set.id}-${esc(p.key)}"${i ? ' hidden' : ''}>${p.boards.map((b) => `<figure class="liveboard">
+<figcaption><span class="t">${esc(b.title ?? b.file.replace('.dc.html', ''))}</span><span class="size">${b.w} × ${b.h}</span><a class="btn line slim" href="${base}live/${set.id}/${b.file}" target="_blank" rel="noopener">${t('Open alone', '單獨開')}</a></figcaption>
+<div class="frame" style="--w:${b.w};--h:${b.h}"><iframe title="${esc(b.title ?? b.file)}" data-src="${base}live/${set.id}/${b.file}" width="${b.w}" height="${b.h}" loading="lazy" tabindex="-1"></iframe><button type="button" class="use" aria-label="Use this board: ${esc(b.title ?? b.file)}">${t('Click to use the board', '撳一下就可以用')}</button></div>
+${b.notes.map((n) => `<div class="sticky">${esc(n).replace(/\n/g, '<br>')}</div>`).join('')}</figure>`).join('')}</div>`).join('\n')}`;
+}
+
+export function canvasPage(sets, root) {
   const total = sets.reduce((n, s) => n + s.boards.length, 0);
+  const live = root ? sets.map((s) => ({ set: s, pages: liveSet(root, s) })) : [];
   return ({ base }) => ({
     scripts: ['canvas.js'],
     body: `<div class="wrap"><div class="head-page"><h1 class="page">${t('Every screen, as it was designed', '每一版，設計時係咁')}</h1>
-<p class="lead">${t(`${total} pictures of the design boards, for the website, the app, the deploy app and the GitHub-style mode. A board is a design, not the shipped program: the app may differ.`, `${total} 張設計板圖，包括網站、程式、部署程式同 GitHub 風格模式。設計板係設計，唔係出咗街嘅程式，實物可能唔同。`)}</p>
-<div class="switch" role="group" aria-label="How much of each board to show"><button type="button" data-whole="false" aria-pressed="true">${t('Top of each board', '每張嘅頂部')}</button><button type="button" data-whole="true" aria-pressed="false">${t('Whole board', '成張')}</button></div>
+<p class="lead">${t(`${total} design boards, live: the real designs run right here on this site, nothing is sent anywhere else. There are pictures too, for the website, the app, the deploy app and the GitHub-style mode. A board is a design, not the shipped program: the app may differ.`, `${total} 張設計板圖，包括網站、程式、部署程式同 GitHub 風格模式。設計板係設計，唔係出咗街嘅程式，實物可能唔同。`)}</p>
+<div class="switch" role="group" aria-label="Live designs or pictures"><button type="button" data-view="live" aria-pressed="true">${t('Live designs', '真設計')}</button><button type="button" data-view="pictures" aria-pressed="false">${t('Pictures', '圖片')}</button></div>
+<div class="switch pics-only" role="group" aria-label="How much of each board to show" hidden><button type="button" data-whole="false" aria-pressed="true">${t('Top of each board', '每張嘅頂部')}</button><button type="button" data-whole="true" aria-pressed="false">${t('Whole board', '成張')}</button></div>
 <p class="jump">${sets.map((s) => `<a class="btn line slim" href="#${s.id}">${t(s.en, s.yue)}</a>`).join('')}</p></div>
-${sets.map((s) => `<section class="cat"><h2 id="${s.id}">${t(s.en, s.yue)}</h2><div class="boards">${s.boards.map((b) => { const { width, height } = imageSize(b.from); return `<figure><a class="sheetimg" href="${base}${b.to}" tabindex="-1" aria-hidden="true"><img src="${base}${b.to}" alt="" width="${width}" height="${height}" loading="lazy"></a><figcaption><a href="${base}${b.to}">${esc(b.title)}</a></figcaption></figure>`; }).join('')}</div></section>`).join('\n')}
+<div class="view-live">${live.map(({ set, pages }) => `<section class="cat"><h2 id="live-${set.id}">${t(set.en, set.yue)}</h2>${liveWall(base, set, pages)}</section>`).join('\n')}</div>
+<div class="view-pictures" hidden>${sets.map((s) => `<section class="cat"><h2 id="${s.id}">${t(s.en, s.yue)}</h2><div class="boards">${s.boards.map((b) => { const { width, height } = imageSize(b.from); return `<figure><a class="sheetimg" href="${base}${b.to}" tabindex="-1" aria-hidden="true"><img src="${base}${b.to}" alt="" width="${width}" height="${height}" loading="lazy"></a><figcaption><a href="${base}${b.to}">${esc(b.title)}</a></figcaption></figure>`; }).join('')}</div></section>`).join('\n')}</div>
 <section class="cat" style="padding-bottom: var(--section)"><h2>${t('The source of the boards', '設計板嘅原始檔')}</h2><p><a class="go" href="${REPO}/tree/main/design">${t('Open the design folder', '開設計資料夾')} ${icon.arrow}</a></p></section></div>`,
   });
 }

@@ -94,64 +94,106 @@ export function bytesToText(bytes: Uint8Array, encoding: TextEncodingId): string
   }
 }
 
-export const toHex = (b: Uint8Array): string => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+// These build in pieces and write into typed arrays: one string or array entry per byte runs out of
+// memory long before the size limit.
+const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, '0'));
+const PIECE = 0x8000;
+export function toHex(b: Uint8Array): string {
+  const out: string[] = [];
+  for (let i = 0; i < b.length; i += PIECE) {
+    let part = '';
+    for (let k = i, end = Math.min(b.length, i + PIECE); k < end; k++) part += HEX[b[k]];
+    out.push(part);
+  }
+  return out.join('');
+}
 export function fromHex(text: string): Uint8Array {
   const clean = text.replace(/\s+/g, '');
   if (clean.length % 2 || /[^0-9a-f]/i.test(clean)) throw new Error('This is not hex: it needs pairs of 0 to 9 and a to f.');
-  return Uint8Array.from(clean.match(/../g) ?? [], (h) => parseInt(h, 16));
+  const out = new Uint8Array(clean.length / 2);
+  const nibble = (c: number) => (c <= 57 ? c - 48 : (c | 32) - 87);
+  for (let i = 0; i < out.length; i++) out[i] = (nibble(clean.charCodeAt(i * 2)) << 4) | nibble(clean.charCodeAt(i * 2 + 1));
+  return out;
 }
 
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 export function toBase32(b: Uint8Array): string {
-  let out = '', bits = 0, count = 0;
-  for (const x of b) {
-    bits = ((bits << 8) | x) & 0xffff; count += 8;
-    while (count >= 5) { count -= 5; out += B32[(bits >> count) & 31]; }
+  const out: string[] = [];
+  let part = '', bits = 0, count = 0, chars = 0;
+  for (let i = 0; i < b.length; i++) {
+    bits = ((bits << 8) | b[i]) & 0xffff; count += 8;
+    while (count >= 5) { count -= 5; part += B32[(bits >> count) & 31]; chars++; }
+    if (part.length >= PIECE) { out.push(part); part = ''; }
   }
-  if (count) out += B32[(bits << (5 - count)) & 31];
-  return out + '='.repeat((8 - (out.length % 8)) % 8);
+  if (count) { part += B32[(bits << (5 - count)) & 31]; chars++; }
+  out.push(part, '='.repeat((8 - (chars % 8)) % 8));
+  return out.join('');
 }
 export function fromBase32(text: string): Uint8Array {
-  const clean = text.replace(/[\s=]+/g, '').toUpperCase();
-  const out: number[] = [];
-  let bits = 0, count = 0;
-  for (const c of clean) {
-    const v = B32.indexOf(c);
-    if (v < 0) throw new Error(`"${c}" is not a Base32 character.`);
+  const clean = text.replace(/\s+/g, '').replace(/=+$/, '').toUpperCase();
+  // 1, 3 or 6 letters over a full group cannot come from whole bytes.
+  if ([1, 3, 6].includes(clean.length % 8)) throw new Error('The text is cut off');
+  const out = new Uint8Array(Math.floor((clean.length * 5) / 8));
+  let bits = 0, count = 0, n = 0;
+  for (let i = 0; i < clean.length; i++) {
+    const v = B32.indexOf(clean[i]);
+    if (v < 0) throw new Error(`"${clean[i]}" is not a Base32 character.`);
     bits = ((bits << 5) | v) & 0xffff; count += 5;
-    if (count >= 8) { count -= 8; out.push((bits >> count) & 255); }
+    if (count >= 8) { count -= 8; out[n++] = (bits >> count) & 255; }
   }
-  return Uint8Array.from(out);
+  return out;
 }
 
 export function toAscii85(b: Uint8Array): string {
-  let out = '';
+  const out: string[] = ['<~'];
+  let part = '';
   for (let i = 0; i < b.length; i += 4) {
     const left = Math.min(4, b.length - i);
     let n = 0;
     for (let k = 0; k < 4; k++) n = n * 256 + (b[i + k] ?? 0);
-    if (n === 0 && left === 4) { out += 'z'; continue; }
-    let five = '';
-    for (let k = 0; k < 5; k++) { five = String.fromCharCode(33 + (n % 85)) + five; n = Math.floor(n / 85); }
-    out += five.slice(0, left + 1);
+    if (n === 0 && left === 4) part += 'z';
+    else {
+      let five = '';
+      for (let k = 0; k < 5; k++) { five = String.fromCharCode(33 + (n % 85)) + five; n = Math.floor(n / 85); }
+      part += five.slice(0, left + 1);
+    }
+    if (part.length >= PIECE) { out.push(part); part = ''; }
   }
-  return `<~${out}~>`;
+  out.push(part, '~>');
+  return out.join('');
 }
 export function fromAscii85(text: string): Uint8Array {
-  const clean = text.replace(/\s+/g, '').replace(/^<~/, '').replace(/~>$/, '').replace(/z/g, '!!!!!');
-  const out: number[] = [];
-  for (let i = 0; i < clean.length; i += 5) {
-    const piece = clean.slice(i, i + 5);
-    if (piece.length === 1) throw new Error('The Ascii85 text is cut off.');
-    let n = 0;
-    for (const c of piece.padEnd(5, 'u')) {
-      const v = c.charCodeAt(0) - 33;
-      if (v < 0 || v > 84) throw new Error(`"${c}" is not an Ascii85 character.`);
-      n = n * 85 + v;
-    }
-    out.push(...[24, 16, 8, 0].map((s) => Math.floor(n / 2 ** s) & 255).slice(0, piece.length - 1));
+  const clean = text.replace(/\s+/g, '').replace(/^<~/, '').replace(/~>$/, '');
+  let zeros = 0;
+  for (let i = 0; i < clean.length; i++) if (clean[i] === 'z') zeros++;
+  const out = new Uint8Array(Math.ceil(((clean.length - zeros) * 4) / 5) + zeros * 4 + 4);
+  let n = 0, count = 0, at = 0;
+  const put = (bytes: number) => {
+    if (n > 0xffffffff) throw new Error('This is not Ascii85: a group is too large.');
+    for (let k = 0; k < bytes; k++) out[at++] = Math.floor(n / 2 ** (24 - 8 * k)) & 255;
+    n = 0; count = 0;
+  };
+  for (let i = 0; i < clean.length; i++) {
+    if (clean[i] === 'z' && !count) { at += 4; continue; }
+    const v = clean.charCodeAt(i) - 33;
+    if (v < 0 || v > 84) throw new Error(`"${clean[i]}" is not an Ascii85 character.`);
+    n = n * 85 + v;
+    if (++count === 5) put(4);
   }
-  return Uint8Array.from(out);
+  if (count === 1) throw new Error('The Ascii85 text is cut off.');
+  if (count) { const left = count - 1; for (let k = count; k < 5; k++) n = n * 85 + 84; put(left); }
+  return out.slice(0, at);
+}
+
+/** A number in JSON that would be written back as a different one, or null when all are safe. */
+export function unsafeNumber(json: string): string | null {
+  const token = /"(?:[^"\\]|\\.)*"|-?\d+(\.\d+)?([eE][+-]?\d+)?/g;
+  for (let m = token.exec(json); m; m = token.exec(json)) {
+    if (m[0][0] === '"') continue;
+    const n = Number(m[0]);
+    if (!Number.isFinite(n) || (!m[1] && !m[2] && !Number.isSafeInteger(n))) return m[0];
+  }
+  return null;
 }
 
 export interface DataUrl { type: string; extra: string; base64: boolean; bytes: Uint8Array }

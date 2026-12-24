@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material Radicle sample</title>
+<style>
+  :root { color-scheme: light dark; --bg: #fcf8ff; --on: #1c1b20; --soft: #49454f; --card: #f2ecf6; --accent: #6750a4; --on-accent: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #141218; --on: #e6e0e9; --soft: #cac4d0; --card: #211f26; --accent: #d0bcff; --on-accent: #381e72; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, sans-serif; background: var(--bg); color: var(--on); }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+  .chip { display: inline-block; padding: 4px 14px; border-radius: 999px; background: var(--card); color: var(--soft); font-size: 14px; }
+  h1 { font-size: clamp(32px, 7vw, 52px); line-height: 1.1; margin: 16px 0 12px; }
+  p { color: var(--soft); }
+  .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin: 32px 0; }
+  .card { background: var(--card); border-radius: 24px; padding: 20px; }
+  .card h2 { font-size: 18px; margin: 0 0 6px; color: var(--on); }
+  a.btn { display: inline-block; background: var(--accent); color: var(--on-accent); padding: 12px 22px; border-radius: 999px; text-decoration: none; font-weight: 600; }
+  code { background: var(--card); padding: 2px 8px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="chip">Sample landing page</span>
+  <h1>Hello from the Radicle network</h1>
+  <p>This is a throwaway sample repository published by Material Radicle's build pipeline. It shows that a repository made by the app reaches the public Radicle seeds and can be browsed and cloned by anyone.</p>
+  <div class="cards">
+    <div class="card"><h2>Peer to peer</h2><p>The repository lives on Radicle nodes, not on one company's server.</p></div>
+    <div class="card"><h2>Signed</h2><p>Every change is signed by the node that made it, so copies can be checked.</p></div>
+    <div class="card"><h2>Clone it</h2><p>With Radicle installed, run <code>rad clone</code> with this repository's id.</p></div>
+  </div>
+  <a class="btn" href="https://github.com/Ding-Ding-Projects/material-radicle">Material Radicle on GitHub</a>
+</main>
+</body>
+</html>

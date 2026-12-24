@@ -45,10 +45,13 @@ export function createAuth({ dataDir, send, readBody, allowedOrigins = process.e
   }
 
   /** Checks a request that needs the owner. Sends the refusal itself and returns null. */
-  function guard(req, res) {
+  // `binary` lets an upload piece arrive as raw bytes. That is safe only because a write still
+  // needs the CSRF token header, which another site's page cannot send.
+  function guard(req, res, { binary = false } = {}) {
     const write = req.method !== 'GET' && req.method !== 'HEAD';
     if (!originOk(req, write)) return refuse(res, 403, 'This request came from a different web address and was refused.');
-    if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) return refuse(res, 415, 'Send the request as application/json.');
+    const type = req.headers['content-type'] ?? '';
+    if (!/^application\/json\b/i.test(type) && !(binary && write && /^application\/octet-stream\b/i.test(type))) return refuse(res, 415, 'Send the request as application/json.');
     const token = cookieToken(req);
     const session = sessions.get(token);
     if (!session) return refuse(res, 401, 'Sign in to do this.');

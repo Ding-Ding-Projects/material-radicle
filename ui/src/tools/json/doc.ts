@@ -1,6 +1,7 @@
 // The JSON editor's working parts: a forgiving reader that knows where it is, paths, edits that
 // never change the old document, tidying, counting and checking against a schema.
 import { Validator, Schema } from '@cfworker/json-schema';
+import { unsafeNumber } from '../bytes';
 
 export const DOC_LIMIT = 5_000_000;
 export type Json = null | boolean | number | string | Json[] | { [name: string]: Json };
@@ -18,7 +19,14 @@ export function parseJson(text: string, lax = false): ParseResult {
     source = source.replace(/("(?:[^"\\\n]|\\.)*")|,(?=\s*[\]}])/g, (_m, str) => { if (str) return str; fixed.add('commas'); return ' '; });
   }
   try {
-    return { value: JSON.parse(source) as Json, fixed: [...fixed] };
+    const value = JSON.parse(source) as Json;
+    // Saving would write a different number back, so the document is not taken at all.
+    const bad = unsafeNumber(source);
+    if (bad) {
+      const before = source.slice(0, source.indexOf(bad)).split('\n');
+      return { error: `The number ${bad} is too large to keep exactly.`, line: before.length, col: before.at(-1)!.length + 1 };
+    }
+    return { value, fixed: [...fixed] };
   } catch {
     const { at, why } = locate(source);
     const before = source.slice(0, at).split('\n');

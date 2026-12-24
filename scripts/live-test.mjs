@@ -3,9 +3,11 @@
 // network with a second node as the peer. Uses throwaway repositories only.
 //
 //   APP=http://127.0.0.1:8080 PEER=http://peer:8080 PEER_HOST=peer node scripts/live-test.mjs
-import { writeFile, mkdir } from 'node:fs/promises';
-import { randomBytes } from 'node:crypto';
-import { join } from 'node:path';
+import { writeFile, mkdir, readFile, rm } from 'node:fs/promises';
+import { randomBytes, createHash } from 'node:crypto';
+import { join, normalize } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import http from 'node:http';
 
 const APP = process.env.APP ?? 'http://127.0.0.1:8080';
 const PEER = process.env.PEER ?? '';
@@ -121,8 +123,116 @@ async function copiesPhase(phase) {
   await finish();
 }
 
+// Sync from GitHub, against a stand-in for GitHub served on this computer: its REST API answers
+// for one made-up account, and two throwaway repositories are served over Git's plain HTTP
+// protocol. No real GitHub account or repository is ever touched.
+async function fakeGithub(token) {
+  const root = '/tmp/fake-github';
+  await rm(root, { recursive: true, force: true });
+  const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=Live Test', '-c', 'user.email=live@example.invalid', '-c', 'init.defaultBranch=main', ...args], { cwd, stdio: 'pipe' }).toString();
+  const made = [];
+  for (const [name, priv] of [['sync-public', false], ['sync-private', true]]) {
+    const src = join(root, 'src', name);
+    await mkdir(src, { recursive: true });
+    git(src, 'init', '-q');
+    await writeFile(join(src, 'README.md'), `# ${name}\n\nThrowaway repository for the live test.\n`);
+    git(src, 'add', 'README.md');
+    git(src, 'commit', '-q', '-m', 'First commit');
+    git(src, 'tag', '-a', 'v1.0', '-m', 'First release');
+    git(src, 'checkout', '-q', '-b', 'feature');
+    await writeFile(join(src, 'feature.txt'), 'feature\n');
+    git(src, 'add', 'feature.txt');
+    git(src, 'commit', '-q', '-m', 'A feature');
+    git(src, 'checkout', '-q', 'main');
+    const bare = join(root, 'live-org', `${name}.git`);
+    git(root, 'clone', '-q', '--bare', src, bare);
+    git(bare, 'repack', '-a', '-d', '-q');
+    git(bare, 'update-server-info');
+    made.push({ name, priv });
+  }
+  const headerOk = (req) => { const [scheme, value] = String(req.headers.authorization ?? '').split(' '); return (/^bearer$/i.test(scheme) && value === token) || (/^basic$/i.test(scheme) && value === Buffer.from(`x-access-token:${token}`).toString('base64')); };
+  const seen = { gitWithToken: 0, gitWithout: 0 };
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    const base = `http://127.0.0.1:${server.address().port}`;
+    if (url.pathname === '/user') return headerOk(req) ? res.end(JSON.stringify({ login: 'live-octo' })) : (res.statusCode = 401, res.end('{}'));
+    if (url.pathname === '/user/repos') {
+      if (!headerOk(req)) { res.statusCode = 401; return res.end('{}'); }
+      res.setHeader('content-type', 'application/json');
+      return res.end(JSON.stringify(made.map((m, i) => ({ id: 9000 + i, name: m.name, full_name: `live-org/${m.name}`, owner: { login: 'live-org', type: 'Organization' }, description: 'Live test', language: 'Markdown', size: 1, stargazers_count: 0, private: m.priv, visibility: m.priv ? 'private' : 'public', fork: false, archived: false, is_template: false, topics: ['live'], pushed_at: new Date().toISOString(), default_branch: 'main', clone_url: `${base}/live-org/${m.name}.git`, html_url: `${base}/live-org/${m.name}` }))));
+    }
+    // Git's plain HTTP protocol: the files of the bare repository, read as they are.
+    if (headerOk(req)) seen.gitWithToken++; else { seen.gitWithout++; res.statusCode = 401; res.setHeader('www-authenticate', 'Basic realm="x"'); return res.end(); }
+    const file = normalize(join(root, decodeURIComponent(url.pathname)));
+    if (!file.startsWith(`${root}/live-org/`)) { res.statusCode = 404; return res.end(); }
+    try { res.end(await readFile(file)); } catch { res.statusCode = 404; res.end(); }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  return { server, api: `http://127.0.0.1:${server.address().port}`, seen };
+}
+
+/** Asks for the sync state until `fits` says yes. */
+async function syncUntil(label, fits, seconds = 180) {
+  return step('github-sync', label, async () => {
+    const until = Date.now() + seconds * 1000;
+    let state;
+    do {
+      const r = await bridge(APP, { op: 'gh-sync-state' });
+      state = JSON.parse(r.output || '{}');
+      if (fits(state)) return { ok: true, output: JSON.stringify(state.queue?.items?.map((i) => [i.fullName, i.state, i.error])) };
+      await new Promise((r) => setTimeout(r, 2000));
+    } while (Date.now() < until);
+    return { ok: false, output: '', error: `still ${JSON.stringify({ items: state?.queue?.items?.map((i) => [i.fullName, i.state, i.error, i.steps?.map((st) => `${st.name}:${st.state}`)]), notice: state?.queue?.notice })}` };
+  });
+}
+
+// rad inspect --identity: a private repository says "visibility": { "type": "private", ... }.
+const PRIVATE_DOC = /"visibility"\s*:\s*(\{\s*"type"\s*:\s*)?"private"/;
+
+async function githubSync() {
+  const token = `ghp_live${randomBytes(16).toString('hex')}`;
+  const gh = await fakeGithub(token);
+  try {
+    await step('github-sync', 'a wrong token is refused', async () => { const r = await bridge(APP, { op: 'gh-sync-account-add', token: 'ghp_wrongwrongwrongwrongwrong0000', api: gh.api }); return { ok: !r.ok && !String(r.error).includes('wrong'), output: r.error }; });
+    await step('github-sync', 'add the stand-in GitHub account', b({ op: 'gh-sync-account-add', token, api: gh.api }), has(/live-octo/));
+    const listed = await step('github-sync', 'list its repositories', b({ op: 'gh-sync-state' }), (r) => { const s = JSON.parse(r.output); return s.repos.length === 2 && !r.output.includes(token) ? true : 'wrong list, or the token was sent back'; });
+    const repos = JSON.parse(listed.output || '{"repos":[]}').repos;
+    await step('github-sync', 'ask before private ones', b({ op: 'gh-sync-settings', syncPrivate: true, askPrivate: true }));
+    await step('github-sync', 'start the sync', b({ op: 'gh-sync-start', ids: repos.map((r) => r.id) }), has(/"added":2/));
+    const pub = repos.find((r) => !r.private)?.id;
+    const priv = repos.find((r) => r.private)?.id;
+    await syncUntil('the public one is synced, the private one waits for a yes', (s) => s.queue?.items?.find((i) => i.id === pub)?.state === 'done' && s.queue.items.find((i) => i.id === priv)?.state === 'needs-approval');
+    await step('github-sync', 'say yes to the private one', b({ op: 'gh-sync-approve', id: priv, yes: true }));
+    const done = await syncUntil('both are synced', (s) => s.queue?.items?.every((i) => i.state === 'done'));
+    const items = JSON.parse((await bridge(APP, { op: 'gh-sync-state' })).output || '{}').queue?.items ?? [];
+    const ridOf = (id) => items.find((i) => i.id === id)?.rid;
+    if (done.ok && ridOf(pub)) {
+      await step('github-sync', 'the public one has every branch and tag', b({ op: 'inspect', rid: ridOf(pub), what: 'refs' }), (r) => (/heads[\s\S]*\bfeature\b/.test(r.output) && /tags[\s\S]*v1\.0/.test(r.output) ? true : 'a branch or tag is missing'));
+      await step('github-sync', 'the public one is public', b({ op: 'inspect', rid: ridOf(pub), what: 'identity' }), (r) => (PRIVATE_DOC.test(r.output) ? 'it is private' : true));
+      await step('github-sync', 'the private one is private', b({ op: 'inspect', rid: ridOf(priv), what: 'identity' }), has(PRIVATE_DOC));
+    }
+    await step('github-sync', 'git sent the token as a header', async () => ({ ok: gh.seen.gitWithToken > 0, output: JSON.stringify(gh.seen) }));
+    await step('github-sync', 'a second sync finds nothing new to send', async () => {
+      await bridge(APP, { op: 'gh-sync-start', ids: [pub] });
+      const until = Date.now() + 120_000;
+      for (;;) {
+        const s = JSON.parse((await bridge(APP, { op: 'gh-sync-state' })).output || '{}');
+        const item = s.queue?.items?.find((i) => i.id === pub);
+        if (item?.state === 'done') return { ok: /already had every branch and tag/.test(item.steps.find((st) => st.name === 'push')?.note ?? ''), output: item.steps.map((st) => st.note).join(' | ') };
+        if (Date.now() > until || item?.state === 'failed') return { ok: false, output: '', error: JSON.stringify(item) };
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+    });
+    await step('github-sync', 'remove the account', b({ op: 'gh-sync-account-remove', login: 'live-octo', api: gh.api }), (r) => (JSON.parse(r.output).accounts.length === 0 ? true : 'still listed'));
+  } finally {
+    gh.server.close();
+  }
+}
+
 async function main() {
   if (process.env.COPIES_PHASE) return copiesPhase(process.env.COPIES_PHASE);
+  if (process.env.LIVE_ONLY === 'ci') return radicleCi();
+  if (process.env.LIVE_ONLY === 'storage') return storageLive();
   await signIn(APP);
   if (PEER) await signIn(PEER);
   const anonymous = await fetch(`${APP}/bridge/run`, { method: 'POST', headers: { origin: new URL(APP).origin, 'content-type': 'application/json' }, body: '{"op":"status"}' });
@@ -425,6 +535,166 @@ async function main() {
   const privRid = (JSON.parse((await bridge(APP, { op: 'git-workspaces' })).output || '[]').find((w) => w.name === priv) ?? {}).rid;
   if (privRid) await step('rad-publish', 'publish', b({ op: 'publish', rid: privRid }));
 
+  await githubSync();
+  await finish();
+}
+
+// Radicle CI. The second node runs the broker: it reacts only to changes it receives from another
+// node, so this host pushes two throwaway repositories with .radicle/native.yaml and the second node
+// fetches them. One script passes and one fails; both results must come back from the broker.
+async function ciRuns(rid, fits, label, seconds = 420) {
+  return step('radicle-ci', label, async () => {
+    const until = Date.now() + seconds * 1000;
+    let runs = [];
+    do {
+      const r = await bridge(PEER, { op: 'ci-runs' });
+      runs = r.ok ? JSON.parse(r.output || '[]').filter((x) => x.rid === rid) : [];
+      const hit = runs.find(fits);
+      if (hit) return { ok: true, output: JSON.stringify(hit) };
+      await new Promise((r) => setTimeout(r, 4000));
+    } while (Date.now() < until);
+    const log = await bridge(PEER, { op: 'ci-log', lines: 60 });
+    return { ok: false, output: '', error: `runs ${JSON.stringify(runs.map((x) => [x.state, x.result, x.branch, x.commit?.slice(0, 7)]))}; broker log: ${log.output?.slice(-600)}` };
+  });
+}
+
+async function ciRepo(name, script) {
+  await bridge(APP, { op: 'git-init', name });
+  await mkdir(join(WORKSPACE, name, '.radicle'), { recursive: true });
+  await writeFile(join(WORKSPACE, name, 'README.md'), `# ${name}\n\nThrowaway repository for the Radicle CI live test.\n`);
+  await writeFile(join(WORKSPACE, name, '.radicle', 'native.yaml'), `shell: |\n${script.split('\n').map((l) => `  ${l}`).join('\n')}\n`);
+  await bridge(APP, { op: 'git-stage', dir: name, files: ['README.md', '.radicle/native.yaml'] });
+  await bridge(APP, { op: 'git-commit', dir: name, message: 'Add a CI script' });
+  await step('radicle-ci', `${name}: rad init`, b({ op: 'git-rad-init', dir: name, name, description: 'Radicle CI live test', branch: 'main' }), has(/rad:z/));
+  const rid = JSON.parse((await bridge(APP, { op: 'git-workspaces' })).output || '[]').find((w) => w.name === name)?.rid;
+  if (!rid) return null;
+  await step('radicle-ci', `${name}: second node seeds it`, p({ op: 'seed', rid }));
+  await step('radicle-ci', `${name}: second node fetches it`, p({ op: 'sync', rid, mode: 'fetch' }));
+  // A push after the first fetch, so the broker also sees a branch update from a delegate.
+  await writeFile(join(WORKSPACE, name, 'pushed.txt'), `${Date.now()}\n`);
+  await bridge(APP, { op: 'git-stage', dir: name, files: ['pushed.txt'] });
+  await bridge(APP, { op: 'git-commit', dir: name, message: 'A push for CI' });
+  await step('radicle-ci', `${name}: push`, b({ op: 'git-push', dir: name, remote: 'rad', branch: 'main' }));
+  await bridge(APP, { op: 'sync', rid, mode: 'announce' });
+  await step('radicle-ci', `${name}: second node fetches the push`, p({ op: 'sync', rid, mode: 'fetch' }));
+  return rid;
+}
+
+async function radicleCi() {
+  await signIn(APP);
+  await signIn(PEER);
+  const status = await step('radicle-ci', 'the broker and the native adapter are installed', p({ op: 'ci-status' }), (r) => { const s = JSON.parse(r.output); return s.installed && s.versions.native ? true : `not installed: ${JSON.stringify(s.versions)}`; });
+  console.log(status.output);
+  await step('radicle-ci', 'settings are saved and read back by cib', p({ op: 'ci-save', settings: { ...JSON.parse(status.output || '{}').settings, max_run_time: '10min' } }));
+  await step('radicle-ci', 'switch the broker on', p({ op: 'ci-on', on: true }));
+  await step('radicle-ci', 'the broker is running', p({ op: 'ci-status' }), (r) => (JSON.parse(r.output).running ? true : `not running: ${r.output}`));
+  const pass = await ciRepo(`ci-pass-${randomBytes(3).toString('hex')}`, 'echo "ci-live-pass"\ntest -f README.md');
+  const fail = await ciRepo(`ci-fail-${randomBytes(3).toString('hex')}`, 'echo "ci-live-fail"\nexit 3');
+  if (pass) {
+    const ok = await ciRuns(pass, (x) => x.state === 'finished' && x.result === 'success', 'a passing script gives a passed run');
+    const run = ok.ok ? JSON.parse(ok.output) : null;
+    if (run) {
+      await step('radicle-ci', 'the run log has the script output', p({ op: 'ci-run', id: run.id }), (r) => (/ci-live-pass/.test(JSON.parse(r.output).log) ? true : `log: ${JSON.parse(r.output).log?.slice(0, 300)}`));
+      await step('radicle-ci', 'job status for the commit', p({ op: 'ci-job', rid: pass, sha: run.commit }), (r) => (JSON.parse(r.output).jobs.some((j) => j.status === 'passed') ? true : r.output));
+      await step('radicle-ci', 'job record (xyz.radworks.job) on the second node', () => bridge(PEER, { op: 'cob-list', rid: pass, type: 'xyz.radworks.job' }), (r) => { console.log(r.output); return true; });
+      const before = JSON.parse((await bridge(PEER, { op: 'ci-runs' })).output || '[]').filter((x) => x.rid === pass).length;
+      await step('radicle-ci', 'run again', p({ op: 'ci-trigger', rid: pass, branch: 'main', commit: run.commit }));
+      await step('radicle-ci', 'the new run is listed', async () => {
+        const until = Date.now() + 240_000;
+        let n = before;
+        do { n = JSON.parse((await bridge(PEER, { op: 'ci-runs' })).output || '[]').filter((x) => x.rid === pass).length; if (n > before) return { ok: true, output: `${n} runs` }; await new Promise((r) => setTimeout(r, 4000)); } while (Date.now() < until);
+        return { ok: false, output: '', error: `still ${n} runs` };
+      });
+    }
+  }
+  if (fail) await ciRuns(fail, (x) => x.state === 'finished' && x.result === 'failure', 'a failing script gives a failed run');
+  await step('radicle-ci', 'switch the broker off', p({ op: 'ci-on', on: false }));
+  await finish();
+}
+
+// Encrypted storage and big files, between two real nodes. Throwaway random data only. The part
+// size is lowered to 200 KiB (the nodes keep Radicle's real 500 MiB fetch limit), so about 1 MiB
+// of data spans several part repositories. The second node fetches the master and every part,
+// checks them and joins them; a wrong password is refused there.
+async function storageLive() {
+  await signIn(APP);
+  await signIn(PEER);
+  const nidOf = async (base) => ((await bridge(base, { op: 'self' })).output.match(/z6Mk\w+/) ?? [''])[0];
+  const appNid = await nidOf(APP);
+  const peerNid = await nidOf(PEER);
+  await step('storage', 'connect to the second node', b({ op: 'node-connect', address: `${peerNid}@${PEER_HOST}:8776` }));
+  const json = (r) => { try { return JSON.parse(r.output); } catch { return null; } };
+  const sha = (buf) => createHash('sha256').update(buf).digest('hex');
+  const put = async (base, id, offset, body) => fetch(`${base}/bridge/upload/${id}?offset=${offset}`, { method: 'PUT', headers: { ...sessions.get(base), 'content-type': 'application/octet-stream' }, body });
+  const PART = 200 * 1024;
+  const password = `${randomBytes(15).toString('base64url')} Live-7!`;
+  const disk = `live-disk-${randomBytes(3).toString('hex')}`;
+  await step('storage', 'a weak password is refused', async () => { const r = await bridge(APP, { op: 'storage-create', name: `${disk}-weak`, password: 'short' }); return { ok: !r.ok && !`${r.error}`.includes('short'), output: r.error }; });
+  await step('storage', 'create a private disk that allows the second node', b({ op: 'storage-create', name: disk, password, visibility: 'private', allow: [`did:key:${peerNid}`], partSize: PART, auto: false }), (r) => (json(r)?.locked === false ? true : r.output));
+  const files = [['photos/one.bin', randomBytes(600 * 1024)], ['two.bin', randomBytes(350 * 1024)]];
+  for (const [path, data] of files) {
+    await step('storage', `upload ${path} into the disk in pieces`, async () => {
+      const u = json(await bridge(APP, { op: 'upload-start', name: path.split('/').pop(), size: data.length, target: { kind: 'disk', disk, path } }));
+      if (!u) return { ok: false, error: 'not started' };
+      let at = 0;
+      while (at < data.length) {
+        const r = await put(APP, u.id, at, data.subarray(at, at + 256 * 1024));
+        const v = await r.json();
+        if (typeof v.received !== 'number') return { ok: false, error: JSON.stringify(v) };
+        at = v.received;
+      }
+      return { ok: true, output: `${at} bytes` };
+    });
+  }
+  // A finished upload is added to the disk in the background, so the list can lag for a moment.
+  await step('storage', 'the disk lists its files', async () => {
+    const until = Date.now() + 60_000;
+    let r;
+    do { r = await bridge(APP, { op: 'storage-files', name: disk }); if (json(r)?.length === 2) return r; await new Promise((w) => setTimeout(w, 1000)); } while (Date.now() < until);
+    return { ok: false, output: r.output, error: 'still not both files' };
+  });
+  await step('storage', 'sync the disk to Radicle', b({ op: 'storage-sync', name: disk }));
+  const synced = await step('storage', 'the sync finishes with several parts', async () => {
+    const until = Date.now() + 300_000;
+    let s;
+    do { s = json(await bridge(APP, { op: 'storage-sync-status', name: disk })); if (s?.state === 'done' && s.master) return { ok: true, output: JSON.stringify(s) }; if (s?.error && !s.running) break; await new Promise((r) => setTimeout(r, 2000)); } while (Date.now() < until);
+    return { ok: false, error: JSON.stringify(s) };
+  }, (r) => (JSON.parse(r.output).parts.length >= 4 ? true : `only ${JSON.parse(r.output).parts.length} parts`));
+  const master = json(synced)?.master;
+  if (master) {
+    await step('storage', 'second node: a wrong password is refused', async () => { const r = await bridge(PEER, { op: 'storage-import', name: `${disk}-wrong`, master, password: `${password}x`, seeds: [appNid] }); return { ok: !r.ok, output: r.error }; });
+    await step('storage', 'second node: fetch the master and every part, check and open', p({ op: 'storage-import', name: disk, master, password, seeds: [appNid] }), (r) => (json(r)?.readOnly ? true : r.output));
+    for (const [path, data] of files) {
+      await step('storage', `second node: ${path} comes back the same`, async () => {
+        const t = json(await bridge(PEER, { op: 'storage-download', name: disk, path }));
+        if (!t) return { ok: false, error: 'no download' };
+        const got = Buffer.from(await (await fetch(`${PEER}${t.url}`)).arrayBuffer());
+        return { ok: sha(got) === sha(data), output: `${got.length} bytes`, error: 'different bytes' };
+      });
+    }
+    await step('storage', 'lock the disk', b({ op: 'storage-lock', name: disk }));
+    await step('storage', 'a locked disk lists nothing', async () => { const r = await bridge(APP, { op: 'storage-files', name: disk }); return { ok: !r.ok && /locked/i.test(r.error), output: r.error }; });
+  }
+
+  // A big file through the host: uploaded in pieces with a break in the middle, split in the background.
+  const big = randomBytes(1100 * 1024);
+  const repo = `live-big-${randomBytes(3).toString('hex')}`;
+  const started = await step('host-upload-split', 'announce a big upload', b({ op: 'upload-start', name: 'live-video.bin', size: big.length, lastModified: 1, partSize: 256 * 1024, target: { kind: 'split', name: repo, visibility: 'public' } }));
+  const id = json(started)?.id;
+  if (id) {
+    await step('host-upload-split', 'first piece', async () => { const r = await put(APP, id, 0, big.subarray(0, 300 * 1024)); return { ok: r.ok, output: JSON.stringify(await r.json()) }; });
+    await step('host-upload-split', 'the same file again continues the same upload', b({ op: 'upload-start', name: 'live-video.bin', size: big.length, lastModified: 1, target: { kind: 'split', name: repo, visibility: 'public' } }), (r) => (json(r)?.id === id && json(r)?.received === 300 * 1024 ? true : r.output));
+    await step('host-upload-split', 'a piece at the wrong place is refused with where to go on', async () => { const r = await put(APP, id, 0, big.subarray(0, 10)); const v = await r.json(); return { ok: r.status === 409 && v.received === 300 * 1024, output: JSON.stringify(v) }; });
+    await step('host-upload-split', 'the rest', async () => { const r = await put(APP, id, 300 * 1024, big.subarray(300 * 1024)); return { ok: r.ok, output: JSON.stringify(await r.json()) }; });
+    const done = await step('host-upload-split', 'split, published and told to the network in the background', async () => {
+      const until = Date.now() + 300_000;
+      let s;
+      do { s = json(await bridge(APP, { op: 'upload-status', id })); if (s?.state === 'done') return { ok: true, output: JSON.stringify(s) }; await new Promise((r) => setTimeout(r, 2000)); } while (Date.now() < until);
+      return { ok: false, error: JSON.stringify(s) };
+    }, (r) => (JSON.parse(r.output).parts.length === 5 ? true : `parts: ${JSON.parse(r.output).parts.length}`));
+    const bigMaster = json(done)?.master;
+    if (bigMaster) await step('host-upload-split', 'second node: fetch and join, same SHA-256', p({ op: 'upload-join', master: bigMaster, seeds: [appNid] }), (r) => (json(r)?.sha256 === sha(big) ? true : r.output));
+  }
   await finish();
 }
 

@@ -38,7 +38,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const exe = [process.env.BROWSER, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((x) => x && existsSync(x));
 if (!exe) { console.error('No Edge or Chrome found. Set BROWSER to one.'); process.exit(2); }
 const profile = mkdtempSync(join(tmpdir(), 'mr-boards-'));
-const child = spawn(exe, ['--headless=new', '--disable-sync', '--disable-features=msImplicitSignin', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
+const child = spawn(exe, [...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), '--headless=new', '--disable-sync', '--disable-features=msImplicitSignin', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const portFile = join(profile, 'DevToolsActivePort');
 for (let i = 0; i < 100 && !existsSync(portFile); i++) await wait(100);
 process.on('exit', () => { if (child.exitCode == null) child.kill(); });

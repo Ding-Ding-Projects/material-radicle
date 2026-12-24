@@ -5,9 +5,12 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, normalize, extname, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
-import { runAction, startCopies } from './actions.mjs';
+import { runAction, startCopies, startGithubSync, startStorage, lockStorage } from './actions.mjs';
+import { receivePiece, MAX_PIECE } from './uploads.mjs';
+import { takeTicket } from './storage-actions.mjs';
 import { run as runTool } from './git.mjs';
 import { createAuth } from './auth.mjs';
+import { hostCi } from './ci.mjs';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const HOST = process.env.HOST ?? '0.0.0.0';
@@ -94,6 +97,15 @@ export function createServer(options = {}) {
       try { allowed = await auth.mayRead(req); } catch (e) { console.error(e.message); }
       return allowed ? proxy(req, res, url) : send(res, 401, { error: 'Sign in to read from this host.', code: 401 });
     }
+    // Run logs of the native CI adapter, at the address the broker writes into job records.
+    const ciLog = /^\/ci-logs\/([A-Za-z0-9-]{1,80})\/log\.html$/.exec(url.pathname);
+    if (ciLog) {
+      let allowed = false;
+      try { allowed = await auth.mayRead(req); } catch (e) { console.error(e.message); }
+      if (!allowed) return send(res, 401, { error: 'Sign in to read from this host.', code: 401 });
+      const page = await hostCi().logFile(ciLog[1]);
+      return page ? send(res, 200, page, TYPES['.html'], { 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'" }) : send(res, 404, 'Not found', 'text/plain');
+    }
     if (url.pathname === '/bridge/status') {
       if (!BRIDGE) return send(res, 404, { ok: false });
       if (req.method !== 'GET') return send(res, 405, { ok: false });
@@ -101,6 +113,35 @@ export function createServer(options = {}) {
       // rad and Git are reported separately: Git actions work on a host without rad.
       const [r, git] = await Promise.all([run(['--version'], 10_000), runTool('git', ['--version'], undefined, undefined, 10_000)]);
       return send(res, 200, { ok: r.ok, rad: r.ok, git: git.ok, docker: false, version: r.output.trim(), error: r.error });
+    }
+    // One piece of a resumable upload, as raw bytes: PUT /bridge/upload/<id>?offset=<n>.
+    const piece = /^\/bridge\/upload\/([0-9a-f]{24})$/.exec(url.pathname);
+    if (piece && req.method === 'PUT') {
+      if (!BRIDGE) return send(res, 404, { ok: false, output: '', error: 'Actions are turned off on this host.' });
+      if (!auth.guard(req, res, { binary: true })) return;
+      const offset = Number(url.searchParams.get('offset'));
+      const length = Number(req.headers['content-length']);
+      if (!Number.isSafeInteger(offset) || offset < 0) return send(res, 400, { ok: false, error: 'Say where this piece starts.' });
+      if (Number.isFinite(length) && length > MAX_PIECE) return send(res, 413, { ok: false, error: `Send pieces of at most ${MAX_PIECE} bytes.` });
+      try {
+        const r = await receivePiece(piece[1], offset, req);
+        return send(res, r.ok ? 200 : 409, r);
+      } catch (e) {
+        return send(res, 400, { ok: false, error: e instanceof Error ? e.message : String(e) });
+      }
+    }
+    // A file from an unlocked storage disk, decrypted as it is sent, by a one-use ticket.
+    const ticket = /^\/bridge\/storage\/download\/([A-Za-z0-9_-]{32})$/.exec(url.pathname);
+    if (ticket && req.method === 'GET') {
+      if (!BRIDGE) return send(res, 404, { ok: false });
+      const t = takeTicket(ticket[1]);
+      if (!t) return send(res, 404, { ok: false, error: 'That download address was used or has run out. Press Download again.' });
+      const safe = t.name.replace(/[^A-Za-z0-9._ -]/g, '_') || 'file';
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-disposition': `attachment; filename="${safe}"; filename*=UTF-8''${encodeURIComponent(t.name)}`, 'cache-control': 'no-store', ...SECURITY });
+      try { for await (const chunk of t.read()) if (!res.write(chunk)) await new Promise((r) => res.once('drain', r)); res.end(); }
+      // A damaged file stops the download part way, so it is never saved as if it were whole.
+      catch { res.destroy(); }
+      return;
     }
     if (url.pathname === '/bridge/run' && req.method === 'POST') {
       if (!BRIDGE) return send(res, 404, { ok: false, output: '', error: 'Actions are turned off on this host.' });
@@ -123,4 +164,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const server = createServer().listen(PORT, HOST, () => console.log(`Material Radicle on http://${HOST}:${server.address().port} (radicle-httpd at ${HTTPD})`));
   // Copies are watched and retried by the host, also when nobody has the app open.
   if (BRIDGE) startCopies();
+  // Radicle CI starts again when it was on before the host stopped.
+  if (BRIDGE) hostCi().resume().catch((e) => console.error(`Radicle CI did not start: ${e.message}`));
+  const quit = () => { lockStorage(); return hostCi().stop().finally(() => process.exit(0)); };
+  process.once('SIGTERM', quit);
+  process.once('SIGINT', quit);
+  // A GitHub sync that was cut off by a restart carries on by itself.
+  if (BRIDGE) startGithubSync();
+  // Storage disks sync when idle; uploads cut off by a restart continue from their journals.
+  if (BRIDGE) startStorage();
 }
