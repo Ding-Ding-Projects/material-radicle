@@ -164,7 +164,7 @@ describe('motion', () => {
 describe('important button shine', () => {
   // One main action per view. A new entry here is a decision, not an accident.
   const MAIN: Record<string, number> = {
-    'onboarding.ts': 1, 'setup.ts': 1, 'views/repos.ts': 1, 'views/git/new.ts': 1, 'views/account-forms.ts': 2, 'views/connect-docker.ts': 2, 'views/host-result.ts': 2, 'views/home.ts': 1,
+    'onboarding.ts': 1, 'setup.ts': 1, 'views/repos.ts': 1, 'views/tools/converter.ts': 1, 'views/git/new.ts': 1, 'views/account-forms.ts': 2, 'views/connect-docker.ts': 2, 'views/host-result.ts': 2, 'views/home.ts': 1,
     'views/node/lookup.ts': 1, 'views/git/changes.ts': 1, 'views/git/conflicts.ts': 1, 'views/git/share.ts': 1, 'views/git.ts': 2,
     'views/repo/issue.ts': 1, 'views/repo/lists.ts': 1, 'views/repo/other.ts': 3, 'views/repo/patch-merge.ts': 1,
     'views/github/dashboard.ts': 1, 'views/github/pull.ts': 1, 'views/repo/settings-page.ts': 1,

@@ -29,6 +29,11 @@ const S: Record<string, Entry> = {
   'nav.changelog': { en: 'Changelog', yue: '更新紀錄' },
   'nav.history': { en: 'History', yue: '歷史' },
   'nav.extensions': { en: 'Extensions', yue: '擴充' },
+  'nav.tools': { en: 'Tools', yue: '工具' },
+  'tools.converter': { en: 'File converter', yue: '檔案轉換' },
+  'tools.base64': { en: 'Base64', yue: 'Base64' },
+  'tools.types': { en: 'Make types', yue: '整類型' },
+  'tools.json': { en: 'JSON editor', yue: 'JSON 編輯器' },
   // Host pages: account and connections.
   'nav.account': { en: 'Account', yue: '帳戶' },
   'nav.hosts': { en: 'Hosts', yue: '主機' },
