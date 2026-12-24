@@ -1,51 +1,31 @@
-# Closeout prompt
+# Continue Material Radicle
 
-Copy the block below into a new session to continue. State as of 2026-12-23 16:45 EST.
+Updated 2026-12-24 14:15 EST. Read `ROADMAP.md` first: a tick there means the work is on `main` and passed its checks.
 
-```text
-Continue Ding-Ding-Projects/material-radicle (public). Goal: finish the app, the deploy app, GitHub
-mode, the website and the remaining required features, landing small checked pieces on main often.
+```
+Continue Material Radicle in Ding-Ding-Projects/material-radicle. Work on main, in small commits, with
+English and written Cantonese messages in ordinary professional wording. Before each push run
+"npm run check", "node scripts/site/build.mjs" and "node scripts/site/check-links.mjs", then read the
+remote branch back. Every new design board needs a line in scripts/site/canvas-boards.json. Every
+movement in a stylesheet needs a kind from ui/src/motion-model.ts and an off rule. Tests never reach
+the network.
 
-ON MAIN
-- New repository page (#/git/new), "Set up now" and "Update now" in the desktop app (desktop/src/setup.mjs).
-  Tried in the packaged app against a real container. Installing Docker itself was only tested with stand-ins.
-- The installers carry the app's own name and icon (scripts/brand-exe.mjs); before, shortcuts said "Electron".
-- Radicle and Git pages, patches, reviews, hosting and sign-in. The first account registered owns the
-  host; there is no setup code.
-- New Settings page and shared modern look (audited).
-- Material Radicle Deploy (deployer/): rebuilt window; Docker here, Docker over SSH, VMware, VirtualBox.
-- New website with docs, wiki, feature list, guide, download and hosting pages.
-- Host image on Debian 13 and appliance on Ubuntu 26.04, because Radicle 1.11 needs Git 2.47 or later.
-  Release checks need the node to report "running".
+Unfinished, in this order:
+1. work/polish: the AWS payment question with monthly amounts, tab buttons on the tab row, a shorter
+   navigation rail, Cantonese on every page. Being finished; not merged and not audited.
+2. work/feat-machines: virtual disks and existing VMware machines, a first part only. It attaches disks
+   and starts machines, so merge it only after an independent audit. Installer builder, host builder
+   and quick pack are drawn, not built.
+3. work/feat-servers: boards are on main; nothing is built.
+4. Raspberry Pi image: it boots to a login prompt in the check, but material-radicle.service never
+   starts. appliance/boot-arm64.sh now prints the image's own journal; read the newest "Appliance
+   image" run, fix the cause, and do not call the image usable before that check passes.
+5. Public seeds did not take a new public repository, from a build server or from a home host. The
+   connection is dropped soon after the announcement. The cause is not known.
+6. Never done for real: a deployment to each target, an update from one numbered release to the next
+   in the installed Windows app, and the newer pages in that app.
 
-NOT CHECKED YET
-- The website and deploy window have been audited, but with a fake Docker engine and without a keyboard-only pass.
-- The Ubuntu 26.04 appliance booted with a running node in its release check on 5f968c7. Do not use release appliance-51.
-- No real deployment has ever been made with the deploy app (stand-in tools only).
-- The installed Windows apps have not been opened on a real desktop.
-
-UNFINISHED BRANCHES (pushed; none of this is on main)
-- work/github-build   GitHub mode is on main; only its audit fixes are still on this branch.
-- USB, Raspberry Pi and AWS targets are on main. None has run for real: never write a drive or use AWS without the owner saying yes.
-- work/feat-workspace Extensions and other workspace features, partly built.
-- work/feat-personal  Appearance editor, locks, authenticator, narrator and more, partly built.
-- work/feat-records   History, exports, help and tours, partly built.
-- work/feat-tools     File converter, Base64 and JSON tools: boards only.
-- work/feat-api       API client and Ollama: boards only.
-- work/feat-machines  Test machines and installer builders: boards partly drawn.
-- work/feat-servers   Minecraft servers: boards partly drawn.
-The tip of most of them is a recovery commit that has not been through a full check.
-
-THEN
-- Chinese text for the many pages outside Settings that are still English only.
-- Parts of the GitHub mode boards not built: Go to file, Viewed boxes, Author and Newest filters, the
-  full Your server page.
-- `rad node sessions` is deprecated in Radicle 1.11; move to `rad node status`.
-- PDF edition check, wiki sync, signing decision, release notes and the remaining required features.
-
-RULES
-- npm run check must exit 0 before a merge. Compare screens with design/ boards at 1440 and 360.
-- Headless Edge needs --no-first-run --disable-sync --disable-features=msImplicitSignin.
-- Never write a real disk, sign in to or create anything in AWS, or start a virtual machine without the
-  owner's explicit yes.
+Rules that hold: the first account registered owns a host and there is no setup code. Never write a
+physical disk, start a virtual machine, spend money in AWS or accept a licence for the owner. No
+secrets, private links or machine paths in this repository.
 ```

@@ -26,7 +26,7 @@ export default [
     name: 'Machine-Tools', title: 'Machine tools', page: 'machine-tools', css: GRID_CSS,
     note: { shows: 'The way in to every Windows machine tool: whether each one can work on this PC, what is running now and what waits behind it.', try: 'Switch to "In a browser" and "Mac or Linux" to read what the app says there. Press Unqueue.', unbuilt: 'All of it. The Tools page, the checks on this PC and the shared queue do not exist yet.' },
     state: "{ st: 'here', q: true }",
-    body: tools('Tools', `${suite('All tools', 'Machine tools', 'Disks, test machines, installers and container sites, made on this PC.', btn('Quick pack', { kind: 'filled', icon: 'inventory_2', href: 'Quick-Pack.dc.html' }))}
+    body: tools('Tools', `${suite('Overview', 'Machine tools', 'Disks, test machines, installers and container sites, made on this PC.', btn('Quick pack', { kind: 'filled', icon: 'inventory_2', href: 'Quick-Pack.dc.html' }))}
 ${where.chips}
 ${iff('is_web', note('web', 'These tools change this computer, so they run in the desktop app only. Here you can read what each one does.', 'warn', btn('Get the desktop app', { kind: 'text', href: 'Installer.dc.html' })), false)}
 ${iff('is_other', note('desktop_windows', 'These tools use parts of Windows that Mac and Linux do not have. Open the desktop app on Windows 10 or 11.', 'warn'), false)}

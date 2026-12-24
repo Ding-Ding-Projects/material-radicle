@@ -1,0 +1,17 @@
+/* Machine tools: the rows and facts the shared tool styles do not have. */
+.m-line { gap: 10px; padding: 8px 12px 8px 16px; }
+.t-list .t-grow > .muted { display: block; }
+.m-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 12px 6px 16px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.m-row .t-grow, .m-head .t-grow { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.m-num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.m-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+.m-facts dd { margin: 0; overflow-wrap: anywhere; }
+.t-list > li.m-machine { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px 10px 16px; }
+.m-head { display: flex; align-items: center; gap: 12px; }
+.m-badge { padding: 2px 8px; border-radius: 6px; background: var(--md-sys-color-surface-container-highest); font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+.m-badge.on { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+.m-snaps ul { margin: 0 0 8px; padding-left: 20px; }
+.m-busy { font-weight: 600; }
+/* The answer to the last action stays in view, however far down its button is. */
+.m-said { position: sticky; top: 0; z-index: 2; background: var(--md-sys-color-surface); }
+.m-said:empty { display: none; }

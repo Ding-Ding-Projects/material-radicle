@@ -76,5 +76,17 @@ while [ "$i" -lt 75 ]; do
   i=$((i + 1)); sleep 15
 done
 echo "::error::The kernel started, but the appliance did not answer."
-tail -n 200 "$WORK/console.log" | cut -c1-240
+tail -n 60 "$WORK/console.log" | cut -c1-240
+# The console leaves out why a service did not start; the appliance's own journal does not.
+kill "$(cat "$WORK/q.pid")" 2>/dev/null || true
+sleep 5
+LOOP=$(losetup -Pf --show "$IMG")
+mount "${LOOP}p2" "$ROOT"
+echo "--- how the service is set to start"
+ls -l "$ROOT/etc/systemd/system/multi-user.target.wants" "$ROOT/etc/systemd/system/material-radicle.service" || true
+echo "--- its journal"
+journalctl -D "$ROOT/var/log/journal" --no-pager -u material-radicle.service | tail -n 120 | cut -c1-240 || true
+echo "--- what systemd said about it, about order and about the boot"
+journalctl -D "$ROOT/var/log/journal" --no-pager _PID=1 | grep -iE 'radicle|cycle|dependency|multi-user|network-online|timed out|Startup finished|preset' | tail -n 60 | cut -c1-240 || true
+tail -n 40 "$ROOT/var/lib/radicle/.radicle/node/node.log" 2>/dev/null || echo "The node never wrote a log."
 exit 1

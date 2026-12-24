@@ -1,5 +1,5 @@
 {
- "Installer-Studio": { "none": { "st": "none" }, "signing": { "at": "sign", "sig": "mine", "msix": true } },
+ "Installer-Studio": { "none": { "st": "none" }, "signing": { "at": "sign", "sig": "mine", "msix": true }, "export": { "at": "out", "out": "raw" } },
  "Installer-Files": { "dropping": { "st": "drop", "at": "plants" } },
  "Installer-Flow": { "parts-wix": { "at": "parts", "kit": "wix" } },
  "Installer-Convert": { "reading": { "st": "busy" }, "locked": { "st": "bad" } },
