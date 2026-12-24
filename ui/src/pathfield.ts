@@ -1,6 +1,7 @@
 // A path box with a drop target beside it. Typing still works; a wrong drop leaves the box as it was
 // and says why.
-import { html, TemplateResult } from 'lit';
+import { TemplateResult } from 'lit';
+import { html } from './words';
 import { t, tf } from './i18n';
 import { btn, icon, textField } from './c';
 import { pathApi, PathInfo } from './local';

@@ -3,13 +3,14 @@ import { t } from '../../i18n';
 import { openInEditor } from '../../editor';
 import { editorApi } from '../../local';
 import { pathField } from '../../pathfield';
-import { html, TemplateResult } from 'lit';
+import { TemplateResult } from 'lit';
 import { btn, textField } from '../../c';
 import { card, empty } from '../parts';
 import { parseBlame, parseLog } from './parse';
 import { read } from './ops';
 import { patchView, viewToggle } from './diffview';
 import { commitRows } from './log';
+import { html } from '../../words';
 
 let path = '';
 let asked: { dir: string; what: 'blame' | 'log'; path: string } | null = null;

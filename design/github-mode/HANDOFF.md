@@ -35,18 +35,18 @@ Chinese: phrases carry written Chinese for GitHub mode. Views with hard-coded En
 
 Add `ui/test/words.test.ts` with three checks.
 
-1. **Source check.** Run the scan in `design/github-mode/tools/words.mjs` over `ui/src`. It reads every string with the TypeScript parser, applies the phrases, and lists any sentence that still has a word from `forbiddenInGitHubMode`. The list must be empty. It also fails if a phrase no longer matches anything in the app, so old entries do not pile up. Move the script to `scripts/` when you do this.
+1. **Source check.** Run the scan in `scripts/words/words.mjs` over `ui/src`. It reads every string with the TypeScript parser, applies the phrases, and lists any sentence that still has a word from `forbiddenInGitHubMode`. The list must be empty. It also fails if a phrase no longer matches anything in the app, so old entries do not pile up. Move the script to `scripts/` when you do this.
 2. **Screen check.** With demo data and `words: 'github'`, draw every page in `catalog.ts` and every repository section and tab. Read the text, `aria-label`, `title`, `placeholder` and `alt`. Skip `code`, `pre` and anything marked `data-user-text` (titles, bodies, names, branch names, commit messages, original output). No forbidden word may remain.
 3. **Break it on purpose.** Remove one phrase in the test and expect check 1 to name the file and line.
 
 Today the scan reads 2,656 pieces of text and reports none without GitHub wording. Run it with:
 
 ```sh
-node design/github-mode/tools/words.mjs            # reads ui/src
-node design/github-mode/tools/words.mjs <folder>   # reads another copy of the source
+node scripts/words/words.mjs            # reads ui/src
+node scripts/words/words.mjs <folder>   # reads another copy of the source
 ```
 
-It writes `docs/github-mode-words.json` from `words-data.mjs` and `words-more.mjs`. Edit those two, not the JSON. The current JSON was made from the merged branches. On this branch alone the scan reports phrases that belong to work not merged yet.
+It writes `docs/github-mode-words.json` from `words-data.mjs` and `words-more.mjs`. Edit those two, not the JSON. The scan also writes `ui/src/words.json`, which the app reads, so run it after any wording change. `ui/test/words.test.ts` and `ui/test/words-pages.test.ts` fail when a word is missed.
 
 ## Pages
 

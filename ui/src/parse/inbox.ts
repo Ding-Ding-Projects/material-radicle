@@ -7,6 +7,9 @@ export interface InboxItem { id: string; unread: boolean; text: string }
 export interface InboxGroup { repository: string; items: InboxItem[] }
 export interface Inbox { groups: InboxGroup[]; empty: boolean; unread: number; total: number; unreadable: boolean }
 
+/** The type column of a row, in GitHub words. Titles and names are left alone. */
+export const inboxText = (text: string, github: boolean): string => (github ? text.replace(/^patch(?=\s)/, 'pull request') : text);
+
 export function parseInbox(output: string): Inbox {
   const groups: InboxGroup[] = [];
   let group: InboxGroup | null = null;

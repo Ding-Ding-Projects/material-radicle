@@ -2,9 +2,9 @@
 import { openExportInEditor } from './editor';
 import { editorApi } from './local';
 import { dialog } from './ui';
-import { html } from 'lit';
 import { record } from './ui';
 import { t, tf } from './i18n';
+import { html } from './words';
 
 function flatten(o: any, prefix = '', out: Record<string, string> = {}): Record<string, string> {
   for (const [k, v] of Object.entries(o ?? {})) {

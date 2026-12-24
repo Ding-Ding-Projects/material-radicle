@@ -1,6 +1,7 @@
 // The three account forms. Passwords are read from the form when it is sent and are not kept.
-import { html, TemplateResult } from 'lit';
+import { TemplateResult } from 'lit';
 import { btn } from '../c';
+import { html } from '../words';
 
 const MIN = 10;
 

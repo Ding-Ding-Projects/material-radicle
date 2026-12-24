@@ -8,7 +8,6 @@ import { sanitizeWorkspace } from '../src/workspace-prefs';
 import { closeTab, ensureTab } from '../src/tabs';
 import { hasKey } from '../src/i18n';
 
-globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as never;
 
 const page = (l: { name: string }) => html`<p class="who">${l.name}</p>`;
 let host: HTMLElement;

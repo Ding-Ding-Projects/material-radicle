@@ -1,6 +1,7 @@
 // Settings: one section at a time, compact rows, an undo only on what was changed, and an
 // explanation on every row that says where its value comes from. Search looks across everything.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
+import { html, inWords, otherMode, otherName } from '../words';
 import { settings, Settings, defaults } from '../settings';
 import { t, tr, tf, hasKey } from '../i18n';
 import { btn, icon, plain } from '../c';
@@ -19,10 +20,23 @@ const open = new Set<string>();
 export const helpKey = (item: SettingItem): string | undefined =>
   [`set.${item.id}.line`, item.help, `set.${item.id}.help`].find((k): k is string => !!k && hasKey(k));
 
-/** Both languages, so a setting is found whichever one the person reads. */
+/** Both languages and both sets of words, so a setting is found by whichever name the person knows. */
 export function searchText(item: SettingItem): string {
   const keys = [`settings.section.${item.section}`, item.label, helpKey(item), `x.${item.id}`].filter((k): k is string => !!k && hasKey(k));
-  return keys.flatMap((k) => [tr(k, 'en'), tr(k, 'yue')]).join(' ');
+  const now = () => keys.flatMap((k) => [tr(k, 'en'), tr(k, 'yue')]).join(' ');
+  return `${now()} ${inWords(otherMode(), now)}`;
+}
+
+/** Only the words on screen, to tell when a setting was found by its other name. */
+function shownText(item: SettingItem): string {
+  return [`settings.section.${item.section}`, item.label, helpKey(item), `x.${item.id}`].flatMap((k) => (k && hasKey(k) ? [tr(k, 'en'), tr(k, 'yue')] : [])).join(' ');
+}
+
+/** "Radicle: Mirroring policy", for a search result found by the name that is not on screen. */
+let direct: Set<SettingItem> | null = null;
+function also(i: SettingItem) {
+  const other = inWords(otherMode(), () => t(i.label));
+  return direct && !direct.has(i) && other !== t(i.label) ? html`<p class="also-called">${otherName(other)}</p>` : nothing;
 }
 
 const read = (s: any, path: string) => path.split('.').reduce((o, k) => o?.[k], s);
@@ -54,7 +68,7 @@ function row(i: SettingItem, s: Settings, update: () => void): TemplateResult {
   const undoName = tf('settings.undo', { name: t(i.label) });
   return html`<div class="setting-item ${changed ? 'is-changed' : ''}" id="setting-${i.id}">
     <div class="setting-row">
-      <div class="setting-text"><span class="label">${t(i.label)}${changed ? html`<span class="changed-dot" title=${t('settings.changed')}><span class="sr-only">${t('settings.changed')}</span></span>` : nothing}</span>${line ? html`<span class="help">${t(line)}</span>` : nothing}</div>
+      <div class="setting-text"><span class="label">${t(i.label)}${changed ? html`<span class="changed-dot" title=${t('settings.changed')}><span class="sr-only">${t('settings.changed')}</span></span>` : nothing}</span>${line ? html`<span class="help">${t(line)}</span>` : nothing}${also(i)}</div>
       <span class="setting-undo">${changed ? html`<button type="button" class="row-icon" aria-label=${undoName} title=${undoName} @click=${() => undo([i], update)}>${plain() ? '↶' : icon('undo')}</button>` : nothing}</span>
       <div class="setting-control">${i.control(s, update)}</div>
       <button type="button" class="row-icon explain-btn" aria-expanded=${String(shown)} aria-controls="explain-${i.id}" aria-label=${tf('settings.explain', { name: t(i.label) })} title=${tf('settings.explain', { name: t(i.label) })}
@@ -91,6 +105,7 @@ export function settingsView(params: string[], update: () => void) {
   }
   const found = filterBy(search, ITEMS, searchText, update);
   const searching = !!search.text;
+  direct = searching ? new Set(filterBy(search, found.items, shownText, update).items) : null;
   const count = (id: SectionId) => found.items.filter((i) => i.section === id).length;
   const shown = searching ? SECTIONS.filter((id) => count(id)) : [section];
   const link = (id: SectionId) => {

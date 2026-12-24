@@ -7,7 +7,8 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [x] New Settings page and modern look
 - [x] New repository from the Repositories page, one-click setup in Docker and host update, tried in the packaged Windows app
 - [ ] One-click setup on a computer without Docker: covered by tests with a stand-in installer only
-- [ ] GitHub mode: built on `work/github-build`, not merged
+- [x] GitHub mode: every page in GitHub words and layout
+- [ ] GitHub mode: independent audit, and Your server against a real node
 - [ ] Workspace features (docked tabs, drawing, editor opening, extensions, path drop targets, start points): built on `work/feat-workspace`, not merged; editor opening and drops never tried in the installed app
 - [ ] Download hand-off, publishing to other Git hosts and a rich text editor (licence needs an owner decision): not built
 - [ ] Personal and records features: partly built on `work/feat-*`

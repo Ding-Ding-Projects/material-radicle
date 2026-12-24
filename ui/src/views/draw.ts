@@ -1,5 +1,6 @@
 // The drawing page: one shape-changing toolbar over a picture or a blank board.
-import { html, TemplateResult } from 'lit';
+import { TemplateResult } from 'lit';
+import { html } from '../words';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import { t, tf } from '../i18n';
 import { btn, icon, plain, slider } from '../c';

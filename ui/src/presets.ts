@@ -1,6 +1,7 @@
 // Start points for editors that would otherwise open blank. Each one says exactly what it fills in,
 // never silently replaces text, is written to the history, and can be undone.
-import { html, TemplateResult } from 'lit';
+import { TemplateResult } from 'lit';
+import { html } from './words';
 import { t, tf } from './i18n';
 import { btn } from './c';
 import { dialog, toast, record } from './ui';

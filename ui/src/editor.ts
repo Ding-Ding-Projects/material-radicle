@@ -1,5 +1,6 @@
 // Opening working copies and exports in the person's own code editor.
-import { html, TemplateResult } from 'lit';
+import { TemplateResult } from 'lit';
+import { html } from './words';
 import { t } from './i18n';
 import { btn, select } from './c';
 import { toast, record } from './ui';

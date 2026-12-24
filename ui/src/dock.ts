@@ -2,7 +2,8 @@
 // Which tabs are open, pinned and recently closed stays in tabs.ts; this module only arranges them
 // and draws each visible tab's page into its own panel.
 import { createDockview, DockviewApi, themeLight } from 'dockview-core';
-import { html, render, nothing, TemplateResult } from 'lit';
+import { render, nothing, TemplateResult } from 'lit';
+import { html } from './words';
 import { settings } from './settings';
 import { t, tf } from './i18n';
 import { btn, icon, plain, select } from './c';

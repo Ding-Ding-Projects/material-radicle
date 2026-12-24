@@ -1,5 +1,6 @@
 // The extension manager, and the button that runs extensions from an editor.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
+import { html } from '../words';
 import { t, tf } from '../i18n';
 import { btn, toggle } from '../c';
 import { dialog, confirm, toast, record, formatTime } from '../ui';

@@ -1,9 +1,9 @@
-import { html } from 'lit';
 import { pageHeader, card } from './parts';
 import { t } from '../i18n';
 import { formatTime } from '../ui';
 import { history } from '../history';
 import { CHANGELOG } from '../changelog';
+import { html } from '../words';
 import { quickAddress } from './quick';
 
 export function helpView() {
@@ -20,11 +20,11 @@ export function helpView() {
 }
 
 export function changelogView() {
-  return html`${pageHeader(t('nav.changelog'), 'What changed in each version.')}${CHANGELOG.map((c) => card(html`<h2 class="md-typescale-title-large">${c.version} <span class="muted">${c.date}</span></h2><ul>${c.items.map((i) => html`<li>${i}</li>`)}</ul>`))}`;
+  return html`${pageHeader(t('nav.changelog'), 'What changed in each version.')}${CHANGELOG.map((c) => card(html`<h2 class="md-typescale-title-large">${c.version} <span class="muted">${c.date}</span></h2><ul data-user-text>${c.items.map((i) => html`<li>${i}</li>`)}</ul>`))}`;
 }
 
 export function historyView(update: () => void) {
   const list = history.all();
   return html`${pageHeader(t('nav.history'), 'Every change you made in this app, newest first. Stored only on this device.')}
-    ${card(list.length ? html`<ol class="history">${list.slice(0, 300).map((h) => html`<li><time datetime=${new Date(h.at).toISOString()}>${formatTime(h.at, { seconds: true })}</time> <strong>${h.kind}</strong> ${h.detail}</li>`)}</ol>` : html`<p>No changes yet.</p>`)}`;
+    ${card(list.length ? html`<ol class="history">${list.slice(0, 300).map((h) => html`<li data-user-text><time datetime=${new Date(h.at).toISOString()}>${formatTime(h.at, { seconds: true })}</time> <strong>${h.kind}</strong> ${h.detail}</li>`)}</ol>` : html`<p>No changes yet.</p>`)}`;
 }
