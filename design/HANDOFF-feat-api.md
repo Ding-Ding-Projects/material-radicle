@@ -1,6 +1,7 @@
 # API client and local models: from board to code
 
-Nothing on these boards is built yet. The boards live in `tools/boards/feat-api*.mjs`, and the parts
+Steps 1 to 5 are built, the runner part of step 6, and the core of steps 7 and 8. Scripts, comparing runs, the build-server command and steps 9 to 11 are not built. Boards for unbuilt parts show the plan, not the app.
+The built pages are simpler than the boards: one Tools page with tool cards, `ui/src/views/tools/api/view.ts` and `ui/src/views/tools/models/view.ts`. The boards live in `tools/boards/feat-api*.mjs`, and the parts
 they share are in `tools/api-parts.mjs`. The "Tools" item in the rail is added by `api-parts.mjs`
 until `lib.mjs` has one of its own.
 

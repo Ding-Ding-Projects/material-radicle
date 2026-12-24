@@ -18,7 +18,10 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [ ] Download hand-off, publishing to other Git hosts and a rich text editor (licence needs an owner decision): not built
 - [x] Personal features: colours and looks for any element, app mark, toy locks, support tickets, authenticator, schedules, focus and narrator aids
 - [ ] Personal features tried in the installed Windows app; records features on `work/feat-records`
-- [ ] Local tools, API client, test machines, game servers: design only
+- [x] API client: requests, collections, variables, secrets, checks and runs, import and export, code, documentation, allowed addresses
+- [ ] API client: scripts, mock server, live connections, OAuth 2.0, a command for build servers, comparing runs
+- [ ] Local models tried with a real Ollama; starting other programs with a model: not built
+- [ ] Local tools, test machines, game servers: design only
 - [ ] Chinese text on every page
 - [ ] Open the installed Windows app on a real desktop
 

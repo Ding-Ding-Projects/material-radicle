@@ -22,6 +22,7 @@ type Part = 'params' | 'auth' | 'headers' | 'body' | 'checks';
 
 interface Open { c: number; path: number[]; spec: RequestSpec; part: Part; outcome?: Outcome; busy: boolean; code: boolean }
 let open: Open | null = null;
+let started = false;
 let language = 'curl';
 const search = newSearch();
 let settingsState: { allowed: string[]; secrets: string[]; error?: string } | null = null;
@@ -196,7 +197,7 @@ function answerPanel(d: Data): TemplateResult {
     ${a.redirects.map((r) => html`<p class="muted">${tf('api.answer.redirect', { status: r.status, to: r.to })}</p>`)}
     ${checks.length ? html`<ul class="results">${checks.map((c) => verdict(runCheck(c, a), `${t(`api.check.${c.kind}`)} ${c.path ?? ''} ${c.value}`))}</ul>` : nothing}
     ${a.truncated ? html`<p class="muted">${t('api.answer.truncated')}</p>` : nothing}
-    ${a.binary ? html`<p class="muted">${t('api.answer.binary')}</p>` : html`<pre class="api-pre" tabindex="0" data-user-text>${shown}</pre>`}
+    ${a.binary ? html`<p class="muted">${t('api.answer.binary')}</p>` : !a.body ? html`<p class="muted">${t('api.answer.empty')}</p>` : html`<pre class="api-pre" tabindex="0" data-user-text>${shown}</pre>`}
     <details><summary>${t('api.part.headers')} (${a.headers.length})</summary><dl class="api-headers">${a.headers.map(([k, v]) => html`<dt data-user-text>${k}</dt><dd data-user-text>${v}</dd>`)}</dl></details></section>`;
 }
 const verdict = (passed: boolean, what: string) => html`<li class=${passed ? 'ok' : 'bad'}>${icon(passed ? 'check_circle' : 'cancel')}<strong>${t(passed ? 'api.check.passed' : 'api.check.failed')}</strong> <span data-user-text>${what}</span></li>`;
@@ -215,6 +216,10 @@ function codePanel(d: Data): TemplateResult {
 
 function requestsPage(d: Data): TemplateResult {
   if (!open || !itemAt(collectionAt(d, open.c), open.path)) open = null;
+  // The first visit opens the host's own repository list, so the page starts on real work.
+  const first = HOST_COLLECTION.item.findIndex((i) => i.name === 'Repositories');
+  if (!open && !started) open = { c: -1, path: [first, 0], spec: toSpec(HOST_COLLECTION.item[first].item![0]), part: 'params', busy: false, code: false };
+  started = true;
   if (!open) return html`<div class="api-bench">${tree(d)}<div class="api-work">${empty(t('api.pick'), 'send', btn(t('api.newCollection'), addCollection, { kind: 'tonal', icon: 'add' }))}</div></div>`;
   const spec = open.spec;
   const item = itemAt(collectionAt(d, open.c), open.path)!;

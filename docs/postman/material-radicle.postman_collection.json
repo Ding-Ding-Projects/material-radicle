@@ -30,7 +30,12 @@
           "name": "What the host can do",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{base}}/bridge/status",
               "host": [
@@ -48,7 +53,12 @@
           "name": "Run an action",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
               "raw": "{{base}}/bridge/run",
               "host": [

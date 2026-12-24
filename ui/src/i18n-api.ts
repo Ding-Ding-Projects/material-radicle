@@ -80,6 +80,7 @@ export const API_COPY: Record<string, [string, string]> = {
   'api.answer.none': ['Nothing sent yet.', '仲未寄嘢。'],
   'api.answer.copy': ['Copy body', '複製內容'],
   'api.answer.truncated': ['Only the first 2 MB are shown.', '淨係顯示頭 2 MB。'],
+  'api.answer.empty': ['The answer has no body.', '回覆冇內容。'],
   'api.answer.binary': ['The answer is not text, so it is not shown.', '回覆唔係文字，唔顯示。'],
   'api.answer.redirect': ['Redirected ({status}) to {to}', '轉址（{status}）去 {to}'],
   'api.allow': ['Allow {address} and send', '准許 {address} 再寄'],
