@@ -7,7 +7,7 @@ import { parse } from '../router';
 import { wordNotes } from './words-notes';
 
 export function pageHeader(title: string, subtitle?: string | TemplateResult, actions?: TemplateResult): TemplateResult {
-  return html`<header class="page-header"><div class="titles"><h1 class="md-typescale-headline-large">${title}</h1>${subtitle ? html`<p class="subtitle">${subtitle}</p>` : nothing}</div>${actions ? html`<div class="actions">${actions}</div>` : nothing}</header>${wordNotes(parse())}`;
+  return html`<header class="page-header"><div class="titles"><h1 data-hero class="md-typescale-headline-large">${title}</h1>${subtitle ? html`<p class="subtitle">${subtitle}</p>` : nothing}</div>${actions ? html`<div class="actions">${actions}</div>` : nothing}</header>${wordNotes(parse())}`;
 }
 
 export function idChip(id: string, label = 'Id'): TemplateResult {

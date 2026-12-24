@@ -1,6 +1,7 @@
 // Actions that change things (open an issue, comment, seed a repository, review a patch) need a
 // Radicle identity on the machine. The desktop app and the Docker host run the `rad` command line
 // tool for these. In a plain browser with no host, the controls say why they are unavailable.
+import { reported } from './motion/events';
 import { hostMessage } from './words';
 import { reportAnswer } from './personal/drumroll';
 import { jobs } from './jobs';
@@ -160,6 +161,7 @@ export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
     if (!r.ok && r.error) r = { ...r, error: hostMessage(r.error) };
     if (r.ok) { jobs.finish(job); offerNext(op); }
     else jobs.fail(job, r.error ?? r.output);
+    reported(op.op, r.ok);
     reportAnswer(r.ok, `${r.error ?? ''}\n${r.output ?? ''}`, op.op);
     return r;
   } catch (e) {

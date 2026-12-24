@@ -153,6 +153,10 @@
   {
    "id": "website",
    "name": "Website"
+  },
+  {
+   "id": "motion",
+   "name": "Motion"
   }
  ],
  "boards": {
@@ -628,7 +632,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "History",
    "page": "records",
    "expand": "fill",
@@ -646,9 +650,9 @@
   },
   "Bulk-Actions.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1024,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Bulk actions",
    "page": "records",
    "expand": "fill",
@@ -656,7 +660,7 @@
   },
   "Data-Folder.dc.html": {
    "x": 1940,
-   "y": 1060,
+   "y": 1024,
    "w": 1440,
    "h": 860,
    "title": "Folders",
@@ -666,9 +670,9 @@
   },
   "Problem-Log.dc.html": {
    "x": 0,
-   "y": 2120,
+   "y": 2044,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Private problem log",
    "page": "records",
    "expand": "fill",
@@ -688,7 +692,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Push",
    "page": "work",
    "expand": "fill",
@@ -696,7 +700,7 @@
   },
   "Live-Chart.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1020,
    "w": 1440,
    "h": 860,
    "title": "Live chart",
@@ -708,7 +712,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 920,
    "title": "Updates",
    "page": "updates",
    "expand": "fill",
@@ -718,7 +722,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 914,
    "title": "Update coming soon",
    "page": "updates",
    "expand": "fill",
@@ -726,9 +730,9 @@
   },
   "Changelog.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1080,
    "w": 1440,
-   "h": 900,
+   "h": 911,
    "title": "Changelog",
    "page": "updates",
    "expand": "fill",
@@ -738,7 +742,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Help",
    "page": "help",
    "expand": "fill",
@@ -748,7 +752,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Questions",
    "page": "help",
    "expand": "fill",
@@ -756,7 +760,7 @@
   },
   "Rendered-Text.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1020,
    "w": 1440,
    "h": 860,
    "title": "Text from other people",
@@ -766,9 +770,9 @@
   },
   "Guided-Form.dc.html": {
    "x": 1940,
-   "y": 1060,
+   "y": 1020,
    "w": 1440,
-   "h": 900,
+   "h": 935,
    "title": "New repository",
    "page": "help",
    "expand": "fill",
@@ -776,9 +780,9 @@
   },
   "Context-Menu.dc.html": {
    "x": 0,
-   "y": 2120,
+   "y": 2115,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Issues",
    "page": "help",
    "expand": "fill",
@@ -786,7 +790,7 @@
   },
   "Setup-And-Tour.dc.html": {
    "x": 1940,
-   "y": 2120,
+   "y": 2115,
    "w": 1440,
    "h": 860,
    "title": "First run",
@@ -796,9 +800,9 @@
   },
   "Tidy-Reminder.dc.html": {
    "x": 0,
-   "y": 3180,
+   "y": 3135,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Tidy reminder",
    "page": "help",
    "expand": "fill",
@@ -904,9 +908,117 @@
    "expand": "fill",
    "is_interactive": true
   },
-  "Motion-Editor.dc.html": {
+  "Motion-Graph.dc.html": {
    "x": 0,
    "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "The commit graph draws, and a merge joins two lines",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Network.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A change travels to the peers that take it",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Loading.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "Outlines become the content",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Moments.dc.html": {
+   "x": 1940,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "A few big moments",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Phone-Open.dc.html": {
+   "x": 3880,
+   "y": 1060,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: a row becomes the page",
+   "page": "motion",
+   "is_interactive": true
+  },
+  "Motion-Phone-Sheet.dc.html": {
+   "x": 4740,
+   "y": 1060,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: staging and the commit sheet",
+   "page": "motion",
+   "is_interactive": true
+  },
+  "Motion-Open.dc.html": {
+   "x": 0,
+   "y": 2120,
+   "w": 1440,
+   "h": 900,
+   "title": "A row becomes the page it opens",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Tabs.dc.html": {
+   "x": 1940,
+   "y": 2120,
+   "w": 1440,
+   "h": 900,
+   "title": "Moving between tabs",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Staging.dc.html": {
+   "x": 0,
+   "y": 3180,
+   "w": 1440,
+   "h": 900,
+   "title": "Staging, committing and undo",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Lists.dc.html": {
+   "x": 1940,
+   "y": 3180,
+   "w": 1440,
+   "h": 900,
+   "title": "Filtering, sorting and changing a list",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Grow.dc.html": {
+   "x": 0,
+   "y": 4240,
+   "w": 1440,
+   "h": 900,
+   "title": "Dialogs, menus and sheets grow from their control",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Editor.dc.html": {
+   "x": 1940,
+   "y": 4240,
    "w": 1440,
    "h": 972,
    "title": "Animation editor",
@@ -918,7 +1030,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Panels you can move and resize",
    "page": "panels",
    "expand": "fill",
@@ -928,7 +1040,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Filters and statistics that fold away",
    "page": "panels",
    "expand": "fill",
@@ -958,7 +1070,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Lock one thing, for fun",
    "page": "locks",
    "expand": "fill",
@@ -966,9 +1078,9 @@
   },
   "Locks.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1020,
    "w": 1440,
-   "h": 900,
+   "h": 866,
    "title": "All the locks",
    "page": "locks",
    "expand": "fill",
@@ -976,7 +1088,7 @@
   },
   "Unlock-Ladder.dc.html": {
    "x": 1940,
-   "y": 1060,
+   "y": 1020,
    "w": 1440,
    "h": 860,
    "title": "Play instead of waiting",
@@ -986,7 +1098,7 @@
   },
   "Support-Tickets.dc.html": {
    "x": 0,
-   "y": 2120,
+   "y": 2046,
    "w": 1440,
    "h": 974,
    "title": "Support tickets",
@@ -1008,7 +1120,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Pair an authenticator",
    "page": "codes",
    "expand": "fill",
@@ -1018,7 +1130,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Focus aids",
    "page": "aids",
    "expand": "fill",
@@ -1038,7 +1150,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Why a button is off",
    "page": "blocked",
    "expand": "fill",
@@ -1336,6 +1448,17 @@
   "Colour-Picker.dc.html",
   "App-Logo.dc.html",
   "Plain-Look-Compare.dc.html",
+  "Motion-Graph.dc.html",
+  "Motion-Network.dc.html",
+  "Motion-Loading.dc.html",
+  "Motion-Moments.dc.html",
+  "Motion-Phone-Open.dc.html",
+  "Motion-Phone-Sheet.dc.html",
+  "Motion-Open.dc.html",
+  "Motion-Tabs.dc.html",
+  "Motion-Staging.dc.html",
+  "Motion-Lists.dc.html",
+  "Motion-Grow.dc.html",
   "Motion-Editor.dc.html",
   "Floating-Panels.dc.html",
   "Folded-Filters.dc.html",
@@ -1768,7 +1891,7 @@
   },
   "note-bulk-actions": {
    "x": 1480,
-   "y": 1060,
+   "y": 1024,
    "w": 340,
    "page": "records",
    "fill": "blue",
@@ -1776,7 +1899,7 @@
   },
   "note-data-folder": {
    "x": 3420,
-   "y": 1060,
+   "y": 1024,
    "w": 340,
    "page": "records",
    "fill": "blue",
@@ -1784,7 +1907,7 @@
   },
   "note-problem-log": {
    "x": 1480,
-   "y": 2120,
+   "y": 2044,
    "w": 340,
    "page": "records",
    "fill": "blue",
@@ -1808,7 +1931,7 @@
   },
   "note-live-chart": {
    "x": 1480,
-   "y": 1060,
+   "y": 1020,
    "w": 340,
    "page": "work",
    "fill": "blue",
@@ -1832,7 +1955,7 @@
   },
   "note-changelog": {
    "x": 1480,
-   "y": 1060,
+   "y": 1080,
    "w": 340,
    "page": "updates",
    "fill": "blue",
@@ -1856,7 +1979,7 @@
   },
   "note-rendered-text": {
    "x": 1480,
-   "y": 1060,
+   "y": 1020,
    "w": 340,
    "page": "help",
    "fill": "blue",
@@ -1864,7 +1987,7 @@
   },
   "note-guided-form": {
    "x": 3420,
-   "y": 1060,
+   "y": 1020,
    "w": 340,
    "page": "help",
    "fill": "blue",
@@ -1872,7 +1995,7 @@
   },
   "note-context-menu": {
    "x": 1480,
-   "y": 2120,
+   "y": 2115,
    "w": 340,
    "page": "help",
    "fill": "blue",
@@ -1880,7 +2003,7 @@
   },
   "note-setup-and-tour": {
    "x": 3420,
-   "y": 2120,
+   "y": 2115,
    "w": 340,
    "page": "help",
    "fill": "blue",
@@ -1888,7 +2011,7 @@
   },
   "note-tidy-reminder": {
    "x": 1480,
-   "y": 3180,
+   "y": 3135,
    "w": 340,
    "page": "help",
    "fill": "blue",
@@ -1974,9 +2097,97 @@
    "fill": "blue",
    "text": "Modern and plain, side by side\n\nShows: The same list in both looks, what the plain look switches off, and the memory each one uses as measured on this computer.\n\nTry: Switch the look. Measure again. Press a button on either side: both do the same thing.\n\nStill unbuilt: The plain look, its switch in Settings, the first run step, the palette action and the schedule exist. Measuring memory and this comparison are new."
   },
-  "note-motion-editor": {
+  "note-motion-graph": {
    "x": 1480,
    "y": 0,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "The commit graph draws, and a merge joins two lines\n\nShows: The history of a repository. The graph draws along its lines when the page opens, new commits push the rest down, and a merge draws one line into the other.\n\nTry: Press Replay, or Draw again and then Merge into main. Press Undo to take the merge back before it is pushed.\n\nStill unbuilt: The graph draws once today, every lane at the same time. Lines that start from their parent, the joining of two lines and labels that move to the new commit are new."
+  },
+  "note-motion-network": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "A change travels to the peers that take it\n\nShows: Who has the newest version of a repository. When a peer really takes the commit, a small mark goes along the line to it. A peer that does not answer stops it halfway.\n\nTry: Press Replay. Then press Announce, and Fetch from demo-bo to see a change come the other way. Nothing moves while nothing happens.\n\nStill unbuilt: The map and all movement on it are new. Today the page shows the output of the sync command. The marks need one event per peer from rad sync, which has not been tried with more than two nodes."
+  },
+  "note-motion-loading": {
+   "x": 1480,
+   "y": 1060,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Outlines become the content\n\nShows: Opening the source of a repository that is still being fetched. Outlines stand exactly where the words will be and turn into them row by row. The bar moves smoothly between reports.\n\nTry: Press Replay. Then choose Fast answer and Load again: no outline is shown at all. Choose Fails.\n\nStill unbuilt: Today there is one round spinner in the middle and the page jumps when the list arrives. Outlines, the smooth bar and rolling numbers are new."
+  },
+  "note-motion-moments": {
+   "x": 3420,
+   "y": 1060,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "A few big moments\n\nShows: Four events that get the whole window, each with a picture made of what happened, and one failure that looks different on purpose: nothing springs, nothing opens, the line stops short.\n\nTry: Press each button. Press the first answer at once, before the picture ends: it works. Press Replay to see all five.\n\nStill unbuilt: All five pictures. Starting a host already has a full window result; these use the same setting, Results. Each event shows its picture only the first time, except failures, which always do. Closing with a key or a press outside is not on this board."
+  },
+  "note-motion-phone-open": {
+   "x": 4280,
+   "y": 1060,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Phone: a row becomes the page\n\nShows: On a phone a patch opens from its row and Back returns it. The bottom bar moves the page in the direction of the tab.\n\nTry: Press Replay. Then open a patch and press the back arrow. Go from Repositories to Git and back.\n\nStill unbuilt: All of it. Swiping from the left edge should drive the same movement with the finger; that is not on this board."
+  },
+  "note-motion-phone-sheet": {
+   "x": 5140,
+   "y": 1060,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Phone: staging and the commit sheet\n\nShows: Staging on a phone, and a sheet that grows out of the Commit button. Closing it puts it back. Committing sends the files into the message that says so.\n\nTry: Press Replay. Then stage a file, press Commit, and close the sheet while it is still rising.\n\nStill unbuilt: All of the movement. Dragging the sheet down with a finger is not on this board; it should follow the finger and use the same closing curve when it is let go."
+  },
+  "note-motion-open": {
+   "x": 1480,
+   "y": 2120,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "A row becomes the page it opens\n\nShows: Repositories, one repository, and one patch, issue or commit. The name you press travels into the page heading, the other rows step aside, and Back returns it to the same row.\n\nTry: Press Replay. Then open demo-garden, open a commit, and press Back twice. Press Back while the page is still opening: it turns round from where it is. Slow plays everything 4 times slower.\n\nStill unbuilt: All of it. Today a page fades in 8px and Back does the same thing. The app should use the View Transitions API with one name per shared part, and a plain change where it is missing; this board moves the parts itself so it also runs here."
+  },
+  "note-motion-tabs": {
+   "x": 3420,
+   "y": 2120,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Moving between tabs\n\nShows: Window tabs, the sections of a repository and the rail. The page follows the direction you travel in, and one marker glides from the old tab to the new one.\n\nTry: Press Replay. Then go from Source to Peers and back: the page comes from the right, then from the left. Close a tab and see the others close the gap. Press two tabs quickly.\n\nStill unbuilt: All of it. Today the marker jumps and every page rises the same way whichever way you went."
+  },
+  "note-motion-staging": {
+   "x": 1480,
+   "y": 3180,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Staging, committing and undo\n\nShows: The Git changes page. A staged file moves to the staged list, a commit gathers its files into the new commit, and undo sends each thing back to where it was.\n\nTry: Press Replay. Then stage one file and unstage it before it lands. Press Stage all, Commit and Undo. Discard a file and undo that.\n\nStill unbuilt: All of it. Today the row disappears from one list and is simply there in the other. Undo of a commit before it is pushed is new too."
+  },
+  "note-motion-lists": {
+   "x": 3420,
+   "y": 3180,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Filtering, sorting and changing a list\n\nShows: The repository list. Rows that stay glide to their new line, rows that no longer match fade where they are, and a new or removed row says where it came from or went.\n\nTry: Press Replay. Then type rad in the search, change the order while rows are still moving, and remove a repository and undo it.\n\nStill unbuilt: All of it. Today the list is drawn again and every row fades in, so you cannot follow one of them."
+  },
+  "note-motion-grow": {
+   "x": 1480,
+   "y": 4240,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Dialogs, menus and sheets grow from their control\n\nShows: A dialog, a row menu, a question that comes from a menu item, a side sheet and the notification panel. Each grows out of the control that was pressed and goes back into it.\n\nTry: Press Replay. Then open the menu of the last row, choose Archive and answer the question. Open Filters and close it while it is still opening.\n\nStill unbuilt: Dialogs, menus and the notification panel exist and appear in the middle or beside their control with a short fade. Growing from the control and going back into it is new."
+  },
+  "note-motion-editor": {
+   "x": 3420,
+   "y": 4240,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -2024,7 +2235,7 @@
   },
   "note-locks": {
    "x": 1480,
-   "y": 1060,
+   "y": 1020,
    "w": 340,
    "page": "locks",
    "fill": "blue",
@@ -2032,7 +2243,7 @@
   },
   "note-unlock-ladder": {
    "x": 3420,
-   "y": 1060,
+   "y": 1020,
    "w": 340,
    "page": "locks",
    "fill": "blue",
@@ -2040,7 +2251,7 @@
   },
   "note-support-tickets": {
    "x": 1480,
-   "y": 2120,
+   "y": 2046,
    "w": 340,
    "page": "locks",
    "fill": "blue",

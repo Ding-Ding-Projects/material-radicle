@@ -80,7 +80,7 @@ export function historyView(update: () => void) {
           const d = day(e.at);
           const head = d !== lastDay ? html`<li class="history-day">${d}</li>` : nothing;
           lastDay = d;
-          return html`${head}<li class=${open === e.id ? 'sel' : ''}>${rowCheck(sel, e.id, order, lineText(e), update)}
+          return html`${head}<li data-m="history:${e.id}" class=${open === e.id ? 'sel' : ''}>${rowCheck(sel, e.id, order, lineText(e), update)}
             <time datetime=${new Date(e.at).toISOString()}>${formatTime(e.at, { date: false, zone: false })}</time>
             <button class="history-line" aria-expanded=${String(open === e.id)} @click=${() => { open = open === e.id ? '' : e.id; update(); }}>${lineText(e)}${e.label ? html` <span class="badge">${e.label}</span>` : nothing}</button></li>`;
         })}</ol>

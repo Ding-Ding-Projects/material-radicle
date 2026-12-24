@@ -38,7 +38,7 @@ export function repoView(params: string[], update: () => void): TemplateResult {
   return load(`repo:${rid}`, () => api.repo(rid), (repo) => (hub() ? html`${hubHeader(repo, name, update)}${name === 'network' ? nothing : copyStrip(rid)}<div class="repo-body hub-body">${body(repo, name, rest, update)}</div>` : html`
     ${header(repo, update)}
     ${name === 'network' ? nothing : copyStrip(rid)}
-    <nav class="sub-tabs" aria-label="Repository sections">${SECTIONS.map(([id, key, ic, owns]) => html`<a href=${ridPath(rid, id)} class=${owns.includes(name) ? 'active' : ''} aria-current=${owns.includes(name) ? 'page' : nothing}>${icon(ic)}${key ? t(key) : say('Identity document')}${id === 'issues' ? html`<span class="count-pill">${repo.issues.open}</span>` : id === 'patches' ? html`<span class="count-pill">${repo.patches.open}</span>` : nothing}</a>`)}</nav>
+    <nav class="sub-tabs" aria-label="Repository sections">${SECTIONS.map(([id, key, ic, owns]) => html`<a href=${ridPath(rid, id)} class=${owns.includes(name) ? 'active' : ''} aria-current=${owns.includes(name) ? 'page' : nothing}>${icon(ic)}${key ? t(key) : say('Identity document')}${id === 'issues' ? html`<span class="count-pill" data-n="issues:${repo.rid}">${repo.issues.open}</span>` : id === 'patches' ? html`<span class="count-pill" data-n="patches:${repo.rid}">${repo.patches.open}</span>` : nothing}</a>`)}</nav>
     <div class="repo-body">${body(repo, name, rest, update)}</div>`));
 }
 

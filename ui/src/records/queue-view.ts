@@ -15,7 +15,7 @@ export function queueButton(o: { dir: string; title: string; op: () => Queued['o
 export function queueList() {
   const items = queue.all();
   if (!items.length) return html`<p>${t('queue.empty')}</p>`;
-  return html`<ol class="queue-list">${items.map((q, i) => html`<li><div><strong>${q.title}</strong> <span class="muted">${q.dir} · ${tf('queue.place', { place: i + 1, of: items.length })}</span>
+  return html`<ol class="queue-list">${items.map((q, i) => html`<li data-m="queue:${q.dir}:${q.title}"><div><strong>${q.title}</strong> <span class="muted">${q.dir} · ${tf('queue.place', { place: i + 1, of: items.length })}</span>
       <p class="help">${q.paused === 'failed' ? t('queue.paused.failed') : q.paused === 'restart' ? t('queue.paused.restart') : tf('queue.after', { name: q.after || queue.busyWith(q.dir) || '' })}</p></div>
     <div class="row">${q.paused ? btn(t('queue.runNow'), () => queue.resume(q.id), { kind: 'tonal', icon: 'play_arrow' }) : ''}
       ${i > 0 ? btn(t('queue.up'), () => queue.move(q.id, -1), { kind: 'text' }) : ''}

@@ -22,7 +22,7 @@ async function change(o: Op, done: string): Promise<boolean> {
   if (r.ok) { toast(done); sound('success'); record('git', o.op); }
   else { toast(`Git said: ${r.error ?? r.output}`, { tone: 'error', timeout: 12000 }); sound('error'); }
   // A failed merge or rebase can still have changed files, so reload either way.
-  refresh('git:');
+  refresh('git:', true);
   return r.ok;
 }
 

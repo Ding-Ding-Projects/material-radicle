@@ -53,7 +53,7 @@ export function updatesView() {
             <a href=${l.url} target="_blank" rel="noreferrer">${t('updates.page')}</a></div>
           ${rendered(l.notes, { label: t('rendered.release'), base: l.url })}` : nothing}`)}
       ${updates.build && updates.build.state !== 'none' ? card(buildPanel(updates.build)) : nothing}
-      ${updates.all.length ? card(html`<h2 class="md-typescale-title-large">${t('updates.published')}</h2><ul class="link-list">${updates.all.slice(0, 10).map((r) => html`<li><a href=${r.url} target="_blank" rel="noreferrer">${r.version}</a><span class="muted">${r.date}</span></li>`)}</ul>`) : nothing}
+      ${updates.all.length ? card(html`<h2 class="md-typescale-title-large">${t('updates.published')}</h2><ul class="link-list">${updates.all.slice(0, 10).map((r) => html`<li data-m="release:${r.version}"><a href=${r.url} target="_blank" rel="noreferrer">${r.version}</a><span class="muted">${r.date}</span></li>`)}</ul>`) : nothing}
     </div><aside>${card(html`
       ${desktop ? toggle(t('set.autoUpdate'), settings.get().autoUpdate, (v) => { settings.set({ autoUpdate: v }); redraw(); }, t('set.autoUpdate.help')) : nothing}
       <p class="help">${!desktop ? t('updates.web') : updates.canInstall ? t('updates.how') : updates.why ?? t('updates.portable')}</p>`)}</aside></div>`;

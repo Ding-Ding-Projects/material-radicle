@@ -21,7 +21,7 @@
 .more-btn.active { color: var(--md-sys-color-on-surface); background: var(--md-sys-color-secondary-container); }
 
 .sheet, .palette, .super-confirm, .onboarding { max-height: 85vh; overflow-y: auto; }
-.sheet { width: min(640px, 94vw); padding: 24px; border-radius: var(--r-xl); background: var(--md-sys-color-surface-container-high); display: grid; gap: 12px; animation: pop calc(.35s * var(--motion-scale, 1)) var(--ease-spring); }
+.sheet { width: min(640px, 94vw); padding: 24px; border-radius: var(--r-xl); background: var(--md-sys-color-surface-container-high); display: grid; gap: 12px; animation: pop calc(var(--m-sheets-dur) * var(--motion-scale, 1)) var(--m-sheets-ease); }
 .sheet h2, .super-confirm h2 { margin: 0; }
 .sheet:focus, .palette:focus { outline: none; }
 .sheet-head { display: flex; align-items: flex-start; gap: 8px; }

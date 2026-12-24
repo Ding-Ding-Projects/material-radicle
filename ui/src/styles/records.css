@@ -32,7 +32,7 @@ progress { width: 100%; }
 .chart-head { display: flex; flex-wrap: wrap; gap: 8px; }
 .chart-plot { touch-action: pan-y; }
 .live-chart svg { width: 100%; height: 120px; overflow: visible; }
-.live-chart path.line, .live-chart path.fill { transition: d calc(.4s * var(--motion-scale, 1)) var(--ease); }
+.live-chart path.line, .live-chart path.fill { transition: d calc(var(--m-charts-dur, 400ms) * var(--motion-scale, 1)) var(--m-charts-ease, var(--ease)); }
 .live-chart .grid-line, .live-chart .cross { stroke: var(--md-sys-color-outline-variant); stroke-width: 1; }
 .chart-tip { min-height: 1.4em; margin: 4px 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
@@ -41,7 +41,7 @@ progress { width: 100%; }
 .clear-field { min-width: 32px; min-height: 32px; border: 0; border-radius: 999px; background: none; color: inherit; font-size: 1.2rem; cursor: pointer; }
 .guide-anchor { display: flex; justify-content: flex-end; flex-wrap: wrap; }
 .guide-panel { flex-basis: 100%; width: 100%; padding: 12px 16px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--r-s); background: var(--md-sys-color-surface-container); }
-.tidy-note, .tour-card { position: fixed; z-index: 60; inset-inline-end: 16px; bottom: 96px; width: min(360px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--r-s); background: var(--md-sys-color-surface-container-high); animation: rise calc(.3s * var(--motion-scale, 1)) var(--ease) both; }
+.tidy-note, .tour-card { position: fixed; z-index: 60; inset-inline-end: 16px; bottom: 96px; width: min(360px, calc(100vw - 32px)); padding: 16px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--r-s); background: var(--md-sys-color-surface-container-high); animation: rise calc(var(--m-toasts-dur, 300ms) * var(--motion-scale, 1)) var(--m-toasts-ease, var(--ease)) var(--m-toasts-delay, 0ms) both; }
 .tour-card h2 { margin: 4px 0; font-size: 16px; }
 .tour-ring { position: fixed; z-index: 59; pointer-events: none; border: 3px solid var(--md-sys-color-primary); border-radius: var(--r-s); }
 .update-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
@@ -57,3 +57,6 @@ progress { width: 100%; }
 .history-value { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* The buttons stay in reach while a tall export dialog scrolls. */
 .export-sheet > .row:last-child { position: sticky; bottom: -24px; padding-block: 8px; background: var(--md-sys-color-surface-container-high, Canvas); }
+/* A long preview line scrolls inside its box instead of widening the dialog. */
+.export-sheet { grid-template-columns: minmax(0, 1fr); }
+.export-sheet .export-preview { min-width: 0; width: 100%; box-sizing: border-box; }

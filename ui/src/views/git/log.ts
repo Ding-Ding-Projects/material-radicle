@@ -29,7 +29,7 @@ function graphCell(r: Row): TemplateResult {
 }
 
 export function commitRows(dir: string, log: LogEntry[], graph: Row[] | null, active?: string): TemplateResult {
-  return html`<ol class="git-history">${log.map((c, i) => html`<li class=${c.oid === active ? 'active' : ''}>
+  return html`<ol class="git-history" data-appear=${graph ? `graph:${dir}` : nothing}>${log.map((c, i) => html`<li data-m="commit:${c.oid}" class=${c.oid === active ? 'active' : ''}>
     ${graph ? graphCell(graph[i]) : nothing}
     <a href=${historyHref(dir, c.oid)} aria-current=${c.oid === active ? 'true' : 'false'}>
       <span class="git-refs">${parseRefs(c.refs).map((r) => html`<span class="git-ref git-ref-${r.kind}">${r.kind === 'tag' ? 'tag ' : ''}${r.name}</span>`)}</span>

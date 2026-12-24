@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, '..', 'canvas');
 const heightsFile = join(here, 'heights.json');
 const heights = existsSync(heightsFile) ? JSON.parse(readFileSync(heightsFile, 'utf8')) : {};
-const pages = [['home', 'Home'], ['access', 'Setup and sign in'], ['hosting', 'Hosting and install'], ['navigation', 'Navigation and search'], ['notifications', 'Notifications'], ['repositories', 'Repositories'], ['issues', 'Issues'], ['patches', 'Patches'], ['git', 'Git'], ['network', 'Radicle network'], ['identity', 'Identity and people'], ['copies', 'Who holds a copy'], ['records', 'History and records'], ['work', 'Work in progress'], ['updates', 'Updates'], ['help', 'Help and guidance'], ['settings', 'Settings'], ['access-tools', 'Accessibility and motion'], ['look', 'Shared look'], ['phone', 'Phone, 360px'], ['website', 'Website']];
+const pages = [['home', 'Home'], ['access', 'Setup and sign in'], ['hosting', 'Hosting and install'], ['navigation', 'Navigation and search'], ['notifications', 'Notifications'], ['repositories', 'Repositories'], ['issues', 'Issues'], ['patches', 'Patches'], ['git', 'Git'], ['network', 'Radicle network'], ['identity', 'Identity and people'], ['copies', 'Who holds a copy'], ['records', 'History and records'], ['work', 'Work in progress'], ['updates', 'Updates'], ['help', 'Help and guidance'], ['settings', 'Settings'], ['access-tools', 'Accessibility and motion'], ['look', 'Shared look'], ['phone', 'Phone, 360px'], ['website', 'Website'], ['motion', 'Motion']];
 
 const boards = [];
 for (const f of readdirSync(join(here, 'boards')).filter((x) => x.endsWith('.mjs')).sort()) {

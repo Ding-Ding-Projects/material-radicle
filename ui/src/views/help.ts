@@ -28,7 +28,7 @@ export function helpView(params: string[] = [], update: () => void = () => {}) {
     <div class="help-layout"><nav aria-label=${t('help.articles')}>
       ${card(html`${searchBox({ label: t('help.search'), state: search, onChange: update })}
         <p class="muted" role="status">${tf('help.count', { shown: found.items.length, all: ARTICLES.length })}</p>
-        ${found.items.length ? html`<ul class="article-list" data-user-text>${found.items.map((a) => html`<li><a href="#/help/${a.id}" aria-current=${a === current ? 'page' : nothing}>${titleOf(a)}</a></li>`)}</ul>` : empty(t('help.noMatch'), 'menu_book')}`)}
+        ${found.items.length ? html`<ul class="article-list" data-user-text>${found.items.map((a) => html`<li data-m="article:${a.id}"><a href="#/help/${a.id}" aria-current=${a === current ? 'page' : nothing}>${titleOf(a)}</a></li>`)}</ul>` : empty(t('help.noMatch'), 'menu_book')}`)}
     </nav>
     <div>${current
       ? card(html`<div data-user-text>${rendered(current.body, { label: titleOf(current), link: (href) => inAppLink(current, href), base: 'https://github.com/Ding-Ding-Projects/material-radicle/blob/main/' + current.path })}</div>`)
