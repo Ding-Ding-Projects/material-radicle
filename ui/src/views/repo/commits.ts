@@ -1,4 +1,5 @@
 // Commit history of the chosen branch, and one commit with its diff.
+import { zh } from '../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { api, Commit, RepoSummary } from '../../api';
 import { load } from '../../load';
@@ -22,7 +23,7 @@ export function commitList(rid: string, list: Commit[]): TemplateResult {
 export function commitsView(repo: RepoSummary, update: () => void): TemplateResult {
   const head = headOf(repo);
   return html`${switcher(repo, update)}${paged<Commit>(`commits:${repo.rid}:${head}`, (page) => api.commits(repo.rid, head === repo.defaultBranch ? undefined : head, page, PER_PAGE), PER_PAGE, (c) => c.id, update,
-    (list, done) => list.length ? card(html`<div class="list-head"><span class="muted">${list.length} commits${done ? '' : ' loaded'}</span>
+    (list, done) => list.length ? card(html`<div class="list-head"><span class="muted">${list.length} commits${done ? '' : zh(' loaded')}</span>
       ${btn(t('action.export'), () => exportData('commits', list), { kind: 'text', icon: 'download' })}</div>${commitList(repo.rid, list)}`) : empty('No commits.'))}`;
 }
 

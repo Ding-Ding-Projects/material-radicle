@@ -1,4 +1,5 @@
 // The API client page. Module state holds what is open; collections and history are saved.
+import { zh } from '../../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { html } from '../../../words';
@@ -30,6 +31,8 @@ let settingsAsked = false;
 let draw: () => void = () => {};
 
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v));
+/** The collection that ships with the app is translated; a person's own names are never touched. */
+const builtIn = (s: string, shipped: boolean) => (shipped ? zh(s) : s);
 const env = (d: Data) => d.environments.find((e) => e.name === d.env);
 const hostBase = () => apiBase() || location.origin;
 const vars = (d: Data, c: number) => variables(collectionAt(d, c), env(d), hostBase());
@@ -97,16 +100,16 @@ function tree(d: Data): TemplateResult {
       const inside = item.item.map((x, i) => node(c, x, [...path, i])).filter((x) => x !== nothing);
       if (search.text && !inside.length) return nothing;
       return html`<li><details ?open=${Boolean(search.text) || (open?.c === c && path.every((p, i) => open!.path[i] === p))}>
-        <summary><span data-user-text>${item.name}</span><small>${item.item.length}</small></summary>
+        <summary><span data-user-text>${builtIn(item.name, c < 0)}</span><small>${item.item.length}</small></summary>
         <ul>${inside}</ul>${c < 0 ? nothing : folderTools(c, path)}</details></li>`;
     }
     const spec = toSpec(item);
     if (!m.test(`${item.name} ${spec.url}`)) return nothing;
     const on = open?.c === c && open.path.join('.') === path.join('.');
-    return html`<li><button type="button" class="api-leaf" aria-current=${on ? 'true' : 'false'} @click=${() => select_(c, path)}>${methodTag(spec.method)}<span data-user-text>${item.name}</span></button></li>`;
+    return html`<li><button type="button" class="api-leaf" aria-current=${on ? 'true' : 'false'} @click=${() => select_(c, path)}>${methodTag(spec.method)}<span data-user-text>${builtIn(item.name, c < 0)}</span></button></li>`;
   };
   const root = (col: Collection, c: number) => html`<li><details ?open=${Boolean(search.text) || open?.c === c || (c >= 0 && d.collections.length === 1)}>
-    <summary><strong data-user-text>${col.info.name}</strong>${c < 0 ? html`<small>${t('api.readOnly')}</small>` : nothing}</summary>
+    <summary><strong data-user-text>${builtIn(col.info.name, c < 0)}</strong>${c < 0 ? html`<small>${t('api.readOnly')}</small>` : nothing}</summary>
     <ul>${col.item.map((x, i) => node(c, x, [i]))}</ul>
     ${c < 0 ? btn(t('api.makeCopy'), () => copyCollection(-1), { kind: 'text', icon: 'content_copy' }) : folderTools(c, [])}</details></li>`;
   return html`<aside class="card api-tree" aria-label=${t('api.collections')}>
@@ -225,7 +228,7 @@ function requestsPage(d: Data): TemplateResult {
   const item = itemAt(collectionAt(d, open.c), open.path)!;
   const counts: Record<Part, number> = { params: spec.params?.length ?? 0, auth: spec.auth && spec.auth.type !== 'none' ? 1 : 0, headers: spec.headers?.length ?? 0, body: spec.body && spec.body.mode !== 'none' ? 1 : 0, checks: checksOf(item).length };
   return html`<div class="api-bench">${tree(d)}<div class="api-work">
-    <div class="api-title">${open.c < 0 ? html`<h2 data-user-text>${item.name}</h2><span class="status-pill">${t('api.readOnly')}</span>`
+    <div class="api-title">${open.c < 0 ? html`<h2 data-user-text>${builtIn(item.name, true)}</h2><span class="status-pill">${t('api.readOnly')}</span>`
       : textField(t('api.name'), item.name, (v) => change((data) => { const i = itemAt(data.collections[open!.c], open!.path); if (i) i.name = v; }))}
       <span class="spacer"></span>
       ${open.c < 0 ? btn(t('api.makeCopy'), () => copyCollection(-1), { kind: 'text', icon: 'content_copy' }) : iconBtn('delete', t('api.delete'), () => void removeAt(open!.c, open!.path))}
@@ -412,12 +415,12 @@ function docsPage(d: Data): TemplateResult {
   if (documented >= d.collections.length) documented = -1;
   const col = collectionAt(d, documented)!;
   const walk = (list: PmItem[], depth: number): TemplateResult[] => list.map((i) => (i.item
-    ? html`<section class="doc-folder"><h3 data-user-text>${i.name}</h3>${walk(i.item, depth + 1)}</section>`
-    : html`<article><h4 data-user-text>${i.name}</h4><p class="doc-line">${methodTag(toSpec(i).method)}<code data-user-text>${toSpec(i).url}</code></p>${typeof i.request?.description === 'string' ? html`<p data-user-text>${i.request.description}</p>` : nothing}</article>`));
-  return html`<section class="card"><div class="api-add">${select(t('api.collections'), String(documented), [['-1', HOST_COLLECTION.info.name], ...d.collections.map((c, i): [string, string] => [String(i), c.info.name])], (v) => { documented = Number(v); withheld = []; draw(); })}
+    ? html`<section class="doc-folder"><h3 data-user-text>${builtIn(i.name, documented < 0)}</h3>${walk(i.item, depth + 1)}</section>`
+    : html`<article><h4 data-user-text>${builtIn(i.name, documented < 0)}</h4><p class="doc-line">${methodTag(toSpec(i).method)}<code data-user-text>${toSpec(i).url}</code></p>${typeof i.request?.description === 'string' ? html`<p data-user-text>${builtIn(i.request.description, documented < 0)}</p>` : nothing}</article>`));
+  return html`<section class="card"><div class="api-add">${select(t('api.collections'), String(documented), [['-1', zh(HOST_COLLECTION.info.name)], ...d.collections.map((c, i): [string, string] => [String(i), c.info.name])], (v) => { documented = Number(v); withheld = []; draw(); })}
       ${btn(t('api.docs.save'), () => saveDocs(col), { kind: 'outlined', icon: 'download' })}</div>
     ${withheld.length ? html`<div role="alert"><p>${t('api.share.blocked')}</p><ul>${withheld.map((b) => html`<li data-user-text>${b}</li>`)}</ul></div>` : nothing}
-    <div class="api-docs"><p data-user-text>${col.info.description ?? ''}</p>${walk(col.item, 2)}</div></section>`;
+    <div class="api-docs"><p data-user-text>${builtIn(col.info.description ?? '', documented < 0)}</p>${walk(col.item, 2)}</div></section>`;
 }
 
 function historyPage(d: Data): TemplateResult {

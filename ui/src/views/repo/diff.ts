@@ -1,4 +1,5 @@
 // Diffs: unified or side by side, big files closed until asked for, long files drawn in pieces.
+import { zh } from '../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { DiffFile, DiffLine } from '../../api';
 import { btn, chip } from '../../c';
@@ -92,7 +93,7 @@ export function diffView(files: DiffFile[], o: DiffOptions = {}): TemplateResult
       const open = openState.get(id) ?? (!seen && i < OPEN_FILES && changedLines(f) <= BIG);
       const notes = (o.notes ?? []).filter((x) => x.path === f.path && x.line === undefined);
       return html`<details class="diff-file" ?open=${open} @toggle=${(e: Event) => { const now = (e.target as HTMLDetailsElement).open; if (now !== open) { openState.set(id, now); o.update?.(); } }}>
-        <summary class=${o.viewed ? 'has-viewed' : ''}><span class="badge">${f.state}</span> <code>${f.path}</code> <span class="muted">${changedLines(f) > BIG ? `${changedLines(f)} lines, large file` : ''}</span>${o.viewed ? html`<label class="hub-viewed" @click=${(e: Event) => e.stopPropagation()}><input type="checkbox" aria-label="${bi('Viewed', '睇咗')} ${f.path}" .checked=${seen} @change=${(e: Event) => {
+        <summary class=${o.viewed ? 'has-viewed' : ''}><span class="badge">${zh(f.state)}</span> <code>${f.path}</code> <span class="muted">${changedLines(f) > BIG ? `${changedLines(f)} lines, large file` : ''}</span>${o.viewed ? html`<label class="hub-viewed" @click=${(e: Event) => e.stopPropagation()}><input type="checkbox" aria-label="${bi('Viewed', '睇咗')} ${f.path}" .checked=${seen} @change=${(e: Event) => {
           const on = (e.target as HTMLInputElement).checked;
           setViewed(o.viewed!, f.path, on);
           openState.set(id, !on);

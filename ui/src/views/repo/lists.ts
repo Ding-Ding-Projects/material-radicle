@@ -1,4 +1,5 @@
 // The issue and patch lists: state, label, assignee and text filters, loaded a page at a time.
+import { zh } from '../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { api, authorName, Issue, Patch, RepoSummary, shortId } from '../../api';
 import { btn, icon } from '../../c';
@@ -57,12 +58,12 @@ function filterBar(list: Filterable[], f: Filters, closed: boolean, update: () =
 }
 
 function stateLinks(rid: string, section: string, states: string[], state: string, count: (s: string) => number | undefined): TemplateResult {
-  return html`<div class="chip-row" role="group" aria-label="State">${states.map((s) => html`<a class="state-link ${s === state ? 'active' : ''}" aria-current=${s === state ? 'page' : nothing} href=${ridPath(rid, section, s)}>${s === 'all' ? 'All' : t(`state.${s}`)} ${count(s) ?? ''}</a>`)}</div>`;
+  return html`<div class="chip-row" role="group" aria-label="State">${states.map((s) => html`<a class="state-link ${s === state ? 'active' : ''}" aria-current=${s === state ? 'page' : nothing} href=${ridPath(rid, section, s)}>${s === 'all' ? zh('All') : t(`state.${s}`)} ${count(s) ?? ''}</a>`)}</div>`;
 }
 
 function results<T extends Filterable & { id: string }>(kind: 'issues' | 'patches', items: T[], shown: T[], done: boolean, row: (x: T) => TemplateResult, emptyText: string, iconName: string, clear: () => void): TemplateResult {
   if (!items.length) return empty(emptyText, iconName);
-  return html`<p class="count">${shown.length} of ${items.length}${done ? '' : ' loaded'} ${kind === 'patches' && hub() ? 'pull requests' : say(kind)}${done ? '' : '. Filters look at what is loaded; load more to search further.'}
+  return html`<p class="count">${shown.length} of ${items.length}${done ? '' : zh(' loaded')} ${kind === 'patches' && hub() ? 'pull requests' : say(kind)}${done ? '' : '. Filters look at what is loaded; load more to search further.'}
       ${btn(t('action.export'), () => exportData(kind, shown), { kind: 'text', icon: 'download' })}</p>
     ${shown.length ? html`<ul class="cob-list ${hub() ? 'hub-rows hub-cob' : ''}">${shown.map(row)}</ul>` : empty('Nothing loaded matches these filters.', 'filter_alt', btn(t('empty.clearFilters'), clear, { kind: 'tonal', icon: 'filter_alt_off' }))}`;
 }
@@ -98,7 +99,7 @@ export function patchesView(repo: RepoSummary, state: string, update: () => void
       const shown = sortItems(applyFilters(list, patchFilters, matcher(patchSearch).test), patchFilters.sort, (p) => p.revisions.reduce((n, r) => n + r.discussions.length, 0));
       return html`${filterBar(list, patchFilters, false, update)}${results('patches', list, shown, done, (p) => {
         const reviews = p.revisions.flatMap((r) => r.reviews);
-        return html`<li data-m="cob:${p.id}"><a href=${ridPath(rid, 'patch', p.id)}>${icon('merge')}<strong>${p.title}</strong></a> <span class="badge state-${p.state}">${p.state}</span>${labels(p.labels)}
+        return html`<li data-m="cob:${p.id}"><a href=${ridPath(rid, 'patch', p.id)}>${icon('merge')}<strong>${p.title}</strong></a> <span class="badge state-${p.state}">${zh(p.state)}</span>${labels(p.labels)}
           <span class="muted">${shortId(p.id)} ${say('by')} ${person(p.author)} ${when(p.timestamp)} · ${plural(p.revisions.length, 'revision')} · ${reviews.filter((r) => r.verdict === 'accept').length} ${say(hub() ? 'approved' : 'accepted')}, ${reviews.filter((r) => r.verdict === 'reject').length} ${say(hub() ? 'requesting changes' : 'rejected')}</span></li>`;
       }, t('empty.patches'), 'merge', () => { Object.assign(patchFilters, noFilters()); patchSearch.text = ''; update(); })}`;
     })}`;
