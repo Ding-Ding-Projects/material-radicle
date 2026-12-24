@@ -89,7 +89,7 @@ body{margin:0}
 <p style="margin:0;font-size:14px;line-height:1.5;color:var(--md-sys-color-on-surface-variant);font-size:13px;">If Git refuses, nothing moves and the reason is shown on the row. A press on a row that is still moving counts. With more than 40 files only rows on the screen move; the rest are in place at once.</p></section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4d4fc5","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4d4fc5","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":1183}}'>
 class Component extends DCLogic {
   state = { files: [["site",1],["title",1],["build",0],["notes",0],["draft",0]], commits: 0, toast: '' };
   rootRef = (el) => { this.root = el; this.paint(); };
