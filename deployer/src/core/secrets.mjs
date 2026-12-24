@@ -1,10 +1,11 @@
 // Secrets encrypted with the operating system through Electron safeStorage. Nothing is written
-// when encryption is not available.
+// when encryption is not available. On Linux without a keyring (libsecret or KWallet) Electron
+// falls back to a fixed key, which is no protection, so that counts as not available.
 import { readJson, writeJson } from './jsonfile.mjs';
 
 export function createSecrets(file, safeStorage) {
   const load = () => readJson(file, {});
-  const available = () => !!safeStorage?.isEncryptionAvailable();
+  const available = () => !!safeStorage?.isEncryptionAvailable() && safeStorage.getSelectedStorageBackend?.() !== 'basic_text';
   return {
     available,
     set(key, value) {

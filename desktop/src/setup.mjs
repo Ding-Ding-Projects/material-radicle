@@ -48,6 +48,30 @@ export function installDocker() {
   });
 }
 
+const onPath = (cmd) => String(process.env.PATH ?? '').split(':').filter(Boolean).some((d) => existsSync(join(d, cmd)));
+const pkexec = (args, timeoutMs) => new Promise((done) => {
+  const child = spawn('pkexec', args, { stdio: 'ignore' });
+  const t = setTimeout(() => child.kill(), timeoutMs);
+  child.on('error', (e) => { clearTimeout(t); done(e.code === 'ENOENT' ? 127 : 1); });
+  child.on('close', (code) => { clearTimeout(t); done(code ?? 1); });
+});
+
+/** Linux: installs the Docker engine with the system package manager, through pkexec (the system's own password prompt). */
+export async function installDockerLinux(run = pkexec, has = onPath) {
+  if (!has('pkexec')) return no('Docker is not installed, and this computer has no pkexec to ask for the administrator password. Install Docker with your package manager, then choose Set up now again.');
+  const steps = has('apt-get') ? [['apt-get', 'update'], ['apt-get', 'install', '-y', 'docker.io']] : has('dnf') ? [['dnf', 'install', '-y', 'moby-engine']] : null;
+  if (!steps) return no('Docker is not installed, and this computer has neither apt-get nor dnf. Install Docker with your package manager, then choose Set up now again.');
+  for (const args of [...steps, ['systemctl', 'enable', '--now', 'docker']]) {
+    const code = await run(args, 1_200_000);
+    if (code === 126 || code === 127) return no('The administrator password prompt was not accepted, so Docker was not installed. Nothing else was changed.');
+    if (code !== 0) return no(`Docker could not be installed (${args.join(' ')} ended with code ${code}). Check your internet connection and try again.`);
+  }
+  // A new member of the docker group can use the socket only after signing in again.
+  const user = process.env.USER ?? process.env.LOGNAME;
+  if (user && /^[a-z_][a-z0-9_.-]{0,31}$/i.test(user) && (await run(['usermod', '-aG', 'docker', user], 60_000)) === 0) return { ok: true, relogin: true };
+  return { ok: true };
+}
+
 const desktopFolders = () => [join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Docker', 'Docker'), join(process.env.LOCALAPPDATA ?? '', 'Programs', 'DockerDesktop')];
 
 /** A Docker installed after this app started is not on the app's PATH yet. */
@@ -61,13 +85,14 @@ async function openDocker(run) {
   const exe = desktopFolders().map((f) => join(f, 'Docker Desktop.exe')).find((f) => existsSync(f));
   if (exe) spawn(exe, [], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
   else if (process.platform === 'darwin') spawn('open', ['-a', 'Docker'], { stdio: 'ignore' }).on('error', () => {});
+  else if (process.platform === 'linux' && onPath('pkexec') && onPath('systemctl')) await pkexec(['systemctl', 'start', 'docker'], 120_000);
 }
 
 /**
  * hosts, dockerHost and credentials are the app's own. `confirmInstall` asks before Docker is
  * installed; `askSignIn` opens the sign-in window for a host whose password only the person knows.
  */
-export function createSetup({ hosts, dockerHost, credentials, confirmInstall, askSignIn, run = docker, install = installDocker, open = () => openDocker(run), find = findDocker, free = portFree, platform = process.platform, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = Date.now }) {
+export function createSetup({ hosts, dockerHost, credentials, confirmInstall, askSignIn, run = docker, install = installDocker, installLinux = installDockerLinux, open = () => openDocker(run), find = findDocker, free = portFree, platform = process.platform, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = Date.now }) {
   let busy = false;
 
   async function until(limit, check, waiting) {
@@ -85,11 +110,12 @@ export function createSetup({ hosts, dockerHost, credentials, confirmInstall, as
     let server = await answers();
     if (server.ok) return { ok: true };
     if (server.missing) {
-      if (platform !== 'win32') return no('Docker is not installed. Install Docker, start it, then choose Set up now again.');
-      if (!(await confirmInstall())) return no('Setup stopped. Docker Desktop was not installed and nothing was changed.');
-      say('Installing Docker Desktop. This takes several minutes. Accept the Windows prompt.');
-      const made = await install();
+      if (platform !== 'win32' && platform !== 'linux') return no('Docker is not installed. Install Docker, start it, then choose Set up now again.');
+      if (!(await confirmInstall())) return no(`Setup stopped. ${platform === 'linux' ? 'Docker' : 'Docker Desktop'} was not installed and nothing was changed.`);
+      say(platform === 'linux' ? 'Installing Docker. This takes a few minutes. Type your password when the system asks.' : 'Installing Docker Desktop. This takes several minutes. Accept the Windows prompt.');
+      const made = platform === 'linux' ? await installLinux() : await install();
       if (!made.ok) return made;
+      if (made.relogin) return no('Docker is installed and your user was added to the docker group. Sign out of Linux and back in once, then choose Set up now again.');
       if (made.restart) return no('Docker Desktop is installed, but Windows needs a restart to finish. Restart when it suits you, then choose Set up now again.');
       find();
     }

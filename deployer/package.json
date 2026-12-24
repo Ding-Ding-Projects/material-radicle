@@ -13,7 +13,8 @@
     "start": "npm run prepare-app && electron .",
     "test": "node --test test/*.test.mjs",
     "captures": "npm run prepare-app && electron scripts/capture.mjs",
-    "dist:win": "npm run prepare-app && electron-builder --win squirrel portable --publish never"
+    "dist:win": "npm run prepare-app && electron-builder --win squirrel portable --publish never",
+    "dist:linux": "npm run prepare-app && electron-builder --linux deb rpm AppImage tar.gz --publish never"
   },
   "devDependencies": {
     "@fontsource-variable/roboto-flex": "^5.1.0",
@@ -67,7 +68,55 @@
     "afterPack": "../scripts/brand-exe.mjs",
     "npmRebuild": false,
     "nodeGypRebuild": false,
-    "buildDependenciesFromSource": false
+    "buildDependenciesFromSource": false,
+    "linux": {
+      "target": [
+        "deb",
+        "rpm",
+        "AppImage",
+        "tar.gz"
+      ],
+      "category": "Development",
+      "icon": "../desktop/build/icon.png",
+      "maintainer": "Ding-Ding-Projects <noreply@github.com>",
+      "executableName": "material-radicle-deploy",
+      "artifactName": "Material-Radicle-Deploy-${version}-linux-${arch}-portable.${ext}",
+      "synopsis": "Puts a Material Radicle host on a target you choose and gives back a checked lin",
+      "description": "Puts a Material Radicle host on a target you choose and gives back a checked link."
+    },
+    "deb": {
+      "artifactName": "Material-Radicle-Deploy-${version}-linux-${arch}.deb",
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "git"
+      ]
+    },
+    "rpm": {
+      "artifactName": "Material-Radicle-Deploy-${version}-linux-${arch}.rpm",
+      "depends": [
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libXScrnSaver",
+        "libXtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "libuuid",
+        "libsecret",
+        "git"
+      ]
+    },
+    "appImage": {
+      "artifactName": "Material-Radicle-Deploy-${version}-linux-${arch}.AppImage"
+    }
   },
   "repository": {
     "type": "git",

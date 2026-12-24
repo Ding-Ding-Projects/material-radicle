@@ -2,6 +2,7 @@
 // app's own page.
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import { existsSync, readdirSync } from 'node:fs';
+import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { LOCAL } from './hosts.mjs';
 import { VOLUME } from './docker-host.mjs';
@@ -69,8 +70,20 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
       const error = await shell.openPath(join(folder, exe));
       if (!error) return { ok: true, message: 'Material Radicle Deploy is opening.' };
     }
+    // On Linux the .deb and .rpm put the app in /opt and a command in /usr/bin.
+    if (process.platform === 'linux') {
+      const found = ['/usr/bin/material-radicle-deploy', '/opt/Material Radicle Deploy/material-radicle-deploy'].find((f) => existsSync(f));
+      if (found) {
+        const child = spawn(found, [], { detached: true, stdio: 'ignore' });
+        child.on('error', () => {});
+        child.unref();
+        return { ok: true, message: 'Material Radicle Deploy is opening.' };
+      }
+    }
     await shell.openExternal('https://github.com/Ding-Ding-Projects/material-radicle/releases');
-    return { ok: true, message: 'Material Radicle Deploy is not installed here, so its download page opened. Pick the Material-Radicle-Deploy Setup or portable file.' };
+    return { ok: true, message: process.platform === 'linux'
+      ? 'Material Radicle Deploy is not installed here, so its download page opened. Pick the Material-Radicle-Deploy Linux .deb, .rpm, AppImage or tar.gz file.'
+      : 'Material Radicle Deploy is not installed here, so its download page opened. Pick the Material-Radicle-Deploy Setup or portable file.' };
   });
   handle('docker:status', () => dockerHost.status());
   handle('docker:start', async (event, options) => {

@@ -52,6 +52,7 @@ jobs:
           docker exec mr cib --version
           docker exec mr cibtool --version
           docker exec mr radicle-native-ci --version
+          docker exec mr rad-job --version
           docker exec mr cat /usr/local/bin/RADICLE-CI-SOURCE.txt
       - name: Push to ghcr.io
         if: github.ref == 'refs/heads/main'

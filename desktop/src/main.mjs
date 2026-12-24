@@ -26,6 +26,12 @@ const actionsPath = join(serverDir, 'actions.mjs');
 
 const step = setupStep(process.argv);
 
+// The Linux packages carry Radicle (rad, radicle-node, git-remote-rad, radicle-httpd), checked
+// against its published checksums when it was built, so nothing else has to be installed for it.
+// A rad already on this computer comes first.
+const bundled = app.isPackaged ? join(process.resourcesPath, 'radicle', 'bin') : join(here, '..', 'radicle-bin');
+if (process.platform === 'linux' && existsSync(join(bundled, 'rad'))) process.env.PATH = [process.env.PATH, bundled].filter(Boolean).join(':');
+
 // Before the app is ready, so the chosen profile folder is the one that is opened.
 const folders = setUpDataFolders();
 
@@ -87,8 +93,10 @@ async function start() {
     hosts, dockerHost, credentials,
     confirmInstall: async () => (await dialog.showMessageBox(main(), {
       type: 'question', buttons: ['Install and set up', 'Cancel'], defaultId: 0, cancelId: 1,
-      message: 'Install Docker Desktop?',
-      detail: 'Radicle has no version for Windows, so it runs in Docker. Setup installs Docker Desktop with Chocolatey (about 600 MB) and accepts its licence for you. It is free for personal use and small businesses. Windows asks for permission once.',
+      message: process.platform === 'linux' ? 'Install Docker?' : 'Install Docker Desktop?',
+      detail: process.platform === 'linux'
+        ? 'The host runs in Docker. Setup installs the Docker engine with your package manager (apt-get or dnf), starts it and lets your user use it. The system asks for your password.'
+        : 'Radicle has no version for Windows, so it runs in Docker. Setup installs Docker Desktop with Chocolatey (about 600 MB) and accepts its licence for you. It is free for personal use and small businesses. Windows asks for permission once.',
     })).response === 0,
     // Kept for hosts on this computer only, so the next start signs in by itself.
     askSignIn: (id, what) => signInWindow(main(), what, async (values) => {

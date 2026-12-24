@@ -29,7 +29,7 @@ echo "$SHA256  $WORK/$NAME" | sha256sum -c -
 echo "==> Taking the app, Radicle and Node out of $IMAGE"
 cid=$(docker create "$IMAGE")
 docker cp "$cid:/app/." "$WORK/payload/opt/material-radicle/"
-for b in rad radicle-node git-remote-rad radicle-httpd node cib cibtool radicle-native-ci; do docker cp "$cid:/usr/local/bin/$b" "$WORK/payload/usr/local/bin/$b"; done
+for b in rad radicle-node git-remote-rad radicle-httpd node cib cibtool radicle-native-ci rad-job; do docker cp "$cid:/usr/local/bin/$b" "$WORK/payload/usr/local/bin/$b"; done
 docker cp "$cid:/entrypoint.sh" "$WORK/payload/opt/material-radicle/entrypoint.sh"
 docker rm "$cid" >/dev/null
 
@@ -61,7 +61,7 @@ tar -C "$WORK/payload" -cf - . | tar -C "$ROOT" --no-overwrite-dir -xf -
 cp "$HERE/material-radicle.service" "$ROOT/etc/systemd/system/material-radicle.service"
 cp "$HERE/issue" "$ROOT/etc/issue"
 chroot "$ROOT" useradd --system --home /var/lib/radicle --create-home --shell /usr/sbin/nologin radicle
-(cd "$ROOT/usr/local/bin" && chmod 0755 rad radicle-node git-remote-rad radicle-httpd node cib cibtool radicle-native-ci)
+(cd "$ROOT/usr/local/bin" && chmod 0755 rad radicle-node git-remote-rad radicle-httpd node cib cibtool radicle-native-ci rad-job)
 chroot "$ROOT" systemctl enable material-radicle.service avahi-daemon.service
 
 # The stock image makes a login user with a well known first password. This one makes no login
