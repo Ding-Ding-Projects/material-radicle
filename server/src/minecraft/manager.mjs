@@ -9,6 +9,7 @@ import { delimiter, join, resolve } from 'node:path';
 import * as catalogue from './catalogue.mjs';
 import * as backup from './backup.mjs';
 import * as worlds from './worlds.mjs';
+import * as addons from './addons.mjs';
 import { KNOWN, parse, change, worldInside } from './settings.mjs';
 import { Refusal, refuse } from './say.mjs';
 
@@ -300,6 +301,15 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     };
   });
 
+  /** Add-ons change like worlds do: server stopped, everything checked, a backup, then the change. */
+  const changeAddons = (id, prepare) => only(id, 'add-ons', async () => {
+    const m = await meta(id);
+    await still(id);
+    const apply = await prepare(m);
+    const saved = await backup.make(at(id, 'files'), at(id, 'backups'));
+    return { backup: saved.name, changed: await apply() };
+  });
+
   /** One piece of a world ZIP, written where the host's own copy ends. A piece at 0 starts again. */
   const receive = (id, offset, data) => only(id, 'upload', async () => {
     await meta(id);
@@ -367,6 +377,11 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
       case 'mc-world-piece': return receive(op.id, op.offset, op.data);
       case 'mc-world-add': return addWorld(op.id, op.name);
       case 'mc-world-export': return exportWorld(op.id, op.name);
+      case 'mc-addons': return addons.list(await meta(op.id), at(op.id));
+      case 'mc-addon-search': return addons.search(await meta(op.id), op.query, fetcher);
+      case 'mc-addon-install': return changeAddons(op.id, (m) => addons.plan(m, at(m.id), op.project, fetcher));
+      case 'mc-addon-turn': return changeAddons(op.id, (m) => addons.turn(m, at(m.id), op.file, op.on === true));
+      case 'mc-addon-remove': return changeAddons(op.id, (m) => addons.remove(m, at(m.id), op.file));
       case 'mc-backups': await meta(op.id); return backup.list(at(op.id, 'backups'));
       case 'mc-backup': return backupNow(op.id);
       case 'mc-restore': return restore(op.id, op.backup);

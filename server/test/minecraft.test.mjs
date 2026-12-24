@@ -246,3 +246,46 @@ test('Paper and Fabric come from their publishers with checksums, and Fabric sta
     await until(async () => (await ask('mc-view', { id })).state === 'stopped');
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
+
+function modrinth({ tamper = false } = {}) {
+  const paper = others();
+  const jar = (name) => Buffer.from(`jar ${name}`);
+  const sha512 = (b) => createHash('sha512').update(b).digest('hex');
+  return async (url) => {
+    const say = (value) => new Response(JSON.stringify(value));
+    if (url.includes('api.modrinth.com/v2/search')) return say({ hits: [{ project_id: 'AAAA', title: 'Homes', description: 'Set a home', downloads: 5 }] });
+    const version = /\/project\/(\w+)\/version\?/.exec(url)?.[1];
+    if (version) return say([{ version_number: '2.0', version_type: 'release', game_versions: ['1.21.4'], loaders: ['paper'], dependencies: version === 'AAAA' ? [{ project_id: 'BBBB', dependency_type: 'required' }] : [], files: [{ primary: true, filename: `${version}.jar`, url: `https://cdn.modrinth.com/${version}.jar`, size: jar(version).length, hashes: { sha512: sha512(jar(version)) } }] }]);
+    const project = /\/project\/(\w+)$/.exec(url)?.[1];
+    if (project) return say({ id: project, title: project === 'AAAA' ? 'Homes' : 'Library' });
+    const file = /cdn\.modrinth\.com\/(\w+)\.jar/.exec(url)?.[1];
+    if (file) return new Response(tamper && file === 'BBBB' ? 'something else' : jar(file));
+    return paper(url);
+  };
+}
+
+test('add-ons are installed with what they require, checked, turned off and removed, each after a backup', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'mc-'));
+  const asking = (fetcher) => {
+    const m = createManager({ dir, fetcher, java: fake });
+    return async (op, more = {}) => { const r = await m.action({ op, ...more }); return r.ok ? JSON.parse(r.output) : r; };
+  };
+  try {
+    const ask = asking(modrinth());
+    const plain_ = await ask('mc-create', { name: 'Plain', version: '1.21.4' });
+    assert.match((await ask('mc-addon-search', { id: plain_.id, query: 'homes' })).error, /Vanilla/);
+    const { id } = await ask('mc-create', { name: 'P', version: '1.21.4', kind: 'paper' });
+    assert.equal((await ask('mc-addon-search', { id, query: 'homes' }))[0].project, 'AAAA');
+    const plugins = join(dir, id, 'files', 'plugins');
+    assert.match((await asking(modrinth({ tamper: true }))('mc-addon-install', { id, project: 'AAAA' })).error, /checksum/);
+    assert.deepEqual(await ask('mc-addons', { id }), []);
+    assert.deepEqual((await ask('mc-addon-install', { id, project: 'AAAA' })).changed, ['Homes', 'Library']);
+    assert.deepEqual((await ask('mc-addons', { id })).map((a) => [a.title, a.version, a.on]), [['Homes', '2.0', true], ['Library', '2.0', true]]);
+    await ask('mc-addon-turn', { id, file: 'AAAA.jar', on: false });
+    assert.ok(existsSync(join(plugins, 'AAAA.jar.disabled')));
+    await ask('mc-addon-remove', { id, file: 'AAAA.jar' });
+    assert.equal(existsSync(join(plugins, 'AAAA.jar.disabled')), false);
+    assert.equal((await ask('mc-addon-remove', { id, file: '../server.jar' })).ok, false);
+    assert.equal((await ask('mc-backups', { id })).length, 4);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

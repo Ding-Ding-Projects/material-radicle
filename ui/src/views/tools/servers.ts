@@ -278,8 +278,35 @@ function worldsPage(s: Live): TemplateResult {
       <label class="file-btn ${busy || !still || !worldName.trim() ? 'disabled' : ''}">${icon('upload_file')}${tp('Choose a ZIP', '揀 ZIP')}<input type="file" accept=".zip,application/zip" ?disabled=${!!busy || !still || !worldName.trim()} @change=${(e: Event) => { const input = e.target as HTMLInputElement; const file = input.files?.[0]; input.value = ''; if (file) void bringIn(s, file); }}></label></div>`)}`;
 }
 
+/* Add-ons */
+
+interface Addon { file: string; on: boolean; title: string; version?: string; bytes: number }
+interface Hit { project: string; title: string; about: string; downloads: number }
+let addonQuery = '';
+let asked: { id: string; query: string } | undefined;
+
+function addonsPage(s: Live): TemplateResult {
+  if (s.kind === 'vanilla') return html`${note('plain', tp('A Vanilla server takes no add-ons. Make a Paper server for plugins, or a Fabric server for mods.', 'Vanilla 伺服器唔收附加元件。要插件就整 Paper 伺服器，要模組就整 Fabric。'))}`;
+  const still = s.state === 'stopped';
+  const look = () => { asked = { id: s.id, query: addonQuery.trim() }; refresh(`mc:find:${s.id}`, true); redraw(); };
+  return html`${load<Addon[]>(`mc:addons:${s.id}`, () => ask('mc-addons', { id: s.id }), (all) => panel(tp('On this server', '呢個伺服器有'), html`
+    <p class="t-pad muted">${still ? tp('A backup of the whole server is made and checked before anything changes.', '改任何嘢之前，會先將成個伺服器備份同對過。') : tp('Stop the server to change add-ons.', '停咗伺服器先改得附加元件。')}</p>
+    ${all.length ? html`<ul class="t-list mc-rows">${all.map((a) => html`<li><div>${icon(a.on ? 'extension' : 'extension_off')}<span class="t-grow"><strong>${a.title}</strong><span class="muted">${a.on ? '' : `${tp('Turned off', '熄咗')}, `}${a.version ?? (a.on ? tp('Added by hand', '自己放入去') : tp('added by hand', '自己放入去'))}, ${megabytes(a.bytes)}</span></span>
+      ${btn(a.on ? tp('Turn off', '熄') : tp('Turn on', '開'), () => void act(tp('Backing up and changing', '備份同改緊'), 'mc-addon-turn', { id: s.id, file: a.file, on: !a.on }), { kind: 'tonal', disabled: !!busy || !still })}
+      ${btn(tp('Remove', '移除'), async () => { if (await confirm(tp(`Remove ${a.title}?`, `移除 ${a.title}？`), tp('A backup is made first. Its settings folder is left where it is.', '會先備份。佢嘅設定資料夾會留低。'), tp('Remove', '移除'))) await act(tp('Backing up and removing', '備份同移除緊'), 'mc-addon-remove', { id: s.id, file: a.file }, () => tp('Removed.', '移除咗。')); }, { kind: 'text', disabled: !!busy || !still })}</div></li>`)}</ul>`
+      : html`<p class="t-pad muted">${tp('Nothing installed yet.', '仲未裝任何嘢。')}</p>`}`))}
+    ${panel(tp('Find on Modrinth', '喺 Modrinth 搵'), html`<form class="t-pad mc-command" @submit=${(e: Event) => { e.preventDefault(); look(); }}>
+      ${textField(s.kind === 'paper' ? tp('Plugin name', '插件名') : tp('Mod name', '模組名'), addonQuery, (v) => { addonQuery = v; redraw(); })}
+      ${btn(tp('Search', '搵'), look, { icon: 'search', disabled: !!busy })}</form>
+      <p class="t-pad muted">${tp(`Only ones made for ${edition(s)} are shown. Add-ons are other people's programs and run on your host.`, `淨係顯示啱 ${edition(s)} 嘅。附加元件係其他人寫嘅程式，會喺你部主機行。`)}</p>
+      ${asked?.id === s.id ? load<Hit[]>(`mc:find:${s.id}`, () => ask('mc-addon-search', { id: s.id, query: asked!.query }), (hits) => hits.length
+        ? html`<ul class="t-list mc-rows">${hits.map((h) => html`<li><div>${icon('deployed_code')}<span class="t-grow"><strong>${h.title}</strong><span class="muted">${h.about}</span></span>
+          ${btn(tp('Install', '安裝'), () => void act(tp('Downloading, checking and backing up', '下載、校驗同備份緊'), 'mc-addon-install', { id: s.id, project: h.project }, (v) => { const names = (v as { changed: string[] }).changed.join(', '); return tp(`Installed: ${names}`, `裝咗：${names}`); }), { kind: 'tonal', icon: 'download', disabled: !!busy || !still })}</div></li>`)}</ul>`
+        : html`<p class="t-pad muted">${tp('Nothing fits that name.', '冇嘢啱呢個名。')}</p>`) : nothing}`)}`;
+}
+
 const PAGES: [string, string, string, (s: Live) => TemplateResult][] = [
-  ['', 'Overview', '概覽', overview], ['console', 'Console', '主控台', consolePage], ['settings', 'Settings', '設定', settingsPage], ['players', 'Players', '玩家', playersPage], ['worlds', 'Worlds', '世界', worldsPage], ['backups', 'Backups', '備份', backupsPage],
+  ['', 'Overview', '概覽', overview], ['console', 'Console', '主控台', consolePage], ['settings', 'Settings', '設定', settingsPage], ['players', 'Players', '玩家', playersPage], ['worlds', 'Worlds', '世界', worldsPage], ['addons', 'Add-ons', '附加元件', addonsPage], ['backups', 'Backups', '備份', backupsPage],
 ];
 
 function one(id: string, sub: string): TemplateResult {
@@ -299,7 +326,7 @@ export function view(params: string[], draw: () => void): TemplateResult {
   const now = `${id}/${sub}`;
   // What was typed or said belongs to the page it was on.
   if (now !== page) {
-    if (id !== page.split('/')[0]) { edits = {}; agreed = false; command = ''; playerName = ''; worldName = ''; renamed = undefined; }
+    if (id !== page.split('/')[0]) { edits = {}; agreed = false; command = ''; playerName = ''; worldName = ''; renamed = undefined; addonQuery = ''; asked = undefined; }
     page = now; said = undefined;
     queueMicrotask(() => { refresh('mc:'); draw(); });
   }

@@ -9,7 +9,7 @@ export const MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest
 const PAPER = 'https://fill.papermc.io/v3/projects/paper';
 const FABRIC = 'https://meta.fabricmc.net/v2/versions';
 const MAVEN = 'https://maven.fabricmc.net/';
-const HOSTS = new Set(['piston-meta.mojang.com', 'piston-data.mojang.com', 'launcher.mojang.com', 'launchermeta.mojang.com', 'fill.papermc.io', 'fill-data.papermc.io', 'meta.fabricmc.net', 'maven.fabricmc.net']);
+const HOSTS = new Set(['piston-meta.mojang.com', 'piston-data.mojang.com', 'launcher.mojang.com', 'launchermeta.mojang.com', 'fill.papermc.io', 'fill-data.papermc.io', 'meta.fabricmc.net', 'maven.fabricmc.net', 'api.modrinth.com', 'cdn.modrinth.com']);
 // PaperMC asks every client to say what it is.
 const AGENT = 'material-radicle (https://github.com/Ding-Ding-Projects/material-radicle)';
 export const KINDS = ['vanilla', 'paper', 'fabric'];
