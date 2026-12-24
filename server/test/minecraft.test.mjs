@@ -116,7 +116,7 @@ test('backups hold deeper folders, refuse links, and leave the licence answer al
   await backup.restore(files, backups, first.name);
   assert.equal(await readFile(join(files, 'eula.txt'), 'utf8'), 'eula=true\n');
   await writeFile(join(backups, first.name, 'files', 'world', 'logs', 'kept'), 'damaged');
-  await assert.rejects(backup.restore(files, backups, first.name), /no longer matches/);
+  await assert.rejects(backup.restore(files, backups, first.name), /not as it was/);
   await mkdir(join(dir, 'outside'));
   await symlink(join(dir, 'outside'), join(files, 'linked'), 'junction');
   await assert.rejects(backup.make(files, backups, new Date(0)), /link/);
@@ -325,4 +325,20 @@ test('the schedule backs up and restarts once a day and keeps only as many of it
     await ask('mc-stop', { id });
     await until(async () => (await ask('mc-view', { id })).state === 'stopped');
   } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('a restore checks every file, so a change that keeps the count and size is still refused', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'mc-sum-'));
+  const [files, backups] = [join(dir, 'files'), join(dir, 'backups')];
+  await mkdir(join(files, 'world'), { recursive: true });
+  await writeFile(join(files, 'world', 'level.dat'), 'good');
+  const made = await backup.make(files, backups, new Date(0));
+  await writeFile(join(files, 'world', 'level.dat'), 'now!');
+  await writeFile(join(backups, made.name, 'files', 'world', 'level.dat'), 'evil');
+  await assert.rejects(backup.restore(files, backups, made.name), /level\.dat/);
+  assert.equal(await readFile(join(files, 'world', 'level.dat'), 'utf8'), 'now!');
+  await writeFile(join(backups, made.name, 'files', 'world', 'level.dat'), 'good');
+  await backup.restore(files, backups, made.name);
+  assert.equal(await readFile(join(files, 'world', 'level.dat'), 'utf8'), 'good');
+  await rm(dir, { recursive: true, force: true });
 });
