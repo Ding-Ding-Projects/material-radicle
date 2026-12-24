@@ -60,7 +60,69 @@ const b = (op) => () => bridge(APP, op);
 const p = (op) => () => bridge(PEER, op);
 const has = (re) => (r) => (re.test(r.output ?? '') ? true : `output did not match ${re}`);
 
+// Who holds a copy, told in three phases because the second node is stopped from outside between
+// them: COPIES_PHASE=copied (only here, then on the second node), older (after a new push while the
+// second node is stopped) and caught-up (the second node is back). The app and its page read the
+// same answer, so these are the facts the switch-off answer and the questions are worked out from.
+const COPIES = 'copies-demo';
+
+async function copyFacts(rid) {
+  const r = await bridge(APP, { op: 'copies' });
+  const picture = JSON.parse(r.output || '{}');
+  return { r, repo: picture.repos?.find((x) => x.rid === rid) };
+}
+/** Asks until the facts fit, as the open page does. */
+async function copyStep(label, rid, fits, seconds = 120) {
+  await step('copies', label, async () => {
+    const until = Date.now() + seconds * 1000;
+    let seen;
+    do {
+      seen = await copyFacts(rid);
+      if (seen.repo && fits(seen.repo)) return { ok: true, output: JSON.stringify(seen.repo) };
+      await new Promise((r) => setTimeout(r, 3000));
+    } while (Date.now() < until);
+    return { ok: false, output: '', error: `still ${JSON.stringify(seen.repo ?? seen.r)}` };
+  });
+}
+
+async function copiesPhase(phase) {
+  await signIn(APP);
+  const workspaces = async () => JSON.parse((await bridge(APP, { op: 'git-workspaces' })).output || '[]');
+  const commit = async (file, text) => {
+    await writeFile(join(WORKSPACE, COPIES, file), text);
+    await bridge(APP, { op: 'git-stage', dir: COPIES, files: [file] });
+    await bridge(APP, { op: 'git-commit', dir: COPIES, message: `Add ${file}` });
+  };
+  if (phase === 'copied') {
+    await signIn(PEER);
+    await bridge(APP, { op: 'git-init', name: COPIES });
+    await commit('README.md', '# Copies\n');
+    await step('copies', 'a new repository', b({ op: 'git-rad-init', dir: COPIES, name: COPIES, description: '', branch: 'main' }), has(/rad:z/));
+  }
+  const rid = (await workspaces()).find((w) => w.name === COPIES)?.rid;
+  if (!rid) { results.push({ feature: 'copies', label: 'find the repository', ok: false, output: '', error: 'no repository id' }); return finish(); }
+  const newest = (repo) => repo.nodes.some((n) => n.state === 'done' && n.online);
+  if (phase === 'copied') {
+    await copyStep('only on this host', rid, (repo) => repo.mine && repo.nodes.every((n) => n.state !== 'done'));
+    const peerNid = ((await bridge(PEER, { op: 'self' })).output.match(/z6Mk\w+/) ?? [''])[0];
+    await step('copies', 'connect to the second node', b({ op: 'node-connect', address: `${peerNid}@${PEER_HOST}:8776` }));
+    await step('copies', 'second node: seed', p({ op: 'seed', rid }));
+    await step('copies', 'second node: fetch', p({ op: 'sync', rid, mode: 'fetch' }));
+    await bridge(APP, { op: 'sync', rid, mode: 'announce' });
+    await copyStep('copied to the second node', rid, newest);
+  } else if (phase === 'older') {
+    await commit('second.txt', 'two\n');
+    await step('copies', 'push a new version', b({ op: 'git-push', dir: COPIES, remote: 'rad', branch: 'main' }));
+    await copyStep('older on the stopped node', rid, (repo) => !newest(repo) && repo.nodes.some((n) => !n.online && n.version && n.version !== repo.version && n.retry));
+  } else {
+    // Nothing is pressed here: the host has to find the node again and send the new version itself.
+    await copyStep('up to date again without a press', rid, newest, 300);
+  }
+  await finish();
+}
+
 async function main() {
+  if (process.env.COPIES_PHASE) return copiesPhase(process.env.COPIES_PHASE);
   await signIn(APP);
   if (PEER) await signIn(PEER);
   const anonymous = await fetch(`${APP}/bridge/run`, { method: 'POST', headers: { origin: new URL(APP).origin, 'content-type': 'application/json' }, body: '{"op":"status"}' });
