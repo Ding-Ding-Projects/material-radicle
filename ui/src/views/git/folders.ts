@@ -1,11 +1,12 @@
 // Stashes, worktrees and submodules.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { btn, icon, info, textField, toggle } from '../../c';
 import { card } from '../parts';
 import { confirm } from '../../ui';
 import { parseWorktrees, Worktree } from './parse';
 import { act, read } from './ops';
 import { patchView, viewToggle } from './diffview';
+import { html } from '../../words';
 
 let note = '';
 let preview = '';

@@ -1,5 +1,7 @@
 // The app frame: title bar, navigation rail or bottom bar, tabs, content and keyboard shortcuts.
-import { html, render, nothing, TemplateResult } from 'lit';
+import { extensionsView } from './views/extensions';
+import { openInEditor } from './editor';
+import { render, nothing, TemplateResult } from 'lit';
 import { settings, SHIPPED_NAME } from './settings';
 import { t, tf, tParts } from './i18n';
 import { parse, Location } from './router';
@@ -10,7 +12,9 @@ import { isDemo } from './api';
 import { bridgeAvailable, onAvailability } from './bridge';
 import { contextMenu, copy, toast, sound, formatTime } from './ui';
 import { PAGES, BOTTOM_BAR, Page } from './pages';
-import { tabKey, tabStrip, tabMenu, ensureTab, closeTab, reopenTab, openEveryTab } from './tabs';
+import { tabKey, ensureTab, closeTab, reopenTab, openEveryTab } from './tabs';
+import { drawView } from './views/draw';
+import { syncDock, dockMenu, openLayouts, openTabSearch, resetLayout, scrollTop } from './dock';
 import { openCatalog } from './catalog';
 import { openPalette } from './palette';
 import { drafts } from './drafts';
@@ -30,6 +34,7 @@ import { setupBanner } from './setup';
 // Host pages: account and connections.
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
+import { html } from './words';
 
 export { PAGES, type Page } from './pages';
 export { initTabs, closeTab, openEveryTab } from './tabs';
@@ -41,15 +46,17 @@ const narrowQuery = typeof matchMedia === 'function' ? matchMedia('(max-width: 7
 
 function content(l: Location): TemplateResult {
   switch (l.name) {
-    case 'home': return homeView();
+    case 'home': return homeView(draw);
     case 'repos': return reposView(draw);
     case 'repo': return repoView(l.params, draw);
     case 'inbox': return inboxView();
     case 'notifications': return notificationsView(draw);
     case 'git': return gitView(l.params, draw);
-    case 'user': return userView(l.params);
+    case 'user': return userView(l.params, draw);
+    case 'draw': return drawView(draw);
+    case 'extensions': return extensionsView(draw);
     case 'nodes': return nodesView(draw);
-    case 'identity': return identityView();
+    case 'identity': return identityView(draw);
     // Host pages: account and connections.
     case 'signin': return accountView(draw);
     case 'connect': return connectView(draw);
@@ -105,6 +112,12 @@ function titleBar(): TemplateResult {
   </header>`;
 }
 
+/** The workspace actions above the docked tabs. */
+function dockBar(): TemplateResult {
+  const menu = (e: Event) => { const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); contextMenu(r.left, r.bottom, dockMenu(tabKey(current))); };
+  const tool = (label: string, name: string, run: (e: Event) => void, popup: 'dialog' | 'menu' | 'false' = 'dialog') => html`<button class="tab-new" title=${label} aria-label=${label} aria-haspopup=${popup} @click=${run}>${plain() ? label : icon(name)}</button>`;
+  return html`<div class="dock-bar">${tool(t('dock.find'), 'manage_search', openTabSearch)}${tool(t('dock.layouts'), 'dashboard', openLayouts)}${tool(t('dock.reset'), 'restart_alt', resetLayout, 'false')}${tool(t('tabs.actions'), 'more_vert', menu, 'menu')}${tool(t('tabs.new'), 'add', openCatalog)}</div>`;
+}
 let bannerClosed = false;
 
 export function draw(): void {
@@ -117,16 +130,17 @@ export function draw(): void {
     <div class="body">
       ${narrow ? nothing : rail()}
       <div class="main">
-        ${tabStrip(tabKey(current), openCatalog)}
         ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span class="demo-long" title=${t('demo.banner')}>${t('demo.banner')}</span><span class="demo-short" title=${t('demo.banner')}>${t('shell.demo')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
         ${setupBanner()}
-        <main id="content" tabindex="-1">${content(current)}</main>
+        ${dockBar()}
+        <main id="content" class="dock-main" tabindex="-1"><div class="dock-host"></div></main>
       </div>
       ${narrow ? bottomBar() : nothing}
     </div>
   </div>`, root);
   drawBusyOnly();
-  queueMicrotask(() => { drafts.sync(root); root.querySelector('.tab.active')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }); });
+  syncDock(root.querySelector('.dock-host') as HTMLElement, content, narrow);
+  queueMicrotask(() => drafts.sync(root));
 }
 
 function arrive(): void {
@@ -149,14 +163,18 @@ export function startShell(el: HTMLElement): void {
     const left = current.raw;
     arrive();
     draw();
-    if (left !== current.raw && drafts.has(`${left}::`)) toast(t('draft.kept'));
+    // Nothing to say while the page with the unsent text is still on screen in another panel.
+    const onScreen = [...root.querySelectorAll<HTMLElement>('.dock-page')].some((p) => p.dataset.route === left);
+    if (left !== current.raw && !onScreen && drafts.has(`${left}::`)) toast(t('draft.kept'));
     document.getElementById('content')?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
+    scrollTop();
   });
   addEventListener('vocabulary-changed', () => draw());
   addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
     if (e.ctrlKey && e.shiftKey && key === 'f') { e.preventDefault(); openPalette(); }
+    // Not with Alt: AltGr arrives as Ctrl+Alt and types characters on many keyboards.
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && key === 'e') { e.preventDefault(); const here = tabKey(current); void openInEditor(here.startsWith('git/') ? here.slice(4) : ''); }
     if (e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyA') { e.preventDefault(); openAccess(); }
     if (e.ctrlKey && !e.shiftKey && key === 'w') { e.preventDefault(); closeTab(tabKey(current)); }
     if (e.altKey && e.shiftKey && !e.ctrlKey && e.code === 'KeyT') { e.preventDefault(); reopenTab(); }
@@ -165,11 +183,11 @@ export function startShell(el: HTMLElement): void {
     const target = e.target as HTMLElement;
     if (target.closest('input, textarea, md-outlined-text-field')) return;
     e.preventDefault();
-    const tab = target.closest<HTMLElement>('.tab[data-key]');
+    const tab = target.closest<HTMLElement>('.dv-tab')?.querySelector<HTMLElement>('.mr-tab[data-key]') ?? target.closest<HTMLElement>('.mr-tab[data-key]');
     const box = target.getBoundingClientRect();
     // The keyboard menu key reports no pointer position, so open beside the focused element.
     const [x, y] = e.clientX || e.clientY ? [e.clientX, e.clientY] : [box.left, box.bottom];
-    if (tab) { contextMenu(x, y, tabMenu(tab.dataset.key!)); return; }
+    if (tab) { contextMenu(x, y, dockMenu(tab.dataset.key!)); return; }
     const link = target.closest('a') as HTMLAnchorElement | null;
     const sel = getSelection()?.toString();
     contextMenu(x, y, [

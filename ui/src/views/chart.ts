@@ -1,5 +1,6 @@
 // A small live line chart: smooth line, soft fill, a pulsing dot on the newest value.
-import { html, svg } from 'lit';
+import { svg } from 'lit';
+import { html } from '../words';
 
 export function liveChart(values: () => number[]) {
   const v = values();

@@ -22,10 +22,10 @@ import { hasKey, tr } from '../src/i18n';
 import { buildCommands } from '../src/commands';
 
 const ROWS = [
-  'api', 'test', 'demo', 'look', 'theme', 'colour', 'density', 'textSize', 'motion', 'motionSpeed', 'motionEach', 'shine',
+  'api', 'test', 'demo', 'look', 'theme', 'colour', 'layoutStart', 'editor', 'extensions', 'density', 'textSize', 'motion', 'motionSpeed', 'motionEach', 'shine',
   'language', 'funnyEn', 'funnyYue', 'dialogEmoji', 'documentLabel', 'wording',
   'aid-focus', 'aid-lowStimulation', 'aid-timeAwareness', 'aid-oneThing', 'aid-momentum', 'contrast', 'ring', 'targets', 'accessBtn',
-  'sounds', 'narration', 'voiceEn', 'voiceYue', 'rate', 'pitch', 'zone', 'clock', 'schedules', 'school', 'appName', 'dimSum', 'backup', 'resetAll',
+  'sounds', 'narration', 'voiceEn', 'voiceYue', 'rate', 'pitch', 'zone', 'clock', 'schedules', 'school', 'appName', 'dimSum', 'backup', 'resetAll', 'words',
 ];
 
 const source = (path: string) => readFileSync(join(__dirname, '..', 'src', path), 'utf8');
@@ -166,6 +166,7 @@ describe('important button shine', () => {
     'onboarding.ts': 1, 'setup.ts': 1, 'views/repos.ts': 1, 'views/git/new.ts': 1, 'views/account-forms.ts': 2, 'views/connect-docker.ts': 2, 'views/host-result.ts': 2, 'views/home.ts': 1,
     'views/node/lookup.ts': 1, 'views/git/changes.ts': 1, 'views/git/conflicts.ts': 1, 'views/git/share.ts': 1, 'views/git.ts': 2,
     'views/repo/issue.ts': 1, 'views/repo/lists.ts': 1, 'views/repo/other.ts': 3, 'views/repo/patch-merge.ts': 1,
+    'views/github/dashboard.ts': 1, 'views/github/pull.ts': 1, 'views/repo/settings-page.ts': 1,
   };
   it('is carried by exactly the listed buttons', () => {
     const found: Record<string, number> = {};

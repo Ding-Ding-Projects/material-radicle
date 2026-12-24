@@ -21,11 +21,18 @@ app) on a target you choose and gives back a link that was checked. It is not th
 | `docker-local` | Docker on this computer |
 | `docker-ssh` | Docker on another machine through your own `ssh` |
 | `vmware`, `virtualbox` | the published appliance in a virtual machine on this computer, see below |
-| `usb`, `raspberry-pi`, `aws-container`, `aws-appliance` | replaced one by one; a placeholder says "Not built yet" |
+| `aws-container`, `aws-appliance` | your own AWS account through the AWS CLI, see below |
+| `usb`, `raspberry-pi` | a removable drive or a Raspberry Pi card, written from this computer, see below |
 
 The Docker targets use `docker run` with a named volume and a label that marks the instance. Docker
 Compose is reported when present but not required. A checked address means this computer reached
 it; a firewall can still block other devices, and the app says so.
+
+## USB drive and Raspberry Pi
+
+Only removable USB and SD drives can be chosen, nothing is preselected, and the disk number has to be typed. The writer runs elevated through the native Windows prompt, checks the drive again before erasing it and reads every byte back. Screens: `scripts/capture-flash.mjs`.
+
+The Raspberry Pi image is built by `appliance/build-arm64.sh` in the appliance workflow and booted in QEMU on a generic machine before it is published. That boot does not cover the Raspberry Pi firmware, kernel or hardware.
 
 ## Layout
 
@@ -50,7 +57,7 @@ export async function detect(ctx);         // { available, why, facts: [[label, 
 export function fields(ctx, values);       // field descriptions, may be async
 export async function plan(ctx, values);   // { steps: [{ id, title, detail }], creates: [{ kind, name, cost? }], warnings: [], data? }
 export async function deploy(ctx, plan, values); // { url?, ssh?: { command, then }, notes?: [], record }
-export const actions;                      // { start, stop, restart, logs, update, duplicate, remove, health }: all optional
+export const actions;                      // { start, stop, restart, logs, update, duplicate, remove, health, terminal, workflow }: all optional
 export const calls;                        // optional: extra calls a wizard panel may make, { name: async (ctx, args) }
 export function removal(ctx, record);      // optional: { removes: [{ kind, name }], data: [{ kind, name }] }
 ```
@@ -164,6 +171,35 @@ The VMware and VirtualBox targets run the published appliance on this computer.
 What has and has not been exercised: planning, failure, cancel, update and removal run in tests
 against fake `vmrun` and `VBoxManage`. VMware's own disk tool read a converted disk back byte for
 byte. No appliance has yet been booted by this app in VMware or VirtualBox.
+
+## AWS
+
+Both targets work only through your installed AWS CLI (version 2), with argument arrays and JSON
+output. The app never reads or stores an AWS key or password: you sign in in the browser
+(`aws sso login` or `aws login`) and confirm the account and region it shows. Nothing is created
+before that, a plan that names every billed resource with a link to its AWS price page, and a second
+question. Everything created is tagged `created-by=material-radicle-deploy` and `mrd-instance=<id>`.
+
+- **AWS container** (`aws-container`): the published image is copied by digest into its own ECR
+  repository (no Docker needed), then one CloudFormation stack makes a Fargate service behind a load
+  balancer, an encrypted EFS file system for `/radicle`, logs and security groups. You choose who
+  can reach it: your AWS network only, your own address, or anyone (a separate tick box). Without an
+  ACM certificate it is plain HTTP. Port 8776 is not reachable from outside. "GitHub workflow" saves
+  a workflow that updates the service with GitHub's OIDC role, for you to review; nothing is
+  committed.
+- **AWS virtual machine** (`aws-appliance`): the appliance disk is downloaded, written raw (about
+  12 GB, in the download folder, deleted after upload), uploaded to a temporary S3 bucket, imported
+  with VM Import and registered as a private AMI. A tiny seed disk carries the first-boot settings
+  and the public half of a new SSH key. The server's host key is read from its console, and a real
+  SSH login has to work before the command or "Open terminal" is offered. By default the web port
+  stays closed and the link goes through an SSH tunnel that lives while the app runs. The temporary
+  upload and import role are deleted after you confirm. The data disk is kept on removal unless you
+  choose otherwise. Your AWS user needs `iam:PassRole` for the import role it creates.
+
+Not exercised: everything above runs only against a fake AWS CLI in `test/aws.test.mjs`. No AWS
+account was signed in to and nothing was ever created there, so the CloudFormation templates, the
+disk import, the EC2 boot of the appliance and the console host key have never run for real. Check
+current AWS documentation and prices before relying on them.
 
 ## Commands
 

@@ -1,5 +1,5 @@
 // Commit history of the chosen branch, and one commit with its diff.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { api, Commit, RepoSummary } from '../../api';
 import { load } from '../../load';
 import { btn, icon } from '../../c';
@@ -10,6 +10,7 @@ import { exportData } from '../../exports';
 import { paged, plural, ridPath } from './common';
 import { diffView } from './diff';
 import { headOf, switcher } from './source';
+import { html } from '../../words';
 
 const PER_PAGE = 30;
 

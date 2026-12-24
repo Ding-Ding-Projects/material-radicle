@@ -87,3 +87,12 @@ pre.source-code { margin: 0; padding: 12px 0; line-height: 1.55; }
   .comment { margin-left: 0 !important; }
 }
 @media (prefers-reduced-motion: reduce) { .tree-row, .text-btn, .react-btn { transition: none; } }
+
+/* Labels and assignees: a small chip with its remove button, and fields that look like fields. */
+.editor .label-chip { display: inline-flex; align-items: center; gap: 2px; padding: 0 0 0 10px; }
+.editor .remove-btn { min-width: 32px; min-height: 32px; padding: 0; }
+.editor .chips-list { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.editor .chips-list .label-chip { margin: 0; }
+.editor .plain-field { flex: 1 1 160px; min-width: 0; }
+.editor .plain-field input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 12px; border: 1px solid var(--md-sys-color-outline); border-radius: 8px; background: var(--md-sys-color-surface); color: inherit; font: inherit; }
+@media (pointer: coarse) { .editor .remove-btn { min-width: 44px; min-height: 44px; } }

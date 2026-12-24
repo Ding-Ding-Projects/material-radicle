@@ -62,7 +62,21 @@
   ["Phone-Git","Phone: Git"],
   ["Phone-Settings","Phone: settings"],
   ["Website","Website"],
-  ["Website-Plain-Look","Website, plain look"]
+  ["Website-Plain-Look","Website, plain look"],
+  ["Live-Values","Change it where you see it"],
+  ["Path-Drop","Path boxes with a drop target"],
+  ["Editor-Presets","Start points for empty editors"],
+  ["Draw-On-Image","Draw on a picture"],
+  ["Extensions","Extensions"],
+  ["Extension-Consent","What an extension asks for"],
+  ["Open-In-Editor","Editors on this computer"],
+  ["Export-To-Editor","Export and open"],
+  ["Downloads","Downloads"],
+  ["Forge-Accounts","Accounts on other Git hosts"],
+  ["Forge-Publish","Publish a copy"],
+  ["Workspace-Layout","Docked workspace"],
+  ["Workspace-Saved-Layouts","Saved layouts"],
+  ["Workspace-Phone","Workspace on a phone"]
  ]},
  {"id": "deploy", "en": "The deploy app", "yue": "部署程式", "dir": "design/deploy", "boards": [
   ["Main","Choose a target"],

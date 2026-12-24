@@ -10,3 +10,4 @@ class MemoryStorage {
   key(i: number) { return [...this.map.keys()][i] ?? null; }
 }
 if (!globalThis.localStorage) Object.defineProperty(globalThis, 'localStorage', { value: new MemoryStorage(), configurable: true });
+globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as never;

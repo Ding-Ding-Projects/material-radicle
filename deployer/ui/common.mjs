@@ -7,7 +7,7 @@ export const api = window.deployer;
 
 export const state = {
   settings: { language: 'en', theme: 'system', motion: 'system', moments: 'window', sound: true, dimSum: true, look: 'modern', downloads: '', reach: 'lan', imageSource: 'published', openOwner: true },
-  info: {}, targets: null, picked: null, wizard: null, jobs: new Map(), instances: [], health: {}, moment: null, ask: null, removal: null, logs: {}, menu: null,
+  info: {}, targets: null, picked: null, wizard: null, jobs: new Map(), instances: [], health: {}, moment: null, ask: null, sheet: null, find: null, stop: null, removal: null, logs: {}, menu: null,
   search: '', regex: false, clean: false, toast: '', announce: '', verify: null, online: navigator.onLine,
 };
 
@@ -60,6 +60,9 @@ const selectWords = () => ({
 export const select = (label, options, value, change) => html`<mr-select block label=${label} ?plain=${state.settings.look === 'plain'}
   .words=${selectWords()} .options=${options.map(([v, text]) => ({ value: String(v), label: text }))} .value=${String(value)}
   @change=${(e) => e.target.value !== String(value) && change(e.target.value)}></mr-select>`;
+
+// Text with web addresses in it (price pages, for example) gets real links, opened outside the app.
+export const linked = (value) => value.split(/(https:\/\/\S*[^\s).,。）])/).map((part, i) => (i % 2 ? html`<a href=${part} @click=${(e) => { e.preventDefault(); open(part); }}>${part}</a>` : part));
 
 export const facts = (pairs) => html`<dl class="facts">${pairs.filter(Boolean).map(([k, v]) => html`<dt>${k}</dt><dd>${v}</dd>`)}</dl>`;
 

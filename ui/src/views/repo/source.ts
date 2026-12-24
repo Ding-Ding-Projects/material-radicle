@@ -1,6 +1,7 @@
+import { viewHash } from '../../router';
 import '../../select-box';
 // The source browser: branch, tag and peer switcher, file tree, folder listings and files.
-import { html, nothing, TemplateResult } from 'lit';
+import { nothing, TemplateResult } from 'lit';
 import { api, Blob as RepoBlob, RepoSummary, shortId, TreeEntry } from '../../api';
 import { load } from '../../load';
 import { btn, chip, icon } from '../../c';
@@ -13,6 +14,7 @@ import { filePath, ridPath } from './common';
 import { codeView, parseSuffix, pathOf } from './code';
 import { imageSource, isImageName } from './images';
 import { textLines } from '../../highlight';
+import { html, say } from '../../words';
 
 // The revision being browsed: the canonical head, or a branch or tag picked in the switcher.
 const revision = new Map<string, string>();
@@ -36,19 +38,21 @@ async function tagsOf(rid: string): Promise<{ list: { name: string; sha: string 
   return r.ok ? { list: parseTags(r.output), why: '' } : { list: [], why: `Tags could not be read: ${r.error}` };
 }
 
-export function switcher(repo: RepoSummary, update: () => void): TemplateResult {
+export function switcher(repo: RepoSummary, update: () => void, compact = false): TemplateResult {
   if (!repo.head) return html``;
   return load(`refs:${repo.rid}:${canAct()}`, async () => {
     const [remotes, tags] = await Promise.all([api.remotes(repo.rid).catch(() => []), tagsOf(repo.rid)]);
-    const refs: Ref[] = [{ group: 'Default', label: `${repo.defaultBranch} (canonical)`, sha: repo.head }];
-    for (const r of remotes) for (const [b, sha] of Object.entries(r.heads)) refs.push({ group: 'Peer branches', label: `${r.alias ?? shortId(r.id)} / ${b}`, sha });
+    const refs: Ref[] = [{ group: 'Default', label: say`${repo.defaultBranch} (canonical)`, sha: repo.head }];
+    for (const r of remotes) for (const [b, sha] of Object.entries(r.heads)) refs.push({ group: say('Peer branches'), label: `${r.alias ?? shortId(r.id)} / ${b}`, sha });
     for (const tag of tags.list) refs.push({ group: 'Tags', label: tag.name, sha: tag.sha });
     return { refs, why: tags.why };
   }, ({ refs, why }) => {
     const cur = headOf(repo);
     const chosen = Math.max(0, refs.findIndex((r) => r.sha === cur));
-    const opts = refs.map((r, i) => ({ value: String(i), label: `${r.label} · ${r.sha.slice(0, 7)}`, hint: r.group }));
-    return html`<div class="rev-row"><span class="rev-switch">${icon('account_tree')}<mr-select label="Branch, tag or peer" .options=${opts} .value=${String(chosen)} @change=${(e: Event) => {
+    const opts = refs.map((r, i) => (compact
+      ? { value: String(i), label: r.label, hint: `${r.group} · ${r.sha.slice(0, 7)}` }
+      : { value: String(i), label: `${r.label} · ${r.sha.slice(0, 7)}`, hint: r.group }));
+    return html`<div class="rev-row"><span class="rev-switch">${icon('account_tree')}<mr-select ?hide-label=${compact} label="Branch, tag or peer" .options=${opts} .value=${String(chosen)} @change=${(e: Event) => {
       const r = refs[Number((e.target as HTMLElement & { value: string }).value)];
       revision.set(repo.rid, r.sha);
       // Picking a branch leaves a pinned commit, or the choice would change nothing.
@@ -98,7 +102,7 @@ function readmeCard(path: string, content: string): TemplateResult {
 }
 
 export function folderView(repo: RepoSummary, path: string, update: () => void): TemplateResult {
-  const { at } = parseSuffix(location.hash);
+  const { at } = parseSuffix(viewHash());
   const head = at ?? headOf(repo);
   const listing = load(`tree:${repo.rid}:${head}:${path}`, () => api.tree(repo.rid, head, path), (tree) => {
     const readme = path ? tree.entries.find((e) => e.kind === 'blob' && /^readme(\.(md|markdown))?$/i.test(e.name)) : undefined;
@@ -122,7 +126,7 @@ function saveFile(b: RepoBlob, image: string | null): void {
 }
 
 export function fileView(repo: RepoSummary, pathWithSuffix: string, update: () => void): TemplateResult {
-  const { at } = parseSuffix(location.hash);
+  const { at } = parseSuffix(viewHash());
   // The router keeps "?..." on the last part of the path, so take it off again.
   const path = pathOf(pathWithSuffix);
   const head = at ?? headOf(repo);
@@ -130,7 +134,7 @@ export function fileView(repo: RepoSummary, pathWithSuffix: string, update: () =
     const image = isImageName(b.name) ? imageSource(b.name, b.content, b.binary) : null;
     const isMd = !b.binary && /\.(md|markdown)$/i.test(b.name);
     const key = `${repo.rid}:${path}`;
-    const raw = rawMarkdown.has(key) || parseSuffix(location.hash).range !== undefined;
+    const raw = rawMarkdown.has(key) || parseSuffix(viewHash()).range !== undefined;
     return card(html`${crumbs(repo, path, 'blob', at)}
       ${at ? html`<p class="pinned">Showing commit <code>${at.slice(0, 7)}</code>. <a href=${filePath(repo.rid, 'blob', path)}>Show the current version</a></p>` : nothing}
       <div class="row blob-actions">

@@ -25,11 +25,8 @@ NOT CHECKED YET
 - The installed Windows apps have not been opened on a real desktop.
 
 UNFINISHED BRANCHES (pushed; none of this is on main)
-- work/github-build   GitHub mode, built, audit half done. Conflicts with the new look in about 15
-                      ui/src files. Merge main into it first; keep main's look and its wording and pages.
-- work/deploy-aws     Both AWS targets, tested against a fake account. Conflicts in deployer/ui.
-- work/deploy-flash   USB and Raspberry Pi targets and the arm64 image. Conflicts in deployer/ui, and
-                      check deployer/src/appliance/index.mjs keeps one implementation.
+- work/github-build   GitHub mode is on main; only its audit fixes are still on this branch.
+- USB, Raspberry Pi and AWS targets are on main. None has run for real: never write a drive or use AWS without the owner saying yes.
 - work/feat-workspace Extensions and other workspace features, partly built.
 - work/feat-personal  Appearance editor, locks, authenticator, narrator and more, partly built.
 - work/feat-records   History, exports, help and tours, partly built.
