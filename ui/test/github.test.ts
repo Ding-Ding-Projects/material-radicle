@@ -11,6 +11,7 @@ import type { IdentityDoc } from '../src/parse/identity';
 import { inboxText } from '../src/parse/inbox';
 import { removeWord } from '../src/views/repo/comments';
 import { say } from '../src/words';
+import { refresh } from '../src/load';
 
 const ready: MergeInput = { state: 'open', merged: false, canAct: true, copy: 'demo', copyError: '', dirty: [], maintainer: true, approvals: 0, changesRequested: 0, threshold: 1 };
 const missing = (over: Partial<MergeInput>) => mergeLines({ ...ready, ...over }).filter((l) => l.state === 'missing').map((l) => l.id);
@@ -133,6 +134,29 @@ describe('route and feature parity between the two sets of words', () => {
     const patch = `${base}/patch/p1a2b3c4d5e6f70818293a4b5c6d7e8f90123456`;
     for (const tab of ['talk', 'merge']) expect((await show(`${patch}/${tab}`)).querySelector('#merge-box'), tab).not.toBeNull();
     expect(links(await show(patch))).not.toContain(`${patch}/merge`);
+  });
+
+  it('rewords an activity list that is already loaded', async () => {
+    settings.set({ words: 'github' });
+    expect((await show(`${base}/activity`)).textContent).toContain('opened pull request');
+    settings.set({ words: 'radicle' });
+    await settle();
+    expect(document.getElementById('content')!.textContent).not.toContain('pull request Add');
+  });
+
+  it('keeps the merge box working when the words are switched on an open pull request', async () => {
+    const patch = `${base}/patch/p1a2b3c4d5e6f70818293a4b5c6d7e8f90123456`;
+    const errors: string[] = [];
+    const seen = (e: ErrorEvent) => errors.push(e.message);
+    addEventListener('error', seen);
+    refresh();
+    settings.set({ words: 'github' });
+    await show(`${patch}/talk`);
+    settings.set({ words: 'radicle' });
+    const page = await show(`${patch}/merge`);
+    removeEventListener('error', seen);
+    expect(errors).toEqual([]);
+    expect(page.textContent).toContain('Check that the working copy has no uncommitted changes.');
   });
 });
 
