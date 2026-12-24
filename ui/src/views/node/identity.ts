@@ -57,10 +57,10 @@ function account() {
   return html`${canAct()
       ? hostData('self', { op: 'self' }, (out) => view(parseSelf(out)))
       : panel('Your identity', say('Your identity lives on the machine that runs your node.'), html`${hostData('self', { op: 'self' }, () => html``)}<p>On that machine, run <code>rad self</code> to see it, or <code>rad auth</code> to create one.</p>`)}
-    ${panel('Create an identity', say('Only for a computer with no Radicle identity yet. The passphrase locks your key; leave it empty for none. It goes straight to rad and is not kept by the app.'), html`
+    ${panel(say('Create an identity'), say('Only for a computer with no Radicle identity yet. The passphrase locks your key; leave it empty for none. It goes straight to rad and is not kept by the app.'), html`
       <form class="row" @submit=${(e: Event) => { e.preventDefault(); void createIdentity(); }}>
         ${textField(say('Alias'), create.alias, (v) => (create.alias = v.trim()), { placeholder: 'my-name' })}
         ${textField('Passphrase (optional)', create.pass, (v) => (create.pass = v), { type: 'password' })}
-        ${btn('Create identity', () => createIdentity(), { icon: 'key', disabled: !canAct() })}</form>${whyNoHost()}`)}
+        ${btn(say('Create identity'), () => createIdentity(), { icon: 'key', disabled: !canAct() })}</form>${whyNoHost()}`)}
     ${panel(say('Who you follow and what you seed'), say('Following, blocking and seeding are on the Nodes page.'), html`<div class="row">${btn('Open policies', () => { showSection('policies'); go('nodes'); }, { kind: 'tonal', icon: 'policy' })}</div>`)}`;
 }
