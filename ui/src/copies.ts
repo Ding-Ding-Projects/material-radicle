@@ -16,7 +16,7 @@ export interface CopyNode {
   version: string | null; sent: number | null; confirmedAt: number | null;
   retry: { try: number; at: number | null; stopped: boolean; running: boolean } | null;
 }
-export interface CopyRepo { rid: string; name: string; known: boolean; private: boolean; mine: boolean; leftOut: boolean; version: string | null; since: number | null; nodes: CopyNode[] }
+export interface CopyRepo { rid: string; name: string; known: boolean; private: boolean; mine: boolean; leftOut: boolean; version: string | null; since: number | null; nodes: CopyNode[]; unpushed?: string[] }
 export interface HostJob { id: number; op: string; rid: string | null; since: number }
 export interface Picture { node: 'running' | 'unreachable'; checkedAt: number; auto: boolean; repos: CopyRepo[]; jobs: HostJob[] }
 
@@ -34,9 +34,10 @@ export function statusOf(r: CopyRepo): Status {
 /** Safe to lose this computer for now: another node has the newest version and is online. */
 export const safe = (r: CopyRepo): boolean => r.known && r.nodes.some((n) => n.state === 'done' && n.online);
 
-export interface Blocker { kind: 'only' | 'copying' | 'older' | 'offline' | 'unknown' | 'job'; repo?: CopyRepo; job?: HostJob }
+export interface Blocker { kind: 'only' | 'copying' | 'older' | 'offline' | 'unknown' | 'unpushed' | 'job'; repo?: CopyRepo; job?: HostJob }
 export function switchOff(p: Picture): { answer: 'yes' | 'no' | 'unknown'; blockers: Blocker[]; owned: CopyRepo[]; leftOut: CopyRepo[] } {
-  const mine = p.repos.filter((r) => r.mine);
+  // A repository that cannot be read may be yours, so it counts until it is known not to be.
+  const mine = p.repos.filter((r) => r.mine || !r.known);
   const owned = mine.filter((r) => !r.leftOut);
   const leftOut = mine.filter((r) => r.leftOut);
   if (p.node !== 'running') return { answer: 'unknown', blockers: [], owned, leftOut };
@@ -46,6 +47,7 @@ export function switchOff(p: Picture): { answer: 'yes' | 'no' | 'unknown'; block
     const s = eating(repo) ? 'copying' : statusOf(repo);
     return { repo, kind: s === 'on' ? 'offline' : s };
   });
+  blockers.push(...owned.filter((r) => r.unpushed?.length).map((repo) => ({ kind: 'unpushed' as const, repo })));
   blockers.push(...p.jobs.map((job) => ({ kind: 'job' as const, job })));
   return { answer: blockers.length ? 'no' : 'yes', blockers, owned, leftOut };
 }
@@ -66,11 +68,17 @@ let asking = false;
 let signature = '';
 let timer: ReturnType<typeof setInterval> | undefined;
 
+/** An answer older than this is shown as old, also when the host simply stopped answering. */
+export const STALE = 20_000;
+let received = 0;
+let wasStale = false;
+const stale = () => picture?.node === 'running' && Date.now() - received > STALE;
+
 /** The current picture for a view. Asking also says that someone is looking. */
 export function copies(): Picture | null {
   shown = Date.now();
   if (!asked) void refreshCopies();
-  return picture;
+  return picture && stale() ? { ...picture, node: 'unreachable' } : picture;
 }
 export const repoCopies = (rid: string): CopyRepo | undefined => copies()?.repos.find((r) => r.rid === rid);
 
@@ -90,9 +98,21 @@ function tellFirstCopy(p: Picture): void {
   localStorage.setItem(TOLD, JSON.stringify(told.slice(-200)));
 }
 
+/** The host's times, read on this computer's clock: the two need not agree. */
+function onThisClock(p: Picture, off: number): Picture {
+  if (!p.checkedAt || Math.abs(off) < 2000) return p;
+  const at = <T extends number | null>(t: T): T => (t ? ((t + off) as T) : t);
+  return {
+    ...p, checkedAt: p.checkedAt + off, jobs: p.jobs.map((j) => ({ ...j, since: at(j.since) })),
+    repos: p.repos.map((r) => ({ ...r, since: at(r.since), nodes: r.nodes.map((n) => ({ ...n, lastSeen: at(n.lastSeen), confirmedAt: at(n.confirmedAt), retry: n.retry && { ...n.retry, at: at(n.retry.at) } })) })),
+  };
+}
+
 /** Takes one answer from the host. An unreachable node keeps the last facts, marked as old. */
 export function take(next: Picture): void {
   if (next.node === 'running') {
+    received = Date.now();
+    next = onThisClock(next, received - next.checkedAt);
     lastGood = next;
     if (!isDemo()) tellFirstCopy(next);
   } else if (lastGood) next = { ...lastGood, node: 'unreachable', jobs: next.jobs ?? [] };
@@ -104,7 +124,8 @@ export async function refreshCopies(): Promise<void> {
   asking = true;
   asked = Date.now();
   try {
-    const r = await askBridge({ op: 'copies' });
+    // A request that never returns must not stop every later one.
+    const r = await Promise.race([askBridge({ op: 'copies' }), new Promise<never>((_, no) => setTimeout(() => no(new Error('No answer.')), 15_000))]);
     take(r.ok ? JSON.parse(r.output) as Picture : { node: 'unreachable', checkedAt: 0, auto: true, repos: [], jobs: [] });
   } catch {
     take({ node: 'unreachable', checkedAt: 0, auto: true, repos: [], jobs: [] });
@@ -128,7 +149,8 @@ export function startCopies(): void {
   timer = setInterval(() => {
     if (document.hidden) return;
     const looking = Date.now() - shown < 5000;
-    if (Date.now() - asked >= (looking ? 3000 : 30_000)) void refreshCopies();
+    if (stale() !== wasStale) { wasStale = !wasStale; redraw(); }
+    if (Date.now() - asked >= (looking ? 3000 : 10_000)) void refreshCopies();
     // Countdowns move every second while one is on screen.
     else if (looking && picture?.repos.some((r) => r.nodes.some((n) => n.retry?.at))) redraw();
   }, 1000);

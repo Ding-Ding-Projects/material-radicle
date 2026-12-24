@@ -173,6 +173,10 @@ Rules for building it:
 - **Switch off** says Yes only when every repository the person owns has its newest version on
   another node that is online now, and no job runs. Waiting to try a node again is not a running job.
   A private repository counts too, until the person leaves it out; the answer keeps saying so.
+  It also says no for a repository that cannot be read and for commits in a working copy that are not
+  pushed to Radicle. An answer older than 20 seconds is shown as old, never as current.
+- A page opened from another address cannot prove the host is another computer, so that sentence is
+  conditional. The host never retries a private repository by itself; Try now is not offered either.
 - **Trying again** is done by the host: 10 s, 30 s, 1, 2 and 5 minutes, then every 15 minutes, at once
   when the node or the network returns, and from the start after a push. A refusal is not retried.
 - The switch-off panel goes above Needs you on Home. The other Home panels stay; the boards leave

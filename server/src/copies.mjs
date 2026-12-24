@@ -51,13 +51,15 @@ export function createCopies(options = {}) {
     random = Math.random,
     file = join(process.env.RAD_HOME ?? join(homedir(), '.radicle'), 'material-radicle-copies.json'),
     jobs = () => [],
+    work = async () => [],
   } = options;
 
   let saved = null;
   let nid = '';
   let reachable = null;
   let last = { node: 'unreachable', checkedAt: 0, nid: '', repos: [] };
-  let listed = { at: -Infinity, rids: [] };
+  let loading = null;
+  let copiesOfWork = { at: -Infinity, list: [] };
   let pending = null;
   let stopEvents = null;
   const identities = new Map();
@@ -66,8 +68,9 @@ export function createCopies(options = {}) {
   const online = new Map();
   const inflight = new Set();
 
-  async function load() {
-    if (saved) return saved;
+  // One reading of the file, however many ask at once.
+  const load = () => (loading ??= read_state());
+  async function read_state() {
     let data = {};
     try { data = JSON.parse(await readFile(file, 'utf8')); } catch { /* first run */ }
     saved = { auto: data.auto !== false, leftOut: Array.isArray(data.leftOut) ? data.leftOut : [], retries: data.retries ?? {}, versions: data.versions ?? {}, seen: data.seen ?? {}, confirmed: data.confirmed ?? {} };
@@ -81,18 +84,32 @@ export function createCopies(options = {}) {
     } catch (e) { console.error(`Could not save the copy state: ${e.message}`); }
   }
 
+  /** Every repository in storage, or null when the list cannot be read. */
   async function repositories() {
-    if (now() - listed.at < 15_000) return listed.rids;
     const r = await rad(['ls', '--all']);
-    if (r.ok) listed = { at: now(), rids: [...new Set(r.output.match(RID) ?? [])] };
-    return listed.rids;
+    if (!r.ok) return null;
+    const text = r.output.replace(/\x1b\[[0-9;]*m/g, '').trim();
+    const rids = [...new Set(text.split('\n').map((l) => l.match(RID)?.[0]).filter(Boolean))];
+    // Nothing printed means no repository. Text that names none is not a list we understand.
+    return rids.length || !text || text.includes('Nothing to show') ? rids : null;
+  }
+  /** Working copies whose current branch has commits that never reached Radicle. */
+  async function unpushed() {
+    if (now() - copiesOfWork.at < 10_000) return copiesOfWork.list;
+    let list;
+    try { list = await work(); } catch { list = copiesOfWork.list; }
+    copiesOfWork = { at: now(), list };
+    return list;
   }
   async function identity(rid) {
     const cached = identities.get(rid);
     if (cached && now() - cached.at < 60_000) return cached.doc;
     const r = await rad(['inspect', rid, '--identity']);
     let doc = cached?.doc ?? null;
-    try { doc = JSON.parse(r.output.slice(r.output.indexOf('{'))); } catch { /* keep what was known */ }
+    try {
+      const next = JSON.parse(r.output.slice(r.output.indexOf('{')));
+      if (Array.isArray(next.delegates) && next.delegates.length) doc = next;
+    } catch { /* keep what was known */ }
     identities.set(rid, { at: now(), doc });
     return doc;
   }
@@ -138,17 +155,26 @@ export function createCopies(options = {}) {
         nid: s.nid, name: aliases.get(s.nid) ?? `${s.nid.slice(0, 6)}…${s.nid.slice(-4)}`, address: addressOf(s) ?? null,
         state: nodeState, online: connected, lastSeen: state.seen[s.nid] ?? null,
         version: had ? had.slice(0, 7) : null, sent: eating ? up.sent ?? null : null, confirmedAt: state.confirmed[key] ?? null,
-        retry: nodeState === 'done' || nodeState === 'refused' ? null : { try: (retry?.attempt ?? 0) + 1, at: retry?.at ?? null, stopped: !!retry?.stopped, running: inflight.has(key) },
+        // Radicle asks people not to use private repositories, so the host never sends one by itself.
+        retry: isPrivate || nodeState === 'done' || nodeState === 'refused' ? null : { try: (retry?.attempt ?? 0) + 1, at: retry?.at ?? null, stopped: !!retry?.stopped, running: inflight.has(key) },
       };
     }).sort((a, b) => a.name.localeCompare(b.name));
   }
 
   async function read() {
     const state = await load();
-    try { nid = await request({ command: 'nodeId' }); } catch {
-      // Keep the last answer, marked old by its time. Nothing is confirmed while the node is away.
+    // A job that ends during this reading may have changed what was read, so it still counts.
+    const before = jobs();
+    const running = () => [...new Map([...before, ...jobs()].map((j) => [j.id, j])).values()];
+    // Keep the last answer, marked old by its time. Nothing is confirmed while the node is away.
+    const away = () => (last = { ...last, node: 'unreachable', auto: state.auto, jobs: running() });
+    try {
+      const id = await request({ command: 'nodeId' });
+      if (typeof id !== 'string' || !id.startsWith('z6Mk')) throw new Error('Not a node id.');
+      nid = id;
+    } catch {
       reachable = false;
-      return (last = { ...last, node: 'unreachable', auto: state.auto, jobs: jobs() });
+      return away();
     }
     if (!reachable || !stopEvents) {
       // The node, or this network, came back: try again at once. Not after a restart of the host.
@@ -158,7 +184,10 @@ export function createCopies(options = {}) {
       stopEvents = subscribe(event, () => { stopEvents = null; reachable = false; });
     }
     const repos = [];
-    for (const rid of await repositories()) {
+    const rids = await repositories();
+    if (!rids) return away();
+    const working = await unpushed();
+    for (const rid of rids) {
       const doc = await identity(rid);
       let nodes = [];
       let known = !!doc;
@@ -168,11 +197,12 @@ export function createCopies(options = {}) {
         rid, name: project?.name ?? rid.slice(4, 12), known, private: doc?.visibility?.type === 'private',
         mine: (doc?.delegates ?? []).includes(`did:key:${nid}`), leftOut: state.leftOut.includes(rid),
         version: state.versions[rid]?.oid?.slice(0, 7) ?? null, since: state.versions[rid]?.since || null, nodes,
+        unpushed: working.filter((w) => w.rid === rid).map((w) => w.name),
       });
     }
     repos.sort((a, b) => a.name.localeCompare(b.name));
     await save();
-    return (last = { node: 'running', checkedAt: now(), nid, auto: state.auto, jobs: jobs(), repos });
+    return (last = { node: 'running', checkedAt: now(), nid, auto: state.auto, jobs: running(), repos });
   }
 
   /** The current picture. Callers that arrive together share one reading. */
@@ -183,8 +213,13 @@ export function createCopies(options = {}) {
 
   function event(e) {
     const up = uploadOf(e);
-    if (up?.rid && up.remote) uploads.set(`${up.rid} ${up.remote}`, { at: now(), sent: up.sent ?? uploads.get(`${up.rid} ${up.remote}`)?.sent, done: up.kind === 'done' || up.kind === 'error' });
-    if (e?.type === 'localRefsAnnounced' || e?.type === 'seedDiscovered') listed.at = -Infinity;
+    if (!up?.rid || !up.remote) return;
+    const key = `${up.rid} ${up.remote}`;
+    const known = uploads.get(key);
+    // A count belongs to one upload: it starts again with the next one and never goes back.
+    const same = known && !known.done && now() - known.at < UPLOAD_QUIET ? known.sent : undefined;
+    const sent = up.sent === undefined ? same : Math.max(up.sent, same ?? 0);
+    uploads.set(key, { at: now(), sent, done: up.kind === 'done' || up.kind === 'error' });
   }
 
   /** One try for one node: connect if needed, then announce to it. The next status read decides. */
@@ -215,7 +250,7 @@ export function createCopies(options = {}) {
     const runs = [];
     for (const repo of picture.repos) {
       if (!repo.mine) continue;
-      for (const node of repo.nodes.filter(wants)) {
+      for (const node of repo.nodes.filter((n) => n.retry && wants(n))) {
         const key = `${repo.rid} ${node.nid}`;
         const entry = (state.retries[key] ??= { attempt: 0, at: null, stopped: false });
         if (entry.stopped || inflight.has(key)) continue;
@@ -229,6 +264,8 @@ export function createCopies(options = {}) {
 
   return {
     snapshot, tick, event,
+    /** Something was done on this host: look at repositories and working copies afresh. */
+    changed() { identities.clear(); copiesOfWork.at = -Infinity; },
     async retryNow(rid, id) {
       const node = last.repos.find((r) => r.rid === rid)?.nodes.find((n) => n.nid === id);
       if (!node || node.state === 'refused') return false;

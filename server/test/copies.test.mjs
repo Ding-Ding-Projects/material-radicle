@@ -159,3 +159,66 @@ test('the control socket speaks one JSON line each way', { skip: process.platfor
   await assert.rejects(request({ command: 'debug' }, path), /no/);
   server.close();
 });
+
+// Ways the host could have led someone to switch off too early.
+const unreadable = async (patch) => {
+  const w = await world();
+  w.seeds = [seed(true, synced(V1))];
+  const rad = async (args) => patch[args[0]] ?? (args[0] === 'ls' ? { ok: true, output: `│ demo-garden   ${RID}   public │` } : args[0] === 'inspect' ? { ok: true, output: JSON.stringify({ delegates: [`did:key:${ME}`] }) } : { ok: true, output: STATUS });
+  return createCopies({ file: w.file, now: () => w.clock, subscribe: () => () => {}, request: async (c) => (c.command === 'nodeId' ? patch.nid ?? ME : w.seeds), rad }).snapshot();
+};
+
+test('a list, identity or node id that cannot be read is never "nothing of yours"', async () => {
+  assert.equal((await unreadable({ ls: { ok: false, output: '' } })).node, 'unreachable');
+  assert.equal((await unreadable({ ls: { ok: true, output: 'a new kind of table' } })).node, 'unreachable');
+  assert.equal((await unreadable({ nid: { nid: ME } })).node, 'unreachable');
+  const changed = await unreadable({ inspect: { ok: true, output: '{"maintainers":[]}' } });
+  assert.deepEqual([changed.repos.length, changed.repos[0].known], [1, false]);
+  assert.deepEqual((await unreadable({ ls: { ok: true, output: '' } })).repos, []);
+  assert.deepEqual((await unreadable({ ls: { ok: true, output: 'Nothing to show.' } })).repos, []);
+});
+
+test('a repository made seconds ago is in the next reading', async () => {
+  const w = await world();
+  let output = '';
+  const copies = createCopies({ file: w.file, now: () => w.clock, subscribe: () => () => {}, request: async (c) => (c.command === 'nodeId' ? ME : []), rad: async (args) => (args[0] === 'ls' ? { ok: true, output } : { ok: true, output: JSON.stringify({ delegates: [`did:key:${ME}`] }) }) });
+  assert.equal((await copies.snapshot()).repos.length, 0);
+  output = `│ new-one ${RID} public │`;
+  assert.equal((await copies.snapshot()).repos.length, 1);
+});
+
+test('unpushed working copies and a job that ends during a reading are both reported', async () => {
+  const w = await world();
+  let asked = 0;
+  const copies = createCopies({
+    file: w.file, now: () => w.clock, subscribe: () => () => {},
+    jobs: () => (asked++ === 0 ? [{ id: 7, op: 'git-push' }] : []),
+    work: async () => [{ name: 'garden', rid: RID }],
+    request: async (c) => (c.command === 'nodeId' ? ME : []),
+    rad: async (args) => (args[0] === 'ls' ? { ok: true, output: RID } : { ok: true, output: JSON.stringify({ delegates: [`did:key:${ME}`] }) }),
+  });
+  const p = await copies.snapshot();
+  assert.deepEqual([p.jobs.map((j) => j.id), p.repos[0].unpushed], [[7], ['garden']]);
+});
+
+test('a private repository is never sent by the host on its own', async () => {
+  const w = await world({ visibility: { type: 'private', allow: [`did:key:${BOB}`] } });
+  w.seeds = [seed(true, behind(V1, V2))];
+  w.clock += 60_000;
+  await w.tick();
+  await w.tick(1_000_000);
+  assert.deepEqual(w.ran, []);
+  assert.equal((await w.node()).retry, null);
+});
+
+test('a byte count belongs to one upload and never goes back', async () => {
+  const w = await world();
+  w.seeds = [seed(true)];
+  const send = (transmitted) => w.copies.event({ type: 'uploadPack', PackProgress: { rid: RID, remote: BOB, transmitted } });
+  send(5000);
+  send(100);
+  assert.equal((await w.node()).sent, 5000);
+  w.copies.event({ type: 'uploadPack', Done: { rid: RID, remote: BOB } });
+  w.copies.event({ type: 'uploadPack', Write: { rid: RID, remote: BOB, progress: {} } });
+  assert.deepEqual(await w.node().then((n) => [n.state, n.sent]), ['eating', null]);
+});
