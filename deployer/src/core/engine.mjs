@@ -33,7 +33,7 @@ export function createEngine({ targets, base, emit = () => {} }) {
   };
   const record = (id) => {
     const found = base.registry.get(id);
-    if (!found) throw new Error('That instance is not in the list.');
+    if (!found) throw new StepError(L('That instance is not in the list.', '清單入面冇呢個執行個體。'));
     return found;
   };
   const quietCtx = (signal) => createContext(base, { signal });
@@ -90,7 +90,7 @@ export function createEngine({ targets, base, emit = () => {} }) {
       const found = await plugin.detect(quietCtx());
       return { id: plugin.id, title: plugin.title, summary: plugin.summary, ...found };
     } catch (error) {
-      return { id: plugin.id, title: plugin.title, summary: plugin.summary, available: false, why: String(error.message ?? error), facts: [] };
+      return { id: plugin.id, title: plugin.title, summary: plugin.summary, available: false, why: error instanceof StepError ? error.text : String(error.message ?? error), facts: [] };
     }
   }
 
@@ -130,8 +130,8 @@ export function createEngine({ targets, base, emit = () => {} }) {
     },
     deploy(planId) {
       const saved = plans.get(planId);
-      if (!saved) throw new Error('That plan is no longer current. Review the plan again.');
-      if ([...jobs.values()].some((j) => j.kind === 'deploy')) throw new Error('A deployment is already running.');
+      if (!saved) throw new StepError(L('That plan is no longer current. Review the plan again.', '呢個計劃過咗期，請重新檢查計劃。'));
+      if ([...jobs.values()].some((j) => j.kind === 'deploy')) throw new StepError(L('A deployment is already running.', '已經有一個部署行緊。'));
       plans.delete(planId);
       const plugin = target(saved.id);
       return startJob('deploy', { target: saved.id }, async (ctx) => {
@@ -175,7 +175,7 @@ export function createEngine({ targets, base, emit = () => {} }) {
       if (!ACTIONS.includes(name)) throw new Error(`Unknown action: ${name}`);
       const run = target(item.target).actions[name];
       if (!run) throw new Error(`This target cannot ${name}.`);
-      if ([...jobs.values()].some((j) => j.instanceId === instanceId)) throw new Error('This instance is busy.');
+      if ([...jobs.values()].some((j) => j.instanceId === instanceId)) throw new StepError(L('This instance is busy.', '呢個執行個體忙緊。'));
       const clean = { deleteData: options.deleteData === true, tail: 200 };
       const job = startJob('action', { instanceId, action: name }, async (ctx) => {
         const done = (await run(ctx, item, clean)) ?? {};

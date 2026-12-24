@@ -19,6 +19,8 @@ import { WorkspacePrefs, SavedLayout } from './workspace-prefs';
 let api: DockviewApi | null = null;
 let host: HTMLElement | null = null;
 let content: (l: Location) => TemplateResult;
+let tools: (() => TemplateResult) | undefined;
+const toolHosts = new Map<string, HTMLElement>(); // the end of each group's tab row
 let narrow = false;
 let busy = false; // true while this module rearranges, so it does not answer its own events
 const bodies = new Map<string, HTMLElement>();
@@ -293,9 +295,28 @@ function onKey(e: KeyboardEvent): void {
   if (e.code !== 'KeyT' && act[e.code]) { e.preventDefault(); act[e.code](); }
 }
 
+/** The workspace actions belong to one tab row: the top one furthest to the right. */
+function placeTools(): void {
+  if (!api || !host) return;
+  const boxed = api.groups.filter((g) => g.api.location.type === 'grid').map((g) => ({ g, box: g.element.getBoundingClientRect() })).filter((x) => x.box.width > 0);
+  boxed.sort((a, b) => a.box.top - b.box.top || b.box.right - a.box.right);
+  const chosen = boxed[0]?.g ?? api.groups[0];
+  for (const [id, el] of toolHosts) render(tools && id === chosen?.id ? tools() : nothing, el);
+  // With every tab closed there is no tab row, so they stand alone and New tab stays in reach.
+  let spare = host.parentElement?.querySelector<HTMLElement>(':scope > .dock-spare');
+  if (!spare && host.parentElement) { spare = document.createElement('div'); spare.className = 'dock-spare'; host.parentElement.append(spare); }
+  if (spare) render(tools && !api.groups.length ? tools() : nothing, spare);
+}
+
 function create(element: HTMLElement): void {
   api = createDockview(element, {
     theme: { ...themeLight, className: 'dockview-theme-light mr-dock' },
+    createRightHeaderActionComponent: (group) => {
+      const el = document.createElement('div');
+      el.className = 'dock-tools';
+      toolHosts.set(group.id, el);
+      return { element: el, init: () => queueMicrotask(placeTools), dispose: () => { if (toolHosts.get(group.id) === el) toolHosts.delete(group.id); } };
+    },
     createComponent: ({ id }) => {
       const el = document.createElement('div');
       el.className = 'dock-page';
@@ -321,6 +342,7 @@ function create(element: HTMLElement): void {
   });
   api.onWillDragPanel((e) => { if (narrow || isLocked(e.panel.id)) e.nativeEvent.preventDefault(); });
   api.onDidLayoutChange(() => {
+    requestAnimationFrame(placeTools);
     if (busy || narrow || !api || !api.panels.length) return;
     const order = api.groups.flatMap((g) => g.panels.map((p) => p.id));
     const s = settings.get();
@@ -335,13 +357,15 @@ function create(element: HTMLElement): void {
 /**
  * Called after every draw of the app frame with the element the frame leaves empty for this module.
  */
-export function syncDock(element: HTMLElement, pageContent: (l: Location) => TemplateResult, isNarrow: boolean): void {
+export function syncDock(element: HTMLElement, pageContent: (l: Location) => TemplateResult, isNarrow: boolean, dockTools?: () => TemplateResult): void {
   content = pageContent;
+  tools = dockTools;
   const fresh = element !== host;
   if (fresh) {
     api?.dispose();
     bodies.clear();
     tabs.clear();
+    toolHosts.clear();
     host?.removeEventListener('keydown', onKey);
     host = element;
     create(element);
@@ -365,6 +389,7 @@ export function syncDock(element: HTMLElement, pageContent: (l: Location) => Tem
     if (panel && api!.activePanel?.id !== key) panel.api.setActive();
   });
   for (const redraw of tabs.values()) redraw();
+  placeTools();
   drawBodies();
 }
 

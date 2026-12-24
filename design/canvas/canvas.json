@@ -390,8 +390,18 @@
    "expand": "fill",
    "is_interactive": true
   },
-  "New-Tab-Catalog.dc.html": {
+  "Short-Navigation.dc.html": {
    "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Short rail and one tab row",
+   "page": "navigation",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "New-Tab-Catalog.dc.html": {
+   "x": 1940,
    "y": 0,
    "w": 1440,
    "h": 976,
@@ -401,8 +411,8 @@
    "is_interactive": true
   },
   "Command-Palette.dc.html": {
-   "x": 1940,
-   "y": 0,
+   "x": 0,
+   "y": 1136,
    "w": 1440,
    "h": 760,
    "title": "Search",
@@ -411,7 +421,7 @@
    "is_interactive": true
   },
   "Regex-Builder.dc.html": {
-   "x": 0,
+   "x": 1940,
    "y": 1136,
    "w": 1440,
    "h": 1085,
@@ -421,8 +431,8 @@
    "is_interactive": true
   },
   "Confusion.dc.html": {
-   "x": 1940,
-   "y": 1136,
+   "x": 0,
+   "y": 2381,
    "w": 1440,
    "h": 860,
    "title": "Confusion",
@@ -2643,6 +2653,7 @@
   "Docker-Host.dc.html",
   "Appliance.dc.html",
   "Installer.dc.html",
+  "Short-Navigation.dc.html",
   "New-Tab-Catalog.dc.html",
   "Command-Palette.dc.html",
   "Regex-Builder.dc.html",
@@ -2959,8 +2970,16 @@
    "fill": "blue",
    "text": "Windows installer\n\nShows: Installing on Windows: the warning Windows shows, the install, and the choice of where Radicle runs.\n\nTry: Go through the four states above the window.\n\nStill unbuilt: The installer installs without questions and starts the app. The window with progress and the result is new. It has not been run on a real Windows PC yet."
   },
-  "note-new-tab-catalog": {
+  "note-short-navigation": {
    "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "navigation",
+   "fill": "blue",
+   "text": "Short rail and one tab row\n\nShows: A rail that fits the window, and the workspace buttons at the end of the tab row instead of a line of their own.\n\nTry: More opens every page in groups, with search. On a phone the tab row keeps Tab actions and New tab; the rest are in Tab actions.\n\nStill unbuilt: Choosing which pages stay on the rail."
+  },
+  "note-new-tab-catalog": {
+   "x": 3420,
    "y": 0,
    "w": 340,
    "page": "navigation",
@@ -2968,15 +2987,15 @@
    "text": "New tab catalog\n\nShows: The dialog behind the plus button. Every page, setting and tool, with what is already open marked.\n\nTry: Type in the search box, for example \"seed\". Turn on Regex to search with a pattern. Pages already open say so.\n\nStill unbuilt: The plus button opens every tab at once today. This dialog, its search and opening a setting in its own tab are new."
   },
   "note-command-palette": {
-   "x": 3420,
-   "y": 0,
+   "x": 1480,
+   "y": 1136,
    "w": 340,
    "page": "navigation",
    "fill": "blue",
    "text": "Search\n\nShows: Search over pages, settings, repositories, issues, patches and actions, from any page with Ctrl+Shift+F.\n\nTry: Move with Up and Down in the search box. Filter to one kind.\n\nStill unbuilt: The palette and its keyboard use exist. Filters by kind and results from inside repositories are new."
   },
   "note-regex-builder": {
-   "x": 1480,
+   "x": 3420,
    "y": 1136,
    "w": 340,
    "page": "navigation",
@@ -2984,8 +3003,8 @@
    "text": "Regex builder\n\nShows: Building a search pattern from named pieces, with live matches against real titles, an explanation and what to do when a pattern is broken.\n\nTry: Edit the pattern, switch flags, or press a piece to add it. Break it with an open bracket to see the error.\n\nStill unbuilt: A short list of pieces exists beside the search boxes. The live test, capture groups, explanation, time limit and saved patterns are new."
   },
   "note-confusion": {
-   "x": 3420,
-   "y": 1136,
+   "x": 1480,
+   "y": 2381,
    "w": 340,
    "page": "navigation",
    "fill": "blue",

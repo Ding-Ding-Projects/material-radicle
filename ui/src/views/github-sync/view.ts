@@ -1,6 +1,7 @@
 // Sync from GitHub: every repository of the owner's GitHub accounts and organisations, chosen by
 // tick, bulk tools or ordered rules, then copied to Radicle by the host from a queue kept on disk.
 // Built to the boards GitHub-Sync and GitHub-Sync-Progress (design/tools/boards/sync-storage.mjs).
+import { zh } from '../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { tp } from '../../i18n';
 import { btn, chip, icon, iconBtn, plain, select, textField, toggle, disabledWhy } from '../../c';
@@ -103,8 +104,8 @@ function queueCard(s: SyncState, update: () => void): TemplateResult | typeof no
     <div class="sync-progress" role="progressbar" aria-label=${tp('Repositories done', '完成咗嘅倉庫')} aria-valuemin="0" aria-valuemax=${items.length} aria-valuenow=${done}><i style=${`width:${Math.round((done / items.length) * 100)}%`}></i></div>
     <ul class="sync-queue">${items.map((i) => html`<li data-s=${i.state}>
       <div class="grow"><strong data-user-text>${i.fullName}</strong>${i.private ? badge(tp('Private', '私人'), 'warn', 'lock') : nothing}
-        <ol class="sync-steps" aria-label=${tp('Steps', '步驟')}>${i.steps.map((st) => html`<li data-s=${st.state} title=${st.note ?? ''}>${STEP_TEXT[st.name]()}${st.state === 'done' ? ' ✓' : st.state === 'started' ? ' …' : st.state === 'failed' ? ' ✗' : ''}</li>`)}</ol>
-        ${i.steps.filter((st) => st.note && st.state === 'done').slice(-1).map((st) => html`<span class="help">${st.note}</span>`)}
+        <ol class="sync-steps" aria-label=${tp('Steps', '步驟')}>${i.steps.map((st) => html`<li data-s=${st.state} title=${zh(st.note ?? '')}>${STEP_TEXT[st.name]()}${st.state === 'done' ? ' ✓' : st.state === 'started' ? ' …' : st.state === 'failed' ? ' ✗' : ''}</li>`)}</ol>
+        ${i.steps.filter((st) => st.note && st.state === 'done').slice(-1).map((st) => html`<span class="help">${zh(st.note)}</span>`)}
         ${i.error ? html`<span class="help sync-error">${i.error}</span>` : nothing}
         ${i.state === 'needs-approval' ? html`<span class="row">${tp('This GitHub repository is private. It becomes a private Radicle repository that is never shared publicly; only the computers you allow can fetch it.', '呢個 GitHub 倉庫係私人嘅。佢會變成私人 Radicle 倉庫，唔會公開分享，只有你准嘅電腦先攞得到。')}
           ${btn(tp('Sync it privately', '私人同步'), act('gh-sync-approve', { id: i.id, yes: true }), { kind: 'tonal', icon: 'lock' })}${btn(tp('Leave it out', '唔包括'), act('gh-sync-approve', { id: i.id, yes: false }), { kind: 'text' })}</span>` : nothing}

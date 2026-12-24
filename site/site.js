@@ -26,6 +26,13 @@
       el.toggleAttribute('plain', !!state.plain);
     }
     for (const el of document.querySelectorAll('[data-set="plain"]')) el.checked = !!state.plain;
+    // Attributes cannot hold two languages at once, so the Cantonese is swapped in.
+    for (const name of ['aria-label', 'placeholder', 'alt']) {
+      for (const el of document.querySelectorAll(`[data-yue-${name}]`)) {
+        if (!el.hasAttribute(`data-en-${name}`)) el.setAttribute(`data-en-${name}`, el.getAttribute(name) ?? '');
+        el.setAttribute(name, el.getAttribute(`data-${root.dataset.lang === 'yue' ? 'yue' : 'en'}-${name}`));
+      }
+    }
     document.dispatchEvent(new CustomEvent('site:applied'));
   }
   function set(changes) {

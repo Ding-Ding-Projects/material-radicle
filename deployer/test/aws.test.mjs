@@ -316,17 +316,6 @@ test('templates keep the data, open only what was chosen and use no stored keys'
   assert.doesNotMatch(JSON.stringify(importPolicy('b')), /s3:\*/);
 });
 
-test('the question before paying names every price page in both languages', async () => {
-  for (const [id, values] of [['aws-container', container()], ['aws-appliance', appliance()]]) {
-    const asked = [];
-    const t = setup({ confirm: (question) => { asked.push(question); return false; } });
-    await t.deploy(id, values);
-    const lines = asked[0].facts.slice(1);
-    assert.ok(lines.every((l) => l.en && l['zh-HK']), id);
-    assert.ok(lines.some((l) => l.en.includes('https://aws.amazon.com/') && l['zh-HK'].includes('https://aws.amazon.com/')), id);
-  }
-});
-
 test('an appliance update asks before it adds anything billed', async () => {
   let allow = true;
   const t = setup({ confirm: () => allow });
@@ -347,4 +336,23 @@ test('removing an interrupted deployment also deletes the snapshot of an import 
   await t.act(record.id, 'remove', { deleteData: true });
   assert.ok(t.fake.ops().includes('ec2 cancel-import-task'));
   assert.equal(t.fake.state.snapshots.size, 0);
+});
+
+test('the question before paying carries a dated bill in both languages, with no guessed amounts', async () => {
+  for (const [id, values] of [['aws-container', container()], ['aws-appliance', appliance()]]) {
+    let asked;
+    const t = setup({ confirm: (question) => { asked = question; return false; } });
+    await t.deploy(id, values);
+    const bill = asked.bill;
+    assert.equal(bill.account, t.values(values).account);
+    assert.equal(bill.region, t.values(values).region);
+    assert.match(bill.readOn, /^\d{4}-\d{2}-\d{2}$/);
+    for (const row of bill.rows) {
+      assert.ok(row.name.en && row.name['zh-HK'] && row.detail.en && row.url.startsWith('https://aws.amazon.com/'), JSON.stringify(row));
+      assert.ok(row.amount === null || row.amount > 0);
+    }
+    assert.ok(bill.rows.some((row) => row.amount === null), 'usage charges have no amount');
+    const sum = bill.rows.reduce((total, row) => total + (row.amount ?? 0), 0);
+    assert.ok(Math.abs(bill.total - sum) < 0.01, `${bill.total} ${sum}`);
+  }
 });

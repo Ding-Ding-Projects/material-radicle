@@ -4,6 +4,7 @@ import { join, dirname } from 'node:path';
 import { L } from '../../core/text.mjs';
 import { StepError, sleep, throwIfCancelled } from '../../core/errors.mjs';
 import { matchingAppliance } from '../../appliance/release.mjs';
+import { bill, updateBill } from '../aws-bill.mjs';
 import * as aws from '../aws-container/aws.mjs';
 import { applianceTemplate } from './template.mjs';
 import { importImage, registerImage, seedSnapshot, removeTemp, askRemoveTemp, tempNames } from './image.mjs';
@@ -46,7 +47,7 @@ export async function plan(ctx, values) {
   await aws.defaultNetwork(ctx, account);
   const address = await aws.myAddress(ctx);
   const release = await matchingAppliance(ctx);
-  const item = (kind, name, url) => ({ kind, name, cost: url ? L(`billed, see ${url}`, `收費，見 ${url}`) : L('no charge of its own', '本身唔收費') });
+  const item = (kind, name, billed) => ({ kind, name, cost: billed ? L('billed', '收費') : L('no charge of its own', '本身唔收費') });
   const free = await statfs(ctx.settings.downloads).then((s) => s.bavail * s.bsize, () => statfs(dirname(ctx.settings.downloads)).then((s) => s.bavail * s.bsize, () => null));
   const temp = tempNames('<id>', values.account, values.region);
   const warnings = [
@@ -63,13 +64,14 @@ export async function plan(ctx, values) {
   return {
     data: { address, release },
     warnings,
+    bill: bill('appliance', values),
     creates: [
-      item(L('Temporary S3 bucket and disk copy (deleted after you confirm)', '暫存 S3 儲存貯體同磁碟副本（你確認後刪除）'), `s3://${temp.bucket}/${temp.key}`, aws.PRICING.storage),
+      item(L('Temporary S3 bucket and disk copy (deleted after you confirm)', '暫存 S3 儲存貯體同磁碟副本（你確認後刪除）'), `s3://${temp.bucket}/${temp.key}`, true),
       item(L('Temporary import role (deleted with the copy)', '暫存匯入角色（同副本一齊刪）'), temp.role),
-      item(L('Disk snapshots and private server image (AMI)', '磁碟快照同私人伺服器映像（AMI）'), release.tag, aws.PRICING.disk),
-      item(L('Server (EC2)', '伺服器（EC2）'), values.size, aws.PRICING.server),
-      item(L('System disk, data disk and settings disk (EBS)', '系統碟、資料碟同設定碟（EBS）'), L(`about 12 GB + ${values.dataGb} GB + 1 GB; the data disk is kept on removal unless you choose otherwise`, `大約 12 GB + ${values.dataGb} GB + 1 GB；資料碟移除時預設保留`), aws.PRICING.disk),
-      item(L('Public IPv4 address', '公開 IPv4 位址'), L('one, changes when the server is stopped and started', '一個，停機再開會轉'), aws.PRICING.address),
+      item(L('Disk snapshots and private server image (AMI)', '磁碟快照同私人伺服器映像（AMI）'), release.tag, true),
+      item(L('Server (EC2)', '伺服器（EC2）'), values.size, true),
+      item(L('System disk, data disk and settings disk (EBS)', '系統碟、資料碟同設定碟（EBS）'), L(`about 12 GB + ${values.dataGb} GB + 1 GB; the data disk is kept on removal unless you choose otherwise`, `大約 12 GB + ${values.dataGb} GB + 1 GB；資料碟移除時預設保留`), true),
+      item(L('Public IPv4 address', '公開 IPv4 位址'), L('one, changes when the server is stopped and started', '一個，停機再開會轉'), true),
       item(L('Firewall group and CloudFormation stack', '防火牆群組同 CloudFormation 堆疊'), 'mrd-<id>'),
       item(L('SSH key pair', 'SSH 金鑰對'), L('made on this computer; only the public half is sent', '喺呢部電腦產生，只送公鑰上去')),
     ],
@@ -116,8 +118,8 @@ export async function deploy(ctx, thePlan, values) {
   await aws.requireAccount(ctx, account, values.account);
   const yes = await ctx.confirm({
     title: L('Create these AWS resources?', '建立呢啲 AWS 資源？'),
-    body: L('They cost money until you remove the instance. Prices are on the AWS pricing pages.', '移除執行個體之前會一直收費。價錢見 AWS 收費頁。'),
-    facts: aws.costFacts(values, thePlan.creates),
+    body: L('AWS charges your account until you remove the instance.', '移除執行個體之前，AWS 會一直向你個帳戶收費。'),
+    bill: thePlan.bill,
     confirmLabel: L('Create and pay AWS', '建立並向 AWS 付款'),
   });
   if (!yes) throw new StepError(L('Not confirmed, so nothing was created.', '冇確認，所以乜都冇建立。'));
@@ -302,7 +304,7 @@ export const actions = {
     const yes = await ctx.confirm({
       title: L('Upload a new system disk to AWS?', '上載新嘅系統碟去 AWS？'),
       body: L('This adds a temporary S3 copy and a new snapshot that AWS bills, then restarts the server. The data disk is kept.', '會加一份暫存 S3 副本同一個新快照（AWS 收費），之後重啟伺服器。資料碟保留。'),
-      facts: [`${record.awsAccount} / ${record.region}`, release.tag, L(`Storage prices: ${aws.PRICING.storage}`, `儲存收費：${aws.PRICING.storage}`), L(`Snapshot prices: ${aws.PRICING.disk}`, `快照收費：${aws.PRICING.disk}`)],
+      bill: updateBill({ account: record.awsAccount, region: record.region }),
       confirmLabel: L('Update and pay AWS', '更新並向 AWS 付款'),
     });
     if (!yes) return { detail: L('Not confirmed, so nothing was changed.', '冇確認，所以乜都冇改。') };

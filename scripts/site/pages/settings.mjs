@@ -26,7 +26,7 @@ export function settingsPage() {
     scripts: ['settings.js', 'search.js'],
     body: `<div class="wrap"><div class="head-page"><h1 class="page">${t('Site settings', '網站設定')}</h1>
 <p class="lead">${t('For this website only. The app has its own settings. Choices stay in this browser and nothing is sent anywhere.', '只係關呢個網站事，個程式有自己嘅設定。所有選擇留喺呢個瀏覽器，唔會送去邊。')}</p>
-${searchBox('Search the settings', 'colour, motion, 語言')}</div>
+${searchBox('Search the settings', 'colour, motion, 語言', '搜尋設定', '顏色、動畫、語言')}</div>
 <div id="results" data-mode="rows" data-noun="setting">
 ${GROUPS.map(([id, en, yue, rows]) => `<section class="group" data-area="${id}"><div><h2>${t(en, yue)}</h2></div><ul class="set">${rows.map(([n, ny, h, hy, control]) => `<li data-text="${esc(`${n} ${ny} ${h} ${hy}`)}"><div><h3>${t(n, ny)}</h3><p>${t(h, hy)}</p></div>${control}</li>`).join('')}</ul></section>`).join('\n')}
 <p class="none" hidden><button class="btn line" type="button" data-reset>${t('Show every setting', '顯示全部設定')}</button></p></div>

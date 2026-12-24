@@ -43,7 +43,7 @@ function repoCard(r: RepoSummary, update: () => void) {
     <p>${r.description || 'No description'}</p>
     <div class="meta">${idChip(r.rid, 'Repository id')}
       <span class="stat" title="Open issues">${icon('adjust')} ${r.issues.open}</span><span class="stat" title="Open patches">${icon('merge')} ${r.patches.open}</span><span class="stat" title="Nodes seeding">${icon('eco')} ${r.seeding}</span>
-      <button class="fav" aria-pressed=${String(fav)} aria-label=${fav ? 'Remove from favourites' : 'Add to favourites'} @click=${() => {
+      <button class="fav" aria-pressed=${String(fav)} aria-label=${say(fav ? 'Remove from favourites' : 'Add to favourites')} @click=${() => {
         const s = settings.get();
         settings.set({ favourites: fav ? s.favourites.filter((x) => x !== r.rid) : [...s.favourites, r.rid] });
         update();

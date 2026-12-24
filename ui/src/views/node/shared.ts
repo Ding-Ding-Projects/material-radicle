@@ -1,5 +1,7 @@
 // Pieces every page in this folder uses: running actions, loading host output, and the toggle that
 // shows the original text so nothing rad said is lost.
+import { t } from '../../i18n';
+import { cantonese, zh } from '../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { load, refresh } from '../../load';
 import { btn, disabledWhy, iconBtn } from '../../c';
@@ -35,13 +37,16 @@ export function hostData(key: string, op: BridgeOp, view: (output: string) => Te
 }
 
 export function panel(title: string, help: string, body: unknown, refreshKey?: string): TemplateResult {
-  return card(html`<div class="panel-head"><h2 class="md-typescale-title-large">${title}</h2>${refreshKey && canAct() ? iconBtn('refresh', `Refresh ${title.toLowerCase()}`, () => reload(refreshKey)) : nothing}</div>
+  const refresh = cantonese() ? `重新整理${zh(title)}` : `Refresh ${title.toLowerCase()}`;
+  title = zh(title);
+  help = zh(help);
+  return card(html`<div class="panel-head"><h2 class="md-typescale-title-large">${title}</h2>${refreshKey && canAct() ? iconBtn('refresh', refresh, () => reload(refreshKey)) : nothing}</div>
     ${help ? html`<p class="help">${help}</p>` : nothing}${body}`, 'people-panel');
 }
 
 /** A full value that can be read and copied. */
 export function copyValue(value: string, label: string): TemplateResult {
-  return html`<span class="copy-value"><code>${value}</code>${iconBtn('content_copy', `Copy ${say(label)}`, () => copy(value, label))}</span>`;
+  return html`<span class="copy-value"><code>${value}</code>${iconBtn('content_copy', say`Copy ${say(label)}`, () => copy(value, label))}</span>`;
 }
 
 /** Buttons that need the host say why when it is missing. The reason is shown once per group. */

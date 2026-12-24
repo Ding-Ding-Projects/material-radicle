@@ -1,4 +1,5 @@
 // Offline help: every bundled article with search, plus the tour, setup and keyboard help.
+import { zh } from '../cantonese';
 import { nothing } from 'lit';
 import { html } from '../words';
 import { quickAddress } from './quick';
@@ -15,7 +16,7 @@ import { startTour } from '../records/tour';
 import { startOnboarding } from '../onboarding';
 
 const search = newSearch();
-const titleOf = (a: Article) => (settings.effective().language === 'yue' && a.titleYue) || a.title;
+const titleOf = (a: Article) => (settings.effective().language === 'yue' && a.titleYue) || zh(a.title);
 
 export function helpView(params: string[] = [], update: () => void = () => {}) {
   const current = ARTICLES.find((a) => a.id === params[0]);

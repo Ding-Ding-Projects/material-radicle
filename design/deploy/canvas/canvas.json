@@ -198,8 +198,18 @@
    "expand": "fill",
    "is_interactive": true
   },
-  "AWS-Sign-In.dc.html": {
+  "AWS-Question.dc.html": {
    "x": 0,
+   "y": 0,
+   "w": 1180,
+   "h": 900,
+   "title": "AWS payment question",
+   "page": "aws",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AWS-Sign-In.dc.html": {
+   "x": 1600,
    "y": 0,
    "w": 1180,
    "h": 760,
@@ -209,8 +219,8 @@
    "is_interactive": true
   },
   "AWS-Plan.dc.html": {
-   "x": 1600,
-   "y": 0,
+   "x": 0,
+   "y": 1020,
    "w": 1180,
    "h": 900,
    "title": "AWS plan with price and exposure",
@@ -219,7 +229,7 @@
    "is_interactive": true
   },
   "AWS-Result.dc.html": {
-   "x": 0,
+   "x": 1600,
    "y": 1020,
    "w": 1180,
    "h": 760,
@@ -335,6 +345,7 @@
   "Raspberry-Pi.dc.html",
   "Write-Progress.dc.html",
   "Pi-First-Boot.dc.html",
+  "AWS-Question.dc.html",
   "AWS-Sign-In.dc.html",
   "AWS-Plan.dc.html",
   "AWS-Result.dc.html",
@@ -469,8 +480,16 @@
    "fill": "blue",
    "text": "Raspberry Pi first start and address help\n\nShows: After the card is written: what to do at the Pi, and three ways to find its address.\n\nTry: Type an address and check it. The app counts it as found only when the host answers there.\n\nStill unbuilt: The live search. It may look only at the name and at devices this computer already sees. It does not scan the network."
   },
-  "note-aws-sign-in": {
+  "note-aws-question": {
    "x": 1220,
+   "y": 0,
+   "w": 300,
+   "page": "aws",
+   "fill": "blue",
+   "text": "AWS payment question\n\nShows: Who pays, where, each billed item with a month of list price, the total of what is known, and one button that says yes.\n\nTry: Each See AWS prices link opens that item on the AWS site. Tab reaches the links, Cancel and the yes button.\n\nStill unbuilt: The amounts come from a dated copy of the public price lists kept in the app, not read at the moment of asking."
+  },
+  "note-aws-sign-in": {
+   "x": 2820,
    "y": 0,
    "w": 300,
    "page": "aws",
@@ -478,15 +497,15 @@
    "text": "AWS sign-in and identity check\n\nShows: The app uses the AWS CLI and its own profiles. It never asks for a key. Before anything else, it shows whose account this is.\n\nTry: Set the Session tweak to expired. The button becomes Sign in, which opens the browser.\n\nStill unbuilt: A plan for people with no profile yet: show the one CLI command that makes one, then check again."
   },
   "note-aws-plan": {
-   "x": 2820,
-   "y": 0,
+   "x": 1220,
+   "y": 1020,
    "w": 300,
    "page": "aws",
    "fill": "blue",
-   "text": "AWS plan with price and exposure\n\nShows: Every billable thing with its price, and who can reach the server. The safest choice is already selected.\n\nTry: Choose Anyone on the internet. The button locks until the warning is accepted.\n\nStill unbuilt: Prices here are samples. Read them from the AWS price list. If that fails, write Price not available, never an old number."
+   "text": "AWS plan with price and exposure\n\nShows: Every billable thing with its price, and who can reach the server. The safest choice is already selected.\n\nTry: Choose Anyone on the internet. The button locks until the warning is accepted.\n\nStill unbuilt: The figures on this board are samples. The app reads its own from a dated copy of the AWS price lists, shown in the payment question."
   },
   "note-aws-result": {
-   "x": 1220,
+   "x": 2820,
    "y": 1020,
    "w": 300,
    "page": "aws",

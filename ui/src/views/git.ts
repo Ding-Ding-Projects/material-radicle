@@ -1,4 +1,5 @@
 // Git in the app for working copies on the host. Each page lives in ./git/; this file picks one.
+import { zh } from '../cantonese';
 import { openInEditor, whyNoEditor } from '../editor';
 import { nothing, TemplateResult } from 'lit';
 import { btn, disabledWhy, icon, textField } from '../c';
@@ -76,6 +77,6 @@ export function gitView(params: string[], update: () => void): TemplateResult {
       ${queueButton({ dir, title: say('Push to Radicle'), op: () => ({ op: 'git-push', dir, remote: 'rad' }), run: () => pushDialog(dir), icon: 'upload', important: true })}
       ${btn(say('Open a patch'), () => act({ op: 'git-push-patch', dir }, say('Patch opened')), { kind: 'outlined', icon: 'merge' })}
       ${btn(say('Update patch'), async () => { if (await confirm(say('Push a new revision?'), say('On a patch branch, your commits replace what is on the remote branch. It stops if someone else pushed there.'), 'Push')) act({ op: 'git-push-current', dir, force: true }, say('New patch revision pushed')); }, { kind: 'outlined', icon: 'published_with_changes' })}` : undefined)}
-    <nav class="sub-tabs" aria-label="Git sections">${SECTIONS.map(([id, label, ic]) => html`<a href="${base}/${id}" class=${current[0] === id ? 'active' : ''} aria-current=${current[0] === id ? 'page' : 'false'}>${icon(ic)}${id === 'radicle' && hub() ? bi('Publish', '發佈') : label}</a> `)}</nav>
+    <nav class="sub-tabs" aria-label="Git sections">${SECTIONS.map(([id, label, ic]) => html`<a href="${base}/${id}" class=${current[0] === id ? 'active' : ''} aria-current=${current[0] === id ? 'page' : 'false'}>${icon(ic)}${id === 'radicle' && hub() ? bi('Publish', '發佈') : zh(label)}</a> `)}</nav>
     ${canGit() ? current[3](dir, arg, update) : card(disabledWhy(WHY_NO_GIT))}</div>`;
 }

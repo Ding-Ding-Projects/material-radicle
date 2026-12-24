@@ -51,9 +51,9 @@ function list(output: string) {
     ${inbox.unreadable ? html`<p class="help" role="note">Some of the inbox could not be read into a list. The original text below has all of it.</p>` : nothing}
     ${inbox.groups.map((g) => html`<section class="inbox-group"><h3 class="md-typescale-title-medium" data-user-text>${g.repository}</h3><ul class="rows">
       ${g.items.map((i) => html`<li data-m="inbox:${i.id}" class=${i.unread ? 'unread' : ''}>
-        <div class="row-text"><span class="badge ${i.unread ? 'state-open' : ''}">${i.unread ? 'unread' : 'read'}</span>${columns(inboxText(i.text, wordsMode() === 'github'))}<span class="muted">number ${i.id}</span></div>
+        <div class="row-text"><span class="badge ${i.unread ? 'state-open' : ''}">${i.unread ? say('unread') : say('read')}</span>${columns(inboxText(i.text, wordsMode() === 'github'))}<span class="muted">number ${i.id}</span></div>
         <div class="row">${btn('Open', () => open(i.id), { kind: 'tonal', icon: 'drafts', title: `Open notification ${i.id}` })}
-          ${i.unread ? btn('Mark read', () => markRead(i.id), { kind: 'text', icon: 'done', title: `Mark notification ${i.id} as read` }) : nothing}
+          ${i.unread ? btn('Mark read', () => markRead(i.id), { kind: 'text', icon: 'done', title: say`Mark notification ${i.id} as read` }) : nothing}
           ${btn('Clear', () => clearOne(i, g.repository), { kind: 'text', icon: 'delete', title: `Clear notification ${i.id}` })}</div>
         ${opened?.id === i.id ? html`<div class="opened" role="region" aria-label="Notification ${i.id}"><pre class="cli-output" tabindex="0">${opened.output || 'rad showed no text for this notification.'}</pre>
           ${btn('Close', () => { opened = null; redraw(); }, { kind: 'text' })}</div>` : nothing}

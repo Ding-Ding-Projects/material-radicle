@@ -3,6 +3,7 @@ import { html, nothing } from 'lit';
 import { duration, submitted, routeStates } from '../format.mjs';
 import { form, defaults } from '../form.mjs';
 import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, stepBar, screen, spacer, safely, copy, open, routeList, clock, titleOf, nameOf, focusHeading, visible, linked } from '../common.mjs';
+import { billTable } from '../bill.mjs';
 
 const panels = import.meta.glob('../targets/*.mjs', { eager: true, import: 'default' });
 
@@ -154,6 +155,7 @@ function review(w) {
     top: html`${stepBar(2)}${head(tr('checkPlan'), tr('nothingCreated'))}`,
     body: html`${w.plan.warnings.map((x) => html`<div class="note warn">${icon('warning')}<span class="grow">${tx(x)}</span></div>`)}
       <section><h2>${tr('whatHappens')}</h2><ol class="box plan">${w.plan.steps.map((s, i) => html`<li><span class="muted num">${i + 1}</span><strong>${tx(s.title)}</strong><span class="detail">${tx(s.detail)}</span></li>`)}</ol></section>
+      ${w.plan.bill ? html`<section><h2>${tr('billCost')}</h2>${billTable(w.plan.bill)}</section>` : nothing}
       <section><h2>${tr('willCreate')}</h2>${facts(w.plan.creates.map((c) => [tx(c.kind), html`${tx(c.name)}${c.cost ? html` (${linked(tx(c.cost))})` : ''}`]))}</section>
       ${commands.length ? html`<section><div class="row"><h2 class="grow">${tr('commands')}</h2>
         <button type="button" class="btn text" role="switch" aria-checked=${w.show ? 'true' : 'false'} @click=${() => { w.show = !w.show; draw(); }}>${icon('code', 18)}<span>${tr(w.show ? 'hideCommands' : 'showCommands')}</span></button></div>

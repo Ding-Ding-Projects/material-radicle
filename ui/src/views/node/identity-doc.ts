@@ -47,7 +47,7 @@ function document(doc: IdentityDoc | null) {
     ${doc.name ? html`<dt>Name</dt><dd>${doc.name}</dd>` : nothing}
     ${doc.description ? html`<dt>Description</dt><dd>${doc.description}</dd>` : nothing}
     ${doc.defaultBranch ? html`<dt>Default branch</dt><dd><code>${doc.defaultBranch}</code></dd>` : nothing}
-    <dt>Visibility</dt><dd>${doc.visibility}<span class="help">${doc.visibility === 'private' ? say('Only delegates and the people allowed below can get it.') : 'Anyone on the network can get it.'}</span></dd>
+    <dt>Visibility</dt><dd>${doc.visibility}<span class="help">${doc.visibility === 'private' ? say('Only delegates and the people allowed below can get it.') : say('Anyone on the network can get it.')}</span></dd>
     ${doc.allow.length ? html`<dt>Allowed</dt><dd>${doc.allow.map((d) => copyValue(d, say('DID')))}</dd>` : nothing}
     <dt>Threshold</dt><dd>${doc.threshold} of ${doc.delegates.length}<span class="help">How many delegates must push the same commit before it becomes the default branch. Changing this document needs more than half of the delegates.</span></dd>
     <dt>Delegates</dt><dd>${doc.delegates.map((d) => copyValue(d, say('DID')))}<span class="help">The people who can change this repository.</span></dd>

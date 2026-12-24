@@ -6,6 +6,7 @@ import { settings } from './settings';
 import { t } from './i18n';
 import { say, html } from './words';
 import './select-box';
+import { zh } from './cantonese';
 
 export const plain = () => settings.effective().look === 'plain';
 
@@ -18,7 +19,8 @@ export function icon(name: string): TemplateResult {
 
 export function btn(label: string, onClick: (e: Event) => void, o: BtnOpts = {}): TemplateResult {
   const kind = o.kind ?? 'filled';
-  const title = o.disabled && o.why ? say(o.why) : o.title ?? (o.shortcut ? `${label} (${o.shortcut})` : nothing);
+  label = zh(label);
+  const title = o.disabled && o.why ? say(o.why) : zh(o.title) ?? (o.shortcut ? `${label} (${o.shortcut})` : nothing);
   const cls = o.important ? 'shine' : '';
   if (plain()) {
     return html`<button id=${o.id ?? nothing} class="plain-btn" ?disabled=${o.disabled} title=${title} @click=${onClick}>${label}</button>${o.disabled && o.why ? disabledWhy(o.why) : nothing}`;
@@ -43,11 +45,14 @@ let wayOut: (why: string) => TemplateResult | typeof nothing = () => nothing;
 export function setWayOut(fn: typeof wayOut): void { wayOut = fn; }
 
 export function iconBtn(iconName: string, label: string, onClick: (e: Event) => void, disabled = false): TemplateResult {
+  label = zh(label);
   if (plain()) return html`<button class="plain-btn" aria-label=${label} title=${label} ?disabled=${disabled} @click=${onClick}>${label}</button>`;
   return html`<md-icon-button aria-label=${label} title=${label} ?disabled=${disabled} @click=${onClick}><md-icon>${iconName}</md-icon></md-icon-button>`;
 }
 
 export function toggle(label: string, checked: boolean, onChange: (v: boolean) => void, help?: string, id?: string): TemplateResult {
+  label = zh(label);
+  help = zh(help);
   const handler = (e: Event) => onChange(Boolean((e.target as any).selected ?? (e.target as HTMLInputElement).checked));
   const helpT = help ? html`<span class="help">${help}</span>` : nothing;
   if (plain()) return html`<label class="row-control" id=${id ?? nothing}><input type="checkbox" .checked=${checked} @change=${handler}> <span class="label">${label}</span>${helpT}</label>`;
@@ -55,6 +60,8 @@ export function toggle(label: string, checked: boolean, onChange: (v: boolean) =
 }
 
 export function textField(label: string, value: string, onInput: (v: string) => void, o: { type?: string; placeholder?: string; supporting?: string; id?: string; multiline?: boolean; rows?: number } = {}): TemplateResult {
+  label = zh(label);
+  o = { ...o, placeholder: zh(o.placeholder), supporting: zh(o.supporting) };
   const handler = (e: Event) => onInput((e.target as HTMLInputElement).value);
   const clear = value && !o.multiline ? html`<button type="button" class="clear-field" slot="trailing-icon" aria-label="${t('field.clear')}: ${label}" @click=${(e: Event) => {
     const field = (e.currentTarget as HTMLElement).closest('.plain-field')?.querySelector('input') ?? (e.currentTarget as HTMLElement).closest<HTMLInputElement>('md-outlined-text-field');
@@ -72,17 +79,21 @@ export function textField(label: string, value: string, onInput: (v: string) => 
 }
 
 export function select(label: string, value: string, options: [string, string][], onChange: (v: string) => void, id?: string): TemplateResult {
+  label = zh(label);
+  options = options.map(([v, l]) => [v, zh(l)] as [string, string]);
   // One custom listbox everywhere, with a search bar and a regex switch; flat in the plain look.
   return html`<mr-select id=${id ?? nothing} label=${label} ?plain=${plain()} .options=${options} .value=${value} @change=${(e: Event) => onChange((e.target as HTMLElement & { value: string }).value)}></mr-select>`;
 }
 
 export function slider(label: string, value: number, min: number, max: number, step: number, onChange: (v: number) => void, id?: string): TemplateResult {
+  label = zh(label);
   const handler = (e: Event) => onChange(Number((e.target as HTMLInputElement).value));
   if (plain()) return html`<label class="plain-field"><span>${label}: ${value}</span><input id=${id ?? nothing} type="range" min=${min} max=${max} step=${step} .value=${String(value)} @change=${handler}></label>`;
   return html`<label class="slider-field"><span class="label">${label}</span><md-slider id=${id ?? nothing} labeled ticks min=${min} max=${max} step=${step} .value=${value} @change=${handler} aria-label=${label}></md-slider></label>`;
 }
 
 export function chip(label: string, selected: boolean, onClick: () => void): TemplateResult {
+  label = zh(label);
   if (plain()) return html`<button class="plain-btn" aria-pressed=${String(selected)} @click=${onClick}>${selected ? '[x] ' : ''}${label}</button>`;
   return html`<md-filter-chip label=${label} ?selected=${selected} @click=${(e: Event) => { e.preventDefault(); onClick(); }}></md-filter-chip>`;
 }
@@ -97,6 +108,7 @@ export function divider(): TemplateResult {
 
 /** An info button beside a control that explains what it does. */
 export function info(text: string, more: Omit<Guide, 'text'> = {}): TemplateResult {
+  text = zh(text);
   const show = (e: Event) => {
     e.stopPropagation();
     toggleGuide(e.currentTarget as HTMLElement, { text, ...more });

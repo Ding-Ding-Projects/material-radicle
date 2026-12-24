@@ -30,7 +30,7 @@ export function home({ link, data, base, size }) {
 <div class="acts"><a class="btn fill" href="${DEMO}">${t('Try it in your browser', '喺瀏覽器試下')}</a>${go('host', t('Run your own node', '開你自己嘅節點'))}</div>
 </div>
 </div>
-<div class="stage live" id="stage" role="img" aria-label="The same repository, demo-garden, open in Material Radicle on three peers: Alice and Bo on desktops, Chen on a phone. A patch Alice pushed is on all three.">
+<div class="stage live" id="stage" role="img" aria-label="The same repository, demo-garden, open in Material Radicle on three peers: Alice and Bo on desktops, Chen on a phone. A patch Alice pushed is on all three." data-yue-aria-label="同一個倉庫 demo-garden，喺三個同伴嘅 Material Radicle 開住：Alice 同 Bo 用桌面電腦，Chen 用手機。Alice 推送嘅補丁三部機都有。">
 <div class="wire"></div><i class="packet to-bo"></i><i class="packet to-chen"></i>
 <div class="peer bo"><span class="stem"></span><span class="tag"><i></i>Bo <em>${t('fetched it', '攞到喇')}</em></span><div class="win">${shot('patch-bo', '')}</div></div>
 <div class="peer alice"><span class="stem"></span><span class="tag"><i></i>Alice <em>${t('pushed a patch', '推咗補丁')}</em></span><div class="win">${shot('patch-alice', '')}</div></div>
@@ -42,7 +42,7 @@ export function home({ link, data, base, size }) {
 
 <section class="story"><div class="wrap">
 <div><h2>${t('A patch goes to people, not to a platform', '補丁交俾人，唔係交俾平台')}</h2>
-<div class="steps" role="group" aria-label="Steps of a patch">${steps.map(([c, title, d], i) => `<button type="button" data-story="${i}" aria-pressed="${i === 0}" style="--c: var(${c})"><i></i><strong>${title}</strong><span>${d}</span></button>`).join('')}</div>
+<div class="steps" role="group" aria-label="Steps of a patch" data-yue-aria-label="補丁嘅步驟">${steps.map(([c, title, d], i) => `<button type="button" data-story="${i}" aria-pressed="${i === 0}" style="--c: var(${c})"><i></i><strong>${title}</strong><span>${d}</span></button>`).join('')}</div>
 <p class="after-steps">${go('guide', t('Follow a patch step by step', '一步一步跟住個補丁行'))}</p></div>
 <div class="show">
 <figure class="on" data-fig="0"><div class="win">${shot('git-changes', 'The Git page of the app with one staged file, a commit box and an Open a patch button', 'whole')}</div></figure>

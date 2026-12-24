@@ -1,5 +1,7 @@
 // The questions page and the README section both come from docs/faq.md.
 import source from '../../../docs/faq.md?raw';
+import cantoneseSource from '../../../docs/faq.yue.md?raw';
+import { cantonese } from '../cantonese';
 
 export interface Question { id: string; q: string; a: string }
 export function parseFaq(text: string): Question[] {
@@ -10,3 +12,6 @@ export function parseFaq(text: string): Question[] {
   });
 }
 export const QUESTIONS = parseFaq(source);
+const YUE = new Map(parseFaq(cantoneseSource).map((q) => [q.id, q]));
+/** The same questions in Cantonese, for Cantonese mode. */
+export const questions = () => (cantonese() ? QUESTIONS.map((q) => YUE.get(q.id) ?? q) : QUESTIONS);

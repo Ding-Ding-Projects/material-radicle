@@ -4,6 +4,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { L } from '../../core/text.mjs';
 import { StepError, sleep, throwIfCancelled } from '../../core/errors.mjs';
+import { bill } from '../aws-bill.mjs';
 import * as aws from './aws.mjs';
 import { containerTemplate } from './template.mjs';
 import { sourceImage, copyImage } from './ecr.mjs';
@@ -52,7 +53,7 @@ export async function plan(ctx, values) {
   const account = await aws.confirmedAccount(ctx, values);
   await aws.defaultNetwork(ctx, account);
   const address = values.access === 'my-address' ? await aws.myAddress(ctx) : undefined;
-  const item = (kind, name, url) => ({ kind, name, cost: url ? L(`billed, see ${url}`, `收費，見 ${url}`) : L('no charge of its own', '本身唔收費') });
+  const item = (kind, name, billed) => ({ kind, name, cost: billed ? L('billed', '收費') : L('no charge of its own', '本身唔收費') });
   const warnings = [
     L(`Account ${values.account}, region ${values.region}. AWS charges until you remove the instance.`, `帳戶 ${values.account}，區域 ${values.region}。移除之前 AWS 會一直收費。`),
     L('Internet-facing addresses, data sent out and logs can add charges.', '公開位址、傳出數據同記錄都可能另外收費。'),
@@ -66,14 +67,15 @@ export async function plan(ctx, values) {
   return {
     data: { address },
     warnings,
+    bill: bill('container', values),
     creates: [
       item(L('CloudFormation stack', 'CloudFormation 堆疊'), 'mrd-<id>'),
-      item(L('Container registry (ECR)', '容器登錄庫（ECR）'), 'material-radicle-<id>', aws.PRICING.registry),
-      item(L('Container task (Fargate, 0.5 vCPU, 1 GB)', '容器工作（Fargate，0.5 vCPU、1 GB）'), values.name, aws.PRICING.fargate),
-      item(L('Load balancer, target group, listener', '負載平衡器、目標群組、接聽程式'), values.access === 'internal' ? 'internal' : 'internet-facing', aws.PRICING.balancer),
-      item(L('Public IPv4 addresses', '公開 IPv4 位址'), values.access === 'internal' ? L('one for the task', '工作一個') : L('one per load balancer zone and one for the task', '負載平衡器每區一個，工作一個'), aws.PRICING.address),
-      item(L('Encrypted file system (EFS) for /radicle', '/radicle 用嘅加密檔案系統（EFS）'), L('kept on removal unless you choose otherwise', '移除時預設保留'), aws.PRICING.files),
-      item(L('Logs (CloudWatch), 30 days', '記錄（CloudWatch），保留 30 日'), '/material-radicle/<id>', aws.PRICING.logs),
+      item(L('Container registry (ECR)', '容器登錄庫（ECR）'), 'material-radicle-<id>', true),
+      item(L('Container task (Fargate, 0.5 vCPU, 1 GB)', '容器工作（Fargate，0.5 vCPU、1 GB）'), values.name, true),
+      item(L('Load balancer, target group, listener', '負載平衡器、目標群組、接聽程式'), values.access === 'internal' ? 'internal' : 'internet-facing', true),
+      item(L('Public IPv4 addresses', '公開 IPv4 位址'), values.access === 'internal' ? L('one for the task', '工作一個') : L('one per load balancer zone and one for the task', '負載平衡器每區一個，工作一個'), true),
+      item(L('Encrypted file system (EFS) for /radicle', '/radicle 用嘅加密檔案系統（EFS）'), L('kept on removal unless you choose otherwise', '移除時預設保留'), true),
+      item(L('Logs (CloudWatch), 30 days', '記錄（CloudWatch），保留 30 日'), '/material-radicle/<id>', true),
       item(L('Security groups, task role, cluster, service', '安全群組、工作角色、叢集、服務'), L('for this instance only', '只屬呢個執行個體')),
     ],
     steps: [
@@ -111,8 +113,8 @@ export async function deploy(ctx, thePlan, values) {
   await aws.requireAccount(ctx, account, values.account);
   const yes = await ctx.confirm({
     title: L('Create these AWS resources?', '建立呢啲 AWS 資源？'),
-    body: L('They cost money until you remove the instance. Prices are on the AWS pricing pages.', '移除執行個體之前會一直收費。價錢見 AWS 收費頁。'),
-    facts: aws.costFacts(values, thePlan.creates),
+    body: L('AWS charges your account until you remove the instance.', '移除執行個體之前，AWS 會一直向你個帳戶收費。'),
+    bill: thePlan.bill,
     confirmLabel: L('Create and pay AWS', '建立並向 AWS 付款'),
   });
   if (!yes) throw new StepError(L('Not confirmed, so nothing was created.', '冇確認，所以乜都冇建立。'));

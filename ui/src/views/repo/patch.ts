@@ -1,4 +1,5 @@
 // One patch: conversation, changes between any two revisions, commits, and merging.
+import { zh } from '../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { api, authorName, Commit, Patch, RepoSummary, Revision, shortId } from '../../api';
 import { load } from '../../load';
@@ -200,10 +201,10 @@ export function patchDetail(repo: RepoSummary, id: string, tab: string, update: 
       : current === 'merge' ? (() => { const { r, picker } = selected(p, update); return html`${picker}${mergePanel(repo, p, r, number(p, r), update)}`; })()
       : talk(repo, p, update);
     return html`${card(html`${heading(repo, p, update)}
-        <nav class="sub-tabs" aria-label="Patch sections">${TABS.map(([k, l]) => html`<a class=${current === k ? 'active' : ''} aria-current=${current === k ? 'page' : nothing} href=${ridPath(rid, 'patch', p.id, k)}>${l}</a>`)}</nav>`)}
+        <nav class="sub-tabs" aria-label="Patch sections">${TABS.map(([k, l]) => html`<a class=${current === k ? 'active' : ''} aria-current=${current === k ? 'page' : nothing} href=${ridPath(rid, 'patch', p.id, k)}>${zh(l)}</a>`)}</nav>`)}
       <div class="detail-layout"><div class="detail-main">${body}</div>
       <aside class="detail-side">${card(html`<dl class="facts"><dt>Id</dt><dd>${idChip(p.id, say('Patch id'))}</dd><dt>Author</dt><dd>${person(p.author)}</dd>
-          <dt>Merged</dt><dd>${p.merges.length ? p.merges.map((m) => html`<code>${m.commit.slice(0, 7)}</code> ${when(m.timestamp)}`) : 'Not yet'}</dd></dl>
+          <dt>Merged</dt><dd>${p.merges.length ? p.merges.map((m) => html`<code>${m.commit.slice(0, 7)}</code> ${when(m.timestamp)}`) : say('Not yet')}</dd></dl>
         ${has && p.state !== 'merged' ? reviewBox(repo, p, update) : nothing}
         <div class="row">
           ${p.state === 'draft' ? actionBtn('Mark ready', () => act({ op: 'patch-ready', ...base }, 'Marked ready'), { kind: 'tonal' })

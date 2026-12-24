@@ -11,17 +11,6 @@ export const INSTANCE_NAME = '[a-z][a-z0-9-]{0,30}';
 export const TAG_APP = 'material-radicle-deploy';
 export const INSTALL_URL = 'https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html';
 export const INSTALLER = 'https://awscli.amazonaws.com/AWSCLIV2.msi';
-export const PRICING = {
-  fargate: 'https://aws.amazon.com/fargate/pricing/',
-  balancer: 'https://aws.amazon.com/elasticloadbalancing/pricing/',
-  address: 'https://aws.amazon.com/vpc/pricing/',
-  files: 'https://aws.amazon.com/efs/pricing/',
-  registry: 'https://aws.amazon.com/ecr/pricing/',
-  logs: 'https://aws.amazon.com/cloudwatch/pricing/',
-  server: 'https://aws.amazon.com/ec2/pricing/on-demand/',
-  disk: 'https://aws.amazon.com/ebs/pricing/',
-  storage: 'https://aws.amazon.com/s3/pricing/',
-};
 export const REGIONS = ['us-east-1', 'us-east-2', 'us-west-2', 'ca-central-1', 'eu-west-1', 'eu-west-2', 'eu-central-1', 'ap-east-1', 'ap-northeast-1', 'ap-southeast-1', 'ap-southeast-2', 'ap-south-1', 'sa-east-1'];
 
 export const OWNER_NOTE = L(
@@ -279,12 +268,6 @@ export async function stackResources(ctx, account, name) {
   const found = await json(ctx, account, ['cloudformation', 'describe-stack-resources', '--stack-name', name]);
   return Object.fromEntries((found.StackResources ?? []).map((r) => [r.LogicalResourceId, r.PhysicalResourceId]));
 }
-
-// What the person agrees to pay for, each line in both languages with its price page.
-export const costFacts = (values, creates) => [`${values.account} / ${values.region}`, ...creates.map((c) => {
-  const say = (part, lang) => (typeof part === 'string' ? part : part[lang]);
-  return L(`${c.kind.en}: ${say(c.name, 'en')} (${c.cost.en})`, `${c.kind['zh-HK']}：${say(c.name, 'zh-HK')}（${c.cost['zh-HK']}）`);
-})];
 
 export const listResources = (resources = {}) => Object.entries(resources).map(([kind, name]) => ({ kind, name }));
 
