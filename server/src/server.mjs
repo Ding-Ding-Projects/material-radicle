@@ -5,7 +5,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join, normalize, extname, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
-import { runAction, startCopies } from './actions.mjs';
+import { runAction, startCopies, startGithubSync } from './actions.mjs';
 import { run as runTool } from './git.mjs';
 import { createAuth } from './auth.mjs';
 import { hostCi } from './ci.mjs';
@@ -138,4 +138,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const quit = () => hostCi().stop().finally(() => process.exit(0));
   process.once('SIGTERM', quit);
   process.once('SIGINT', quit);
+  // A GitHub sync that was cut off by a restart carries on by itself.
+  if (BRIDGE) startGithubSync();
 }
