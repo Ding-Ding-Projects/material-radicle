@@ -51,6 +51,10 @@
    "name": "Radicle network"
   },
   {
+   "id": "copies",
+   "name": "Who holds a copy"
+  },
+  {
    "id": "identity",
    "name": "Identity and people"
   },
@@ -474,6 +478,104 @@
    "title": "Node commands and logs",
    "page": "network",
    "expand": "fill",
+   "is_interactive": true
+  },
+  "Eating-Bar.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1175,
+   "title": "Copy progress bar",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Repository-Copies.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 972,
+   "title": "Repository: who holds a copy",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Eating-Live.dc.html": {
+   "x": 0,
+   "y": 1335,
+   "w": 1440,
+   "h": 1110,
+   "title": "Repository: being eaten, live",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Repositories-Copies.dc.html": {
+   "x": 1940,
+   "y": 1335,
+   "w": 1440,
+   "h": 860,
+   "title": "Repositories: copy marks",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Home-Safe-Off.dc.html": {
+   "x": 0,
+   "y": 2605,
+   "w": 1440,
+   "h": 860,
+   "title": "Home: yes, it can be switched off",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Home-Not-Yet.dc.html": {
+   "x": 1940,
+   "y": 2605,
+   "w": 1440,
+   "h": 860,
+   "title": "Home: not yet, and why",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Copies-Questions.dc.html": {
+   "x": 0,
+   "y": 3625,
+   "w": 1440,
+   "h": 1190,
+   "title": "Questions, answered live",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Copies-Unreachable.dc.html": {
+   "x": 1940,
+   "y": 3625,
+   "w": 1440,
+   "h": 1192,
+   "title": "Questions: the host does not answer",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Copies.dc.html": {
+   "x": 3880,
+   "y": 3625,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: not yet",
+   "page": "copies",
+   "is_interactive": true
+  },
+  "Phone-Questions.dc.html": {
+   "x": 0,
+   "y": 4977,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: questions, in Cantonese",
+   "page": "copies",
    "is_interactive": true
   },
   "Identity.dc.html": {
@@ -997,6 +1099,16 @@
   "Network.dc.html",
   "Seeding-Policies.dc.html",
   "Node-Tools.dc.html",
+  "Eating-Bar.dc.html",
+  "Repository-Copies.dc.html",
+  "Eating-Live.dc.html",
+  "Repositories-Copies.dc.html",
+  "Home-Safe-Off.dc.html",
+  "Home-Not-Yet.dc.html",
+  "Copies-Questions.dc.html",
+  "Copies-Unreachable.dc.html",
+  "Phone-Copies.dc.html",
+  "Phone-Questions.dc.html",
   "Identity.dc.html",
   "People.dc.html",
   "Identity-Tools.dc.html",
@@ -1319,6 +1431,86 @@
    "page": "network",
    "fill": "blue",
    "text": "Node commands and logs\n\nShows: The read-only node commands, one at a time, with their real output, a copy button and a live log.\n\nTry: Choose a command. Events shows the state when nothing arrives in time.\n\nStill unbuilt: Each command exists as its own panel. One list with one output area, filtering the log and Follow are new."
+  },
+  "note-eating-bar": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Copy progress bar\n\nShows: The bar that shows a repository being copied to other nodes. One segment per node. A segment fills only when that node has confirmed the newest version. A moving segment has no percentage, because the node only reports how much was sent, not how much is left. Below it are all the states side by side, and the download on this host, which does have real numbers.\n\nTry: Go through the states from Waiting to New version. Watch a segment fill. Turn motion off: the words and icons still say everything.\n\nStill unbuilt: All of it. The bytes sent come from the upload events of the node and need to be passed on by the host."
+  },
+  "note-repository-copies": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Repository: who holds a copy\n\nShows: The panel on a repository page that names every node holding a copy, which version it has, whether it is online and when it was last seen.\n\nTry: Go through the six states. Compare Only on this host with Not known: a copy that was not confirmed is never counted.\n\nStill unbuilt: All six states and the table. Today the Network section shows the plain output of the sync command."
+  },
+  "note-eating-live": {
+   "x": 1480,
+   "y": 1335,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Repository: being eaten, live\n\nShows: A push from the first moment to the last node. A copy travels along a line only while that node is really fetching. The first time another node has the newest version, one message says so.\n\nTry: Press Play the whole copy. Watch demo-bo go offline and come back without a press.\n\nStill unbuilt: All of it. The app must take each step from the events of the node, never from a timer as this board does."
+  },
+  "note-repositories-copies": {
+   "x": 3420,
+   "y": 1335,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Repositories: copy marks\n\nShows: The repository list with a small bar on each row and the state in words above it.\n\nTry: Read down the third column: every row can be understood without the colours. Make the board narrow.\n\nStill unbuilt: The copy column. The list exists today without it."
+  },
+  "note-home-safe-off": {
+   "x": 1480,
+   "y": 2605,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Home: yes, it can be switched off\n\nShows: Home when everything you own is on another node that is online and nothing is running. The same answer is on the host card at the side.\n\nTry: Switch to Host on another computer: this computer can then be switched off at any time, whatever the host is doing.\n\nStill unbuilt: The answer, the list of your repositories with their copies, and the line on the host card."
+  },
+  "note-home-not-yet": {
+   "x": 3420,
+   "y": 2605,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Home: not yet, and why\n\nShows: Home while something is still in the way. Each reason has one button that helps. The bar above them adds up all your repositories.\n\nTry: Read the reasons only. Each one names the repository or job, not a general problem.\n\nStill unbuilt: All of it. Leaving a private repository out of the answer is a new choice that the person makes per repository."
+  },
+  "note-copies-questions": {
+   "x": 1480,
+   "y": 3625,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Questions, answered live\n\nShows: Nine questions in Help. The bold line is worked out from your own node now and changes while you look. The general explanation opens under it.\n\nTry: Press Play: the first answer goes from Not yet to Yes. Type a question, for example \"how long is my copy kept\", and then something unrelated.\n\nStill unbuilt: All of it. The search here compares words; the app uses its own search. A changed answer is announced once to screen readers."
+  },
+  "note-copies-unreachable": {
+   "x": 3420,
+   "y": 3625,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Questions: the host does not answer\n\nShows: The same page when the node cannot be reached. The last answers stay readable, marked as old, with the time. The switch-off answer becomes Not known, never Yes.\n\nTry: Compare with the live page: no green mark, no moving parts, no buttons that need the node.\n\nStill unbuilt: All of it. The page keeps the last facts it got and their time."
+  },
+  "note-phone-copies": {
+   "x": 4280,
+   "y": 3625,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Phone: not yet\n\nShows: Home on a phone while a repository is still being eaten. The answer comes first, then what is in the way, then the bar with the nodes as rows.\n\nTry: Compare with Home: not yet. Nothing was removed; the node names moved under the bar.\n\nStill unbuilt: All of it."
+  },
+  "note-phone-questions": {
+   "x": 400,
+   "y": 4977,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Phone: questions, in Cantonese\n\nShows: The live questions on a phone, in written Hong Kong Cantonese. The short answer is always visible; the explanation opens under it.\n\nTry: Check that the Cantonese lines fit: they are shorter than the English but break in other places.\n\nStill unbuilt: All of it. The words are in the hand-off table."
   },
   "note-identity": {
    "x": 1480,

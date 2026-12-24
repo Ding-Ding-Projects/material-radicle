@@ -96,7 +96,17 @@
   ["Narrator","Narrator voices"],
   ["Why-Off","Why a button is off"],
   ["Actions-Off-Drumroll","Drumroll before the bad news"],
-  ["Actions-Off","Actions is turned off"]
+  ["Actions-Off","Actions is turned off"],
+  ["Eating-Bar","Copy progress bar"],
+  ["Repository-Copies","Repository: who holds a copy"],
+  ["Eating-Live","Repository: being eaten, live"],
+  ["Repositories-Copies","Repositories: copy marks"],
+  ["Home-Safe-Off","Home: yes, it can be switched off"],
+  ["Home-Not-Yet","Home: not yet, and why"],
+  ["Copies-Questions","Questions, answered live"],
+  ["Copies-Unreachable","Questions: the host does not answer"],
+  ["Phone-Copies","Phone: not yet"],
+  ["Phone-Questions","Phone: questions, in Cantonese"]
  ]},
  {"id": "deploy", "en": "The deploy app", "yue": "部署程式", "dir": "design/deploy", "boards": [
   ["Main","Choose a target"],

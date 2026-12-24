@@ -53,10 +53,26 @@ jobs:
       - name: Show the rad command help
         if: always()
         run: cat out/rad-help.txt
+      - name: Who holds a copy, with the second node stopped in the middle
+        run: |
+          OWNER_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$OWNER_PASSWORD"
+          echo "OWNER_PASSWORD=$OWNER_PASSWORD" >> "$GITHUB_ENV"
+          export OWNER_PASSWORD
+          docker cp scripts/live-test.mjs app:/tmp/live-test.mjs
+          phase() {
+            docker exec -e OWNER_PASSWORD -e APP=http://127.0.0.1:8080 -e PEER=http://peer:8080 -e PEER_HOST=peer \
+              -e COPIES_PHASE="$1" -e OUT="/tmp/live-copies-$1.json" app node /tmp/live-test.mjs
+          }
+          phase copied
+          docker stop peer
+          phase older
+          docker start peer
+          phase caught-up
       - name: Drive every action
         run: |
           docker cp scripts/live-test.mjs app:/tmp/live-test.mjs
-          docker exec -e APP=http://127.0.0.1:8080 -e PEER=http://peer:8080 -e PEER_HOST=peer -e OUT=/tmp/live-results.json app node /tmp/live-test.mjs
+          docker exec -e OWNER_PASSWORD -e APP=http://127.0.0.1:8080 -e PEER=http://peer:8080 -e PEER_HOST=peer -e OUT=/tmp/live-results.json app node /tmp/live-test.mjs
       - name: Create an identity on a fresh home, the way the app does
         run: |
           docker exec -e RAD_HOME=/tmp/fresh-home app node -e "import('/app/server/src/actions.mjs').then((m) => m.auth({ alias: 'fresh' })).then((r) => { console.log(JSON.stringify(r)); process.exit(r.ok ? 0 : 1); })"
@@ -67,6 +83,7 @@ jobs:
         run: |
           mkdir -p out
           docker cp app:/tmp/live-results.json out/ || true
+          for p in copied older caught-up; do docker cp "app:/tmp/live-copies-$p.json" out/ || true; done
           docker logs app > out/app.log 2>&1 || true
           docker logs peer > out/peer.log 2>&1 || true
       - uses: actions/upload-artifact@v4

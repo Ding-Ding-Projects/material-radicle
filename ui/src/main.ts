@@ -24,10 +24,12 @@ import { maybeDimSum } from './dimsum';
 import { startOnboarding } from './onboarding';
 import { t } from './i18n';
 import { startWatching } from './watch';
+import { startCopies } from './copies';
+import copiesCss from './styles/copies.css?inline';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
-modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss].join('\n');
+modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss].join('\n');
 document.head.append(modern);
 applyTheme();
 watchSystem();
@@ -54,5 +56,6 @@ setInterval(() => {
 }, 60_000);
 
 startWatching();
+startCopies();
 if (!settings.get().onboarded) startOnboarding();
 else maybeDimSum();

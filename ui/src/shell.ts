@@ -73,7 +73,7 @@ function content(l: Location): TemplateResult {
     case 'confusion': return confusionView();
     case 'history': return historyView(draw);
     case 'changelog': return changelogView();
-    case 'help': return helpView();
+    case 'help': return helpView(draw, l.params[0]);
     case 'settings': return settingsView(l.params, draw);
     default: return html`<p>${t('shell.notFound')} <a href="#/home">${t('shell.goHome')}</a></p>`;
   }
