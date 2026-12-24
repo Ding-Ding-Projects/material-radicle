@@ -1,4 +1,5 @@
 // One issue, and the form for a new one.
+import { zh } from '../../cantonese';
 import { extensionBar } from '../extensions';
 import { presetBar } from '../../presets';
 import { nothing, TemplateResult } from 'lit';
@@ -49,7 +50,7 @@ export function issueDetail(repo: RepoSummary, id: string, update: () => void): 
         })}
         ${composer(`issue:${i.id}`, 'Write a comment (Markdown)', (body) => act({ op: 'issue-comment', ...base, body }, 'Comment posted'), update)}`)}</div>
       <aside class="detail-side">${card(html`<dl class="facts"><dt>Id</dt><dd>${idChip(i.id, 'Issue id')}</dd><dt>Author</dt><dd>${person(i.author)}</dd>
-          ${i.state === 'closed' ? html`<dt>Closed as</dt><dd>${i.reason === 'solved' ? 'Solved' : 'Closed'}</dd>` : nothing}</dl>
+          ${i.state === 'closed' ? html`<dt>Closed as</dt><dd>${i.reason === 'solved' ? 'Solved' : zh('Closed')}</dd>` : nothing}</dl>
         <div class="row">${i.state === 'open'
           ? html`${actionBtn('Close as solved', () => state('closed', 'solved', 'Issue closed as solved'), { kind: 'tonal', icon: 'check_circle' })}${actionBtn('Close', () => state('closed', undefined, 'Issue closed'), { kind: 'outlined', icon: 'cancel' })}`
           : actionBtn('Reopen issue', () => state('open', undefined, 'Issue reopened'), { kind: 'tonal', icon: 'replay' })}</div>

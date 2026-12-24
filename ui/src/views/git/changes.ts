@@ -1,4 +1,5 @@
 // What changed, what will be committed, and the commit itself.
+import { zh } from '../../cantonese';
 import { sendRemovedInto } from '../../motion/list';
 import { extensionBar } from '../extensions';
 import { presetBar } from '../../presets';
@@ -41,12 +42,12 @@ function page(dir: string, s: Status, state: RepoState, update: () => void): Tem
   const live = new Set([...staged.map((f) => key('staged', f.path)), ...unstaged.map((f) => key(f.untracked ? 'untracked' : 'unstaged', f.path))]);
   for (const k of [...c.picked]) if (!live.has(k)) c.picked.delete(k);
   if (c.shown && !live.has(key(c.shown.area, c.shown.path))) c.shown = null;
-  return html`<p class="muted">${state.detached ? 'Not on a branch (detached)' : html`On <strong>${s.branch}</strong>`} · ${trackingText(s)}</p>
+  return html`<p class="muted">${state.detached ? zh('Not on a branch (detached)') : html`On <strong>${s.branch}</strong>`} · ${trackingText(s)}</p>
     ${stateBanner(dir, state, update)}
     <div class="git-columns">
       <div>
         ${card(html`${group(dir, say('Staged'), staged, true, update)}${group(dir, say('Not staged'), unstaged, false, update)}
-          ${!staged.length && !unstaged.length ? html`<p>${conflicts.length ? 'Only conflicting files are left.' : 'Nothing changed. The working copy matches the last commit.'}</p>` : nothing}`)}
+          ${!staged.length && !unstaged.length ? html`<p>${conflicts.length ? zh('Only conflicting files are left.') : zh('Nothing changed. The working copy matches the last commit.')}</p>` : nothing}`)}
         ${commitCard(dir, staged, state, update)}
       </div>
       <div>${c.shown ? diffPanel(dir, c.shown.path, c.shown.area, update) : card(html`<p class="muted">Choose a file to see its changes and to stage single parts or lines.</p>`)}</div>
@@ -95,7 +96,7 @@ function group(dir: string, title: string, files: FileChange[], staged: boolean,
 function diffPanel(dir: string, path: string, area: Area, update: () => void): TemplateResult {
   const c = copyOf(dir);
   return card(html`<div class="row git-group-head"><h2 class="md-typescale-title-medium"><code>${path}</code></h2>${viewToggle(update)}</div>
-    <p class="muted">${area === 'staged' ? 'What will be committed.' : area === 'untracked' ? 'A new file. Stage it to include it.' : 'Changes not staged yet.'}</p>
+    <p class="muted">${area === 'staged' ? zh('What will be committed.') : area === 'untracked' ? zh('A new file. Stage it to include it.') : zh('Changes not staged yet.')}</p>
     ${read(`diff:${dir}:${area}:${path}`, { op: 'git-diff-file', dir, file: path, area }, parseDiff, (files) => {
       const f = files[0];
       if (!f) return html`<p class="muted">No line changes to show.</p>`;

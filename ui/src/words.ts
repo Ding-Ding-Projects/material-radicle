@@ -106,8 +106,10 @@ export function say(input: string | TemplateStringsArray, ...values: unknown[]):
 /** Job names are operation ids such as "seed-list"; GitHub words name them the GitHub way. */
 const JOB_WORDS: Record<string, string> = { inbox: 'notification', patch: 'pull-request', node: 'server', seed: 'mirror', unseed: 'unmirror' };
 export function jobName(title: string): string {
-  if (wordsMode() !== 'github') return title;
-  return title.replace(/^[a-z]+(-[a-z]+)*(?=$| finished$| failed$)/, (id) => id.split('-').map((w) => JOB_WORDS[w] ?? w).join('-'));
+  const named = wordsMode() !== 'github' ? title : title.replace(/^[a-z]+(-[a-z]+)*(?=$| finished$| failed$)/, (id) => id.split('-').map((w) => JOB_WORDS[w] ?? w).join('-'));
+  if (!cantonese()) return named;
+  // The job keeps its own name; what happened to it is said in Cantonese.
+  return named.replace(/ finished$/, ' 做完').replace(/ failed$/, ' 失敗').replace(/^Could not load /, '載唔到 ');
 }
 
 // Messages the app's own host and sample data send back. Anything else in an error is the

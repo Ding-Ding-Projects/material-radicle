@@ -1,5 +1,6 @@
 // "Words the app uses": the choice, an example in both wordings and the table of changes. This file
 // shows both sets of words on purpose, so it uses Lit's own html and is skipped by the word scan.
+import { zh } from '../cantonese';
 import { html, nothing, TemplateResult } from 'lit';
 import { settings } from '../settings';
 import { t } from '../i18n';
@@ -53,7 +54,7 @@ function example(update: () => void): TemplateResult {
     <div class="words-pair">${(['radicle', 'github'] as const).map((w) => {
       const x = EXAMPLE[w][lang];
       return html`<figure lang=${lang === 'zh' ? 'zh-HK' : 'en'}><figcaption>${t(`words.${w}`)}</figcaption><div class="words-card">
-        <p class="words-row"><strong>${x.title}</strong><span class="words-pill">${lang === 'zh' ? '關注' : 'Watch'}</span><span class="words-pill">${x.seed}</span></p>
+        <p class="words-row"><strong>${x.title}</strong><span class="words-pill">${lang === 'zh' ? '關注' : zh('Watch')}</span><span class="words-pill">${x.seed}</span></p>
         <p class="words-row words-tabs">${x.tabs.map((tab, i) => html`<span class=${i === 2 ? 'on' : ''}>${tab}</span>`)}</p>
         <p><strong>demo-bo</strong> ${x.review}</p>
         <p class="words-row"><span class="words-pill">${x.yes}</span><span class="words-pill">${x.no}</span></p>

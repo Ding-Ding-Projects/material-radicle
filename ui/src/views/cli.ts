@@ -11,5 +11,5 @@ export function cliPanel(title: string, help: string, op: BridgeOp, can: boolean
   help = zh(help);
   if (!can) return card(html`<h2 class="md-typescale-title-large">${title}</h2><p class="help">${help}</p>${disabledWhy(WHY_NO_BRIDGE)}`);
   return card(html`<div class="row"><h2 class="md-typescale-title-large" style="flex:1">${title}</h2>${btn('Refresh', () => refresh(`cli:${key}`), { kind: 'text', icon: 'refresh' })}</div><p class="help">${help}</p>
-    ${load(`cli:${key}`, () => runBridge(op), (r) => html`<pre class="cli-output">${r.ok ? r.output || 'Nothing to show.' : `That did not work: ${r.error}`}</pre>`)}`);
+    ${load(`cli:${key}`, () => runBridge(op), (r) => html`<pre class="cli-output">${r.ok ? r.output || zh('Nothing to show.') : zh(`That did not work: ${r.error}`)}</pre>`)}`);
 }

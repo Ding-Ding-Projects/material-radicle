@@ -1,3 +1,4 @@
+import { zh } from '../cantonese';
 import { api, RepoSummary } from '../api';
 import { load } from '../load';
 import { t, tp } from '../i18n';
@@ -40,7 +41,7 @@ export function reposView(update: () => void) {
 function repoCard(r: RepoSummary, update: () => void) {
   const fav = settings.get().favourites.includes(r.rid);
   return card(html`<a class="repo-card-link" href="#/repo/${encodeURIComponent(r.rid)}/source"><h2 class="md-typescale-title-large">${r.name}</h2></a>
-    <p>${r.description || 'No description'}</p>
+    <p>${r.description || zh('No description')}</p>
     <div class="meta">${idChip(r.rid, 'Repository id')}
       <span class="stat" title="Open issues">${icon('adjust')} ${r.issues.open}</span><span class="stat" title="Open patches">${icon('merge')} ${r.patches.open}</span><span class="stat" title="Nodes seeding">${icon('eco')} ${r.seeding}</span>
       <button class="fav" aria-pressed=${String(fav)} aria-label=${say(fav ? 'Remove from favourites' : 'Add to favourites')} @click=${() => {

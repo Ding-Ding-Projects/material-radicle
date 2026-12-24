@@ -55,10 +55,11 @@ function treeCard(dir: string, list: Worktree[], update: () => void) {
     <div class="row">${btn('Add worktree', async () => { if (await act({ op: 'git-worktree-add', dir, name: treeName, branch: treeBranch, create: treeNew }, 'Worktree added')) { treeName = ''; treeBranch = ''; update(); } }, { kind: 'tonal', icon: 'create_new_folder', disabled: !valid, why: 'Give a folder name (letters, digits, dots, dashes, underscores) and a branch.' })}</div>`);
 }
 
+import { zh } from '../../cantonese';
 function moduleCard(dir: string, list: string[]) {
   const meaning: Record<string, string> = { '-': 'not downloaded', '+': 'at a different commit than recorded', U: 'has conflicts', ' ': 'up to date' };
   return card(html`<h2 class="md-typescale-title-large">Submodules ${info('Other repositories pinned inside this one.')}</h2>
-    ${list.length ? html`<ul class="git-items">${list.map((l) => { const [oid, path] = l.slice(1).split(' '); return html`<li><div class="git-item-title">${icon('account_tree')}<strong>${path}</strong></div><span class="muted">${meaning[l[0]] ?? l[0]} · ${oid.slice(0, 7)}</span></li>`; })}</ul>
+    ${list.length ? html`<ul class="git-items">${list.map((l) => { const [oid, path] = l.slice(1).split(' '); return html`<li><div class="git-item-title">${icon('account_tree')}<strong>${path}</strong></div><span class="muted">${zh(meaning[l[0]] ?? l[0])} · ${oid.slice(0, 7)}</span></li>`; })}</ul>
       <div class="row">${btn('Download and update all', () => act({ op: 'git-submodule-update', dir }, 'Submodules updated'), { kind: 'tonal', icon: 'download' })}
         ${btn('Refresh addresses', () => act({ op: 'git-submodule-sync', dir }, 'Addresses refreshed'), { kind: 'text' })}</div>` : html`<p>No submodules.</p>`}`);
 }

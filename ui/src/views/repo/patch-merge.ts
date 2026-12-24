@@ -1,4 +1,5 @@
 // Guided merge of a patch revision in the repository's working copy.
+import { zh } from '../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { Patch, RepoSummary, Revision } from '../../api';
 import { load, refresh } from '../../load';
@@ -48,7 +49,7 @@ export const isMerging = (p: Patch, r: Revision) => busy.has(mergeKey(p, r));
 
 export function mergeOutput(p: Patch, r: Revision): TemplateResult | typeof nothing {
   const result = results.get(mergeKey(p, r));
-  return result ? html`<div role="status"><p><strong>${result.ok ? "Merged and pushed." : "The merge did not happen."}</strong> ${result.ok ? "" : result.error}</p>
+  return result ? html`<div role="status"><p><strong>${result.ok ? zh("Merged and pushed.") : zh("The merge did not happen.")}</strong> ${result.ok ? "" : result.error}</p>
     ${result.output ? html`<pre class="cli-output" tabindex="0">${result.output}</pre>` : nothing}</div>` : nothing;
 }
 

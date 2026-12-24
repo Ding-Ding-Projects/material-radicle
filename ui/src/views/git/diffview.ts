@@ -1,4 +1,5 @@
 // Draws a diff, unified or side by side, with optional per-line choosing for staging.
+import { zh } from '../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { chip } from '../../c';
 import { DiffLine, FileDiff, Hunk, diffLines, splitRows, parseDiff } from './parse';
@@ -55,5 +56,5 @@ export function patchView(patch: string): TemplateResult {
   const files = parseDiff(patch);
   if (!files.length) return html`<p class="muted">No file changes.</p>`;
   return html`${files.map((f, i) => html`<details class="dv-file" ?open=${i < 8}>
-    <summary><code>${f.path}</code> <span class="muted">${f.added ? 'new' : f.deleted ? 'deleted' : ''}</span></summary>${fileDiff(f)}</details>`)}`;
+    <summary><code>${f.path}</code> <span class="muted">${f.added ? 'new' : f.deleted ? zh('deleted') : ''}</span></summary>${fileDiff(f)}</details>`)}`;
 }

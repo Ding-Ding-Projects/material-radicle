@@ -1,4 +1,5 @@
 // Branches, tags and remotes.
+import { zh } from '../../cantonese';
 import { extensionBar } from '../extensions';
 import { presetBar } from '../../presets';
 import { nothing, TemplateResult } from 'lit';
@@ -86,7 +87,7 @@ function remoteCard(dir: string, list: Remote[], update: () => void): TemplateRe
   return card(html`<h2 class="md-typescale-title-large">Remotes</h2>
     ${list.length ? html`<ul class="git-items">${list.map((r) => html`<li>
       <div class="git-item-title">${icon('hub')}<strong>${r.name}</strong></div>
-      <span class="muted">${r.fetch}${r.push && r.push !== r.fetch ? ` (pushes to ${r.push})` : ''}</span>
+      <span class="muted">${r.fetch}${r.push && r.push !== r.fetch ? zh(` (pushes to ${r.push})`) : ''}</span>
       <div class="row">
         ${btn('Push current branch and track it', () => act({ op: 'git-push', dir, remote: r.name, branch: 'HEAD', setUpstream: true }, `Pushed to ${r.name}`), { kind: 'text', icon: 'upload' })}
         ${btn('Change address', async () => { const url = await ask(`Address of ${r.name}`, 'Address', r.fetch); if (url) act({ op: 'git-remote-url', dir, name: r.name, url }, 'Address changed'); }, { kind: 'text' })}

@@ -8,15 +8,16 @@ import { formatTime } from '../ui';
 import { queueList } from '../records/queue-view';
 import { queue } from '../records/queue';
 import { html, jobName } from '../words';
+import { zh } from '../cantonese';
 import { quickAddress } from './quick';
 
 const time = (ms: number) => formatTime(ms, { date: false, seconds: true });
 
 function jobRow(j: Job) {
-  return html`<li class="job ${j.state}"><strong>${j.kind}: <span data-user-text>${jobName(j.title)}</span></strong>
+  return html`<li class="job ${j.state}"><strong>${zh(j.kind)}: <span data-user-text>${jobName(j.title)}</span></strong>
     ${j.waitsOn ? html`<span class="muted">${tf('queue.after', { name: j.waitsOn })}</span>` : nothing}
     ${j.state === 'running' ? progress() : nothing}
-    <ol class="job-steps">${j.steps.map((s) => html`<li>${s.label} <time>${time(s.at)}</time></li>`)}</ol>
+    <ol class="job-steps">${j.steps.map((s) => html`<li>${zh(s.label)} <time>${time(s.at)}</time></li>`)}</ol>
     ${j.error ? html`<p class="plain-words">${t('confusion.wrong')} ${j.error} <a href="#/problems">${t('confusion.log')}</a></p>` : nothing}</li>`;
 }
 
@@ -35,6 +36,6 @@ export function confusionView() {
       <dt>${t('confusion.q.grey')}</dt><dd>${t('confusion.a.grey')}</dd>
       <dt>${t('confusion.q.missing')}</dt><dd>${t('confusion.a.missing')} <code>rad seed &lt;id&gt;</code></dd>
     </dl><p><a href="#/questions">${t('nav.questions')}</a> · <a href="#/help">${t('nav.help')}</a></p>`)}
-    ${card(html`<h2 class="md-typescale-title-large">${t('confusion.done')}</h2>${jobs.done().length ? html`<ul class="jobs compact">${jobs.done().slice(0, 10).map((j) => html`<li>${j.kind}: <span data-user-text>${jobName(j.title)}</span> <span class="muted">${j.ended ? j.ended - j.started : 0} ms</span></li>`)}</ul>` : html`<p>${t('confusion.none')}</p>`}`)}
+    ${card(html`<h2 class="md-typescale-title-large">${t('confusion.done')}</h2>${jobs.done().length ? html`<ul class="jobs compact">${jobs.done().slice(0, 10).map((j) => html`<li>${zh(j.kind)}: <span data-user-text>${jobName(j.title)}</span> <span class="muted">${j.ended ? j.ended - j.started : 0} ms</span></li>`)}</ul>` : html`<p>${t('confusion.none')}</p>`}`)}
   </div>`;
 }
