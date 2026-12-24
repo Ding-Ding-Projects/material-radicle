@@ -12,6 +12,7 @@ import { parseInbox } from '../parse/inbox';
 import { hostData, panel } from './node/shared';
 import { html, say } from '../words';
 import { hub } from './github/l';
+import { safeFact, safePanel } from './copies/view';
 import { dashboard } from './github/dashboard';
 
 function inboxSummary(output: string) {
@@ -21,9 +22,10 @@ function inboxSummary(output: string) {
 }
 
 export function homeView(update: () => void) {
-  if (hub()) return dashboard(serverDetails(), update);
+  if (hub()) return dashboard(serverDetails(), update, safePanel());
   return html`${pageHeader(t('home.title'), html`${t('home.connected')} <code>${isDemo() ? 'demo data' : apiBase() || location.origin}</code>`,
     html`${btn('Browse repositories', () => go('repos'), { icon: 'folder_open', important: true })}${btn(say('Node settings'), () => go('settings', 'connection'), { kind: 'tonal', icon: 'tune' })}`)}
+  ${safePanel()}
   ${serverDetails()}`;
 }
 
@@ -36,6 +38,7 @@ function serverDetails() {
         <dt>State</dt><dd><span class="badge state-${node.state === 'running' ? 'open' : 'closed'}">${node.state ?? 'unknown'}</span></dd>
         <dt>HTTP service</dt><dd>${root.service ?? 'radicle-httpd'} ${root.version ?? ''}</dd>
         <dt>Repositories</dt><dd>${stats.repos}</dd>
+        ${safeFact() ? html`<dt>${t('safe.fact')}</dt><dd>${safeFact()}</dd>` : nothing}
         <dt>Seeding policy</dt><dd>${node.seedingPolicy ?? say('not shared by this node')}</dd>
         ${node.externalAddresses.length ? html`<dt>Addresses</dt><dd>${node.externalAddresses.map((a) => html`<code>${a}</code> `)}</dd>` : nothing}
       </dl>`, 'node-card'))}

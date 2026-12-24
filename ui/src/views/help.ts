@@ -2,6 +2,7 @@
 import { nothing } from 'lit';
 import { html } from '../words';
 import { quickAddress } from './quick';
+import { questions } from './copies/view';
 import { ARTICLES, Article, inAppLink } from '../records/articles';
 import { settings } from '../settings';
 import { rendered } from '../records/rendered';
@@ -23,6 +24,7 @@ export function helpView(params: string[] = [], update: () => void = () => {}) {
       ${btn(t('tour.take'), () => startTour(), { kind: 'tonal', icon: 'tour' })}
       ${btn(t('help.setup'), () => startOnboarding(), { kind: 'text', icon: 'checklist' })}
       ${btn(t('nav.questions'), () => { location.hash = '#/questions'; }, { kind: 'text', icon: 'quiz' })}`)}
+    ${params[0] === 'copies' ? html`<div class="page-copies">${questions(update)}</div>` : nothing}
     <div class="help-layout"><nav aria-label=${t('help.articles')}>
       ${card(html`${searchBox({ label: t('help.search'), state: search, onChange: update })}
         <p class="muted" role="status">${tf('help.count', { shown: found.items.length, all: ARTICLES.length })}</p>
@@ -30,5 +32,6 @@ export function helpView(params: string[] = [], update: () => void = () => {}) {
     </nav>
     <div>${current
       ? card(html`<div data-user-text>${rendered(current.body, { label: titleOf(current), link: (href) => inAppLink(current, href), base: 'https://github.com/Ding-Ding-Projects/material-radicle/blob/main/' + current.path })}</div>`)
-      : html`${card(html`<h2 class="md-typescale-title-large">${t('help.what')}</h2><p>${t('help.what.body')}</p>`)}${card(html`<h2 class="md-typescale-title-large">${t('help.data')}</h2><p>${t('help.data.body')}</p>${quickAddress()}`)}${card(html`<h2 class="md-typescale-title-large">${t('help.keyboard')}</h2><dl class="faq">${SHORTCUTS.map((s) => html`<dt><kbd>${s.shown}</kbd></dt><dd>${t(s.label)}</dd>`)}</dl><dl class="faq"><dt>${t('help.tabs')}</dt><dd>${t('help.tabs.body')}</dd><dt>${t('help.rightClick')}</dt><dd>${t('help.rightClick.body')}</dd></dl><p class="help">${t('help.pick')}</p>`)}`}</div></div>`;
+      : html`${card(html`<h2 class="md-typescale-title-large">${t('help.what')}</h2><p>${t('help.what.body')}</p>`)}${card(html`<h2 class="md-typescale-title-large">${t('help.data')}</h2><p>${t('help.data.body')}</p>${quickAddress()}`)}${card(html`<h2 class="md-typescale-title-large">${t('help.keyboard')}</h2><dl class="faq">${SHORTCUTS.map((s) => html`<dt><kbd>${s.shown}</kbd></dt><dd>${t(s.label)}</dd>`)}</dl><dl class="faq"><dt>${t('help.tabs')}</dt><dd>${t('help.tabs.body')}</dd><dt>${t('help.rightClick')}</dt><dd>${t('help.rightClick.body')}</dd></dl><p class="help">${t('help.pick')}</p>`)}`}</div></div>
+    ${params[0] === 'copies' ? nothing : html`<div class="page-copies">${questions(update)}</div>`}`;
 }

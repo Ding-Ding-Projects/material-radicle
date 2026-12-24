@@ -15,6 +15,7 @@ import { runSetupStep, setupStep } from './squirrel.mjs';
 import { registerHandlers } from './ipc.mjs';
 import { createEditors } from './editors.mjs';
 import { pathInfo } from './paths.mjs';
+import { createVault } from './vault.mjs';
 import { openSignInWindow } from './sign-in-window.mjs';
 import { setUpDataFolders, registerRecords } from './records/register.mjs';
 
@@ -106,6 +107,7 @@ async function start() {
     },
     localRun: (op) => runAction(op, (args) => rad(args)),
     localCapabilities,
+    vault: { vault: createVault({ file: join(app.getPath('userData'), 'vault.json'), safeStorage }), dataDir: app.getPath('userData'), shell },
     signInWindow,
   });
   registerRecords(folders);

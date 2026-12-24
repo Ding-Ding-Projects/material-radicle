@@ -5,7 +5,10 @@ import { nothing, TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { live } from 'lit/directives/live.js';
 import { settings, Settings, SHIPPED_NAME, defaults } from '../settings';
-import { t, tf } from '../i18n';
+import { t, tf, tp } from '../i18n';
+import { drumStore } from '../personal/drumroll';
+import { say, voiceStatus } from '../personal/narrator';
+import { choose, copies } from '../copies';
 import { btn, toggle, textField, plain, info } from '../c';
 import { kindPrefs, shipped } from '../motion-model';
 import { saveVocabulary, clearVocabulary, loadVocabulary, LIMITS } from '../vocab';
@@ -185,6 +188,11 @@ export const ITEMS: SettingItem[] = [
         catch (e) { toast(e instanceof Error && e.message ? e.message : t('set.api.none'), { tone: 'error' }); }
       }, { kind: 'tonal', icon: 'network_check' })}${btn(t('set.api.reload'), () => { resetBridgeCache(); refresh(); }, { kind: 'text', icon: 'refresh' })}${info(t('set.api.help'), { steps: [t('guide.api.step1'), t('guide.api.step2')], example: 'http://127.0.0.1:8080', tryOut: { label: t('set.api'), check: (v) => (validAddress(v) ? t('guide.ok') : t('set.api.bad')) } })}</span>`,
   },
+  {
+    id: 'copies-retry', section: 'connection', label: 'set.copies-retry', help: 'set.copies-retry.help',
+    from: () => t('copies.from'),
+    control: () => { const auto = copies()?.auto ?? true; return sw(t('set.copies-retry'), auto, (on) => { void choose({ op: 'copies-auto', auto: on }); }); },
+  },
   onOff('demo', 'connection', 'demo', () => { resetBridgeCache(); refresh(); }),
   choice('look', 'appearance', 'look', () => [['modern', t('set.look.modern')], ['plain', t('set.look.plain')]], 'set.look.help', 'select'),
   choice('theme', 'appearance', 'theme', () => [['system', t('set.system')], ['light', t('set.theme.light')], ['dark', t('set.theme.dark')]]),
@@ -207,6 +215,24 @@ export const ITEMS: SettingItem[] = [
   {
     id: 'motionEach', section: 'appearance', label: 'set.motionEach',
     control: () => btn(t('set.motionEach.open'), () => { location.hash = '#/settings/motion'; }, { kind: 'tonal', icon: 'animation' }),
+  },
+  {
+    id: 'studio', section: 'appearance', label: 'set.studio', help: 'set.studio.help',
+    control: () => btn(t('nav.appearance'), () => { location.hash = '#/appearance'; }, { kind: 'tonal', icon: 'palette' }),
+  },
+  {
+    id: 'locksLink', section: 'appearance', label: 'set.locksLink', help: 'set.locksLink.help',
+    control: () => btn(t('nav.locks'), () => { location.hash = '#/locks'; }, { kind: 'tonal', icon: 'lock' }),
+  },
+  {
+    id: 'drumroll', section: 'sound', label: 'set.drumroll', help: 'set.drumroll.help', from: () => tf(drumStore.get().on ? 'from.shipped' : 'from.changed', { value: t('value.on') }),
+    flip: { get: () => drumStore.get().on, set: (on) => { drumStore.update((d) => ({ ...d, on })); record('setting', 'drumroll'); } },
+    control: (_s, update) => sw(t('set.drumroll'), drumStore.get().on, (on) => { drumStore.update((d) => ({ ...d, on })); record('setting', 'drumroll'); update(); }),
+  },
+  {
+    id: 'narratorTest', section: 'sound', label: 'set.narratorTest', help: 'set.narratorTest.help',
+    control: (s) => btn(t('set.narratorTest'), () => { if (!s.narration) toast(t('set.narratorTest.off')); else say(tp('This is how the narrator sounds.', '旁白聽起嚟係咁。'), 'try'); }, { kind: 'tonal', icon: 'record_voice_over' }),
+    wide: (s) => html`<p class="help">English: ${voiceStatus('en', voices(), s.narrationVoiceEn)}</p><p class="help">廣東話: ${voiceStatus('yue', voices(), s.narrationVoiceYue)}</p>`,
   },
   {
     id: 'shine', section: 'appearance', label: 'set.shine', keys: ['motion.kinds.shine'], show: () => t('value.on'),

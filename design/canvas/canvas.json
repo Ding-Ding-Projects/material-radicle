@@ -55,6 +55,10 @@
    "name": "Identity and people"
   },
   {
+   "id": "copies",
+   "name": "Who holds a copy"
+  },
+  {
    "id": "records",
    "name": "History and records"
   },
@@ -81,6 +85,42 @@
   {
    "id": "look",
    "name": "Shared look"
+  },
+  {
+   "id": "appearance",
+   "name": "Appearance"
+  },
+  {
+   "id": "motion",
+   "name": "Animation"
+  },
+  {
+   "id": "panels",
+   "name": "Panels and filters"
+  },
+  {
+   "id": "schedules",
+   "name": "Schedules"
+  },
+  {
+   "id": "locks",
+   "name": "Locks and recovery"
+  },
+  {
+   "id": "codes",
+   "name": "Sign-in codes"
+  },
+  {
+   "id": "aids",
+   "name": "Focus and speech"
+  },
+  {
+   "id": "blocked",
+   "name": "Why a control is off"
+  },
+  {
+   "id": "actions",
+   "name": "GitHub Actions turned off"
   },
   {
    "id": "controls",
@@ -486,6 +526,104 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Eating-Bar.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1175,
+   "title": "Copy progress bar",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Repository-Copies.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 972,
+   "title": "Repository: who holds a copy",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Eating-Live.dc.html": {
+   "x": 0,
+   "y": 1335,
+   "w": 1440,
+   "h": 1110,
+   "title": "Repository: being eaten, live",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Repositories-Copies.dc.html": {
+   "x": 1940,
+   "y": 1335,
+   "w": 1440,
+   "h": 860,
+   "title": "Repositories: copy marks",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Home-Safe-Off.dc.html": {
+   "x": 0,
+   "y": 2605,
+   "w": 1440,
+   "h": 860,
+   "title": "Home: yes, it can be switched off",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Home-Not-Yet.dc.html": {
+   "x": 1940,
+   "y": 2605,
+   "w": 1440,
+   "h": 860,
+   "title": "Home: not yet, and why",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Copies-Questions.dc.html": {
+   "x": 0,
+   "y": 3625,
+   "w": 1440,
+   "h": 1190,
+   "title": "Questions, answered live",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Copies-Unreachable.dc.html": {
+   "x": 1940,
+   "y": 3625,
+   "w": 1440,
+   "h": 1192,
+   "title": "Questions: the host does not answer",
+   "page": "copies",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Copies.dc.html": {
+   "x": 3880,
+   "y": 3625,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: not yet",
+   "page": "copies",
+   "is_interactive": true
+  },
+  "Phone-Questions.dc.html": {
+   "x": 0,
+   "y": 4977,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: questions, in Cantonese",
+   "page": "copies",
+   "is_interactive": true
+  },
   "History.dc.html": {
    "x": 0,
    "y": 0,
@@ -500,7 +638,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 864,
    "title": "Export",
    "page": "records",
    "expand": "fill",
@@ -520,7 +658,7 @@
    "x": 1940,
    "y": 1060,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Folders",
    "page": "records",
    "expand": "fill",
@@ -540,7 +678,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Waiting work",
    "page": "work",
    "expand": "fill",
@@ -560,7 +698,7 @@
    "x": 0,
    "y": 1060,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Live chart",
    "page": "work",
    "expand": "fill",
@@ -620,7 +758,7 @@
    "x": 0,
    "y": 1060,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Text from other people",
    "page": "help",
    "expand": "fill",
@@ -650,7 +788,7 @@
    "x": 1940,
    "y": 2120,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "First run",
    "page": "help",
    "expand": "fill",
@@ -723,6 +861,206 @@
    "h": 900,
    "title": "Shared parts",
    "page": "look",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Appearance-Editor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Edit the appearance of one thing",
+   "page": "appearance",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Colour-Picker.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 1001,
+   "title": "Colour picker",
+   "page": "appearance",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "App-Logo.dc.html": {
+   "x": 0,
+   "y": 1161,
+   "w": 1440,
+   "h": 875,
+   "title": "App logo",
+   "page": "appearance",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Plain-Look-Compare.dc.html": {
+   "x": 1940,
+   "y": 1161,
+   "w": 1440,
+   "h": 860,
+   "title": "Modern and plain, side by side",
+   "page": "appearance",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Motion-Editor.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 972,
+   "title": "Animation editor",
+   "page": "motion",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Floating-Panels.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Panels you can move and resize",
+   "page": "panels",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Folded-Filters.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Filters and statistics that fold away",
+   "page": "panels",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Schedules.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1198,
+   "title": "Settings on a schedule",
+   "page": "schedules",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "School-Mode.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "School mode",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Element-Lock.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Lock one thing, for fun",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Locks.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "All the locks",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Unlock-Ladder.dc.html": {
+   "x": 1940,
+   "y": 1060,
+   "w": 1440,
+   "h": 860,
+   "title": "Play instead of waiting",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Support-Tickets.dc.html": {
+   "x": 0,
+   "y": 2120,
+   "w": 1440,
+   "h": 974,
+   "title": "Support tickets",
+   "page": "locks",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Authenticator.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Authenticator",
+   "page": "codes",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Pair-Authenticator.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Pair an authenticator",
+   "page": "codes",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Focus-Aids.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Focus aids",
+   "page": "aids",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Narrator.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Narrator voices",
+   "page": "aids",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Why-Off.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Why a button is off",
+   "page": "blocked",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Actions-Off-Drumroll.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 937,
+   "title": "Drumroll before the bad news",
+   "page": "actions",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Actions-Off.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Actions is turned off",
+   "page": "actions",
    "expand": "fill",
    "is_interactive": true
   },
@@ -960,6 +1298,16 @@
   "Identity.dc.html",
   "People.dc.html",
   "Identity-Tools.dc.html",
+  "Eating-Bar.dc.html",
+  "Repository-Copies.dc.html",
+  "Eating-Live.dc.html",
+  "Repositories-Copies.dc.html",
+  "Home-Safe-Off.dc.html",
+  "Home-Not-Yet.dc.html",
+  "Copies-Questions.dc.html",
+  "Copies-Unreachable.dc.html",
+  "Phone-Copies.dc.html",
+  "Phone-Questions.dc.html",
   "History.dc.html",
   "Export.dc.html",
   "Bulk-Actions.dc.html",
@@ -984,6 +1332,26 @@
   "Motion.dc.html",
   "Install-Result.dc.html",
   "Shared-Look.dc.html",
+  "Appearance-Editor.dc.html",
+  "Colour-Picker.dc.html",
+  "App-Logo.dc.html",
+  "Plain-Look-Compare.dc.html",
+  "Motion-Editor.dc.html",
+  "Floating-Panels.dc.html",
+  "Folded-Filters.dc.html",
+  "Schedules.dc.html",
+  "School-Mode.dc.html",
+  "Element-Lock.dc.html",
+  "Locks.dc.html",
+  "Unlock-Ladder.dc.html",
+  "Support-Tickets.dc.html",
+  "Authenticator.dc.html",
+  "Pair-Authenticator.dc.html",
+  "Focus-Aids.dc.html",
+  "Narrator.dc.html",
+  "Why-Off.dc.html",
+  "Actions-Off-Drumroll.dc.html",
+  "Actions-Off.dc.html",
   "Live-Values.dc.html",
   "Path-Drop.dc.html",
   "Editor-Presets.dc.html",
@@ -1302,6 +1670,86 @@
    "fill": "blue",
    "text": "Keys and identity documents\n\nShows: The document that says who decides in a repository, proposed changes to it, and voting on them.\n\nTry: Accept the proposal and see the count change.\n\nStill unbuilt: The document and its history are shown as command output. Proposing, accepting and rejecting a change from a form is new."
   },
+  "note-eating-bar": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Copy progress bar\n\nShows: The bar that shows a repository being copied to other nodes. One segment per node. A segment fills only when that node has confirmed the newest version. A moving segment has no percentage, because the node only reports how much was sent, not how much is left. Below it are all the states side by side, and the download on this host, which does have real numbers.\n\nTry: Go through the states from Waiting to New version. Watch a segment fill. Turn motion off: the words and icons still say everything.\n\nStill unbuilt: All of it. The bytes sent come from the upload events of the node and need to be passed on by the host."
+  },
+  "note-repository-copies": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Repository: who holds a copy\n\nShows: The panel on a repository page that names every node holding a copy, which version it has, whether it is online and when it was last seen.\n\nTry: Go through the six states. Compare Only on this host with Not known: a copy that was not confirmed is never counted.\n\nStill unbuilt: All six states and the table. Today the Network section shows the plain output of the sync command."
+  },
+  "note-eating-live": {
+   "x": 1480,
+   "y": 1335,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Repository: being eaten, live\n\nShows: A push from the first moment to the last node. A copy travels along a line only while that node is really fetching. The first time another node has the newest version, one message says so.\n\nTry: Press Play the whole copy. Watch demo-bo go offline and come back without a press.\n\nStill unbuilt: All of it. The app must take each step from the events of the node, never from a timer as this board does."
+  },
+  "note-repositories-copies": {
+   "x": 3420,
+   "y": 1335,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Repositories: copy marks\n\nShows: The repository list with a small bar on each row and the state in words above it.\n\nTry: Read down the third column: every row can be understood without the colours. Make the board narrow.\n\nStill unbuilt: The copy column. The list exists today without it."
+  },
+  "note-home-safe-off": {
+   "x": 1480,
+   "y": 2605,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Home: yes, it can be switched off\n\nShows: Home when everything you own is on another node that is online and nothing is running. The same answer is on the host card at the side.\n\nTry: Switch to Host on another computer: this computer can then be switched off at any time, whatever the host is doing.\n\nStill unbuilt: The answer, the list of your repositories with their copies, and the line on the host card."
+  },
+  "note-home-not-yet": {
+   "x": 3420,
+   "y": 2605,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Home: not yet, and why\n\nShows: Home while something is still in the way. Each reason has one button that helps. The bar above them adds up all your repositories.\n\nTry: Read the reasons only. Each one names the repository or job, not a general problem.\n\nStill unbuilt: All of it. Leaving a private repository out of the answer is a new choice that the person makes per repository."
+  },
+  "note-copies-questions": {
+   "x": 1480,
+   "y": 3625,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Questions, answered live\n\nShows: Nine questions in Help. The bold line is worked out from your own node now and changes while you look. The general explanation opens under it.\n\nTry: Press Play: the first answer goes from Not yet to Yes. Type a question, for example \"how long is my copy kept\", and then something unrelated.\n\nStill unbuilt: All of it. The search here compares words; the app uses its own search. A changed answer is announced once to screen readers."
+  },
+  "note-copies-unreachable": {
+   "x": 3420,
+   "y": 3625,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Questions: the host does not answer\n\nShows: The same page when the node cannot be reached. The last answers stay readable, marked as old, with the time. The switch-off answer becomes Not known, never Yes.\n\nTry: Compare with the live page: no green mark, no moving parts, no buttons that need the node.\n\nStill unbuilt: All of it. The page keeps the last facts it got and their time."
+  },
+  "note-phone-copies": {
+   "x": 4280,
+   "y": 3625,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Phone: not yet\n\nShows: Home on a phone while a repository is still being eaten. The answer comes first, then what is in the way, then the bar with the nodes as rows.\n\nTry: Compare with Home: not yet. Nothing was removed; the node names moved under the bar.\n\nStill unbuilt: All of it."
+  },
+  "note-phone-questions": {
+   "x": 400,
+   "y": 4977,
+   "w": 340,
+   "page": "copies",
+   "fill": "blue",
+   "text": "Phone: questions, in Cantonese\n\nShows: The live questions on a phone, in written Hong Kong Cantonese. The short answer is always visible; the explanation opens under it.\n\nTry: Check that the Cantonese lines fit: they are shorter than the English but break in other places.\n\nStill unbuilt: All of it. The words are in the hand-off table."
+  },
   "note-history": {
    "x": 1480,
    "y": 0,
@@ -1493,6 +1941,166 @@
    "page": "look",
    "fill": "blue",
    "text": "Shared parts\n\nShows: The parts every page is made of: the tab strip when it is full, the sample data line, a list in its four states, a form, and unsaved text that was thrown away.\n\nTry: Press the arrow at the end of the tabs to see all fourteen. Choose one that is off the screen: the strip moves to it. Switch the list between its states. Discard the text, then bring it back.\n\nStill unbuilt: The look. Today titles are 48 px, cards have a border and a shadow with 28 px corners, the tab strip has a visible scrollbar, and an empty list is one grey line with nothing to press."
+  },
+  "note-appearance-editor": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "appearance",
+   "fill": "blue",
+   "text": "Edit the appearance of one thing\n\nShows: The editor that opens beside the thing you right-clicked. The outlined panel on the left is the real target and follows every change.\n\nTry: Move the sliders, switch to Hover or Disabled, hide a layer, then undo. Pick a light text colour to see the contrast warning.\n\nStill unbuilt: All of it. Only the colour of the whole app, density and text size can be changed today, and the right-click menu has no Edit appearance."
+  },
+  "note-colour-picker": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "appearance",
+   "fill": "blue",
+   "text": "Colour picker\n\nShows: The one colour picker every colour in the app opens: a field, a hue line, opacity, typed values, the same colour in eleven notations, contrast, and the moving rainbow.\n\nTry: Drag in the field or use the arrow keys on it. Type rebeccapurple, #0a7 or oklch(0.8 0.3 150). Turn on Rainbow.\n\nStill unbuilt: All of it. The app uses the browser’s own colour box and eight swatches, and has no opacity, translator, contrast or rainbow."
+  },
+  "note-app-logo": {
+   "x": 1480,
+   "y": 1161,
+   "w": 340,
+   "page": "appearance",
+   "fill": "blue",
+   "text": "App logo\n\nShows: Choosing a mark for the app, or using your own picture: crop, fit, background, the safe area and how it looks at every size it is used.\n\nTry: Pick a mark. Switch to your own picture and move the sliders. Use the dashed row to see the checking and refused states.\n\nStill unbuilt: All of it. The app ships one mark and it cannot be changed."
+  },
+  "note-plain-look-compare": {
+   "x": 3420,
+   "y": 1161,
+   "w": 340,
+   "page": "appearance",
+   "fill": "blue",
+   "text": "Modern and plain, side by side\n\nShows: The same list in both looks, what the plain look switches off, and the memory each one uses as measured on this computer.\n\nTry: Switch the look. Measure again. Press a button on either side: both do the same thing.\n\nStill unbuilt: The plain look, its switch in Settings, the first run step, the palette action and the schedule exist. Measuring memory and this comparison are new."
+  },
+  "note-motion-editor": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "motion",
+   "fill": "blue",
+   "text": "Animation editor\n\nShows: Every kind of movement in the app, each with its own switch, times, distance, size and curve, and the four ready profiles.\n\nTry: Choose a kind and press Play. Drag the two dots on the curve. Pick Playful, then change one thing. Paste broken JSON and import it.\n\nStill unbuilt: All of it. Settings has one reduced motion choice and one speed slider today."
+  },
+  "note-floating-panels": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "panels",
+   "fill": "blue",
+   "text": "Panels you can move and resize\n\nShows: A panel beside the page that can be made wider, a floating panel that can be moved and resized, and a long menu that scrolls and says so.\n\nTry: Drag the header of Node details, or focus its handle and use the arrow keys. Drag the line left of the side panel. Open the branch menu.\n\nStill unbuilt: Panels cannot be moved or resized today, and a long right-click menu runs past the bottom of the window."
+  },
+  "note-folded-filters": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "panels",
+   "fill": "blue",
+   "text": "Filters and statistics that fold away\n\nShows: A list whose filters and numbers are folded. The folded bar still says which filters are on and how many rows they hide.\n\nTry: Remove a filter from the folded bar. Open the filters. Choose filters that match nothing.\n\nStill unbuilt: The repository filters fold today, but they start open, forget their state, and do not say what is active when folded."
+  },
+  "note-schedules": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "schedules",
+   "fill": "blue",
+   "text": "Settings on a schedule\n\nShows: Rules that change how the app looks or sounds at certain times. The bars show a Friday, and the line across shows the time you are looking at.\n\nTry: Move the time to see which rule wins. Move a rule up. Open the third rule and switch its Home Assistant answer.\n\nStill unbuilt: Schedules exist for four settings, with a time and weekdays. Dates, names, order, the day view, more settings and outside sources do not."
+  },
+  "note-school-mode": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "School mode\n\nShows: One switch every app of yours on this computer follows. With it on, some parts of the app are simply not there, and the page does not say which.\n\nTry: Turn it on, then off with the PIN 2468. Rename it. Try the states in the dashed row.\n\nStill unbuilt: A switch, a name and a PIN exist, but only inside one browser. Following other apps live, one shared record, saying when it cannot be read, and leaving parts out everywhere do not."
+  },
+  "note-element-lock": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "Lock one thing, for fun\n\nShows: Any one thing can be locked from its right-click menu. The wizard opens beside it, and a locked thing asks for its own PIN, password or code when it is used.\n\nTry: Go through the steps, then press the locked Delete button and use the keypad. The PIN is 2580. Type a wrong one too.\n\nStill unbuilt: All of it. The settings file has an empty list for locks and nothing uses it."
+  },
+  "note-locks": {
+   "x": 1480,
+   "y": 1060,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "All the locks\n\nShows: Every lock in one list: what it is on, what it asks for and how long it stays open.\n\nTry: Search. Pick a few and unlock them. Switch to the empty list.\n\nStill unbuilt: All of it."
+  },
+  "note-unlock-ladder": {
+   "x": 3420,
+   "y": 1060,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "Play instead of waiting\n\nShows: After too many wrong passwords the sign-in page makes you wait. While you wait there are three small games. Winning ends the wait, and you still need the password.\n\nTry: Answer the dish wrong five times to reach the sums, then get a sum wrong to reach the moles.\n\nStill unbuilt: All of the games. The host only answers that you must wait some minutes. Questions and answers have to be made and marked on the host, each used once."
+  },
+  "note-support-tickets": {
+   "x": 1480,
+   "y": 2120,
+   "w": 340,
+   "page": "locks",
+   "fill": "blue",
+   "text": "Support tickets\n\nShows: A pretend help desk for someone who forgot what opens a lock. The only thing that helps is deleting a folder yourself, and the desk opens that folder.\n\nTry: Send a ticket and watch its state move. Open the folder. Switch on the case where the folder cannot be opened.\n\nStill unbuilt: All of it. It is reached from the unlock question, the Locks page and Help."
+  },
+  "note-authenticator": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "codes",
+   "fill": "blue",
+   "text": "Authenticator\n\nShows: Six-digit sign-in codes for any account, made on this computer. The codes here are real ones for made-up accounts.\n\nTry: Copy a code, search, add one by pasting an otpauth:// address, and switch on the wrong clock.\n\nStill unbuilt: All of it. Secrets must go to the key store of the computer, never into settings, history or an export."
+  },
+  "note-pair-authenticator": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "codes",
+   "fill": "blue",
+   "text": "Pair an authenticator\n\nShows: Setting up a code for a lock. The square is a real code that an authenticator app can read, drawn without any network.\n\nTry: Show it, scan it with a phone or use Fill in the right code, then confirm. Try a wrong code first.\n\nStill unbuilt: All of it. The secret is made fresh each time, shown once, and never written to a file, log or picture."
+  },
+  "note-focus-aids": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "aids",
+   "fill": "blue",
+   "text": "Focus aids\n\nShows: Five separate aids, each with its own switch, and a page beside them that shows what each one does.\n\nTry: Turn them on and off alone and together. Set the next thing, then press Not now on the reminder.\n\nStill unbuilt: The five switches exist, but focus only hides side panels, time shows only a clock, one thing hides tabs, and the reminder does nothing. In the app they all start off."
+  },
+  "note-narrator": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "aids",
+   "fill": "blue",
+   "text": "Narrator voices\n\nShows: The narrator with its own voice for each language, what is really used right now, and what it says when a voice is missing.\n\nTry: Change the voice, speed and pitch, then press Try it. This board shows the words but makes no sound. Go through the states.\n\nStill unbuilt: A narrator, two voice lists, speed and pitch exist. Voices that arrive late, the line that says what is used, speaking one language after the other, and staying quiet for a screen reader do not."
+  },
+  "note-why-off": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "blocked",
+   "fill": "blue",
+   "text": "Why a button is off\n\nShows: Pointing at, tabbing to or holding a grey button opens a card with every reason it is off and what to do. The steps tick themselves.\n\nTry: Type a title, then unlock the identity. The card closes and the button turns on. Point at the other grey buttons too.\n\nStill unbuilt: Grey buttons show one short line under them today. There is no card, no list of steps and nothing to press."
+  },
+  "note-actions-off-drumroll": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "actions",
+   "fill": "blue",
+   "text": "Drumroll before the bad news\n\nShows: When GitHub says Actions is turned off for an account, the app plays a drumroll and then says which account. The top is the live version, the row below its four beats.\n\nTry: Press Play. Turn Motion off in Tweaks and press it again: the answer comes at once, with a still drum.\n\nStill unbuilt: All of it. The app does not run Actions yet, so this waits for the first page that does. The words grow with the beat and never flash."
+  },
+  "note-actions-off": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "actions",
+   "fill": "blue",
+   "text": "Actions is turned off\n\nShows: What stays after the drumroll: which account, what GitHub said word for word, what was being done, and what to do now.\n\nTry: Switch between a user, an organisation and a repository, and the case where GitHub does not say who. Try again and see it fail the same way.\n\nStill unbuilt: All of it. The card must never show an access key, an email address or request headers."
   },
   "note-live-values": {
    "x": 1480,

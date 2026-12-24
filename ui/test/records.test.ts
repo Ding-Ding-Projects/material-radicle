@@ -120,7 +120,7 @@ describe('history lines', () => {
   it('names every setting and every kind of line in words', () => {
     const skipped = ['version', 'openTabs', 'pinnedTabs', 'closedTabs', 'everOffered', 'recentCommands', 'lastCleanReminder', 'tidySince', 'tourStep', 'setupStep', 'onboarded', 'tourDone', 'locks', 'schoolMode', 'workspace'];
     for (const key of Object.keys(settings.get()).filter((k) => !skipped.includes(k))) expect(hasKey(`history.key.${key}`), key).toBe(true);
-    for (const kind of ['setting', 'restore', 'export', 'git', 'action', 'layout', 'drawing', 'extension', 'preset', 'draft', 'editor', 'wording', 'update']) expect(hasKey(`history.kind.${kind}`), kind).toBe(true);
+    for (const kind of ['setting', 'restore', 'export', 'git', 'action', 'layout', 'drawing', 'extension', 'preset', 'draft', 'editor', 'wording', 'update', 'appearance', 'authenticator', 'actions', 'lock', 'ticket']) expect(hasKey(`history.kind.${kind}`), kind).toBe(true);
   });
 });
 

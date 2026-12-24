@@ -1,6 +1,7 @@
 // Sign-in for the web host: one owner account, cookie sessions, CSRF and Origin checks.
 // The first account that registers becomes the owner; there is no setup code.
 import { createStore, hashPassword, passwordProblem, USERNAME, verifyPassword } from './auth-store.mjs';
+import { createLadder } from './ladder.mjs';
 import { createLimiter, createSessions, sameSecret, SESSION_LIFETIME } from './auth-sessions.mjs';
 
 const COOKIE = 'mr_session';
@@ -29,6 +30,7 @@ export function createAuth({ dataDir, send, readBody, allowedOrigins = process.e
   const perClient = createLimiter({ limit: 10, windowMs: WINDOW, now });
   const everyone = createLimiter({ limit: 100, windowMs: WINDOW, now });
   const allowed = new Set(String(allowedOrigins).split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean));
+  const ladder = createLadder({ now });
   let dummy;
 
   const json = (res, code, body, headers) => send(res, code, body, 'application/json', { 'cache-control': 'no-store', ...headers });
@@ -66,7 +68,7 @@ export function createAuth({ dataDir, send, readBody, allowedOrigins = process.e
   function limited(req, res) {
     const client = req.socket.remoteAddress ?? 'unknown';
     const wait = perClient.take(client) || everyone.take('all');
-    if (wait) { refuse(res, 429, `Too many attempts. Try again in ${Math.ceil(wait / 60)} minutes.`, { 'retry-after': String(wait) }); return null; }
+    if (wait) { ladder.newLockout(client); refuse(res, 429, `Too many attempts. Try again in ${Math.ceil(wait / 60)} minutes.`, { 'retry-after': String(wait) }); return null; }
     return client;
   }
   const succeeded = (client) => { perClient.clear(client); everyone.refund('all'); };
@@ -173,7 +175,19 @@ export function createAuth({ dataDir, send, readBody, allowedOrigins = process.e
     json(res, 200, { ok: true, requireSignInToRead: body.requireSignInToRead });
   }
 
+  /** A game instead of waiting. Ends this address's sign-in wait by borrowing from the next one. */
+  async function game(req, res) {
+    const body = await anonymousBody(req, res);
+    if (!body) return;
+    const client = req.socket.remoteAddress ?? 'unknown';
+    if (typeof body.nonce !== 'string') return json(res, 200, { ok: true, challenge: ladder.start(client, { school: body.school === true }) });
+    const result = ladder.answer(client, body.nonce, body.answer);
+    if (result.cleared && !perClient.borrow(client)) return json(res, 200, { ok: false, cleared: false, error: 'This wait already includes a skipped one, so please wait for the clock.' });
+    json(res, 200, result);
+  }
+
   const routes = {
+    'POST /auth/game': game,
     'GET /auth/status': status,
     'POST /auth/register': register,
     'POST /auth/login': login,

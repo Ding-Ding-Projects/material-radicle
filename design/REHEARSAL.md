@@ -45,3 +45,12 @@ the replacement. Wide diffs scroll sideways in the page boards and wrap only in 
 **Not checked.** The real canvas runtime. Firefox and Safari. A screen reader. Text at 200%.
 Cantonese text, which is longer or shorter in places. Accent colours other than the default. Widths
 between 360px and 1440px.
+
+## Who holds a copy, added later
+
+Ten boards. `render.mjs` finds no faults in them. The author looked at every frame, five boards at
+360px, the dark Eating-Bar, and the stalled, finished, private, older version, other computer, search
+and no match states. Fixed on the way: the running-work spinner turned while nothing ran, an old Yes
+was still shown when the host was gone, the private state had a question mark, the first message covered
+the phone bar, and one repository had two different states on the same page. Not checked: the real
+canvas runtime, a screen reader, 200% text, and a second person's opinion.
