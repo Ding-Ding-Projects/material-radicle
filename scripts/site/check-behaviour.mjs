@@ -75,6 +75,9 @@ try {
   check('docs: a broken pattern says so', /not finished/.test(await status(p)));
   await type(p, '(\\w+\\s?)+$!'); await sleep(2000);
   check('docs: a slow pattern is stopped', /too long|match/.test(await status(p)));
+  await type(p, 'zzzz'); await click(p, '[data-regex]'); await sleep(300);
+  check('docs: the answer is also in Cantonese', await p.eval(`document.querySelector('[data-search] .status .l-yue').textContent.startsWith('搵唔到')`));
+  await click(p, '[data-regex]');
   check('docs: the page still answers', (await p.eval('1 + 1')) === 2);
   const link = await p.eval(`document.querySelector('a[href$="material-radicle-docs.pdf"]').href`);
   check('docs: the PDF is offered and exists', has('material-radicle-docs.pdf') && !!link);

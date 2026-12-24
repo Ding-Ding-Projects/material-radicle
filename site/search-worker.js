@@ -3,6 +3,6 @@ onmessage = (e) => {
   const { pattern, flags, texts } = e.data;
   let re;
   try { re = new RegExp(pattern, flags); }
-  catch { postMessage({ error: 'This pattern is not finished yet.' }); return; }
+  catch { postMessage({ error: 'unfinished' }); return; }
   postMessage({ hits: texts.map((t) => re.test(t)) });
 };
