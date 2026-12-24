@@ -12,3 +12,6 @@
 .m-badge.on { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
 .m-snaps ul { margin: 0 0 8px; padding-left: 20px; }
 .m-busy { font-weight: 600; }
+/* The answer to the last action stays in view, however far down its button is. */
+.m-said { position: sticky; top: 0; z-index: 2; background: var(--md-sys-color-surface); }
+.m-said:empty { display: none; }

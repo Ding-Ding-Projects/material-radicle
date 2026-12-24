@@ -42,7 +42,7 @@ async function act<T>(what: string, request: object, done: (value: T) => string 
 /** Disk sizes count in 1024s, the way the size was chosen and Windows shows it. */
 const size = (n: number) => n >= 1024 ** 3 ? `${+(n / 1024 ** 3).toFixed(1)} GB` : n >= 1024 ** 2 ? `${Math.round(n / 1024 ** 2)} MB` : `${Math.ceil(n / 1024)} KB`;
 const fileName = (p: string) => p.split(/[\\/]/).pop()!;
-const state = () => html`${busy ? html`<p class="m-busy" role="status" aria-busy="true">${busy}</p>` : nothing}${said ? note(said.tone, said.text) : nothing}`;
+const state = () => html`<div class="m-said">${busy ? html`<p class="m-busy" role="status" aria-busy="true">${busy}</p>` : nothing}${said ? note(said.tone, said.text) : nothing}</div>`;
 
 /* Overview */
 
