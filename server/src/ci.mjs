@@ -38,26 +38,22 @@ export function logText(html) {
     .replace(/\n{3,}/g, '\n\n').trim();
 }
 
-/** Reads job records out of `rad cob show` text: each run's status, for one commit. */
+/** Reads job records (xyz.radworks.job) out of `rad-job list` JSON: each run's status, for one commit or all. */
 export function jobsFrom(text, sha) {
+  let j; try { j = JSON.parse(text); } catch { return []; }
   const found = [];
-  for (const chunk of String(text).split(/\n(?=\{)/)) {
-    let j; try { j = JSON.parse(chunk); } catch { continue; }
-    const oid = j.oid ?? j.commit ?? j.request?.oid;
-    if (sha && oid && oid !== sha) continue;
-    for (const [node, runs] of Object.entries(j.runs ?? {})) {
-      for (const [uuid, r] of Object.entries(runs ?? {})) {
-        const s = JSON.stringify(r.status ?? r);
-        const status = /Succeeded/i.test(s) ? 'passed' : /Failed/i.test(s) ? 'failed' : 'running';
-        found.push({ commit: oid ?? null, node, run: uuid, status, log: r.log ?? null });
-      }
-    }
+  const status = (st) => { const s = JSON.stringify(st ?? ''); return /Succeeded/i.test(s) ? 'passed' : /Failed/i.test(s) ? 'failed' : 'running'; };
+  for (const job of Array.isArray(j?.jobs) ? j.jobs : Array.isArray(j) ? j : [j]) {
+    const oid = job?.oid ?? job?.commit ?? null;
+    if (!oid || (sha && oid !== sha)) continue;
+    const nodes = Array.isArray(job.runs) ? job.runs : Object.entries(job.runs ?? {}).map(([node_id, runs]) => ({ node_id, runs: Object.entries(runs ?? {}).map(([run_id, r]) => ({ run_id, ...r })) }));
+    for (const n of nodes) for (const r of n.runs ?? []) found.push({ commit: oid, node: n.node_id ?? n.node ?? '', run: r.run_id ?? r.uuid ?? '', status: status(r.status), log: typeof r.log === 'string' ? r.log : null });
   }
   return found;
 }
 
 export function createCi({ dir = process.env.CI_DIR ?? join(process.env.RAD_HOME ?? join(homedir(), '.radicle'), 'ci'), run = runTool, spawn = nodeSpawn,
-  bins = { cib: process.env.CIB_BIN ?? 'cib', cibtool: process.env.CIBTOOL_BIN ?? 'cibtool', native: process.env.NATIVE_CI_BIN ?? 'radicle-native-ci', rad: process.env.RAD_BIN ?? 'rad' },
+  bins = { cib: process.env.CIB_BIN ?? 'cib', cibtool: process.env.CIBTOOL_BIN ?? 'cibtool', native: process.env.NATIVE_CI_BIN ?? 'radicle-native-ci', rad: process.env.RAD_BIN ?? 'rad', radJob: process.env.RAD_JOB_BIN ?? 'rad-job' },
   httpd = process.env.RADICLE_HTTPD ?? 'http://127.0.0.1:8081', fetchFn = fetch, logBase = process.env.CI_LOG_URL ?? `http://127.0.0.1:${process.env.PORT ?? 8080}/ci-logs` } = {}) {
   const file = (name) => join(dir, name);
   const db = file('broker.db');
@@ -164,7 +160,10 @@ export function createCi({ dir = process.env.CI_DIR ?? join(process.env.RAD_HOME
 
   async function trigger(op) {
     if (!RID.test(op.rid ?? '')) return no('That is not a repository id.');
-    const args = ['--db', db, 'trigger', '--repo', op.rid];
+    // cibtool finds the repository by its name, so the name is looked up from the id.
+    const name = await repoName(op.rid);
+    if (!name) return no('This node does not have that repository, or its name could not be read.');
+    const args = ['--db', db, 'trigger', '--repo', name];
     if (op.patch !== undefined) {
       if (!OID.test(op.patch)) return no('That is not a patch id.');
       args.push('--patch', op.patch);
@@ -175,6 +174,13 @@ export function createCi({ dir = process.env.CI_DIR ?? join(process.env.RAD_HOME
     }
     const r = await run(bins.cibtool, args, dir, undefined, 30_000);
     return r.ok ? { ok: true, output: child ? 'The run is in the queue.' : 'The run is in the queue. Switch the broker on to start it.' } : r;
+  }
+
+  async function repoName(rid) {
+    const r = await run(bins.rad, ['inspect', rid, '--payload'], undefined, undefined, 20_000);
+    let name = null;
+    try { const p = JSON.parse(r.output); name = p['xyz.radicle.project']?.name ?? p.name ?? null; } catch { /* not JSON */ }
+    return typeof name === 'string' && /^[A-Za-z0-9._-]{1,100}$/.test(name) ? name : null;
   }
 
   async function job(op) {
@@ -188,10 +194,10 @@ export function createCi({ dir = process.env.CI_DIR ?? join(process.env.RAD_HOME
       const r = await fetchFn(`${httpd}/api/v1/repos/${encodeURIComponent(op.rid)}/jobs/${op.sha}`, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(5000) });
       if (r.ok) { const body = await r.json(); return yes({ source: 'httpd', jobs: [...here, ...jobsFrom(JSON.stringify(body), op.sha)] }); }
     } catch { /* fall through to rad */ }
-    const list = await run(bins.rad, ['cob', 'list', '--repo', op.rid, '--type', 'xyz.radworks.job'], undefined, undefined, 20_000);
-    const ids = list.ok ? list.output.split('\n').map((l) => l.trim()).filter((l) => /^[0-9a-f]{40}$/.test(l)).slice(0, 100) : [];
-    const shown = await Promise.all(ids.map((id) => run(bins.rad, ['cob', 'show', '--repo', op.rid, '--type', 'xyz.radworks.job', '--object', id, '--format', 'json'], undefined, undefined, 20_000)));
-    return yes({ source: 'rad', jobs: [...here, ...shown.filter((s) => s.ok).flatMap((s) => jobsFrom(s.output, op.sha))] });
+    // Every node's runs, read from the job records in this node's copy of the repository.
+    const list = await run(bins.radJob, ['--repository', op.rid, 'list'], undefined, undefined, 30_000);
+    const theirs = list.ok ? jobsFrom(list.output, op.sha).filter((x) => !here.some((h) => h.run === x.run)) : [];
+    return yes({ source: list.ok ? 'job records' : 'this host only', jobs: [...here, ...theirs] });
   }
 
   async function save(op) {

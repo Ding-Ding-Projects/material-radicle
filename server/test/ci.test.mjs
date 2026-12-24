@@ -67,7 +67,7 @@ test('the run log page becomes text', () => {
 });
 
 test('job records are read for one commit', () => {
-  const text = JSON.stringify({ oid: SHA, runs: { z6MkA: { 'u-1': { status: { Finished: 'Succeeded' }, log: 'http://x' } } } });
+  const text = JSON.stringify({ count: 1, jobs: [{ job_id: 'j', oid: SHA, runs: [{ node_id: 'z6MkA', runs: [{ run_id: 'u-1', status: { Finished: 'Succeeded' }, log: 'http://x' }] }] }] });
   assert.deepEqual(jobsFrom(text, SHA), [{ commit: SHA, node: 'z6MkA', run: 'u-1', status: 'passed', log: 'http://x' }]);
   assert.deepEqual(jobsFrom(text, 'b'.repeat(40)), []);
 });
@@ -75,7 +75,7 @@ test('job records are read for one commit', () => {
 /** A fake process table: records every command as an argument list. */
 function fakes(answers = {}) {
   const calls = [];
-  const run = async (cmd, args) => { calls.push([cmd, ...args]); const key = `${cmd} ${args.filter((a) => !a.includes('/')).join(' ')}`; return answers[key] ?? (args.includes('--version') ? { ok: true, output: `${cmd} 1.0\n` } : { ok: true, output: '' }); };
+  const run = async (cmd, args) => { calls.push([cmd, ...args]); const key = `${cmd} ${args.filter((a) => !/[\\/]/.test(a)).join(' ')}`; return answers[key] ?? (args.includes('--version') ? { ok: true, output: `${cmd} 1.0\n` } : { ok: true, output: '' }); };
   const spawned = [];
   const spawn = (cmd, args) => { const c = new EventEmitter(); c.pid = 4242; c.kill = () => c.emit('exit', null, 'SIGTERM'); spawned.push([cmd, ...args]); return c; };
   return { calls, run, spawn, spawned };
@@ -107,10 +107,10 @@ test('settings the broker refuses leave the old file in place', async () => {
 
 test('run again asks cibtool trigger with an argument list, and refuses odd input', async () => {
   const d = await dir();
-  const f = fakes();
+  const f = fakes({ [`rad inspect ${RID} --payload`]: { ok: true, output: JSON.stringify({ 'xyz.radicle.project': { name: 'demo-garden' } }) } });
   const ci = createCi({ dir: d, run: f.run, spawn: f.spawn });
   assert.equal((await ci.action({ op: 'ci-trigger', rid: RID, branch: 'main', commit: SHA })).ok, true);
-  assert.deepEqual(f.calls.at(-1), ['cibtool', '--db', join(d, 'broker.db'), 'trigger', '--repo', RID, '--ref', 'main', '--commit', SHA]);
+  assert.deepEqual(f.calls.at(-1), ['cibtool', '--db', join(d, 'broker.db'), 'trigger', '--repo', 'demo-garden', '--ref', 'main', '--commit', SHA]);
   assert.equal((await ci.action({ op: 'ci-trigger', rid: RID, patch: SHA })).ok, true);
   assert.deepEqual(f.calls.at(-1).slice(-2), ['--patch', SHA]);
   for (const bad of [{ rid: 'x', commit: SHA }, { rid: RID, commit: 'HEAD; rm' }, { rid: RID, commit: SHA, branch: '--all' }]) assert.equal((await ci.action({ op: 'ci-trigger', ...bad })).ok, false);
@@ -132,17 +132,17 @@ test('a run log is read from the native adapter folder only', async () => {
   assert.equal(String(await ci.logFile('a1')), '<pre>+ true</pre>');
 });
 
-test('job status for a commit combines local runs and job records from rad', async () => {
+test('job status for a commit combines local runs and job records from rad-job', async () => {
   const d = await dir();
   const list = JSON.stringify([{ broker_run_id: 'b1', repo_id: RID, whence: { Branch: { name: 'main', commit: SHA } }, state: 'finished', result: 'failure' }]);
-  const job = 'c'.repeat(40);
   const f = fakes({
     'cibtool --db run list --json': { ok: true, output: list },
-    [`rad cob list --repo ${RID} --type xyz.radworks.job`]: { ok: true, output: `${job}\n` },
-    [`rad cob show --repo ${RID} --type xyz.radworks.job --object ${job} --format json`]: { ok: true, output: JSON.stringify({ oid: SHA, runs: { z6MkB: { u: { status: 'Started' } } } }) },
+    [`rad-job --repository ${RID} list`]: { ok: true, output: JSON.stringify({ jobs: [{ oid: SHA, runs: [{ node_id: 'z6MkB', runs: [{ run_id: 'u', status: 'Started' }, { run_id: 'b1', status: { Finished: 'Failed' } }] }] }] }) },
   });
   const ci = createCi({ dir: d, run: f.run, spawn: f.spawn, fetchFn: async () => ({ ok: false }) });
   const r = JSON.parse((await ci.action({ op: 'ci-job', rid: RID, sha: SHA })).output);
-  assert.equal(r.source, 'rad');
+  assert.equal(r.source, 'job records');
   assert.deepEqual(r.jobs.map((j) => j.status), ['failed', 'running']);
+  const all = JSON.parse((await ci.action({ op: 'ci-job', rid: RID })).output);
+  assert.equal(all.jobs.length, 2);
 });
