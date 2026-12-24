@@ -1606,6 +1606,16 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Server-Guide.dc.html": {
+   "x": 1940,
+   "y": 2442,
+   "w": 1440,
+   "h": 860,
+   "title": "New server, step by step",
+   "page": "mc-servers",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Server-Overview.dc.html": {
    "x": 0,
    "y": 0,
@@ -1792,6 +1802,16 @@
    "w": 1440,
    "h": 860,
    "title": "Browse add-ons",
+   "page": "mc-addons",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Addon-Settings.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 936,
+   "title": "Add-on settings",
    "page": "mc-addons",
    "expand": "fill",
    "is_interactive": true
@@ -2695,6 +2715,7 @@
   "Server-Install.dc.html",
   "Server-Targets.dc.html",
   "Server-Adopt.dc.html",
+  "Server-Guide.dc.html",
   "Server-Overview.dc.html",
   "Server-Console.dc.html",
   "Server-Schedule.dc.html",
@@ -2714,6 +2735,7 @@
   "Generator-Run.dc.html",
   "Server-Addons.dc.html",
   "Addon-Browse.dc.html",
+  "Addon-Settings.dc.html",
   "Phone-Servers.dc.html",
   "Phone-Server.dc.html",
   "Phone-Area.dc.html",
@@ -3824,7 +3846,7 @@
    "w": 340,
    "page": "mc-servers",
    "fill": "blue",
-   "text": "Minecraft servers\n\nShows: Every Minecraft server in one table, on all four places they can run, with what is wrong said in words.\n\nTry: Select two servers and use the bar that appears. Type in the search. Switch to First time.\n\nStill unbuilt: All of it. Names, versions and numbers are sample data."
+   "text": "Minecraft servers\n\nShows: Every Minecraft server in one table, on all four places they can run, with what is wrong said in words.\n\nTry: Select two servers and use the bar that appears. Type in the search. Open the three dots of a server, or press Fix. Switch to First time.\n\nStill unbuilt: All of it. Names, versions and numbers are sample data."
   },
   "note-server-create": {
    "x": 3420,
@@ -3857,6 +3879,14 @@
    "page": "mc-servers",
    "fill": "blue",
    "text": "Find existing servers\n\nShows: Looking for servers that were not made here. Looking changes nothing. Taking one over needs a yes for each.\n\nTry: Press Take over and read what changes and what does not.\n\nStill unbuilt: All of it."
+  },
+  "note-server-guide": {
+   "x": 3420,
+   "y": 2442,
+   "w": 340,
+   "page": "mc-servers",
+   "fill": "blue",
+   "text": "New server, step by step\n\nShows: The same choices as New server, one question at a time, with the answers so far beside it.\n\nTry: Press Next to the end, go back by pressing an answer, and tick the licence. Choose demo-box.\n\nStill unbuilt: All of it. It has to fill in the same form as New server and start the same download."
   },
   "note-server-overview": {
    "x": 1480,
@@ -3912,7 +3942,7 @@
    "w": 340,
    "page": "mc-players",
    "fill": "blue",
-   "text": "Players\n\nShows: Everyone who has been here, their rights and their place on the whitelist, and what each operator level may do.\n\nTry: Filter to Banned. Select two players. Press Ban in the menu bar and read the question.\n\nStill unbuilt: All of it. Bedrock has other roles (visitor, member, operator) and its own list."
+   "text": "Players\n\nShows: Everyone who has been here, their rights and their place on the whitelist, and what each operator level may do.\n\nTry: Filter to Banned. Select two players. Press Ban and read the question. Press Add a player and type a name.\n\nStill unbuilt: All of it. Bedrock has other roles (visitor, member, operator) and its own list."
   },
   "note-approval-settings": {
    "x": 1480,
@@ -3976,7 +4006,7 @@
    "w": 340,
    "page": "mc-generator",
    "fill": "blue",
-   "text": "Generator: superflat layers\n\nShows: Building a flat world from layers, with a picture of the stack beside the list.\n\nTry: Add a layer, move it, change its height, remove it. Start from a ready made set.\n\nStill unbuilt: All of it. The app stores layers from the bottom up, as the game does, and shows them from the top down."
+   "text": "Generator: superflat layers\n\nShows: Building a flat world from layers, with a picture of the stack beside the list.\n\nTry: Add a layer, move it, change its height, remove it. Start from a ready made set. Press Another block and type ice.\n\nStill unbuilt: All of it. The app stores layers from the bottom up, as the game does, and shows them from the top down."
   },
   "note-generator-area": {
    "x": 1480,
@@ -4009,6 +4039,14 @@
    "page": "mc-addons",
    "fill": "blue",
    "text": "Browse add-ons\n\nShows: Finding an add-on that fits this server, and everything known about it before it is installed.\n\nTry: Choose another result. Turn off Only what fits. Go through the states.\n\nStill unbuilt: All of it. Both catalogues have to be read page by page to the end."
+  },
+  "note-addon-settings": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "mc-addons",
+   "fill": "blue",
+   "text": "Add-on settings\n\nShows: The settings of one plugin with a proper control for each value, and what happens when the file is broken or its format is not known.\n\nTry: Change a number and undo it. Add and remove a start item. Go through the three states.\n\nStill unbuilt: All of it. Each plugin and version needs its own checked description. Without one, only the last state is shown."
   },
   "note-phone-servers": {
    "x": 400,
