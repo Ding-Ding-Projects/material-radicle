@@ -73,6 +73,8 @@ jobs:
           if [ -n "$HUIFLARE_DAY_TEET_HUI" ]; then echo "yes=true" >> "$GITHUB_OUTPUT"
           else echo "::notice::The HUIFLARE_DAY_TEET_HUI secret is not available, so nothing was deployed to Cloudflare Pages."; fi
       - if: steps.have.outputs.yes
+        uses: actions/checkout@v4
+      - if: steps.have.outputs.yes
         uses: actions/download-artifact@v4
         with: { name: github-pages }
       - if: steps.have.outputs.yes
@@ -83,6 +85,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.HUIFLARE_DAY_TEET_HUI }}
         run: |
-          mkdir site && tar -xf artifact.tar -C site
-          npx --yes wrangler@3 pages project create material-radicle --production-branch=main || echo "The project was not created, likely because it exists already."
-          npx --yes wrangler@3 pages deploy site --project-name=material-radicle --branch=main
+          # Not "site": the checkout has a folder with that name.
+          mkdir "$RUNNER_TEMP/built"
+          tar -xf artifact.tar -C "$RUNNER_TEMP/built"
+          test -f "$RUNNER_TEMP/built/index.html"
+          node scripts/site/cloudflare.mjs "$RUNNER_TEMP/built" material-radicle

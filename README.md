@@ -18,13 +18,13 @@ One web app, shipped four ways: a Docker host, a bootable appliance image, a des
 | Part | State |
 | --- | --- |
 | Web app (`ui/`) | Works: node home, repositories, source with a branch and peer switcher, files, README, commits with diffs, issues, patches with revisions, reviews and inline review notes, peers, people, activity, watch. CI builds and tests it on every push. |
-| Actions (issues, patches, seeding, sync, follow, block, node tools) | Run the `rad` tool on the host through an allow-list (`server/src/bridge.mjs`). Checked by tests; exercised against a real node only for `rad --version` so far. |
+| Actions (issues, patches, seeding, sync, follow, block, node tools) | Run the `rad` tool on the host through an allow-list (`server/src/bridge.mjs`). Checked by tests and by a live test with two real Radicle nodes on an isolated network. |
 | Git in the GUI | Status, staging, commit, branches, graph, merge, rebase, stash, tags, cherry-pick, revert, blame, compare, worktrees, submodules, push to Radicle, rad init and peer remotes. Tested against real Git. |
 | Cheap LFS | Pins large files into a store on the host and leaves a `desktop-material/cheap-lfs/v1` pointer; restores only after the SHA-256 matches. Tested. |
 | [Docker host](#run-the-docker-host) | Works. CI starts the image and waits until the real Radicle node answers through the app before pushing `ghcr.io/ding-ding-projects/material-radicle`. |
 | Appliance image | Works. CI boots the qcow2 under KVM, waits until the real Radicle node answers through the app (about a minute), then publishes the qcow2 and a raw `.img.zst` for USB sticks. |
 | Desktop app | Squirrel.Windows installer and portable exe published by CI on every push to `main`, built with `build-installer.bat`. Not yet installed and opened on a real Windows PC. Radicle has no Windows node, so on Windows point it at a node such as the Docker host. |
-| Landing page (`site/`) | Written; goes live once GitHub Pages is turned on for the repository. |
+| Website (`site/`, `scripts/site/`) | Live at [ding-ding-projects.github.io/material-radicle](https://ding-ding-projects.github.io/material-radicle/), with the documentation, the wiki pages and the demo app. |
 | Feature checklist | [docs/FEATURES.md](docs/FEATURES.md): every upstream Radicle feature with app and design state. |
 
 ## Run the Docker host
@@ -91,7 +91,7 @@ Point `RADICLE_API` at any `radicle-httpd`. With no node, turn on **Settings, Co
 | `deployer/` | Material Radicle Deploy, the one-click deploy app |
 | `docker/` | The Docker host image |
 | `appliance/` | The bootable appliance image |
-| `site/` | The landing page |
+| `site/`, `scripts/site/` | The website |
 | `.github/workflows/` | CI |
 
 ## Licence

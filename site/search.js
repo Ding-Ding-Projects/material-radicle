@@ -21,11 +21,11 @@
     return new Promise((done) => {
       let worker;
       try { worker = new Worker(new URL('search-worker.js', new URL(target.dataset.index, location.href))); }
-      catch { done({ error: 'Regular expressions are not available here. Plain words still work.' }); return; }
+      catch { done({ error: UNAVAILABLE }); return; }
       const finish = (answer) => { clearTimeout(timer); worker.terminate(); done(answer); };
-      const timer = setTimeout(() => finish({ error: 'That pattern took too long and was stopped. Try a simpler one.' }), LIMIT);
-      worker.onmessage = (e) => finish(e.data);
-      worker.onerror = () => finish({ error: 'Regular expressions are not available here. Plain words still work.' });
+      const timer = setTimeout(() => finish({ error: ERRORS.slow }), LIMIT);
+      worker.onmessage = (e) => finish(e.data.error ? { error: ERRORS[e.data.error] } : e.data);
+      worker.onerror = () => finish({ error: UNAVAILABLE });
       worker.postMessage({ pattern, flags: flags(), texts });
     });
   }
@@ -39,11 +39,28 @@
     return matchRegex(query, texts);
   }
 
-  const say = (text, bad) => {
+  /** The same words in English and written Cantonese; the style sheet shows one or both. */
+  const both = (en, yue) => [['en', en], ['yue', yue]].map(([lang, text]) => {
+    const span = document.createElement('span');
+    span.className = `l-${lang}`;
+    if (lang === 'yue') span.lang = 'yue-Hant-HK';
+    span.textContent = text;
+    return span;
+  });
+  /** `words` is [English, Cantonese], or null for the line the page was built with. */
+  const say = (words, bad) => {
     status.classList.toggle('bad', !!bad);
-    if (text === null) status.innerHTML = idle; else status.textContent = text;
+    if (words === null) status.innerHTML = idle; else status.replaceChildren(...both(...words));
   };
-  const count = (n, noun) => (n === 0 ? 'Nothing matches. Try fewer words.' : `${n} ${noun}${n === 1 ? ' matches' : 's match'}.`);
+  const NOUNS = { feature: '個功能', setting: '個設定', result: '個結果' };
+  const count = (n, noun) => (n === 0
+    ? ['Nothing matches. Try fewer words.', '搵唔到。試下打少幾個字。']
+    : [`${n} ${noun}${n === 1 ? ' matches' : 's match'}.`, `有 ${n} ${NOUNS[noun]}啱。`]);
+  const UNAVAILABLE = ['Regular expressions are not available here. Plain words still work.', '呢度用唔到正則表達式。打普通字仍然得。'];
+  const ERRORS = {
+    slow: ['That pattern took too long and was stopped. Try a simpler one.', '呢個 pattern 行太耐，停咗。試個簡單啲嘅。'],
+    unfinished: ['This pattern is not finished yet.', '呢個 pattern 仲未打完。'],
+  };
 
   async function update() {
     const mine = ++run;
@@ -52,8 +69,8 @@
     if (!query) { target.hidden = true; target.replaceChildren(); say(null); return; }
     index ??= await fetch(target.dataset.index).then((r) => r.json()).catch(() => null);
     if (mine !== run) return;
-    if (!index) { say('The search list could not be loaded. Reload the page to try again.', true); return; }
-    const answer = await match(query, index.map((e) => `${e.title} ${e.where} ${e.text} ${e.more ?? ''}`));
+    if (!index) { say(['The search list could not be loaded. Reload the page to try again.', '讀唔到搜尋清單。重新載入呢頁再試。'], true); return; }
+    const answer = await match(query, index.map((e) => `${e.title} ${e.title_yue ?? ''} ${e.where} ${e.where_yue} ${e.text} ${e.more ?? ''}`));
     if (mine !== run) return;
     if (answer.error) { target.hidden = true; say(answer.error, true); return; }
     const found = index.filter((_, i) => answer.hits[i]);
@@ -64,12 +81,12 @@
       const a = document.createElement('a');
       a.href = target.dataset.root + e.url;
       const strong = document.createElement('strong'), span = document.createElement('span');
-      strong.textContent = e.title;
-      span.textContent = `${e.where}. ${excerpt(e.text, query)}`;
+      strong.append(...both(e.title, e.title_yue ?? e.title));
+      span.append(...both(`${e.where}. `, `${e.where_yue}。`), excerpt(e.text, query));
       a.append(strong, span);
       return a;
     }));
-    say(found.length > 12 ? `${found.length} results match. The first 12 are shown.` : count(found.length, 'result'));
+    say(found.length > 12 ? [`${found.length} results match. The first 12 are shown.`, `有 ${found.length} 個結果啱，顯示頭 12 個。`] : count(found.length, 'result'));
   }
   const answerTitle = (e, query) => !regex && query.toLowerCase().split(/\s+/).every((w) => e.title.toLowerCase().includes(w));
   function excerpt(text, query) {

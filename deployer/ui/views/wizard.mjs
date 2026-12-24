@@ -91,15 +91,15 @@ export const failureFacts = (failure, planned = []) => {
   ]);
 };
 
-const recoveryList = (failure) => html`<ul class="recovery">${failure.recovery.map((r) => html`<li>${tx(r.text ?? r)}
-  ${r.values && state.wizard ? button(tr('tryAgain'), { kind: 'text', on: (e) => { e.stopPropagation(); retry(r.values); } }) : nothing}</li>`)}</ul>`;
+const recoveryList = (failure, canRetry = true) => html`<ul class="recovery">${failure.recovery.map((r) => html`<li>${tx(r.text ?? r)}
+  ${canRetry && r.values && state.wizard ? button(tr('tryAgain'), { kind: 'text', on: (e) => { e.stopPropagation(); retry(r.values); } }) : nothing}</li>`)}</ul>`;
 
 export const leftFacts = (left) => (left?.length
   ? html`<section><h2>${tr('leftBehind')}</h2><ul>${left.map((l) => html`<li>${tx(l)}</li>`)}</ul></section>`
   : html`<p>${tr('nothingLeft')}</p>`);
 
-export const failureDetail = (failure, left, planned) => html`
-  <section><h2>${tr('whatNow')}</h2>${recoveryList(failure)}</section>
+export const failureDetail = (failure, left, planned, canRetry = true) => html`
+  <section><h2>${tr('whatNow')}</h2>${recoveryList(failure, canRetry)}</section>
   <section><h2>${tr('whereStopped')}</h2>${failureFacts(failure, planned)}${failure.command ? html`<pre tabindex="0" aria-label=${tr('command')}>${failure.command}</pre>` : nothing}</section>
   ${failure.tail?.length ? html`<section><div class="row"><h2 class="grow">${tr('lastOutput')}</h2>${button(tr('copyOutput'), { kind: 'text', icon: 'content_copy', on: () => copy(failure.tail.join('\n')) })}</div><pre tabindex="0" aria-label=${tr('lastOutput')}>${failure.tail.join('\n')}</pre></section>` : nothing}
   ${leftFacts(left)}`;

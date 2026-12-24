@@ -17,7 +17,7 @@ It has not yet been installed and opened on a real Windows PC, so treat it as ea
 ## How to do it
 
 1. Download `Material-Radicle-0.1.1-Setup.exe` or the portable file from the [download page](../download.html), and compare the SHA-256 value.
-2. Start it.
+2. Start it. If Radicle is missing, **Set up now** installs and starts Docker when needed, runs a host, makes your account and signs in. Windows asks for permission once if Docker has to be installed.
 3. Open **Hosts**. Choose **Use this computer**, or add the address of a host, or start a host in Docker on this computer.
 4. For a remote host, sign in. The password is typed in a window owned by the app.
 

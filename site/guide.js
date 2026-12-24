@@ -13,7 +13,8 @@
     $('[data-title]').innerHTML = gone.t ?? step.t;
     $('[data-text]').innerHTML = gone.d ?? step.d;
     $('[data-cmd]').textContent = step.cmd;
-    $('[data-sends]').textContent = hop.length ? `${hop.map(([a, b]) => `${names[a]} sends to ${names[b]}`).join('. ')}.` : '';
+    $('[data-sends]').textContent = !hop.length ? '' : document.documentElement.dataset.lang === 'yue'
+      ? `${hop.map(([a, b]) => `${names[a]} 傳俾 ${names[b]}`).join('；')}。` : `${hop.map(([a, b]) => `${names[a]} sends to ${names[b]}`).join('. ')}.`;
     const shot = $('[data-shot]');
     shot.src = `${shots}${step.shot}.webp`;
     shot.alt = alt[step.shot];
