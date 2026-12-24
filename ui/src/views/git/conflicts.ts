@@ -1,4 +1,5 @@
 // A half-finished merge, rebase, cherry-pick or revert: what is stuck and how to get out.
+import { zh } from '../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { btn, icon, textField } from '../../c';
 import { card } from '../parts';
@@ -21,8 +22,8 @@ export function withState(dir: string, view: (s: RepoState) => TemplateResult): 
 export function stateBanner(dir: string, s: RepoState, update: () => void): TemplateResult | typeof nothing {
   if (!s.operation && !s.conflicts.length) return nothing;
   const what = s.operation;
-  return card(html`<h2 class="md-typescale-title-large">${icon('warning')} ${what ? `A ${what} is in progress` : 'There are unresolved conflicts'}</h2>
-    <p>${s.conflicts.length ? `${s.conflicts.length} file(s) still conflict. Open each one and choose what to keep.` : 'No conflicts are left. Continue to finish it.'}</p>
+  return card(html`<h2 class="md-typescale-title-large">${icon('warning')} ${what ? zh(`A ${what} is in progress`) : zh('There are unresolved conflicts')}</h2>
+    <p>${s.conflicts.length ? `${s.conflicts.length} file(s) still conflict. Open each one and choose what to keep.` : zh('No conflicts are left. Continue to finish it.')}</p>
     ${s.conflicts.length ? html`<ul class="git-list">${s.conflicts.map((f) => html`<li><button class="git-path" aria-expanded=${String(open === `${dir}\n${f}`)} @click=${() => { const k = `${dir}\n${f}`; open = open === k ? '' : k; update(); }}><code>${f}</code></button></li>`)}</ul>` : nothing}
     ${s.conflicts.filter((f) => open === `${dir}\n${f}`).map((f) => resolver(dir, f, s, update))}
     ${what ? html`<div class="row">

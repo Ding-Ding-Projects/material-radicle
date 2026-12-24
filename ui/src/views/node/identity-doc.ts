@@ -1,4 +1,5 @@
 // A repository's identity document: what it says, how it changed, and proposing changes to it.
+import { zh } from '../../cantonese';
 import { nothing } from 'lit';
 import { btn, textField, select } from '../../c';
 import { canAct } from '../../bridge';
@@ -58,7 +59,7 @@ function document(doc: IdentityDoc | null) {
 function history(output: string) {
   const list = parseHistory(output);
   if (!list.length) return output.trim() ? html`<p class="help" role="note">No history could be read into a list. See the original text.</p>` : empty('No history yet.', 'history');
-  return html`<ol class="rows">${list.map((h) => html`<li><div class="row-text"><strong>${h.title || 'Identity change'}</strong> <span class="muted">${h.date}</span><br><code>${h.commit.slice(0, 12)}</code></div>
+  return html`<ol class="rows">${list.map((h) => html`<li><div class="row-text"><strong>${h.title || zh('Identity change')}</strong> <span class="muted">${h.date}</span><br><code>${h.commit.slice(0, 12)}</code></div>
     ${h.doc ? html`<details><summary>Document at this point</summary>${document(h.doc)}</details>` : nothing}</li>`)}</ol>`;
 }
 

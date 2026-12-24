@@ -1,4 +1,5 @@
 // The node itself: running state, start and stop, peers, routing and inventory.
+import { zh } from '../../cantonese';
 import { nothing } from 'lit';
 import { btn, textField } from '../../c';
 import { canAct } from '../../bridge';
@@ -67,7 +68,7 @@ function inventory(output: string) {
   return html`<ul class="rows">${list.map((rid) => html`<li>${repoLink(rid)}</li>`)}</ul>`;
 }
 
-const plainText = (output: string) => html`<pre class="cli-output" tabindex="0">${output || 'Nothing to show.'}</pre>`;
+const plainText = (output: string) => html`<pre class="cli-output" tabindex="0">${output || zh('Nothing to show.')}</pre>`;
 const localRepos = () => load('people:ls', () => runBridge({ op: 'ls' }), (r) => plainText(r.ok ? r.output : `That did not work: ${r.error}`));
 
 export function connectForm(label = say('Peer address'), button = 'Connect') {
