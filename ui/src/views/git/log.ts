@@ -6,7 +6,7 @@ import { confirm, copy, dialog, superConfirm } from '../../ui';
 import { LogEntry, Row, lanes, parseLog, parseRefs, parseShow, Commit } from './parse';
 import { act, ask, read } from './ops';
 import { patchView, viewToggle } from './diffview';
-import { html } from '../../words';
+import { html, say } from '../../words';
 
 // One record per working copy, so two on screen side by side keep their own search.
 const copies = new Map<string, { query: string; serverQuery: string; limit: number }>();
@@ -52,7 +52,7 @@ export function history(dir: string, oid: string | undefined, update: () => void
         const list = mine.serverQuery ? log : log.filter((x) => matches(x, mine.query));
         const filtered = !!mine.query.trim();
         if (!log.length) return card(empty(mine.serverQuery ? 'No commit message matches.' : 'No commits yet. Make the first one on the Changes page.', 'commit'));
-        return card(html`<p class="muted" role="status">${filtered ? `${list.length} matching commit(s). The graph is hidden while searching.` : `${list.length} commit(s)`}</p>
+        return card(html`<p class="muted" role="status">${filtered ? say`${list.length} matching commit(s). The graph is hidden while searching.` : say`${list.length} commit(s)`}</p>
           ${list.length ? commitRows(dir, list, filtered ? null : lanes(list), oid) : html`<p>No loaded commit matches. Try "Search all messages".</p>`}
           ${log.length >= mine.limit && mine.limit < 2000 ? btn('Show older commits', () => { mine.limit = Math.min(mine.limit + 500, 2000); update(); }, { kind: 'text', icon: 'expand_more' }) : nothing}
           ${log.length >= 2000 ? html`<p class="muted">The newest 2000 commits are shown. Search to find older ones.</p>` : nothing}`, 'git-log-card');

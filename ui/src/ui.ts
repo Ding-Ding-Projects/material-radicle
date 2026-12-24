@@ -1,4 +1,5 @@
 // Shared feedback: snackbars, dialogs, sounds, narration, clipboard and context menus.
+import { zh } from './cantonese';
 import { growFrom, opener, shrinkTo } from './motion/grow';
 import { timing } from './motion/play';
 import { render, nothing, TemplateResult } from 'lit';
@@ -9,11 +10,13 @@ import { history } from './history';
 import { t, tf } from './i18n';
 import { openModal } from './modal';
 import { say } from './personal/narrator';
-import { html } from './words';
+import { html, say as worded } from './words';
 
 let toastHost: HTMLElement | null = null;
 
 export function toast(message: string, o: { action?: string; onAction?: () => void; timeout?: number; tone?: 'error' | 'info' } = {}): void {
+  message = zh(message);
+  o = { ...o, action: zh(o.action) };
   if (!toastHost) {
     toastHost = document.createElement('div');
     toastHost.className = 'toast-host';
@@ -32,6 +35,9 @@ export function toast(message: string, o: { action?: string; onAction?: () => vo
 const EMOJI: Record<string, string> = { confirm: '🤔', danger: '⚠️', info: '💡', success: '🎉', error: '🙈', help: '🧭' };
 
 export function dialog(title: string, body: TemplateResult | string, actions: { label: string; value: string; primary?: boolean }[], kind: keyof typeof EMOJI = 'info'): Promise<string> {
+  title = zh(title);
+  body = zh(body);
+  actions = actions.map((a) => ({ ...a, label: zh(a.label) }));
   return new Promise((resolve) => {
     const from = opener();
     const host = document.createElement('div');
@@ -164,6 +170,7 @@ export function narrate(text: string, category = 'info'): void {
 export interface MenuItem { label: string; shortcut?: string; run: () => void; disabled?: string }
 let menuHost: HTMLElement | null = null;
 export function contextMenu(x: number, y: number, items: MenuItem[]): void {
+  items = items.map((i) => ('label' in i ? { ...i, label: zh(i.label) } : i));
   menuHost?.remove();
   const before = document.activeElement as HTMLElement | null;
   const host = (menuHost = document.createElement('div'));
@@ -229,9 +236,9 @@ export function relTime(seconds: number): string {
   if (!seconds) return '';
   const d = Date.now() / 1000 - seconds;
   if (d < 60) return 'just now';
-  if (d < 3600) return `${Math.floor(d / 60)} min ago`;
-  if (d < 86400) return `${Math.floor(d / 3600)} h ago`;
-  if (d < 86400 * 30) return `${Math.floor(d / 86400)} days ago`;
+  if (d < 3600) return worded`${Math.floor(d / 60)} min ago`;
+  if (d < 86400) return worded`${Math.floor(d / 3600)} h ago`;
+  if (d < 86400 * 30) return worded`${Math.floor(d / 86400)} days ago`;
   return formatTime(seconds * 1000);
 }
 

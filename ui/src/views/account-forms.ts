@@ -1,12 +1,13 @@
 // The three account forms. Passwords are read from the form when it is sent and are not kept.
+import { zh } from '../cantonese';
 import { TemplateResult } from 'lit';
 import { btn } from '../c';
-import { html } from '../words';
+import { html, say } from '../words';
 
 const MIN = 10;
 
 function field(label: string, name: string, autocomplete: string, type = 'password', minlength?: number): TemplateResult {
-  return html`<label class="account-field"><span>${label}</span>
+  return html`<label class="account-field"><span>${zh(label)}</span>
     <input type=${type} name=${name} autocomplete=${autocomplete} required minlength=${minlength ?? 1} maxlength=${type === 'password' ? 1024 : 64} autocapitalize="off" spellcheck="false"></label>`;
 }
 
@@ -39,7 +40,7 @@ export function ownerForm(busy: boolean, submit: (name: string, password: string
 export function passwordForm(busy: boolean, submit: (current: string, next: string) => Promise<boolean>, warn: (message: string) => void): TemplateResult {
   return html`<form class="account-form" @submit=${(e: Event) => { const v = read(e); if (v.next !== v.repeat) return warn('The two new passwords are not the same.'); void send(e, submit(v.current, v.next)); }}>
     ${field('Current password', 'current', 'current-password')}
-    ${field(`New password (at least ${MIN} characters)`, 'next', 'new-password', 'password', MIN)}
+    ${field(say`New password (at least ${MIN} characters)`, 'next', 'new-password', 'password', MIN)}
     ${field('New password again', 'repeat', 'new-password', 'password', MIN)}
     <div class="row">${btn('Change password', () => {}, { kind: 'tonal', icon: 'password', disabled: busy })}</div></form>`;
 }

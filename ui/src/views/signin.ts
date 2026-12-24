@@ -69,7 +69,7 @@ function desktopAccount(hosts: Hosts, update: () => void): TemplateResult {
 function desktopHostCard(hosts: Hosts, host: SavedHost, update: () => void): TemplateResult {
   return card(html`<h2 class="md-typescale-title-large">${host.name}</h2>
     <p><code>${host.url}</code></p>
-    <p>${host.signedIn ? html`Signed in as <strong>${host.user}</strong>.` : 'Not signed in.'}</p>
+    <p>${host.signedIn ? html`Signed in as <strong>${host.user}</strong>.` : say('Not signed in.')}</p>
     <div class="row">${host.signedIn
       ? html`${btn('Sign out', () => apply(() => hosts.signOut(host.id), 'Signed out', update), { kind: 'tonal', icon: 'logout', disabled: busy })}
         ${btn('Change password', () => apply(() => hosts.changePassword(host.id), 'Password changed', update), { kind: 'text', icon: 'password', disabled: busy })}`

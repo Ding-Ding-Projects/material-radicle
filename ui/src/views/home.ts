@@ -17,7 +17,7 @@ import { dashboard } from './github/dashboard';
 
 function inboxSummary(output: string) {
   const inbox = parseInbox(output);
-  const text = inbox.empty ? say('Your inbox is empty.') : inbox.total ? `${inbox.unread} unread of ${inbox.total} notifications.` : say('There are notifications. Open the inbox to read them.');
+  const text = inbox.empty ? say('Your inbox is empty.') : inbox.total ? say`${inbox.unread} unread of ${inbox.total} notifications.` : say('There are notifications. Open the inbox to read them.');
   return html`<p>${text}</p><div class="row">${btn(say('Open inbox'), () => go('inbox'), { kind: 'tonal', icon: 'inbox' })}</div>`;
 }
 
@@ -35,11 +35,11 @@ function serverDetails() {
       <h2 class="md-typescale-title-large">${node.alias ?? say('Unnamed node')}</h2>
       <dl class="facts">
         <dt>Node id</dt><dd>${idChip(node.id, say('Node id'))}</dd>
-        <dt>State</dt><dd><span class="badge state-${node.state === 'running' ? 'open' : 'closed'}">${node.state ?? 'unknown'}</span></dd>
+        <dt>State</dt><dd><span class="badge state-${node.state === 'running' ? 'open' : 'closed'}">${say(node.state ?? 'unknown')}</span></dd>
         <dt>HTTP service</dt><dd>${root.service ?? 'radicle-httpd'} ${root.version ?? ''}</dd>
         <dt>Repositories</dt><dd>${stats.repos}</dd>
         ${safeFact() ? html`<dt>${t('safe.fact')}</dt><dd>${safeFact()}</dd>` : nothing}
-        <dt>Seeding policy</dt><dd>${node.seedingPolicy ?? say('not shared by this node')}</dd>
+        <dt>Seeding policy</dt><dd>${node.seedingPolicy ? say(node.seedingPolicy) : say('not shared by this node')}</dd>
         ${node.externalAddresses.length ? html`<dt>Addresses</dt><dd>${node.externalAddresses.map((a) => html`<code>${a}</code> `)}</dd>` : nothing}
       </dl>`, 'node-card'))}
     ${card(html`<h2 class="md-typescale-title-large">Response times</h2><p class="help">How long this node takes to answer, live, in milliseconds.</p>${liveChart(() => {

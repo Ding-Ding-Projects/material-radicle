@@ -1,4 +1,5 @@
 import { nothing, TemplateResult } from 'lit';
+import { zh } from '../cantonese';
 import { authorName, Author, shortId } from '../api';
 import { copy, relTime } from '../ui';
 import { icon, plain } from '../c';
@@ -7,10 +8,13 @@ import { parse } from '../router';
 import { wordNotes } from './words-notes';
 
 export function pageHeader(title: string, subtitle?: string | TemplateResult, actions?: TemplateResult): TemplateResult {
+  title = zh(title);
+  subtitle = zh(subtitle);
   return html`<header class="page-header"><div class="titles"><h1 data-hero class="md-typescale-headline-large">${title}</h1>${subtitle ? html`<p class="subtitle">${subtitle}</p>` : nothing}</div>${actions ? html`<div class="actions">${actions}</div>` : nothing}</header>${wordNotes(parse())}`;
 }
 
 export function idChip(id: string, label = 'Id'): TemplateResult {
+  label = zh(label);
   return html`<button class="id-chip" title="Copy ${id}" @click=${() => copy(id, label)}>${icon('content_copy')}<code>${shortId(id)}</code></button>`;
 }
 
@@ -40,6 +44,7 @@ export function card(content: TemplateResult, cls = ''): TemplateResult {
 }
 
 export function empty(text: string, iconName = 'inbox', action?: TemplateResult): TemplateResult {
+  text = zh(text);
   return html`<div class="empty">${icon(iconName)}<p>${text}</p>${action ?? nothing}</div>`;
 }
 

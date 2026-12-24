@@ -52,7 +52,7 @@ function header(repo: RepoSummary, update: () => void): TemplateResult {
       ${actionBtn('Fork', () => act({ op: 'fork', rid }, say('Forked into your namespace')), { kind: 'text', icon: 'fork_right' })}
       ${repo.visibility === 'private' ? actionBtn('Make public', async () => { if (await superConfirm(say('this repository public on the Radicle network'), repo.name, 'Make')) await act({ op: 'publish', rid }, 'Now public'); }, { kind: 'text', icon: 'public' }) : nothing}
       ${actionBtn(t('repo.unseed'), async () => { if (await superConfirm(say('this repository on this node'), repo.name, say('Stop seeding'))) await act({ op: 'unseed', rid }, say('Seeding stopped')); }, { kind: 'text', icon: 'block' })}`)}
-    <div class="repo-meta">${idChip(rid, 'Repository id')}<span>${repo.visibility}</span><span>${repo.seeding} seeding</span>
+    <div class="repo-meta">${idChip(rid, 'Repository id')}<span>${say(repo.visibility ?? '')}</span><span>${repo.seeding} ${say('seeding')}</span>
       <span>Delegates: ${repo.delegates.map((d) => person(d))}</span><span>Threshold ${repo.threshold}</span><code class="clone-cmd">${cloneCommand(rid)}</code></div>`;
 }
 
