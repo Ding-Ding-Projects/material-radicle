@@ -20,7 +20,10 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [ ] Personal features tried in the installed Windows app
 - [x] History, list exports, changelog, offline help, updates, work queue and tidy reminder, seen headless beside another docked page at 1440 and 360
 - [ ] Records features tried in the installed Windows app; a real update download, the queue running real Git work and exports opened in an editor
-- [ ] Local tools, API client, test machines, game servers: design only
+- [x] Tools page: file converter, Base64, type maker, JSON editor, all on the device
+- [ ] Tools: independent audit; Word, HEIC, 7z and other missing formats; pause and recovery; dropping files in the installed app
+- [ ] API client and local models: built on `work/feat-api`, being audited
+- [ ] Test machines and game servers: design only
 - [x] Connected motion: cards open into pages, rows glide, counts roll, the commit graph draws itself, and big moments
 - [ ] Motion: independent audit, a screen reader, other browsers and long lists on a slow computer
 - [ ] Chinese text on every page

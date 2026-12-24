@@ -135,7 +135,21 @@
   ["Guided-Form","A guided form"],
   ["Context-Menu","Right-click menu"],
   ["Setup-And-Tour","Setup and the tour"],
-  ["Tidy-Reminder","The tidy reminder"]
+  ["Tidy-Reminder","The tidy reminder"],
+  ["Tools-Home","Tools"],
+  ["Converter","File converter"],
+  ["Converter-Formats","File converter: formats"],
+  ["Converter-PDF","File converter: PDF pages"],
+  ["Phone-Converter","File converter on a phone"],
+  ["Base64-Text","Base64: text"],
+  ["Base64-Files","Base64: files"],
+  ["Base64-Data-URL","Base64: data URLs"],
+  ["Base64-History","Base64: history"],
+  ["Phone-Base64","Base64 on a phone"],
+  ["Types-Generate","Types and JSON: make types"],
+  ["JSON-Editor","JSON editor"],
+  ["JSON-Check","JSON check and tidy"],
+  ["Phone-JSON","JSON editor on a phone"]
  ]},
  {"id": "deploy", "en": "The deploy app", "yue": "部署程式", "dir": "design/deploy", "boards": [
   ["Main","Choose a target"],
