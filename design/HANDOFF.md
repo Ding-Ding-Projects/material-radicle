@@ -140,21 +140,22 @@ Boards: `tools/boards/people.mjs`. Build in: ui/src/views/user.ts, ui/src/views/
 
 ### Who holds a copy
 
-Boards: `tools/boards/copies.mjs`, parts in `tools/eating-parts.mjs`. Build in: ui/src/views/home.ts,
-ui/src/views/repos.ts, ui/src/views/repo/other.ts, the Help page, server/src/bridge.mjs.
+Boards: `tools/boards/copies.mjs`, parts in `tools/eating-parts.mjs`. Built in: ui/src/copies.ts (the
+one shared store), ui/src/views/copies/, server/src/copies.mjs and server/src/node-socket.mjs.
 
 | Board | Still unbuilt |
 | --- | --- |
-| Eating-Bar | All of it. The bytes sent come from the upload events of the node and need to be passed on by the host. |
-| Repository-Copies | All six states and the table. Today the Network section shows the plain output of the sync command. |
-| Eating-Live | All of it. The app must take each step from the events of the node, never from a timer as this board does. |
-| Repositories-Copies | The copy column. The list exists today without it. |
-| Home-Safe-Off | The answer, the list of your repositories with their copies, and the line on the host card. |
-| Home-Not-Yet | All of it. Leaving a private repository out of the answer is a new choice that the person makes per repository. |
-| Copies-Questions | All of it. The search here compares words; the app uses its own search. A changed answer is announced once to screen readers. |
-| Copies-Unreachable | All of it. The page keeps the last facts it got and their time. |
-| Phone-Copies | All of it. |
-| Phone-Questions | All of it. The words are in the hand-off table. |
+| Eating-Bar, Repository-Copies, Eating-Live | The crumbs, mouth and segments are built in a simpler form than the boards draw. There is no table view and no separate "stalled" picture per cause. |
+| Repositories-Copies | The list shows the small bar and a state line, not a column. |
+| Home-Safe-Off, Home-Not-Yet | The overall bar groups segments by repository. The list of repositories with their copies is on the Repositories page only. |
+| Copies-Questions, Phone-Questions | Built in Help. |
+| Copies-Unreachable | The last answer is kept and marked old. |
+| Phone-Copies | Segment names are hidden under 700 px; the names are in the list below the bar. |
+
+Not proven yet: the two-node steps in `scripts/live-test.mjs` have not run, so the control socket
+answers and the upload events have only been matched against the Radicle 1.11 source. Radicle reports
+no counts while this host fetches, so that bar moves without a percentage. A node that blocks a
+repository looks the same as one that has not started, so it is retried.
 
 Rules for building it:
 

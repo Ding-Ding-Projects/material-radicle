@@ -16,6 +16,7 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [ ] Local tools, API client, test machines, game servers: design only
 - [ ] Chinese text on every page
 - [ ] Open the installed Windows app on a real desktop
+- [ ] Who holds a copy, the switch-off answer and its live questions: built and unit tested; the two-node live steps have not run yet.
 
 ## Deploy app
 - [x] Docker on this computer and over SSH, VMware, VirtualBox, tested with stand-in tools
