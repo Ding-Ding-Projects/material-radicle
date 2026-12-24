@@ -8,6 +8,7 @@ COPY desktop/package.json desktop/
 COPY deployer/package.json deployer/
 RUN npm ci --no-audit --no-fund --ignore-scripts -w ui -w server
 COPY ui ui
+COPY docs docs
 COPY server server
 RUN npm run build -w ui
 

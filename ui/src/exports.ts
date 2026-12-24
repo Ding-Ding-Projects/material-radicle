@@ -1,59 +1,51 @@
-// Export any list the app shows as JSON, CSV, Markdown or HTML. Files are made on this device.
+// Export any list the app shows. Files are made on this device.
+import { html } from './words';
 import { openExportInEditor } from './editor';
 import { editorApi } from './local';
-import { dialog } from './ui';
 import { record } from './ui';
-import { t, tf } from './i18n';
-import { html } from './words';
+import { t, tf, hasKey } from './i18n';
+import { select, toggle, btn } from './c';
+import { openModal } from './modal';
+import { FORMATS, FormatId, formatRows, toMarkdown } from './records/formats';
+import { zip } from './records/zip';
+import { redact } from './records/redact';
 
-function flatten(o: any, prefix = '', out: Record<string, string> = {}): Record<string, string> {
-  for (const [k, v] of Object.entries(o ?? {})) {
-    const key = prefix ? `${prefix}.${k}` : k;
-    if (v && typeof v === 'object' && !Array.isArray(v)) flatten(v, key, out);
-    else out[key] = Array.isArray(v) ? v.map((x) => (typeof x === 'object' ? JSON.stringify(x) : String(x))).join('; ') : String(v ?? '');
-  }
-  return out;
-}
+export { toCsv, toMarkdown, toHtml } from './records/formats';
 
-export function toCsv(rows: any[]): string {
-  const flat = rows.map((r) => flatten(r));
-  const cols = [...new Set(flat.flatMap((r) => Object.keys(r)))];
-  const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-  return [cols.join(','), ...flat.map((r) => cols.map((c) => esc(r[c] ?? '')).join(','))].join('\n');
-}
-
-export function toMarkdown(rows: any[]): string {
-  const flat = rows.map((r) => flatten(r));
-  const cols = [...new Set(flat.flatMap((r) => Object.keys(r)))].slice(0, 8);
-  const esc = (v: string) => v.replace(/\|/g, '\\|').replace(/\n/g, ' ');
-  return [`| ${cols.join(' | ')} |`, `| ${cols.map(() => '---').join(' | ')} |`, ...flat.map((r) => `| ${cols.map((c) => esc(r[c] ?? '')).join(' | ')} |`)].join('\n');
-}
-
-export function toHtml(name: string, rows: any[]): string {
-  const flat = rows.map((r) => flatten(r));
-  const cols = [...new Set(flat.flatMap((r) => Object.keys(r)))];
-  const e = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-  return `<!doctype html><meta charset="utf-8"><title>${e(name)}</title><table border="1"><tr>${cols.map((c) => `<th>${e(c)}</th>`).join('')}</tr>${flat.map((r) => `<tr>${cols.map((c) => `<td>${e(r[c] ?? '')}</td>`).join('')}</tr>`).join('')}</table>`;
-}
-
-export function download(filename: string, text: string, type: string): void {
+export function download(filename: string, data: string | Uint8Array, type: string): void {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.href = URL.createObjectURL(new Blob([data as BlobPart], { type }));
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
-export async function exportData(name: string, rows: any[]): Promise<void> {
-  const choice = await dialog(tf('export.title', { name }), html`<p>${t('export.body')}</p>`, [
-    { label: t('action.cancel'), value: 'cancel' }, ...(editorApi() ? [{ label: t('editor.open'), value: 'editor' }] : []), { label: 'CSV', value: 'csv' }, { label: 'Markdown', value: 'md' }, { label: 'HTML', value: 'html' }, { label: 'JSON', value: 'json', primary: true },
-  ], 'info');
+/** Asks for a format, shows what it cannot carry and a preview, then saves the file. */
+export function exportData(name: string, items: unknown[]): void {
+  // A file leaves the app, so passwords and tokens inside addresses or messages do not go with it.
+  const rows = redact(items);
+  let format: FormatId = 'json';
+  let packed = false;
   const stamp = new Date().toISOString().slice(0, 10);
-  if (choice === 'json') download(`${name}-${stamp}.json`, JSON.stringify(rows, null, 2), 'application/json');
-  else if (choice === 'csv') download(`${name}-${stamp}.csv`, toCsv(rows), 'text/csv');
-  else if (choice === 'md') download(`${name}-${stamp}.md`, toMarkdown(rows), 'text/markdown');
-  else if (choice === 'html') download(`${name}-${stamp}.html`, toHtml(name, rows), 'text/html');
-  else if (choice === 'editor') { if (!(await openExportInEditor(`${name.replace(/[^A-Za-z0-9 ._-]/g, '-')}-${stamp}.md`, toMarkdown(rows)))) return; }
-  else return;
-  record('export', `${name} as ${choice}`);
+  // The file keeps the plain name; the dialog says it in the person's language where it has one.
+  const nav = name === 'repositories' ? 'nav.repos' : `nav.${name}`;
+  const title = () => tf('export.title', { name: hasKey(nav) ? t(nav) : name });
+  openModal((m) => {
+    const f = FORMATS.find((x) => x.id === format)!;
+    const text = formatRows(format, name, rows);
+    return html`<h2 class="md-typescale-headline-small">${title()}</h2>
+      <p>${tf('export.count', { count: rows.length })}</p>
+      ${select(t('export.format'), format, FORMATS.map((x) => [x.id, x.label]), (v) => { format = v as FormatId; m.redraw(); }, 'export-format')}
+      <div class="export-loss" role="status">${f.loss.length ? html`<strong>${t('export.lossTitle')}</strong><ul>${f.loss.map((k) => html`<li>${t(k)}</li>`)}</ul>` : t('export.lossless')}</div>
+      <label class="plain-field"><span>${t('export.preview')}</span><pre class="export-preview" tabindex="0">${text.split('\n').slice(0, 12).join('\n').slice(0, 1200)}</pre></label>
+      <p class="help">${t('export.encoding')}</p>
+      ${toggle(t('export.zip'), packed, (v) => { packed = v; m.redraw(); }, t('export.zip.help'))}
+      <div class="row">${btn(t('action.cancel'), () => m.close(), { kind: 'text' })}${editorApi() ? btn(t('editor.open'), () => void openExportInEditor(`${name.replace(/[^A-Za-z0-9 ._-]/g, '-')}-${stamp}.md`, toMarkdown(rows)).then((ok) => { if (ok) { record('export', `${name}: ${rows.length} rows opened in an editor`); m.close(); } }), { kind: 'text', icon: 'open_in_new' }) : ''}${btn(t('action.export'), () => {
+        const file = `${name}-${stamp}.${f.ext}`;
+        if (packed) download(`${name}-${stamp}.zip`, zip([{ name: file, text }]), 'application/zip');
+        else download(file, text, f.type);
+        record('export', `${name}: ${rows.length} rows as ${f.label}${packed ? ' in a ZIP' : ''}`);
+        m.close();
+      }, { icon: 'download' })}</div>`;
+  }, { label: title(), className: 'sheet export-sheet' });
 }

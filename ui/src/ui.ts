@@ -2,6 +2,7 @@
 import { growFrom, opener, shrinkTo } from './motion/grow';
 import { timing } from './motion/play';
 import { render, nothing, TemplateResult } from 'lit';
+import { newSearch, searchBox, filterBy } from './regex/search-box';
 import { settings } from './settings';
 import { plain } from './c';
 import { history } from './history';
@@ -164,30 +165,43 @@ export interface MenuItem { label: string; shortcut?: string; run: () => void; d
 let menuHost: HTMLElement | null = null;
 export function contextMenu(x: number, y: number, items: MenuItem[]): void {
   menuHost?.remove();
+  const before = document.activeElement as HTMLElement | null;
+  const host = (menuHost = document.createElement('div'));
+  host.className = 'context-menu';
+  const state = newSearch();
+  // The menu grows from what opened it and goes back there.
   const from = opener() ?? new DOMRect(x, y, 1, 1);
-  /** The menu goes back where it came from. */
-  const dismiss = () => { if (menuHost?.isConnected) { shrinkTo(menuHost, 'menus', from); menuHost.remove(); } };
-  menuHost = document.createElement('div');
-  menuHost.className = 'context-menu';
-  menuHost.setAttribute('role', 'menu');
-  const w = 260;
-  menuHost.style.left = `${Math.min(x, innerWidth - w - 8)}px`;
-  menuHost.style.top = `${Math.max(8, Math.min(y, innerHeight - items.length * 40 - 16))}px`;
-  render(html`${items.map((i) => html`<button role="menuitem" ?disabled=${!!i.disabled} title=${i.disabled ?? nothing} @click=${() => { dismiss(); i.run(); }}><span>${i.label}</span>${i.shortcut ? html`<kbd>${i.shortcut}</kbd>` : nothing}</button>`)}`, menuHost);
-  document.body.append(menuHost);
-  // Wrapped labels make some menus taller than estimated, so keep the drawn one inside the window.
-  menuHost.style.top = `${Math.max(8, Math.min(y, innerHeight - menuHost.offsetHeight - 8))}px`;
-  Object.assign(menuHost.style, { maxHeight: 'calc(100vh - 16px)', overflowY: 'auto' });
-  growFrom(menuHost, 'menus', from);
-  (menuHost.querySelector('button:not([disabled])') as HTMLElement | null)?.focus();
-  const off = (e: Event) => { if (!menuHost?.contains(e.target as Node)) { dismiss(); document.removeEventListener('pointerdown', off, true); } };
+  let off: ((e: Event) => void) | null = null;
+  const close = (restore = true) => {
+    if (host.isConnected) shrinkTo(host, 'menus', from);
+    host.remove();
+    if (off) document.removeEventListener('pointerdown', off, true);
+    if (restore && before?.isConnected) before.focus();
+  };
+  const draw = () => {
+    const found = filterBy(state, items, (i) => i.label, draw);
+    render(html`${searchBox({ label: t('menu.filter'), state, onChange: draw })}
+      <p class="sr-only" role="status">${tf('menu.count', { count: found.items.length })}</p>
+      <div role="menu">${found.items.map((i) => html`<button role="menuitem" ?disabled=${!!i.disabled} title=${i.disabled ?? nothing} aria-keyshortcuts=${i.shortcut ? i.shortcut.replace('Ctrl', 'Control') : nothing} @click=${() => { close(); i.run(); }}><span>${i.label}</span>${i.shortcut ? html`<kbd>${i.shortcut}</kbd>` : nothing}</button>`)}</div>
+      ${found.items.length || found.pending ? nothing : html`<p class="help">${t('menu.noMatch')}</p>`}`, host);
+  };
+  draw();
+  document.body.append(host);
+  const box = host.getBoundingClientRect();
+  host.style.left = `${Math.max(8, Math.min(x, innerWidth - box.width - 8))}px`;
+  host.style.top = `${Math.max(8, Math.min(y, innerHeight - box.height - 8))}px`;
+  // Wrapped labels and the filter box can make a menu taller than the window.
+  Object.assign(host.style, { maxHeight: 'calc(100vh - 16px)', overflowY: 'auto' });
+  growFrom(host, 'menus', from);
+  (host.querySelector('input, md-outlined-text-field') as HTMLElement | null)?.focus();
+  off = (e: Event) => { if (!host.contains(e.target as Node)) close(false); };
   document.addEventListener('pointerdown', off, true);
-  menuHost.addEventListener('keydown', (e) => {
-    const btns = [...menuHost!.querySelectorAll('button:not([disabled])')] as HTMLElement[];
+  host.addEventListener('keydown', (e) => {
+    const btns = [...host.querySelectorAll('[role="menuitem"]:not([disabled])')] as HTMLElement[];
     const i = btns.indexOf(document.activeElement as HTMLElement);
-    if (e.key === 'Escape') dismiss();
+    if (e.key === 'Escape') { e.preventDefault(); if (state.text) { state.text = ''; draw(); } else close(); }
     if (e.key === 'ArrowDown') { btns[(i + 1) % btns.length]?.focus(); e.preventDefault(); }
-    if (e.key === 'ArrowUp') { btns[(i - 1 + btns.length) % btns.length]?.focus(); e.preventDefault(); }
+    if (e.key === 'ArrowUp') { btns[i <= 0 ? btns.length - 1 : i - 1]?.focus(); e.preventDefault(); }
   });
 }
 
@@ -222,5 +236,6 @@ export function relTime(seconds: number): string {
 }
 
 export function record(kind: string, detail: string): void {
+  if (kind === 'setting' && history.justTracked()) return;
   history.add(kind, detail);
 }

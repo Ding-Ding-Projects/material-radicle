@@ -26,6 +26,10 @@ jobs:
       - name: Record the start time
         shell: pwsh
         run: '"STARTED=$([DateTimeOffset]::UtcNow.ToString(''o''))" >> $env:GITHUB_ENV'
+      # Every release needs its own number, or the installed app never sees a newer one.
+      - name: Number this release
+        shell: pwsh
+        run: npm version "0.1.${{ github.run_number }}" --no-git-tag-version --allow-same-version --workspace desktop --workspace deployer
       - name: Run build-installer.bat (silent, no local publish)
         shell: cmd
         run: build-installer.bat /s --no-publish

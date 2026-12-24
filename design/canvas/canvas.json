@@ -51,12 +51,28 @@
    "name": "Radicle network"
   },
   {
+   "id": "identity",
+   "name": "Identity and people"
+  },
+  {
    "id": "copies",
    "name": "Who holds a copy"
   },
   {
-   "id": "identity",
-   "name": "Identity and people"
+   "id": "records",
+   "name": "History and records"
+  },
+  {
+   "id": "work",
+   "name": "Work in progress"
+  },
+  {
+   "id": "updates",
+   "name": "Updates"
+  },
+  {
+   "id": "help",
+   "name": "Help and guidance"
   },
   {
    "id": "settings",
@@ -516,6 +532,36 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Identity.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Your identity",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "People.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "People",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Identity-Tools.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 943,
+   "title": "Keys and identity documents",
+   "page": "identity",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Eating-Bar.dc.html": {
    "x": 0,
    "y": 0,
@@ -614,33 +660,183 @@
    "page": "copies",
    "is_interactive": true
   },
-  "Identity.dc.html": {
+  "History.dc.html": {
    "x": 0,
    "y": 0,
    "w": 1440,
    "h": 860,
-   "title": "Your identity",
-   "page": "identity",
+   "title": "History",
+   "page": "records",
    "expand": "fill",
    "is_interactive": true
   },
-  "People.dc.html": {
+  "Export.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 864,
+   "title": "Export",
+   "page": "records",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Bulk-Actions.dc.html": {
+   "x": 0,
+   "y": 1024,
+   "w": 1440,
+   "h": 860,
+   "title": "Bulk actions",
+   "page": "records",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Data-Folder.dc.html": {
+   "x": 1940,
+   "y": 1024,
+   "w": 1440,
+   "h": 860,
+   "title": "Folders",
+   "page": "records",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Problem-Log.dc.html": {
+   "x": 0,
+   "y": 2044,
+   "w": 1440,
+   "h": 860,
+   "title": "Private problem log",
+   "page": "records",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Work-Queue.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Waiting work",
+   "page": "work",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Progress-Recovery.dc.html": {
    "x": 1940,
    "y": 0,
    "w": 1440,
    "h": 860,
-   "title": "People",
-   "page": "identity",
+   "title": "Push",
+   "page": "work",
    "expand": "fill",
    "is_interactive": true
   },
-  "Identity-Tools.dc.html": {
+  "Live-Chart.dc.html": {
    "x": 0,
    "y": 1020,
    "w": 1440,
-   "h": 943,
-   "title": "Keys and identity documents",
-   "page": "identity",
+   "h": 860,
+   "title": "Live chart",
+   "page": "work",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Updates.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 920,
+   "title": "Updates",
+   "page": "updates",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Update-Coming-Soon.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 914,
+   "title": "Update coming soon",
+   "page": "updates",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Changelog.dc.html": {
+   "x": 0,
+   "y": 1080,
+   "w": 1440,
+   "h": 911,
+   "title": "Changelog",
+   "page": "updates",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Help.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Help",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Questions.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Questions",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Rendered-Text.dc.html": {
+   "x": 0,
+   "y": 1020,
+   "w": 1440,
+   "h": 860,
+   "title": "Text from other people",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Guided-Form.dc.html": {
+   "x": 1940,
+   "y": 1020,
+   "w": 1440,
+   "h": 935,
+   "title": "New repository",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Context-Menu.dc.html": {
+   "x": 0,
+   "y": 2115,
+   "w": 1440,
+   "h": 860,
+   "title": "Issues",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Setup-And-Tour.dc.html": {
+   "x": 1940,
+   "y": 2115,
+   "w": 1440,
+   "h": 860,
+   "title": "First run",
+   "page": "help",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Tidy-Reminder.dc.html": {
+   "x": 0,
+   "y": 3135,
+   "w": 1440,
+   "h": 860,
+   "title": "Tidy reminder",
+   "page": "help",
    "expand": "fill",
    "is_interactive": true
   },
@@ -1028,7 +1224,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 1270,
    "title": "The commit graph draws, and a merge joins two lines",
    "page": "motion",
    "expand": "fill",
@@ -1038,7 +1234,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 1202,
    "title": "A change travels to the peers that take it",
    "page": "motion",
    "expand": "fill",
@@ -1046,9 +1242,9 @@
   },
   "Motion-Loading.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1430,
    "w": 1440,
-   "h": 900,
+   "h": 1251,
    "title": "Outlines become the content",
    "page": "motion",
    "expand": "fill",
@@ -1056,9 +1252,9 @@
   },
   "Motion-Moments.dc.html": {
    "x": 1940,
-   "y": 1060,
+   "y": 1430,
    "w": 1440,
-   "h": 900,
+   "h": 1322,
    "title": "A few big moments",
    "page": "motion",
    "expand": "fill",
@@ -1066,7 +1262,7 @@
   },
   "Motion-Phone-Open.dc.html": {
    "x": 3880,
-   "y": 1060,
+   "y": 1430,
    "w": 360,
    "h": 780,
    "title": "Phone: a row becomes the page",
@@ -1075,7 +1271,7 @@
   },
   "Motion-Phone-Sheet.dc.html": {
    "x": 4740,
-   "y": 1060,
+   "y": 1430,
    "w": 360,
    "h": 780,
    "title": "Phone: staging and the commit sheet",
@@ -1084,9 +1280,9 @@
   },
   "Motion-Open.dc.html": {
    "x": 0,
-   "y": 2120,
+   "y": 2912,
    "w": 1440,
-   "h": 900,
+   "h": 1151,
    "title": "A row becomes the page it opens",
    "page": "motion",
    "expand": "fill",
@@ -1094,9 +1290,9 @@
   },
   "Motion-Tabs.dc.html": {
    "x": 1940,
-   "y": 2120,
+   "y": 2912,
    "w": 1440,
-   "h": 900,
+   "h": 1148,
    "title": "Moving between tabs",
    "page": "motion",
    "expand": "fill",
@@ -1104,9 +1300,9 @@
   },
   "Motion-Staging.dc.html": {
    "x": 0,
-   "y": 3180,
+   "y": 4223,
    "w": 1440,
-   "h": 900,
+   "h": 1183,
    "title": "Staging, committing and undo",
    "page": "motion",
    "expand": "fill",
@@ -1114,9 +1310,9 @@
   },
   "Motion-Lists.dc.html": {
    "x": 1940,
-   "y": 3180,
+   "y": 4223,
    "w": 1440,
-   "h": 900,
+   "h": 1202,
    "title": "Filtering, sorting and changing a list",
    "page": "motion",
    "expand": "fill",
@@ -1124,9 +1320,9 @@
   },
   "Motion-Grow.dc.html": {
    "x": 0,
-   "y": 4240,
+   "y": 5585,
    "w": 1440,
-   "h": 900,
+   "h": 1270,
    "title": "Dialogs, menus and sheets grow from their control",
    "page": "motion",
    "expand": "fill",
@@ -1134,7 +1330,7 @@
   },
   "Motion-Editor.dc.html": {
    "x": 1940,
-   "y": 4240,
+   "y": 5585,
    "w": 1440,
    "h": 972,
    "title": "Animation editor",
@@ -1146,7 +1342,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Panels you can move and resize",
    "page": "panels",
    "expand": "fill",
@@ -1156,7 +1352,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Filters and statistics that fold away",
    "page": "panels",
    "expand": "fill",
@@ -1186,7 +1382,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Lock one thing, for fun",
    "page": "locks",
    "expand": "fill",
@@ -1194,9 +1390,9 @@
   },
   "Locks.dc.html": {
    "x": 0,
-   "y": 1060,
+   "y": 1020,
    "w": 1440,
-   "h": 900,
+   "h": 866,
    "title": "All the locks",
    "page": "locks",
    "expand": "fill",
@@ -1204,7 +1400,7 @@
   },
   "Unlock-Ladder.dc.html": {
    "x": 1940,
-   "y": 1060,
+   "y": 1020,
    "w": 1440,
    "h": 860,
    "title": "Play instead of waiting",
@@ -1214,7 +1410,7 @@
   },
   "Support-Tickets.dc.html": {
    "x": 0,
-   "y": 2120,
+   "y": 2046,
    "w": 1440,
    "h": 974,
    "title": "Support tickets",
@@ -1236,7 +1432,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Pair an authenticator",
    "page": "codes",
    "expand": "fill",
@@ -1246,7 +1442,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Focus aids",
    "page": "aids",
    "expand": "fill",
@@ -1266,7 +1462,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 900,
+   "h": 860,
    "title": "Why a button is off",
    "page": "blocked",
    "expand": "fill",
@@ -1550,6 +1746,9 @@
   "Network.dc.html",
   "Seeding-Policies.dc.html",
   "Node-Tools.dc.html",
+  "Identity.dc.html",
+  "People.dc.html",
+  "Identity-Tools.dc.html",
   "Eating-Bar.dc.html",
   "Repository-Copies.dc.html",
   "Eating-Live.dc.html",
@@ -1560,9 +1759,24 @@
   "Copies-Unreachable.dc.html",
   "Phone-Copies.dc.html",
   "Phone-Questions.dc.html",
-  "Identity.dc.html",
-  "People.dc.html",
-  "Identity-Tools.dc.html",
+  "History.dc.html",
+  "Export.dc.html",
+  "Bulk-Actions.dc.html",
+  "Data-Folder.dc.html",
+  "Problem-Log.dc.html",
+  "Work-Queue.dc.html",
+  "Progress-Recovery.dc.html",
+  "Live-Chart.dc.html",
+  "Updates.dc.html",
+  "Update-Coming-Soon.dc.html",
+  "Changelog.dc.html",
+  "Help.dc.html",
+  "Questions.dc.html",
+  "Rendered-Text.dc.html",
+  "Guided-Form.dc.html",
+  "Context-Menu.dc.html",
+  "Setup-And-Tour.dc.html",
+  "Tidy-Reminder.dc.html",
   "Settings.dc.html",
   "Settings-Quick-Add.dc.html",
   "Accessibility-Tools.dc.html",
@@ -1925,6 +2139,30 @@
    "fill": "blue",
    "text": "Node commands and logs\n\nShows: The read-only node commands, one at a time, with their real output, a copy button and a live log.\n\nTry: Choose a command. Events shows the state when nothing arrives in time.\n\nStill unbuilt: Each command exists as its own panel. One list with one output area, filtering the log and Follow are new."
   },
+  "note-identity": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "Your identity\n\nShows: Who you are on Radicle: name, id, key and fingerprint, what you may decide, and what you did lately.\n\nTry: Copy the id. Read the key warning.\n\nStill unbuilt: The facts exist as command output. Repositories where you are a delegate and your recent work are new. How to rename an identity that already exists has not been checked against the installed Radicle version."
+  },
+  "note-people": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "People\n\nShows: Finding a person by id, following them with your own name for them, and what they share.\n\nTry: Choose a person in the list. Change your name for them.\n\nStill unbuilt: Look up, follow, unfollow and block exist. The list with details beside it and private notes are new."
+  },
+  "note-identity-tools": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "identity",
+   "fill": "blue",
+   "text": "Keys and identity documents\n\nShows: The document that says who decides in a repository, proposed changes to it, and voting on them.\n\nTry: Accept the proposal and see the count change.\n\nStill unbuilt: The document and its history are shown as command output. Proposing, accepting and rejecting a change from a form is new."
+  },
   "note-eating-bar": {
    "x": 1480,
    "y": 0,
@@ -2005,29 +2243,149 @@
    "fill": "blue",
    "text": "Phone: questions, in Cantonese\n\nShows: The live questions on a phone, in written Hong Kong Cantonese. The short answer is always visible; the explanation opens under it.\n\nTry: Check that the Cantonese lines fit: they are shorter than the English but break in other places.\n\nStill unbuilt: All of it. The words are in the hand-off table."
   },
-  "note-identity": {
+  "note-history": {
    "x": 1480,
    "y": 0,
    "w": 340,
-   "page": "identity",
+   "page": "records",
    "fill": "blue",
-   "text": "Your identity\n\nShows: Who you are on Radicle: name, id, key and fingerprint, what you may decide, and what you did lately.\n\nTry: Copy the id. Read the key warning.\n\nStill unbuilt: The facts exist as command output. Repositories where you are a delegate and your recent work are new. How to rename an identity that already exists has not been checked against the installed Radicle version."
+   "text": "History\n\nShows: Everything you changed in the app, by day. Filter by date, by kind and by text together, see before and after, and put an old value back.\n\nTry: Press a kind, type \"colour\", or type a date such as 2026-12-40. Pick a row, then restore it: that adds a new line at the top. Tick a few rows for the bulk bar.\n\nStill unbuilt: Today this is a plain list of up to 300 lines. Filters, before and after, restoring, labels and bulk actions are new."
   },
-  "note-people": {
+  "note-export": {
    "x": 3420,
    "y": 0,
    "w": 340,
-   "page": "identity",
+   "page": "records",
    "fill": "blue",
-   "text": "People\n\nShows: Finding a person by id, following them with your own name for them, and what they share.\n\nTry: Choose a person in the list. Change your name for them.\n\nStill unbuilt: Look up, follow, unfollow and block exist. The list with details beside it and private notes are new."
+   "text": "Export\n\nShows: One export dialog for every list. It says what a format leaves out before you press Export, and shows the first lines.\n\nTry: Choose CSV and read what it leaves out. Turn on Pack as ZIP. Use the strip on the board to see it running and failing.\n\nStill unbuilt: JSON, CSV, Markdown and HTML exist for repositories, commits, issues and patches. The other formats, the loss line, the preview, ZIP and the choice of rows are new. 7z and encrypted archives need a library the app does not have."
   },
-  "note-identity-tools": {
+  "note-bulk-actions": {
+   "x": 1480,
+   "y": 1024,
+   "w": 340,
+   "page": "records",
+   "fill": "blue",
+   "text": "Bulk actions\n\nShows: Selecting many rows, saying exactly how many will change and why some will not, and an honest result.\n\nTry: Tick the box at the top, then \"Select all 42\". Press Close issues, read what is skipped, and confirm. Then stop it and undo.\n\nStill unbuilt: Only untracked files in Git can be selected in bulk today. Rows, the selection bar, the preview and the result are new for issues, patches, repositories, notifications and history."
+  },
+  "note-data-folder": {
+   "x": 3420,
+   "y": 1024,
+   "w": 340,
+   "page": "records",
+   "fill": "blue",
+   "text": "Folders\n\nShows: Where the app keeps its data and your saved files, and moving them without losing anything.\n\nTry: Press Browse on the first row, choose what happens to the old data, then move. The strip shows a refused folder, a move that failed half way and the Docker host, where the place is fixed.\n\nStill unbuilt: All of it. The desktop app uses the system default folder and has no setting for it. Keeping the folder in Git and the optional copy to a private repository are new too."
+  },
+  "note-problem-log": {
+   "x": 1480,
+   "y": 2044,
+   "w": 340,
+   "page": "records",
+   "fill": "blue",
+   "text": "Private problem log\n\nShows: An optional, private record of what goes wrong, sent at most once an hour to a repository only you can read. You see the exact text first.\n\nTry: Walk through Off, Sign in and On. Then Paused: the repository became public, so sending stopped by itself.\n\nStill unbuilt: All of it. Problems are only kept in memory today and are gone after a restart."
+  },
+  "note-work-queue": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "work",
+   "fill": "blue",
+   "text": "Waiting work\n\nShows: Pressing a busy action puts it in line at once, and the same button takes it out again. Every waiting job says what it waits for.\n\nTry: Press Push: it becomes \"Take out of line\" and joins the list. Move it up, cancel it, or switch to A job failed and choose what the waiting ones do. The last state is the calm page when nothing is happening.\n\nStill unbuilt: The app can store a waiting job but nothing ever makes one. The buttons, the order, starting by itself and the choices after a failure are new. The Confusion page has the first three lists already, without a bar, a cancel or a link to the log."
+  },
+  "note-progress-recovery": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "work",
+   "fill": "blue",
+   "text": "Push\n\nShows: A push that shows its own progress in its own dialog, names the slow optional part, and offers the way out right where it failed.\n\nTry: Step through the strip. \"Someone was faster\" offers to bring their commits in first. It never offers a force push.\n\nStill unbuilt: A push shows only a spinner and a message at the bottom. The bar, the phases, stopping after sending, and the recovery choices beside the error are new. Git recovery has a page of its own already."
+  },
+  "note-live-chart": {
    "x": 1480,
    "y": 1020,
    "w": 340,
-   "page": "identity",
+   "page": "work",
    "fill": "blue",
-   "text": "Keys and identity documents\n\nShows: The document that says who decides in a repository, proposed changes to it, and voting on them.\n\nTry: Accept the proposal and see the count change.\n\nStill unbuilt: The document and its history are shown as command output. Proposing, accepting and rejecting a change from a form is new."
+   "text": "Live chart\n\nShows: One smooth line for anything that changes by itself: connected peers, transfer speed, build time. Point at it, or use the arrow keys, to read any moment.\n\nTry: Move the pointer over the line, or focus it and press Left. Change the time range. Pause it. The strip shows loading, empty and an old reading.\n\nStill unbuilt: A chart exists with straight lines and a waiting text. The smooth line, reading a point, the change badge, time ranges, pause and the old-reading state are new."
+  },
+  "note-updates": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "updates",
+   "fill": "blue",
+   "text": "Updates\n\nShows: The updater in every state. It finds and prepares updates by itself, and installs only when you press Restart.\n\nTry: Step through the strip. Ready also shows the bar that stays at the bottom of every page. Later closes it. Unsaved text asks first.\n\nStill unbuilt: All of it. The app is installed by Squirrel but never asks for updates. Every build is still numbered 0.1.0, so the updater would find nothing until each release gets its own version number."
+  },
+  "note-update-coming-soon": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "updates",
+   "fill": "blue",
+   "text": "Update coming soon\n\nShows: A newer build that is still being made: each stage, each step, how long it has run, and what will be in it. It installs nothing.\n\nTry: Step through the strip. Failed opens the problem and marks the line. Pause the console, then follow it again.\n\nStill unbuilt: All of it. Stages and steps can be read from GitHub without an account, 60 times an hour. Console text needs a GitHub sign-in and comes in when a step ends, so the live view is only as fast as that."
+  },
+  "note-changelog": {
+   "x": 1480,
+   "y": 1080,
+   "w": 340,
+   "page": "updates",
+   "fill": "blue",
+   "text": "Changelog\n\nShows: What changed in every version, with the commit behind each line. Search, kind and dates work together, and the export holds what you see.\n\nTry: Type \"image\", or press Security. Set From to 2026-12-01. Versions with nothing recorded say so.\n\nStill unbuilt: One version with three lines and no commit links exists. Kinds, commit links checked at build time, search, dates and the export are new. The versions here are sample data."
+  },
+  "note-help": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Help\n\nShows: Guides you read inside the app, without a network. Search looks in the titles and the text. Links between guides stay in the app.\n\nTry: Search for \"volume\": the word is only in the text of one guide. Follow a link under Related. Search for \"zebra\" to see nothing found.\n\nStill unbuilt: Help has four fixed cards today. The guides, their search, their own addresses and the links are new. The texts here are short samples."
+  },
+  "note-questions": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Questions\n\nShows: Short answers to what people ask, each with its own address and a link to the full guide.\n\nTry: Open a question. Search for \"key\". Turn on Regex and type \"server|host\". A broken pattern such as \"(\" says so and keeps the list.\n\nStill unbuilt: Three questions on a card exist. Search, patterns, addresses to share and the links to guides are new."
+  },
+  "note-rendered-text": {
+   "x": 1480,
+   "y": 1020,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Text from other people\n\nShows: Everything written by someone else (issues, comments, README files, release notes, commit messages) drawn the same safe way.\n\nTry: Switch between what was typed and what you see. Step through the strip: nothing written, and a text that tried to run code.\n\nStill unbuilt: One safe renderer exists and is used for issues, patches and README files. Commit messages and release notes, emoji names, links inside a repository, pictures that wait for a press and the note about removed parts are new."
+  },
+  "note-guided-form": {
+   "x": 3420,
+   "y": 1020,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "New repository\n\nShows: A form that helps while you fill it in: pickers with real choices, a clear button, checks as you type, and an info button right above the thing it explains.\n\nTry: Press the info button at Who can see it, then use the try-it box there. Clear the name, or type \"my garden!\". Move the experience choice: it only changes how much is explained.\n\nStill unbuilt: Creating a repository has plain fields. The info button exists but shows one line at the bottom of the screen, in five places. The panel, the steps, the example, the try-it box and the experience choice are new."
+  },
+  "note-context-menu": {
+   "x": 1480,
+   "y": 2115,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Issues\n\nShows: The right-click menu of one issue: type to find an entry, change a setting without leaving the menu, and see the shortcut that works.\n\nTry: Type \"copy\" or \"zebra\". Turn on the pattern button and type \"lock|link\". Use Down, Enter and Escape. Change the row height in the menu. \"Close as solved\" is off for a reason it gives.\n\nStill unbuilt: Menus exist for links, selected text and tabs, with shortcuts typed by hand. The search, the switches inside the menu, the entries for each kind of thing, reading shortcuts from the list of commands, and focus going back are new."
+  },
+  "note-setup-and-tour": {
+   "x": 3420,
+   "y": 2115,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "First run\n\nShows: What setup is missing: a real check of the host, carrying on after the app was closed, and a short tour of the finished app.\n\nTry: Go through the strip. In the tour press Next to the end, or skip it. A failed check keeps what you typed and says what to do.\n\nStill unbuilt: Setup has four steps with Back, Next and Skip, drawn on the First run board. The host check with results, saving where you were, and the tour are new."
+  },
+  "note-tidy-reminder": {
+   "x": 1480,
+   "y": 3135,
+   "w": 340,
+   "page": "help",
+   "fill": "blue",
+   "text": "Tidy reminder\n\nShows: A small, friendly nudge to tidy up. It never blocks anything, and its settings say when it may come.\n\nTry: Press each of the three buttons. Shorten the time to under 3 hours: it will not go. Turn on quiet hours.\n\nStill unbuilt: All of it. Notifications and quiet hours exist, so this uses both."
   },
   "note-settings": {
    "x": 1480,
@@ -2351,7 +2709,7 @@
   },
   "note-motion-loading": {
    "x": 1480,
-   "y": 1060,
+   "y": 1430,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -2359,7 +2717,7 @@
   },
   "note-motion-moments": {
    "x": 3420,
-   "y": 1060,
+   "y": 1430,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -2367,7 +2725,7 @@
   },
   "note-motion-phone-open": {
    "x": 4280,
-   "y": 1060,
+   "y": 1430,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -2375,7 +2733,7 @@
   },
   "note-motion-phone-sheet": {
    "x": 5140,
-   "y": 1060,
+   "y": 1430,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -2383,7 +2741,7 @@
   },
   "note-motion-open": {
    "x": 1480,
-   "y": 2120,
+   "y": 2912,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -2391,7 +2749,7 @@
   },
   "note-motion-tabs": {
    "x": 3420,
-   "y": 2120,
+   "y": 2912,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -2399,7 +2757,7 @@
   },
   "note-motion-staging": {
    "x": 1480,
-   "y": 3180,
+   "y": 4223,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -2407,7 +2765,7 @@
   },
   "note-motion-lists": {
    "x": 3420,
-   "y": 3180,
+   "y": 4223,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -2415,7 +2773,7 @@
   },
   "note-motion-grow": {
    "x": 1480,
-   "y": 4240,
+   "y": 5585,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -2423,7 +2781,7 @@
   },
   "note-motion-editor": {
    "x": 3420,
-   "y": 4240,
+   "y": 5585,
    "w": 340,
    "page": "motion",
    "fill": "blue",
@@ -2471,7 +2829,7 @@
   },
   "note-locks": {
    "x": 1480,
-   "y": 1060,
+   "y": 1020,
    "w": 340,
    "page": "locks",
    "fill": "blue",
@@ -2479,7 +2837,7 @@
   },
   "note-unlock-ladder": {
    "x": 3420,
-   "y": 1060,
+   "y": 1020,
    "w": 340,
    "page": "locks",
    "fill": "blue",
@@ -2487,7 +2845,7 @@
   },
   "note-support-tickets": {
    "x": 1480,
-   "y": 2120,
+   "y": 2046,
    "w": 340,
    "page": "locks",
    "fill": "blue",

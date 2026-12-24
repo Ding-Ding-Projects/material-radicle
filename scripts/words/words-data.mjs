@@ -70,7 +70,7 @@ export const KEEP = [
   ['ids', /^(rad:|did:key:|z6Mk)|^[a-z]+\.[a-zA-Z.]+$/, 'An ID or a setting key stays exact.'],
   ['colour', /seed ?colou?r/i, 'This is a theme colour, not Radicle seeding. Write "theme colour" in both modes.'],
   ['schedule', /follow the system|follow this device|which follow/i, 'Follow is used in its ordinary sense.'],
-  ['ordinary', /did not (work|go|happen)|did you clean|^not signed in|^signed (in|out)|signed in as|signed in to|sign(ing)? in|other browser|nothing to sign|as before|what you did/i, 'The match is an ordinary English word.'],
+  ['ordinary', /did not (work|go|happen)|did you clean|^not signed in|^signed (in|out)|signed in as|signed in to|sign(ing)? in|other browser|nothing to sign|as before|what you did|encrypted archives/i, 'The match is an ordinary English word.'],
   ['git-remote', /\bremotes?\b(?!.*peer)/i, 'Remote is a git word that GitHub users already know.'],
   ['git', /not tracked|untracked|binary patch|# branch\.|commit:|reflog/i, 'Git wording or git output.'],
 ];
@@ -150,7 +150,7 @@ export const PHRASES = [
   ['Share on the Radicle network', 'Create a repository from this folder', '用這個資料夾建立倉庫'], ['Share with rad init', 'Create repository', '建立倉庫'], ['Turns this Git repository into a Radicle repository (rad init). Your node then seeds it.', 'Makes this folder a repository on your server (rad init), ready to share.', '把這個資料夾變成你伺服器上的倉庫（rad init），隨時可以分享。'],
   ['Private (only people you allow can fetch it)', 'Private (only people you choose have access)', '私人（只有你選擇的人有存取權）'],
   ['Working copies on the host. Change files, commit, branch and push to the Radicle network, all from here.', 'Your local clones. Change files, commit, branch and push, all from here.', '你的本機複本。在這裏更改檔案、提交、建立分支和推送。'],
-  ['Push to Radicle', 'Push', '推送'], ['Pushed to the Radicle network', 'Pushed', '已推送'], ['not a Radicle repository yet', 'only on this computer', '只在這部電腦'],
+  ['Push to Radicle', 'Push', '推送'], ['not a Radicle repository yet', 'only on this computer', '只在這部電腦'],
   ['Peer remotes', 'Contributor remotes', '貢獻者遠端'], ['Peer branches', 'Branches in forks', '分叉的分支'], ['Branch, tag or peer', 'Switch branches or tags', '切換分支或標籤'],
   ['Every signed ref of every peer.', 'Every signed branch and tag, with whose fork it is in.', '所有已簽署的分支和標籤，以及所屬的分叉。'],
   ['Get started with Radicle', 'Get started', '開始使用'],
