@@ -204,7 +204,7 @@ function playersPage(s: Live): TemplateResult {
 function backupsPage(s: Live): TemplateResult {
   return load<{ name: string; at: string; files: number; bytes: number }[]>(`mc:backups:${s.id}`, () => ask('mc-backups', { id: s.id }), (all) => panel(tp('Backups', '備份'), html`
     <p class="t-pad muted">${tp('Kept on the same host, next to the server. Every copy is compared file by file before it counts. Restoring first backs up what is there now.', '同伺服器放喺同一部主機。每份副本逐個檔對過先算數。還原之前會先備份而家嘅嘢。')}</p>
-    ${all.length ? html`<ul class="t-list">${all.map((b) => html`<li><div>${icon('inventory_2')}<span class="t-grow"><strong>${when(b.at)}</strong><span class="muted">${b.files} ${tp('files', '個檔')}, ${megabytes(b.bytes)}</span></span>
+    ${all.length ? html`<ul class="t-list mc-rows">${all.map((b) => html`<li><div>${icon('inventory_2')}<span class="t-grow"><strong>${when(b.at)}</strong><span class="muted">${b.files} ${tp('files', '個檔')}, ${megabytes(b.bytes)}</span></span>
       ${btn(tp('Restore', '還原'), async () => { if (await confirm(tp('Restore this backup?', '還原呢份備份？'), tp('The server files go back to how they were then. What is there now is backed up first.', '伺服器檔案會返去當時咁。而家嘅嘢會先備份。'), tp('Restore', '還原'))) await act(tp('Restoring', '還原緊'), 'mc-restore', { id: s.id, backup: b.name }, () => tp('Restored.', '還原咗。')); }, { kind: 'text', disabled: !!busy || s.state !== 'stopped' })}</div></li>`)}</ul>`
       : html`<p class="t-pad muted">${tp('No backup yet.', '仲未有備份。')}</p>`}`,
     btn(tp('Back up now', '即刻備份'), () => void act(tp('Copying and comparing', '抄緊同對緊'), 'mc-backup', { id: s.id }, () => tp('Backup made and checked.', '備份整好，對過冇錯。')), { icon: 'backup', disabled: !!busy || !(s.state === 'stopped' || s.state === 'running') })));
@@ -258,7 +258,7 @@ function worldsPage(s: Live): TemplateResult {
   if (renamed && renamed.id !== s.id) renamed = undefined;
   return html`${load<World[]>(`mc:worlds:${s.id}`, () => ask('mc-worlds', { id: s.id }), (all) => panel(tp('Worlds', '世界'), html`
     <p class="t-pad muted">${still ? tp('A backup of the whole server is made and checked before a world is added, renamed or switched.', '加、改名或者轉世界之前，會先將成個伺服器備份同對過。') : tp('Stop the server to change or copy out worlds.', '停咗伺服器先改得或者抄得走世界。')}</p>
-    ${all.length ? html`<ul class="t-list">${all.map((w) => html`<li><div>${icon(w.active ? 'public' : 'inventory_2')}<span class="t-grow"><strong>${w.name}</strong><span class="muted">${w.active ? `${tp('In use', '用緊')}, ` : ''}${megabytes(w.bytes)}, ${tp('saved', '儲存於')} ${when(w.played)}</span></span>
+    ${all.length ? html`<ul class="t-list mc-rows">${all.map((w) => html`<li><div>${icon(w.active ? 'public' : 'inventory_2')}<span class="t-grow"><strong>${w.name}</strong><span class="muted">${w.active ? `${tp('In use', '用緊')}, ` : ''}${megabytes(w.bytes)}, ${tp('saved', '儲存於')} ${when(w.played)}</span></span>
       ${w.active ? nothing : btn(tp('Use', '用'), () => void act(tp('Backing up and switching', '備份同轉緊'), 'mc-world-use', { id: s.id, name: w.name }, () => tp('This world is used at the next start.', '下次開就用呢個世界。')), { kind: 'tonal', disabled: !!busy || !still })}
       ${btn(tp('Copy out', '抄走'), () => void copyOut(s, w.name), { kind: 'text', disabled: !!busy || !still })}
       ${btn(tp('Rename', '改名'), () => { renamed = { id: s.id, from: w.name, to: w.name }; redraw(); }, { kind: 'text', disabled: !!busy || !still })}</div></li>`)}</ul>`
