@@ -54,9 +54,22 @@ export interface Settings {
   motion: MotionPrefs;
 }
 
+export const RULE_KEYS = ['look', 'theme', 'language', 'density', 'seedColor', 'reducedMotion', 'fontScale', 'displayName'] as const;
+
+/** Says whether an outside source currently switches a rule on, and with which value. */
+export type RuleGate = (rule: ScheduleRule) => { on: boolean; value?: string };
+let gate: RuleGate = () => ({ on: false });
+export const setRuleGate = (g: RuleGate) => { gate = g; };
+
 export interface ScheduleRule {
   id: string;
-  key: 'look' | 'theme' | 'language' | 'density';
+  key: (typeof RULE_KEYS)[number];
+  name?: string;
+  startDate?: string; // YYYY-MM-DD, inclusive
+  endDate?: string;
+  source?: 'time' | 'api' | 'ha'; // a condition on top of the times; absent means time only
+  url?: string; // API address, or the Home Assistant base address
+  entity?: string; // Home Assistant boolean entity id
   value: string;
   from: string; // HH:MM local time
   to: string; // HH:MM local time, may cross midnight
@@ -198,7 +211,9 @@ export function validZone(z: unknown): z is string {
 
 function validRule(x: any): x is ScheduleRule {
   return (
-    x && typeof x.id === 'string' && ['look', 'theme', 'language', 'density'].includes(x.key) && typeof x.value === 'string' &&
+    x && typeof x.id === 'string' && (RULE_KEYS as readonly string[]).includes(x.key) && typeof x.value === 'string' && x.value.length <= 60 &&
+    [x.startDate, x.endDate].every((d) => d === undefined || d === '' || /^\d{4}-\d\d-\d\d$/.test(d)) && (x.source === undefined || ['time', 'api', 'ha'].includes(x.source)) &&
+    [x.name, x.url, x.entity].every((v) => v === undefined || (typeof v === 'string' && v.length <= 300)) &&
     /^\d\d:\d\d$/.test(x.from) && /^\d\d:\d\d$/.test(x.to) && Array.isArray(x.days) && typeof x.enabled === 'boolean'
   );
 }
@@ -218,13 +233,22 @@ export function scheduledOverrides(rules: ScheduleRule[], now = new Date()): Par
     if (!inWindow) continue;
     const day = crosses && minutes < to ? (now.getDay() + 6) % 7 : now.getDay();
     if (r.days.length && !r.days.includes(day)) continue;
-    out[r.key] = r.value;
+    const started = new Date(now.getTime() - (crosses && minutes < to ? 86_400_000 : 0));
+    const date = `${started.getFullYear()}-${String(started.getMonth() + 1).padStart(2, '0')}-${String(started.getDate()).padStart(2, '0')}`;
+    if ((r.startDate && date < r.startDate) || (r.endDate && date > r.endDate)) continue;
+    let value = r.value;
+    if (r.source && r.source !== 'time') {
+      const outside = gate(r);
+      if (!outside.on) continue;
+      value = outside.value ?? value;
+    }
+    out[r.key] = value;
   }
   return sanitizePartial(out);
 }
 
 function sanitizePartial(o: Partial<Record<string, string>>): Partial<Settings> {
-  const s = sanitize({ ...defaults, ...o });
+  const s = sanitize({ ...defaults, ...o, ...(o.fontScale ? { fontScale: Number(o.fontScale) } : {}) });
   const result: Partial<Settings> = {};
   for (const k of Object.keys(o) as (keyof Settings)[]) (result as any)[k] = (s as any)[k];
   return result;
@@ -266,6 +290,16 @@ class Store {
   reset(): void {
     const { openTabs, pinnedTabs, closedTabs, everOffered, favourites, locks, onboarded, tourDone, schoolMode, schoolModeName } = this.value;
     this.set({ ...defaults, openTabs, pinnedTabs, closedTabs, everOffered, favourites, locks, onboarded, tourDone, schoolMode, schoolModeName });
+  }
+  /** Reads the saved record again, after another tab of this app wrote it. */
+  reload(): void {
+    let raw: unknown;
+    try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'); } catch { return; }
+    if (!raw) return;
+    const next = sanitize(raw);
+    const changed = (Object.keys(next) as (keyof Settings)[]).filter((k) => JSON.stringify(this.value[k]) !== JSON.stringify(next[k]));
+    this.value = next;
+    if (changed.length) for (const l of this.listeners) l(next, changed);
   }
   subscribe(l: Listener): () => void {
     this.listeners.add(l);

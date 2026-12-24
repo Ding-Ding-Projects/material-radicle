@@ -39,6 +39,19 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     info: invoke('paths:info'),
     browse: invoke('paths:browse'),
   },
+  // Lock and one-time code secrets, encrypted by the operating system.
+  vault: {
+    available: invoke('vault:available'),
+    put: invoke('vault:put'),
+    get: invoke('vault:get'),
+    remove: invoke('vault:remove'),
+  },
+  dataFolder: {
+    path: invoke('data:folder'),
+    open: invoke('data:open'),
+  },
+  schedule: { fetch: invoke('schedule:fetch') },
+  accessibility: { screenReader: invoke('accessibility:screen-reader') },
   // "Set up now": makes a working Radicle host on this computer.
   setup: {
     run: invoke('setup:run'),

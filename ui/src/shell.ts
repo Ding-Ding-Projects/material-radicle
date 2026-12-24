@@ -35,6 +35,12 @@ import { setupBanner } from './setup';
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
 import { html } from './words';
+import { appearanceView, locksView } from './personal/pages';
+import { ticketsView } from './personal/tickets';
+import { authenticatorView, stopCamera } from './personal/authenticator';
+import { installPersonal, elementMenu } from './personal/install';
+import { aidStrip } from './personal/aids';
+import { logoSrc } from './personal/logo';
 
 export { PAGES, type Page } from './pages';
 export { initTabs, closeTab, openEveryTab } from './tabs';
@@ -60,6 +66,10 @@ function content(l: Location): TemplateResult {
     // Host pages: account and connections.
     case 'signin': return accountView(draw);
     case 'connect': return connectView(draw);
+    case 'appearance': return appearanceView(draw);
+    case 'locks': return locksView(draw);
+    case 'tickets': return ticketsView(l.params, draw);
+    case 'authenticator': return authenticatorView(draw);
     case 'confusion': return confusionView();
     case 'history': return historyView(draw);
     case 'changelog': return changelogView();
@@ -98,7 +108,7 @@ function titleBar(): TemplateResult {
   const s = settings.effective();
   const unread = notifications.unread();
   return html`<header class="title-bar" style="-webkit-app-region: drag">
-    <span class="brand">${plain() ? nothing : html`<img src="./icon.svg" alt="" width="24" height="24">`}<strong>${s.displayName || SHIPPED_NAME}</strong></span>
+    <span class="brand">${plain() ? nothing : html`<img src=${logoSrc()} alt="" width="24" height="24">`}<strong>${s.displayName || SHIPPED_NAME}</strong></span>
     ${isDemo() ? html`<span class="demo-pill" title=${t('demo.banner')}>${t('shell.demo')}</span>` : nothing}
     ${s.adhd.timeAwareness ? html`<span class="clock">${formatTime(Date.now(), { date: false })}</span>` : nothing}
     <button class="palette-btn" style="-webkit-app-region: no-drag" @click=${openPalette} title="${t('palette.placeholder')} (Ctrl+Shift+F)" aria-label=${t('palette.placeholder')}>${icon('search')}<span>${t('palette.placeholder')}</span><kbd>Ctrl+Shift+F</kbd></button>
@@ -123,6 +133,7 @@ let bannerClosed = false;
 export function draw(): void {
   const s = settings.effective();
   const narrow = !!narrowQuery?.matches;
+  document.documentElement.dataset.page = current.name;
   document.documentElement.lang = s.language === 'yue' && !s.schoolMode ? 'zh-HK' : 'en';
   render(html`<div class="app ${s.adhd.focus ? 'focus-mode' : ''}">
     <a class="skip-link" href="#content" @click=${(e: Event) => { e.preventDefault(); document.getElementById('content')?.focus(); }}>${t('shell.skip')}</a>
@@ -133,6 +144,7 @@ export function draw(): void {
         ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span class="demo-long" title=${t('demo.banner')}>${t('demo.banner')}</span><span class="demo-short" title=${t('demo.banner')}>${t('shell.demo')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
         ${setupBanner()}
         ${dockBar()}
+        ${aidStrip(draw)}
         <main id="content" class="dock-main" tabindex="-1"><div class="dock-host"></div></main>
       </div>
       ${narrow ? bottomBar() : nothing}
@@ -162,6 +174,7 @@ export function startShell(el: HTMLElement): void {
   addEventListener('hashchange', () => {
     const left = current.raw;
     arrive();
+    if (current.name !== 'authenticator') stopCamera();
     draw();
     // Nothing to say while the page with the unsent text is still on screen in another panel.
     const onScreen = [...root.querySelectorAll<HTMLElement>('.dock-page')].some((p) => p.dataset.route === left);
@@ -193,6 +206,7 @@ export function startShell(el: HTMLElement): void {
     contextMenu(x, y, [
       ...(sel ? [{ label: t('menu.copySelection'), shortcut: 'Ctrl+C', run: () => copy(sel, 'Selection') }] : []),
       ...(link ? [{ label: t('action.open'), run: () => link.click() }, { label: t('menu.copyLink'), run: () => copy(link.href, 'Link') }] : []),
+      ...elementMenu(target),
       { label: t('palette.placeholder'), shortcut: 'Ctrl+Shift+F', run: openPalette },
       { label: t('tabs.new'), run: openCatalog },
       { label: t('tabs.close'), shortcut: 'Ctrl+W', run: () => closeTab(tabKey(current)) },
@@ -202,6 +216,7 @@ export function startShell(el: HTMLElement): void {
     ]);
   });
   arrive();
+  installPersonal(draw);
   draw();
 }
 

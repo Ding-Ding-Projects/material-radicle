@@ -31,6 +31,8 @@ export const WORKSPACE_COPY: Record<string, [Words, Words]> = {
   'dock.groupName': ['Group name', '組名'],
   'dock.groupColour': ['Group colour', '組嘅顏色'],
   'dock.narrowOnly': ['On a narrow window every tab is in one group.', '窄視窗入面所有分頁同一組。'],
+  'dock.pageLocked': ['{name} is locked.', '{name} 鎖住咗。'],
+  'dock.pageUnlock': ['Unlock', '開鎖'],
   'dock.oneGroup': ['There is only one group.', '得一組啫。'],
   'layouts.about': ['Where your tabs and groups sit. Kept in this browser and in your settings file.', '分頁同組擺喺邊。儲喺呢個瀏覽器同你嘅設定檔。'],
   'layouts.save': ['Save the layout on screen', '儲低而家嘅版面'],

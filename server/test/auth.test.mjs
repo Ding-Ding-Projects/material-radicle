@@ -177,3 +177,18 @@ test('the limiter opens again after its window', () => {
   t = 1000;
   assert.equal(limiter.take('a'), 0);
 });
+
+test('the sign-in wait game comes from the host, is graded there and signs nobody in', async () => {
+  const h = await host();
+  try {
+    const started = await h.call('/auth/game', { body: { school: true } });
+    assert.equal(started.status, 200);
+    assert.ok(started.json.challenge.nonce);
+    const wrong = await h.call('/auth/game', { body: { nonce: started.json.challenge.nonce, answer: 'no' } });
+    assert.equal(wrong.json.ok && wrong.json.cleared, false);
+    assert.equal(wrong.setCookie, '');
+    assert.equal((await h.call('/auth/game', { body: {}, origin: 'https://elsewhere.example' })).status, 403);
+  } finally {
+    h.close();
+  }
+});

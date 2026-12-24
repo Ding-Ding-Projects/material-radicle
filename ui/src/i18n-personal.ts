@@ -1,0 +1,20 @@
+// Names used by the personalisation pages and settings, where search needs both languages at once.
+export const PERSONAL_COPY: Record<string, [string, string]> = {
+  'nav.appearance': ['Appearance', '外觀'],
+  'nav.locks': ['Locks', '鎖'],
+  'nav.tickets': ['Tickets', '支援單'],
+  'nav.authenticator': ['Authenticator', '驗證碼'],
+  'set.narratorTest.off': ['Turn narration on first.', '要先開旁白。'],
+  'x.studio': ['Opens the page with the app mark, the accent colour, the elements you edited and the plain look comparison.', '打開外觀頁：程式標誌、主色、你改過嘅元件，同樸素外觀比較。'],
+  'x.locksLink': ['A list of everything you locked, with a way to open or remove each lock. A lock here is a toy and not security.', '你鎖過嘅嘢全部喺度，可以開或者移除。呢啲鎖係玩具，唔係保安。'],
+  'x.drumroll': ['When GitHub answers that Actions is turned off for an account, a short drumroll introduces one card with what is known. Once for each account.', 'GitHub 話某帳戶嘅 Actions 停咗，就打一輪鼓再出一張卡講清楚。每個帳戶一次。'],
+  'x.narratorTest': ['Reads one sample line with the voices, speed and pitch chosen above, and says which installed voice each language is really using.', '用上面揀嘅聲、速度同音調讀一句，仲會話你知每種語言實際用緊邊把聲。'],
+  'set.studio': ['Edit colours, the logo and single things', '改顏色、標誌同單一元件'],
+  'set.studio.help': ['Right-click anything and choose Edit appearance, or open the Appearance page.', '喺任何嘢按右鍵揀「改外觀」，或者打開外觀頁。'],
+  'set.narratorTest': ['Try the narrator', '試聽旁白'],
+  'set.narratorTest.help': ['Speaks one line with the voices and speed you chose.', '用你揀嘅聲同速度讀一句。'],
+  'set.drumroll': ['Actions-off drumroll', 'Actions 停用鼓聲'],
+  'set.drumroll.help': ['A full-screen reveal when GitHub says Actions is turned off. Off shows a notification instead.', 'GitHub 話 Actions 停用嗰陣全屏揭曉。關咗就只出通知。'],
+  'set.locksLink': ['Toy locks', '玩具鎖'],
+  'set.locksLink.help': ['Lock any one thing from its right-click menu. It is for fun, not security.', '喺任何嘢嘅右鍵選單鎖住佢。純粹好玩，唔係保安。'],
+};

@@ -21,6 +21,7 @@ import { readDish } from '../src/dimsum';
 import { hasKey, tr } from '../src/i18n';
 import { buildCommands } from '../src/commands';
 
+const EXTRA_ROWS = ['studio', 'locksLink', 'drumroll', 'narratorTest'];
 const ROWS = [
   'api', 'test', 'demo', 'look', 'theme', 'colour', 'layoutStart', 'editor', 'extensions', 'density', 'textSize', 'motion', 'motionSpeed', 'motionEach', 'shine',
   'language', 'funnyEn', 'funnyYue', 'dialogEmoji', 'documentLabel', 'wording',
@@ -43,7 +44,7 @@ beforeEach(() => {
 
 describe('settings rows', () => {
   it('has exactly the listed rows, each with help, an explanation and a source line in both languages', () => {
-    expect(ITEMS.map((i) => i.id).sort()).toEqual([...ROWS].sort());
+    expect(ITEMS.map((i) => i.id).sort()).toEqual([...ROWS, ...EXTRA_ROWS].sort());
     for (const i of ITEMS) {
       const help = helpKey(i);
       expect(help, `${i.id} has no one-line help`).toBeTruthy();

@@ -40,7 +40,7 @@
   }
   function bind(live, next) {
     live.__on = next.__on ?? {};
-    if (!live.__bound) { live.__bound = true; for (const t of ['click', 'input', 'change', 'keydown', 'pointerdown', 'pointerup']) live.addEventListener(t, (e) => live.__on[t]?.(e)); }
+    if (!live.__bound) { live.__bound = true; for (const t of ['click', 'input', 'change', 'keydown', 'pointerdown', 'pointermove', 'pointerup', 'mouseenter', 'mouseleave', 'focus', 'blur']) live.addEventListener(t, (e) => live.__on[t]?.(e)); }
     if (next.__value !== undefined && live.value !== next.__value) live.value = next.__value;
     if (next.__checked !== undefined) live.checked = next.__checked;
   }

@@ -13,7 +13,8 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 - [x] Workspace: docked and split tabs, saved layouts, drawing, extensions, path drop targets, start points, settings inside search
 - [ ] Workspace: opening files in an editor and dropping files, tried in the installed Windows app
 - [ ] Download hand-off, publishing to other Git hosts and a rich text editor (licence needs an owner decision): not built
-- [ ] Personal and records features: partly built on `work/feat-*`
+- [x] Personal features: colours and looks for any element, app mark, toy locks, support tickets, authenticator, schedules, focus and narrator aids
+- [ ] Personal features tried in the installed Windows app; records features on `work/feat-records`
 - [ ] Local tools, API client, test machines, game servers: design only
 - [ ] Chinese text on every page
 - [ ] Open the installed Windows app on a real desktop
