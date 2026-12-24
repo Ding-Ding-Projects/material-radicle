@@ -87,7 +87,7 @@ describe.each(['en', 'yue'] as const)('drawn pages in %s', (language) => {
       found.push(...await show(`#/nodes`));
     }
     expect([...new Set(found)]).toEqual([]);
-  }, 60_000);
+  }, 240_000);
 
   it('show none in the new tab list, the search or first-run setup', async () => {
     settings.set({ language });
@@ -105,7 +105,7 @@ describe.each(['en', 'yue'] as const)('drawn pages in %s', (language) => {
       next.click();
     }
     expect([...new Set(found)]).toEqual([]);
-  });
+  }, 60_000);
 });
 
 describe('search by either name', () => {

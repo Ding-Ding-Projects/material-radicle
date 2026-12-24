@@ -4,6 +4,7 @@
 // Use: const state = newSearch();
 //      searchBox({ label, state, onChange: redraw })
 //      const { items } = filterBy(state, list, (x) => x.name, redraw);
+import { presetBar } from '../presets';
 import { nothing, TemplateResult } from 'lit';
 import { t } from '../i18n';
 import { chip, btn, textField } from '../c';
@@ -92,6 +93,7 @@ export function searchBox(opts: { label: string; state: SearchState; onChange: (
         state.flags = cleanFlags((e.target as HTMLInputElement).checked ? state.flags + f : state.flags.replace(f, ''));
         changed();
       }}> <code>${f}</code> ${t(key)}</label>`)}</fieldset>
+      ${presetBar('pattern', () => ({ pattern: state.text }), (v) => { state.text = v.pattern; changed(); })}
       <details class="regex-insert"><summary>${t('regex.insert')}</summary><ul>${PIECES.map((p) => html`<li><button type="button" @click=${() => { state.text += p.insert; changed(); }}><code>${p.insert}</code><span>${t(p.key)}</span></button></li>`)}</ul></details>
       <label class="plain-field"><span>${t('regex.test.label')}</span><textarea rows="3" data-no-draft .value=${state.sample} @input=${(e: Event) => { state.sample = (e.target as HTMLTextAreaElement).value; onChange(); }}></textarea></label>
       ${testResult(state, onChange)}

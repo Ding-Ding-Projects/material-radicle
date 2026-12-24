@@ -1,10 +1,12 @@
 // Export any list the app shows. Files are made on this device.
 import { html } from './words';
+import { openExportInEditor } from './editor';
+import { editorApi } from './local';
 import { record } from './ui';
 import { t, tf } from './i18n';
 import { select, toggle, btn } from './c';
 import { openModal } from './modal';
-import { FORMATS, FormatId, formatRows } from './records/formats';
+import { FORMATS, FormatId, formatRows, toMarkdown } from './records/formats';
 import { zip } from './records/zip';
 
 export { toCsv, toMarkdown, toHtml } from './records/formats';
@@ -32,7 +34,7 @@ export function exportData(name: string, rows: unknown[]): void {
       <label class="plain-field"><span>${t('export.preview')}</span><pre class="export-preview" tabindex="0">${text.split('\n').slice(0, 12).join('\n').slice(0, 1200)}</pre></label>
       <p class="help">${t('export.encoding')}</p>
       ${toggle(t('export.zip'), packed, (v) => { packed = v; m.redraw(); }, t('export.zip.help'))}
-      <div class="row">${btn(t('action.cancel'), () => m.close(), { kind: 'text' })}${btn(t('action.export'), () => {
+      <div class="row">${btn(t('action.cancel'), () => m.close(), { kind: 'text' })}${editorApi() ? btn(t('editor.open'), () => void openExportInEditor(`${name.replace(/[^A-Za-z0-9 ._-]/g, '-')}-${stamp}.md`, toMarkdown(rows)).then((ok) => { if (ok) { record('export', `${name}: ${rows.length} rows opened in an editor`); m.close(); } }), { kind: 'text', icon: 'open_in_new' }) : ''}${btn(t('action.export'), () => {
         const file = `${name}-${stamp}.${f.ext}`;
         if (packed) download(`${name}-${stamp}.zip`, zip([{ name: file, text }]), 'application/zip');
         else download(file, text, f.type);

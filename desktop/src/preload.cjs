@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const invoke = (channel) => (...args) => ipcRenderer.invoke(channel, ...args);
 
@@ -38,6 +38,19 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     add: invoke('problems:add'), send: invoke('problems:send'), clear: invoke('problems:clear'),
   },
   data: { get: invoke('data:get'), choose: invoke('data:choose'), apply: invoke('data:apply'), restart: invoke('data:restart') },
+  // Code editors and dropped paths on this computer.
+  editor: {
+    list: invoke('editor:list'),
+    choose: invoke('editor:choose'),
+    add: invoke('editor:add'),
+    open: invoke('editor:open'),
+    openExport: invoke('editor:export'),
+  },
+  paths: {
+    of: (file) => webUtils.getPathForFile(file),
+    info: invoke('paths:info'),
+    browse: invoke('paths:browse'),
+  },
   // "Set up now": makes a working Radicle host on this computer.
   setup: {
     run: invoke('setup:run'),

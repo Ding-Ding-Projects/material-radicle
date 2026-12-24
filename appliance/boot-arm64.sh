@@ -21,6 +21,7 @@ mkdir -p "$ROOT"
 
 LOOP=$(losetup -Pf --show "$IMG")
 mount "${LOOP}p2" "$ROOT"
+mkdir -p "$ROOT/boot/firmware"
 mount "${LOOP}p1" "$ROOT/boot/firmware"
 for d in dev proc sys; do mount --rbind "/$d" "$ROOT/$d"; mount --make-rslave "$ROOT/$d"; done
 mv "$ROOT/etc/resolv.conf" "$WORK/resolv.conf"

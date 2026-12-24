@@ -1,4 +1,5 @@
 // Git in the app for working copies on the host. Each page lives in ./git/; this file picks one.
+import { openInEditor, whyNoEditor } from '../editor';
 import { nothing, TemplateResult } from 'lit';
 import { btn, disabledWhy, icon, textField } from '../c';
 import { pageHeader, card, empty } from './parts';
@@ -68,6 +69,7 @@ export function gitView(params: string[], update: () => void): TemplateResult {
   const current = SECTIONS.find(([id]) => id === section) ?? SECTIONS[0];
   const off = { disabled: !canGit(), why: WHY_NO_GIT };
   return html`<div class="git-page">${pageHeader(dir, 'Working copy on the host', canGit() ? html`
+      ${btn(t('editor.open'), () => void openInEditor(dir), { kind: 'outlined', icon: 'open_in_new', disabled: !!whyNoEditor(), title: whyNoEditor() || undefined })}
       ${queueButton({ dir, title: 'Fetch', op: () => ({ op: 'git-fetch', dir }), run: () => act({ op: 'git-fetch', dir }, 'Fetched'), kind: 'tonal', icon: 'sync' })}
       ${queueButton({ dir, title: 'Pull', op: () => ({ op: 'git-pull', dir }), run: () => act({ op: 'git-pull', dir }, 'Pulled'), kind: 'tonal', icon: 'download', hint: 'Only moves forward; stops if both sides have new commits' })}
       ${queueButton({ dir, title: 'Pull and rebase', op: () => ({ op: 'git-pull', dir, mode: 'rebase' }), run: () => act({ op: 'git-pull', dir, mode: 'rebase' }, 'Pulled and rebased'), kind: 'text' })}

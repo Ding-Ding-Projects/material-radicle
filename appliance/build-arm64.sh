@@ -41,6 +41,11 @@ LOOP=$(losetup -Pf --show "$WORK/disk.img")
 e2fsck -fy "${LOOP}p2" || [ $? -le 1 ]
 resize2fs "${LOOP}p2"
 mount "${LOOP}p2" "$ROOT"
+# The image may leave the boot partition's mount point out, so make the one its own fstab names.
+grep -v '^#' "$ROOT/etc/fstab"
+ls -ld "$ROOT"/boot "$ROOT"/boot/* || true
+grep -Eq '[[:space:]]/boot/firmware[[:space:]]' "$ROOT/etc/fstab" || { echo "::error::The image does not mount its boot partition at /boot/firmware."; exit 1; }
+mkdir -p "$ROOT/boot/firmware"
 mount "${LOOP}p1" "$ROOT/boot/firmware"
 for d in dev proc sys; do mount --rbind "/$d" "$ROOT/$d"; mount --make-rslave "$ROOT/$d"; done
 

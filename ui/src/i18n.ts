@@ -5,6 +5,7 @@ import { applyVocabulary } from './vocab';
 import { SHELL } from './i18n-shell';
 import { SETTINGS_COPY } from './i18n-settings';
 import { RECORDS_COPY } from './i18n-records';
+import { WORKSPACE_COPY } from './i18n-workspace';
 import { WORDS_COPY } from './i18n-words';
 import { keyed, toGitHub, wordsMode } from './words';
 import { MODERN_COPY } from './i18n-modern';
@@ -86,7 +87,7 @@ const S: Record<string, Entry> = {
   'confusion.title': { en: 'What the app is doing right now', yue: '程式而家做緊乜' },
 };
 
-for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...MODERN_COPY, ...MOTION_COPY, ...WORDS_COPY, ...RECORDS_COPY })) S[key] = { en, yue };
+for (const [key, [en, yue]] of Object.entries({ ...SHELL, ...SETTINGS_COPY, ...MODERN_COPY, ...MOTION_COPY, ...WORDS_COPY, ...RECORDS_COPY, ...WORKSPACE_COPY })) S[key] = { en, yue };
 
 export function level(lang: 'en' | 'yue'): number {
   const s = settings.effective();

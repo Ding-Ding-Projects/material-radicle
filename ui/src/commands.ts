@@ -1,4 +1,5 @@
 // Everything the command palette can do: every page, every setting and every action.
+import { openInEditor } from './editor';
 import { PAGES } from './pages';
 import { openAccess } from './a11y';
 import { settings } from './settings';
@@ -10,6 +11,7 @@ import { notifications } from './notifications';
 import { exportSettings } from './settings-io';
 import { download } from './exports';
 import { refresh } from './load';
+import { resetLayout, openTabSearch, openLayouts } from './dock';
 import { resetBridgeCache } from './bridge';
 import type { RepoSummary } from './api';
 import { inWords, otherMode } from './words';
@@ -57,6 +59,10 @@ function commandsNow(repos: RepoSummary[], extra: { newTab?: () => void }): Comm
     action('close-others', 'tabs.closeOthers', () => closeOtherTabs(here())),
     action('reopen-tab', 'tabs.reopen', reopenTab),
     action('pin-tab', 'command.pin', () => pinTab(here())),
+    action('open-editor', 'command.editor.open', () => void openInEditor(here().startsWith('git/') ? here().slice(4) : '')),
+    action('layout-reset', 'command.layout.reset', resetLayout),
+    action('layout-find', 'command.layout.find', openTabSearch),
+    action('layout-save', 'command.layout.save', openLayouts),
     action('mark-read', 'notices.markAll', () => notifications.markAllRead()),
     action('export-settings', 'set.export', () => download('material-radicle-settings.json', exportSettings(), 'application/json')),
     action('import-settings', 'set.import', go('#/settings/data/backup')),

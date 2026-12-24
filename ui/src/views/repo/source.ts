@@ -1,3 +1,4 @@
+import { viewHash } from '../../router';
 import '../../select-box';
 // The source browser: branch, tag and peer switcher, file tree, folder listings and files.
 import { nothing, TemplateResult } from 'lit';
@@ -101,7 +102,7 @@ function readmeCard(path: string, content: string): TemplateResult {
 }
 
 export function folderView(repo: RepoSummary, path: string, update: () => void): TemplateResult {
-  const { at } = parseSuffix(location.hash);
+  const { at } = parseSuffix(viewHash());
   const head = at ?? headOf(repo);
   const listing = load(`tree:${repo.rid}:${head}:${path}`, () => api.tree(repo.rid, head, path), (tree) => {
     const readme = path ? tree.entries.find((e) => e.kind === 'blob' && /^readme(\.(md|markdown))?$/i.test(e.name)) : undefined;
@@ -125,7 +126,7 @@ function saveFile(b: RepoBlob, image: string | null): void {
 }
 
 export function fileView(repo: RepoSummary, pathWithSuffix: string, update: () => void): TemplateResult {
-  const { at } = parseSuffix(location.hash);
+  const { at } = parseSuffix(viewHash());
   // The router keeps "?..." on the last part of the path, so take it off again.
   const path = pathOf(pathWithSuffix);
   const head = at ?? headOf(repo);
@@ -133,7 +134,7 @@ export function fileView(repo: RepoSummary, pathWithSuffix: string, update: () =
     const image = isImageName(b.name) ? imageSource(b.name, b.content, b.binary) : null;
     const isMd = !b.binary && /\.(md|markdown)$/i.test(b.name);
     const key = `${repo.rid}:${path}`;
-    const raw = rawMarkdown.has(key) || parseSuffix(location.hash).range !== undefined;
+    const raw = rawMarkdown.has(key) || parseSuffix(viewHash()).range !== undefined;
     return card(html`${crumbs(repo, path, 'blob', at)}
       ${at ? html`<p class="pinned">Showing commit <code>${at.slice(0, 7)}</code>. <a href=${filePath(repo.rid, 'blob', path)}>Show the current version</a></p>` : nothing}
       <div class="row blob-actions">
