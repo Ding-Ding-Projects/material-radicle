@@ -32,6 +32,10 @@ jobs:
           # The node is busy connecting at first, so its control socket can be slow to answer.
           for i in $(seq 1 20); do rad node status && break; sleep 6; done
           rad node status
+          # The seeds take their peer port on 8776; show whether this runner can reach them.
+          for h in iris.radicle.network rosa.radicle.network; do timeout 10 bash -c "</dev/tcp/$h/8776" && echo "$h:8776 reachable" || echo "$h:8776 not reachable"; done
+          for i in $(seq 1 20); do rad node status | grep -q "✓" && break; sleep 6; done
+          rad node status
 
       - name: Create the sample repository
         run: |
@@ -52,7 +56,7 @@ jobs:
           rad sync --announce --timeout 120 || true
           found=""
           for i in $(seq 1 40); do
-            for seed in iris.radicle.xyz rosa.radicle.xyz seed.radicle.garden; do
+            for seed in iris.radicle.network rosa.radicle.network iris.radicle.xyz rosa.radicle.xyz seed.radicle.garden; do
               code=$(curl -s -o /dev/null -w '%{http_code}' "https://$seed/api/v1/repos/$RID" || true)
               if [ "$code" = "200" ]; then found=$seed; break 2; fi
             done
@@ -71,7 +75,7 @@ jobs:
               echo "No public seed served it within 10 minutes."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
-          [ -n "$found" ] || { echo "No public seed served $RID"; exit 1; }
+          if [ -z "$found" ]; then echo "No public seed served $RID"; rad node status || true; tail -n 80 "$RAD_HOME/node/node.log" || true; exit 1; fi
           echo "Served by $found"
           curl -s "https://$found/api/v1/repos/$RID" | head -c 600; echo
           curl -s "https://$found/api/v1/repos/$RID/blob/HEAD/index.html" | head -c 300; echo
