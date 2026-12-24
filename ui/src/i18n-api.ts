@@ -1,9 +1,6 @@
 // Copy for the Tools page, the API client and local models. Each entry is [English, Hong Kong Cantonese].
 export const API_COPY: Record<string, [string, string]> = {
-  'nav.tools': ['Tools', '工具'],
-  'tools.subtitle': ['Extra working tools that come with the app.', '隨程式附送嘅實用工具。'],
   'api.title': ['API client', 'API 客戶端'],
-  'api.title.about': ['Build, send and check web requests.', '砌、寄同檢查網絡請求。'],
   'api.subtitle': ['Build, send and check web requests. Collections stay on this device.', '砌、寄同檢查網絡請求。收藏全部留喺呢部裝置。'],
   'api.sections': ['API client sections', 'API 客戶端分頁'],
   'api.tab.requests': ['Requests', '請求'],
@@ -127,7 +124,6 @@ export const API_COPY: Record<string, [string, string]> = {
   'api.history.none': ['Requests you send are listed here, with variables still as {{name}}.', '寄過嘅請求會喺度列出，變數照樣係 {{name}}。'],
   'api.history.clear': ['Clear history', '清紀錄'],
   'models.title': ['Local models', '本機模型'],
-  'models.title.about': ['Get, chat with and remove Ollama models.', '下載、傾偈同移除 Ollama 模型。'],
   'models.subtitle': ['Models that run with Ollama on the computer that hosts this app.', '喺架起呢個程式嗰部電腦，用 Ollama 跑嘅模型。'],
   'models.sections': ['Local model sections', '本機模型分頁'],
   'models.tab.runtime': ['Runtime', '運行狀態'],

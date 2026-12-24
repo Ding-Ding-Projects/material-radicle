@@ -119,6 +119,22 @@
    "name": "Local models: use one"
   },
   {
+   "id": "tools",
+   "name": "Tools"
+  },
+  {
+   "id": "file-converter",
+   "name": "File converter"
+  },
+  {
+   "id": "base64",
+   "name": "Base64"
+  },
+  {
+   "id": "types-json",
+   "name": "Types and JSON"
+  },
+  {
    "id": "appearance",
    "name": "Appearance"
   },
@@ -1180,6 +1196,143 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Tools-Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 790,
+   "title": "Tools",
+   "page": "tools",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Converter.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "File converter",
+   "page": "file-converter",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Converter-Formats.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "File converter: formats",
+   "page": "file-converter",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Converter-PDF.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "File converter: PDF pages",
+   "page": "file-converter",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Converter.dc.html": {
+   "x": 0,
+   "y": 2120,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: file converter",
+   "page": "file-converter",
+   "is_interactive": true
+  },
+  "Base64-Text.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 860,
+   "title": "Base64: text",
+   "page": "base64",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Base64-Files.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 940,
+   "title": "Base64: files",
+   "page": "base64",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Base64-Data-URL.dc.html": {
+   "x": 0,
+   "y": 1100,
+   "w": 1440,
+   "h": 860,
+   "title": "Base64: data URLs",
+   "page": "base64",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Base64-History.dc.html": {
+   "x": 1940,
+   "y": 1100,
+   "w": 1440,
+   "h": 790,
+   "title": "Base64: history",
+   "page": "base64",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Base64.dc.html": {
+   "x": 3880,
+   "y": 1100,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: Base64",
+   "page": "base64",
+   "is_interactive": true
+  },
+  "Types-Generate.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 1111,
+   "title": "Types and JSON: make types",
+   "page": "types-json",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "JSON-Editor.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 902,
+   "title": "Types and JSON: editor",
+   "page": "types-json",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "JSON-Check.dc.html": {
+   "x": 0,
+   "y": 1271,
+   "w": 1440,
+   "h": 886,
+   "title": "Types and JSON: check and tidy",
+   "page": "types-json",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-JSON.dc.html": {
+   "x": 0,
+   "y": 2317,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: JSON editor",
+   "page": "types-json",
+   "is_interactive": true
+  },
   "Appearance-Editor.dc.html": {
    "x": 0,
    "y": 0,
@@ -1811,6 +1964,20 @@
   "Ollama-Downloads.dc.html",
   "Ollama-Chat.dc.html",
   "Ollama-Launch.dc.html",
+  "Tools-Home.dc.html",
+  "Converter.dc.html",
+  "Converter-Formats.dc.html",
+  "Converter-PDF.dc.html",
+  "Phone-Converter.dc.html",
+  "Base64-Text.dc.html",
+  "Base64-Files.dc.html",
+  "Base64-Data-URL.dc.html",
+  "Base64-History.dc.html",
+  "Phone-Base64.dc.html",
+  "Types-Generate.dc.html",
+  "JSON-Editor.dc.html",
+  "JSON-Check.dc.html",
+  "Phone-JSON.dc.html",
   "Appearance-Editor.dc.html",
   "Colour-Picker.dc.html",
   "App-Logo.dc.html",
@@ -2658,6 +2825,118 @@
    "page": "ollama-use",
    "fill": "blue",
    "text": "Start a program with a local model\n\nShows: Starting a coding tool that is already installed, set up to use a local model, with a way back to its old settings.\n\nTry: Press Start and watch the checks. See what happens when the start fails: the old settings return by themselves.\n\nStill unbuilt: All of it. Only programs on a fixed list can be started, and never a line of text as a command."
+  },
+  "note-tools-home": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "tools",
+   "fill": "blue",
+   "text": "Tools\n\nShows: The one page behind Tools in the main navigation. Each tool is a page inside it, and its code is fetched the first time it is opened.\n\nTry: Search for \"csv\". Then look at Opening and Did not load in the board switch.\n\nStill unbuilt: All of it. Other groups of tools add their own heading to this list; this board shows only the group that runs on the device."
+  },
+  "note-converter": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "file-converter",
+   "fill": "blue",
+   "text": "File converter\n\nShows: The queue: what each file really is, what it becomes, what is lost on the way, and where the result goes.\n\nTry: Press a file to change its format. Press Convert 5 files and watch, pause or cancel. Look at Stopped halfway and Too little room.\n\nStill unbuilt: All of it. Build first: pictures, tables and text, which need no extra parts. Then archives and sound."
+  },
+  "note-converter-formats": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "file-converter",
+   "fill": "blue",
+   "text": "File converter: formats\n\nShows: Every format by kind, with the ones that do not work in the same list and the exact part that is missing.\n\nTry: Open Images or Video. Search inside a kind. Show only what works, or only what does not.\n\nStill unbuilt: All of it. The list is read from the same table the converter uses, so it cannot promise more than the converter does."
+  },
+  "note-converter-pdf": {
+   "x": 1480,
+   "y": 1060,
+   "w": 340,
+   "page": "file-converter",
+   "fill": "blue",
+   "text": "File converter: PDF pages\n\nShows: Page work on a PDF: reorder, turn, take out, split, join, and the details stored in the file.\n\nTry: Pick pages, then turn or move them and read the new order. Switch to Locked, Signed and Damaged.\n\nStill unbuilt: All of it. Needs one PDF library inside the app. It does not edit the words on a page."
+  },
+  "note-phone-converter": {
+   "x": 400,
+   "y": 2120,
+   "w": 340,
+   "page": "file-converter",
+   "fill": "blue",
+   "text": "Phone: file converter\n\nShows: The converter on a phone. The queue keeps the screen; the format list comes up from the bottom.\n\nTry: Press a file, pick a format, close the sheet, then convert.\n\nStill unbuilt: All of it. The wide layout also works at this width; this is the better shape for it."
+  },
+  "note-base64-text": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "base64",
+   "fill": "blue",
+   "text": "Base64: text\n\nShows: Text to Base64 and back while you type, with every variant, and the exact place of a mistake.\n\nTry: Type in the left box: the result is real. Decode, then remove a character. Switch the encoding to Latin-1 and watch the plant fail.\n\nStill unbuilt: All of it. Build this first: it is small and the file page reuses its rules."
+  },
+  "note-base64-files": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "base64",
+   "fill": "blue",
+   "text": "Base64: files\n\nShows: Files of any size in both directions, the check that nothing changed, and a safe look at what came out.\n\nTry: Press a file to see it on the right. Pause backup.tar. Look at the failed file and at a web page that is shown as text only.\n\nStill unbuilt: All of it. Writing beside the original works in the desktop app; a browser saves to Downloads instead and says so."
+  },
+  "note-base64-data-url": {
+   "x": 1480,
+   "y": 1100,
+   "w": 340,
+   "page": "base64",
+   "fill": "blue",
+   "text": "Base64: data URLs\n\nShows: Making a data: address from text or a file, and taking one apart into its type and content.\n\nTry: Paste any data: address on the right; it is really read. Remove the comma to see the message.\n\nStill unbuilt: All of it. The size warning at 32 kB is advice, not a limit."
+  },
+  "note-base64-history": {
+   "x": 3420,
+   "y": 1100,
+   "w": 340,
+   "page": "base64",
+   "fill": "blue",
+   "text": "Base64: history\n\nShows: Everything converted here, with undo and redo, what each step used, and clearing it all.\n\nTry: Undo twice, then redo. Press Clear history, type the words and hold the button.\n\nStill unbuilt: All of it. It uses the app history that exists, with a filter for this tool. Undo takes back the record and offers to remove the file it made."
+  },
+  "note-phone-base64": {
+   "x": 4280,
+   "y": 1100,
+   "w": 340,
+   "page": "base64",
+   "fill": "blue",
+   "text": "Phone: Base64\n\nShows: Base64 on a phone: one box above the other, the choices in a sheet, and Copy always in reach.\n\nTry: Type in the top box. Switch to Decode. Press the sliders.\n\nStill unbuilt: All of it. Files, data addresses and history stay one press away in the row under the title."
+  },
+  "note-types-generate": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "types-json",
+   "fill": "blue",
+   "text": "Types and JSON: make types\n\nShows: Sample data on the left, ready types on the right, made again as you type. Every language in one searchable list.\n\nTry: Change the data, turn off Spot repeated words, choose Rust. Delete a comma to see the mistake pointed at.\n\nStill unbuilt: All of it. Four languages really work here; the app makes all 27. Schema and GraphQL sources show the same garden. In the app the source is coloured too."
+  },
+  "note-json-editor": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "types-json",
+   "fill": "blue",
+   "text": "Types and JSON: editor\n\nShows: One document as a tree, as text, as both, or as a table. Every edit is named, and any earlier point can be gone back to.\n\nTry: Change a value, add a field, undo. Type $..crop or $.plots[*].size in the path box. Edit the text in Split.\n\nStill unbuilt: All of it. Dragging rows to a new place is not on this board; Move up and down are. The text is coloured in the app."
+  },
+  "note-json-check": {
+   "x": 1480,
+   "y": 1271,
+   "w": 340,
+   "page": "types-json",
+   "fill": "blue",
+   "text": "Types and JSON: check and tidy\n\nShows: Does the document keep to its shape, what is in it, and safe ways to tidy it.\n\nTry: Press a problem to go to its line. Put Peas back as a number. Open the file with comments, then Remove empty values.\n\nStill unbuilt: All of it. The check here reads a few rules; the app reads all of JSON Schema."
+  },
+  "note-phone-json": {
+   "x": 400,
+   "y": 2317,
+   "w": 340,
+   "page": "types-json",
+   "fill": "blue",
+   "text": "Phone: JSON editor\n\nShows: The JSON tree on a phone. Press a row and everything you can do with it comes up in a sheet.\n\nTry: Press crop, change it, close the sheet and undo.\n\nStill unbuilt: All of it. Text, Table, Make types and Check are behind the menu at the top right."
   },
   "note-appearance-editor": {
    "x": 1480,

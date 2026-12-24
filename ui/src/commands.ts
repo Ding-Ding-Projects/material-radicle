@@ -1,8 +1,8 @@
 // Everything the command palette can do: every page, every setting and every action.
 import { openInEditor } from './editor';
 import { PAGES } from './pages';
-import { openAccess } from './a11y';
 import { TOOLS } from './views/tools/registry';
+import { openAccess } from './a11y';
 import { settings } from './settings';
 import { t, tf, tr } from './i18n';
 import { openEveryTab, closeTab, closeOtherTabs, reopenTab, pinTab, tabKey } from './tabs';
@@ -40,6 +40,7 @@ function commandsNow(repos: RepoSummary[], extra: { newTab?: () => void }): Comm
   const action = (id: string, key: string, run: () => void): Command => ({ id: `action:${id}`, group: 'actions', label: t(key), words: both(key), run });
   return [
     ...PAGES.map((p): Command => ({ id: `page:${p.id}`, group: 'pages', label: p.emojiOnly ? `${p.emojiOnly} ${t(p.key)}` : t(p.key), words: both(p.key), run: go(`#/${p.id}`) })),
+    ...TOOLS.map((x): Command => ({ id: `tool:${x.id}`, group: 'pages', label: t(x.titleKey), detail: t('nav.tools'), words: `${both(x.titleKey)} ${x.about.join(' ')} ${x.words}`, run: go(`#/tools/${x.id}`) })),
     ...SECTIONS.map((id): Command => ({ id: `section:${id}`, group: 'settings', label: sectionTitle(id), words: both(`settings.section.${id}`), run: go(`#/settings/${id}`) })),
     ...ITEMS.map((i): Command => ({ id: `setting:${i.id}`, group: 'settings', label: t(i.label), detail: sectionTitle(i.section), words: `${both(i.label)} ${i.help ? both(i.help) : ''}`, run: go(`#/settings/${i.section}/${i.id}`) })),
     ...ITEMS.filter((i) => i.flip).map((i): Command => {
@@ -47,7 +48,6 @@ function commandsNow(repos: RepoSummary[], extra: { newTab?: () => void }): Comm
       return { id: `flip:${i.id}`, group: 'actions', label: tf(on ? 'command.turnOff' : 'command.turnOn', { name: t(i.label) }), words: both(i.label), run: () => i.flip!.set(!i.flip!.get(settings.get())) };
     }),
     ...(['en', 'yue', 'both'] as const).map((v) => action(`language-${v}`, `command.language.${v}`, () => settings.set({ language: v }))),
-    ...TOOLS.map((tool) => action(`tool-${tool.id}`, tool.titleKey, () => { location.hash = `#/tools/${tool.id}`; })),
     action('accessibility', 'a11y.button', openAccess),
     action('motion-editor', 'motion.title', () => { location.hash = '#/settings/motion'; }),
     action('theme-dark', 'command.theme.dark', () => settings.set({ theme: 'dark' })),

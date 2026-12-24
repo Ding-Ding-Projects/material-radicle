@@ -23,7 +23,7 @@ describe('the Tools page', () => {
     expect(PAGES.map((p) => p.id)).toContain('tools');
     expect(TOOLS.map((x) => x.id)).toEqual(expect.arrayContaining(['api', 'models']));
     const ids = buildCommands().map((c) => c.id);
-    expect(ids).toEqual(expect.arrayContaining(['page:tools', 'action:tool-api', 'action:tool-models']));
+    expect(ids).toEqual(expect.arrayContaining(['page:tools', 'tool:api', 'tool:models']));
     expect(typeof models).toBe('function');
   });
   it('draws every section of the API client with the host collection', () => {

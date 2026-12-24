@@ -1,13 +1,18 @@
-// The tools under the one "Tools" page. Each lane adds its own file and one line here; a tool's code
-// is loaded only when somebody opens it.
-import type { TemplateResult } from 'lit';
+// Every tool behind the one Tools page. Each group of tools adds its entries from its own file, and
+// a tool's code is fetched only when it is first opened.
+import { TemplateResult } from 'lit';
+import { LOCAL_TOOLS } from './feat-tools';
 import { FEAT_API } from './feat-api';
 
 export interface Tool {
   id: string;
   icon: string;
   titleKey: string;
-  load: () => Promise<{ view(params: string[], draw: () => void): TemplateResult }>;
+  about: [string, string];
+  words: string;
+  /** Works through the host, not only on this device. */
+  host?: boolean;
+  load: () => Promise<{ view: (params: string[]) => TemplateResult }>;
 }
 
-export const TOOLS: Tool[] = [...FEAT_API];
+export const TOOLS: Tool[] = [...LOCAL_TOOLS, ...FEAT_API];

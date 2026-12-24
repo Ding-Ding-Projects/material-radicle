@@ -1,5 +1,6 @@
 // The app frame: title bar, navigation rail or bottom bar, tabs, content and keyboard shortcuts.
 import { extensionsView } from './views/extensions';
+import { toolsView } from './views/tools';
 import { openInEditor } from './editor';
 import { render, nothing, TemplateResult } from 'lit';
 import { settings, SHIPPED_NAME } from './settings';
@@ -47,7 +48,6 @@ import { setupBanner } from './setup';
 // Host pages: account and connections.
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
-import { toolsView } from './views/tools';
 import { html } from './words';
 import { glideMarks, moving } from './motion/list';
 import { changeScreen, scrollFor, watchPresses } from './motion/screens';
@@ -76,8 +76,8 @@ function content(l: Location): TemplateResult {
     case 'notifications': return notificationsView(draw);
     case 'git': return gitView(l.params, draw);
     case 'user': return userView(l.params, draw);
+    case 'tools': return toolsView(l.params);
     case 'draw': return drawView(draw);
-    case 'tools': return toolsView(l.params, draw);
     case 'extensions': return extensionsView(draw);
     case 'nodes': return nodesView(draw);
     case 'identity': return identityView(draw);
