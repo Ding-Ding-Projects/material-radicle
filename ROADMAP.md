@@ -43,6 +43,8 @@ A tick means it is on `main` and passed its checks. Anything not proved for real
 ## Host
 - [x] Docker image that runs Radicle 1.11, checked by the live test
 - [x] Appliance on Ubuntu 26.04 that booted with a running node in its release check
+- [x] Raspberry Pi image: every app file compared on the finished disk, then started in an emulator where its node answered
+- [ ] Raspberry Pi image: started on a real Raspberry Pi
 
 ## Website
 - [x] New pages, documentation, wiki content and link check
