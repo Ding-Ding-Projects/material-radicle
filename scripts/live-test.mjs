@@ -186,6 +186,9 @@ async function syncUntil(label, fits, seconds = 180) {
   });
 }
 
+// rad inspect --identity: a private repository says "visibility": { "type": "private", ... }.
+const PRIVATE_DOC = /"visibility"\s*:\s*(\{\s*"type"\s*:\s*)?"private"/;
+
 async function githubSync() {
   const token = `ghp_live${randomBytes(16).toString('hex')}`;
   const gh = await fakeGithub(token);
@@ -204,9 +207,9 @@ async function githubSync() {
     const items = JSON.parse((await bridge(APP, { op: 'gh-sync-state' })).output || '{}').queue?.items ?? [];
     const ridOf = (id) => items.find((i) => i.id === id)?.rid;
     if (done.ok && ridOf(pub)) {
-      await step('github-sync', 'the public one has every branch and tag', b({ op: 'inspect', rid: ridOf(pub), what: 'refs' }), (r) => (/refs\/heads\/feature/.test(r.output) && /refs\/tags\/v1\.0/.test(r.output) ? true : 'a branch or tag is missing'));
-      await step('github-sync', 'the public one is public', b({ op: 'inspect', rid: ridOf(pub), what: 'identity' }), (r) => (/private/.test(r.output) ? 'it is private' : true));
-      await step('github-sync', 'the private one is private', b({ op: 'inspect', rid: ridOf(priv), what: 'identity' }), has(/private/));
+      await step('github-sync', 'the public one has every branch and tag', b({ op: 'inspect', rid: ridOf(pub), what: 'refs' }), (r) => (/heads[\s\S]*\bfeature\b/.test(r.output) && /tags[\s\S]*v1\.0/.test(r.output) ? true : 'a branch or tag is missing'));
+      await step('github-sync', 'the public one is public', b({ op: 'inspect', rid: ridOf(pub), what: 'identity' }), (r) => (PRIVATE_DOC.test(r.output) ? 'it is private' : true));
+      await step('github-sync', 'the private one is private', b({ op: 'inspect', rid: ridOf(priv), what: 'identity' }), has(PRIVATE_DOC));
     }
     await step('github-sync', 'git sent the token as a header', async () => ({ ok: gh.seen.gitWithToken > 0, output: JSON.stringify(gh.seen) }));
     await step('github-sync', 'a second sync finds nothing new to send', async () => {
