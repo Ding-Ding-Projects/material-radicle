@@ -21,7 +21,7 @@ export type BridgeOp =
   | { op: 'patch-review'; rid: string; id: string; revision?: string; verdict: 'accept' | 'reject'; summary: string }
   | { op: 'patch-merge'; rid: string; id: string; revision: string; oid: string; branch: string }
   // --- end of repository pages ---
-  | { op: 'seed'; rid: string }
+  | { op: 'seed'; rid: string; scope?: 'all' | 'followed' }
   | { op: 'unseed'; rid: string }
   | { op: 'follow'; nid: string; alias?: string }
   | { op: 'unfollow'; nid: string }

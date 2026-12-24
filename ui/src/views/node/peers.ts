@@ -9,19 +9,19 @@ import { runBridge } from '../../bridge';
 import { load } from '../../load';
 import { act, copyValue, hostData, panel, redraw, reload, whyNoHost, original } from './shared';
 import { html, say } from '../../words';
-import { hub } from '../github/l';
-import { mirroredList } from '../github/mirrored';
 
 let address = '';
 const ADDRESS = /^z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}@[A-Za-z0-9.\-:[\]]{1,255}:\d{1,5}$/;
 const repoLink = (rid: string) => html`<a href="#/repo/${encodeURIComponent(rid)}/source"><code>${rid}</code></a>`;
 
-async function connect() {
+export async function connect() {
   if (!ADDRESS.test(address)) { toast('An address looks like z6Mk…@seed.example.org:8776.', { tone: 'error' }); return; }
   if (await act({ op: 'node-connect', address }, 'Connecting', 'sessions')) { address = ''; redraw(); }
 }
 
-async function stop() {
+export const startNode = () => act({ op: 'node-start' }, say('Node started'), 'status', 'sessions', 'self');
+
+export async function stopNode() {
   if (!(await confirm(say('Stop the node?'), say('All peer connections close. Nothing is fetched or announced until you start it again.'), say('Stop node')))) return;
   await act({ op: 'node-stop' }, say('Node stopped'), 'status', 'sessions', 'self');
 }
@@ -36,8 +36,8 @@ function stateCard() {
         ${s.state === 'running' ? say('Your node is online.') : s.state === 'stopped' ? say('Your node is not running.') : r.ok ? 'rad did not say clearly. See the original text.' : `The state could not be read: ${r.error}`}</p>
       ${s.nid ? html`<p>${copyValue(s.nid, say('node id'))}</p>` : nothing}
       ${s.listening ? html`<p>Listening for connections on <code>${s.listening}</code></p>` : nothing}
-      <div class="row">${s.state !== 'running' ? btn(say('Start node'), () => act({ op: 'node-start' }, say('Node started'), 'status', 'sessions', 'self'), { icon: 'play_arrow' }) : nothing}
-        ${s.state !== 'stopped' ? btn(say('Stop node'), () => stop(), { kind: 'outlined', icon: 'stop' }) : nothing}
+      <div class="row">${s.state !== 'running' ? btn(say('Start node'), startNode, { icon: 'play_arrow' }) : nothing}
+        ${s.state !== 'stopped' ? btn(say('Stop node'), () => stopNode(), { kind: 'outlined', icon: 'stop' }) : nothing}
         ${btn('Check again', () => reload('status'), { kind: 'text', icon: 'refresh' })}</div>
       ${original(r.output)}`;
   }));
@@ -70,15 +70,23 @@ function inventory(output: string) {
 const plainText = (output: string) => html`<pre class="cli-output" tabindex="0">${output || 'Nothing to show.'}</pre>`;
 const localRepos = () => load('people:ls', () => runBridge({ op: 'ls' }), (r) => plainText(r.ok ? r.output : `That did not work: ${r.error}`));
 
+export function connectForm() {
+  return html`<form class="row" @submit=${(e: Event) => { e.preventDefault(); void connect(); }}>
+    ${textField(say('Peer address'), address, (v) => (address = v.trim()), { placeholder: 'z6Mk…@seed.example.org:8776' })}
+    ${btn('Connect', () => connect(), { kind: 'tonal', icon: 'link', disabled: !canAct() })}</form>`;
+}
+
 export function overviewSection() {
   return html`${stateCard()}
-    ${hub() ? mirroredList() : nothing}
     ${panel(say('Connected peers'), say('Every session your node has open with another node.'), html`
-      <form class="row" @submit=${(e: Event) => { e.preventDefault(); void connect(); }}>
-        ${textField(say('Peer address'), address, (v) => (address = v.trim()), { placeholder: 'z6Mk…@seed.example.org:8776' })}
-        ${btn('Connect', () => connect(), { kind: 'tonal', icon: 'link', disabled: !canAct() })}</form>
+      ${connectForm()}
       ${hostData('sessions', { op: 'node-sessions' }, sessions)}`, 'sessions')}
-    ${panel('Routing table', say('Which nodes seed which repositories, as far as your node knows.'), hostData('routing', { op: 'node-routing' }, routing), 'routing')}
+    ${extraPanels()}`;
+}
+
+/** The panels below the connections; "Your server" keeps them in one closed group. */
+export function extraPanels() {
+  return html`${panel('Routing table', say('Which nodes seed which repositories, as far as your node knows.'), hostData('routing', { op: 'node-routing' }, routing), 'routing')}
     ${panel('Inventory', say('Repositories your node announces that it holds.'), hostData('inventory', { op: 'node-inventory' }, inventory), 'inventory')}
     ${panel('Local repositories', 'What is in local storage (rad ls).', canAct() ? localRepos() : whyNoHost(), 'ls')}
     ${panel(say('Where Radicle keeps data'), say('The folder with keys, storage and the node database (rad path).'), canAct() ? load('people:path', () => runBridge({ op: 'path' }), (r) => r.ok ? copyValue(r.output.trim(), 'folder path') : html`<p>That did not work: ${r.error}</p>`) : whyNoHost(), 'path')}`;

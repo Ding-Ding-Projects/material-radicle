@@ -92,7 +92,10 @@
 .hub-narrow md-outlined-text-field { width: 100%; }
 .hub-server-details > summary { min-height: 48px; cursor: pointer; font-weight: 600; padding: 12px 0; }
 .hub-face { display: grid; place-items: center; width: 128px; height: 128px; margin: 0 auto var(--gap); border-radius: 50%; font-size: 3.5rem; font-weight: 700; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
-.hub-sections { flex-wrap: wrap; }
+.hub-sections button { min-height: 44px; padding: 10px 16px; border: 0; border-bottom: 3px solid transparent; border-radius: 12px 12px 0 0; background: none; color: var(--md-sys-color-on-surface-variant); font: inherit; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.hub-sections button:hover { background: var(--md-sys-color-surface-container); }
+.hub-sections button.active { color: var(--md-sys-color-primary); border-bottom-color: var(--md-sys-color-primary); }
+.hub-connect, .hub-connected .row { margin-top: 12px; }
 
 @media (max-width: 960px) {
   .hub-columns, .hub-columns.reverse, .hub-settings { grid-template-columns: minmax(0, 1fr); }
@@ -110,3 +113,19 @@
   .hub-tools .row { justify-content: flex-end; }
 }
 .hub-side md-outlined-text-field { width: 100%; }
+
+.hub-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--md-sys-color-primary); font: inherit; text-decoration: underline; cursor: pointer; }
+.hub-find { margin-bottom: 12px; padding: 12px 18px; }
+.hub-find a { display: flex; align-items: center; gap: 10px; min-width: 0; color: inherit; overflow-wrap: anywhere; }
+.hub-viewed { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 44px; font-size: .85rem; cursor: pointer; }
+.hub-viewed input { width: 20px; height: 20px; accent-color: var(--md-sys-color-primary); }
+.diff-file > summary.has-viewed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hub-mirror-form { align-items: end; margin-bottom: 8px; }
+.hub-mirror-form > :first-child { flex: 1 1 220px; }
+.hub-online { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.hub-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--md-sys-color-outline); }
+.hub-dot.on { background: #3f8f4f; }
+.hub-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 8px 0; }
+.hub-dl dt { color: var(--md-sys-color-on-surface-variant); }
+.hub-dl dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .list-filters .filter-select { flex: 1 1 140px; min-width: 0; } .list-filters .filter-select mr-select { width: 100%; min-width: 0; } }
