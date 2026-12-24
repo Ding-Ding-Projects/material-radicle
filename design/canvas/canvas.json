@@ -171,6 +171,18 @@
    "name": "GitHub Actions turned off"
   },
   {
+   "id": "sync",
+   "name": "Sync from GitHub"
+  },
+  {
+   "id": "storage",
+   "name": "Encrypted storage disk"
+  },
+  {
+   "id": "ci",
+   "name": "Radicle CI"
+  },
+  {
    "id": "controls",
    "name": "Values and paths"
   },
@@ -1641,6 +1653,76 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "GitHub-Sync.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Sync from GitHub",
+   "page": "sync",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "GitHub-Sync-Progress.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Sync from GitHub: progress and resume",
+   "page": "sync",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Storage-Create.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Create an encrypted storage disk",
+   "page": "storage",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Storage-Disk.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Encrypted storage disk",
+   "page": "storage",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Host-Upload-Split.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "Host: big upload, split in the background",
+   "page": "storage",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Radicle-CI.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Radicle CI: runs",
+   "page": "ci",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Radicle-CI-Settings.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Radicle CI: settings and triggers",
+   "page": "ci",
+   "expand": "fill",
+   "is_interactive": true
+  },
   "Live-Values.dc.html": {
    "x": 0,
    "y": 0,
@@ -2009,6 +2091,13 @@
   "Why-Off.dc.html",
   "Actions-Off-Drumroll.dc.html",
   "Actions-Off.dc.html",
+  "GitHub-Sync.dc.html",
+  "GitHub-Sync-Progress.dc.html",
+  "Storage-Create.dc.html",
+  "Storage-Disk.dc.html",
+  "Host-Upload-Split.dc.html",
+  "Radicle-CI.dc.html",
+  "Radicle-CI-Settings.dc.html",
   "Live-Values.dc.html",
   "Path-Drop.dc.html",
   "Editor-Presets.dc.html",
@@ -3185,6 +3274,62 @@
    "page": "actions",
    "fill": "blue",
    "text": "Actions is turned off\n\nShows: What stays after the drumroll: which account, what GitHub said word for word, what was being done, and what to do now.\n\nTry: Switch between a user, an organisation and a repository, and the case where GitHub does not say who. Try again and see it fail the same way.\n\nStill unbuilt: All of it. The card must never show an access key, an email address or request headers."
+  },
+  "note-github-sync": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "sync",
+   "fill": "blue",
+   "text": "Sync from GitHub\n\nShows: Every GitHub repository of your accounts and organisations, with its description, size, language and sync state. Tick or untick to choose; bulk tools leave whole groups out.\n\nTry: Untick a repository. Press Leave out forks. Open Advanced selection. Pick an organisation in the list.\n\nStill unbuilt: All of it is new. The sync queue keeps its place on disk, so closing the app or a Windows crash only pauses it."
+  },
+  "note-github-sync-progress": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "sync",
+   "fill": "blue",
+   "text": "Sync from GitHub: progress and resume\n\nShows: A sync running: each repository step by step, the split of a big one into parts, and how a stop is shown after the app closed or Windows crashed.\n\nTry: Switch between Running, After a crash and Finished.\n\nStill unbuilt: All of it is new."
+  },
+  "note-storage-create": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Create an encrypted storage disk\n\nShows: Making a storage disk: a name, a size, who can fetch it, and the password you choose, twice, with a strength meter that reacts as you type.\n\nTry: Type a password and watch the meter. Type a different second password. Switch between Private and Public.\n\nStill unbuilt: All of it is new. The disk uses the same encrypted format as Material File Encryptor: AES-256-GCM in 1 MB chunks, with the key made from your password."
+  },
+  "note-storage-disk": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Encrypted storage disk\n\nShows: One storage disk: its files while unlocked, its encrypted parts on Radicle, the master repository that joins them, and sync state.\n\nTry: Lock the disk. Switch to the Parts tab.\n\nStill unbuilt: All of it is new."
+  },
+  "note-host-upload-split": {
+   "x": 1480,
+   "y": 1060,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Host: big upload, split in the background\n\nShows: On the Docker host, a file bigger than one fetch goes up once. The host splits it into parts in the background, shows the progress and carries on after a restart.\n\nTry: Switch between Uploading, Splitting and After a restart.\n\nStill unbuilt: All of it is new."
+  },
+  "note-radicle-ci": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "ci",
+   "fill": "blue",
+   "text": "Radicle CI: runs\n\nShows: Radicle CI on this node: the broker, every run for each push and patch, its adapter, its state and the log.\n\nTry: Choose a run to see its log. Press Run again.\n\nStill unbuilt: All of it is new. The broker is radicle-ci-broker; the default adapter is radicle-native-ci, which runs .radicle/native.yaml."
+  },
+  "note-radicle-ci-settings": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "ci",
+   "fill": "blue",
+   "text": "Radicle CI: settings and triggers\n\nShows: Setting up the CI broker on the host or the appliance: adapters, when to run, limits and reports.\n\nTry: Add a trigger. Switch the broker off and on.\n\nStill unbuilt: All of it is new."
   },
   "note-live-values": {
    "x": 1480,
