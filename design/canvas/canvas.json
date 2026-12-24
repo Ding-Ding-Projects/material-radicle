@@ -1224,7 +1224,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 931,
+   "h": 933,
    "title": "Machine tools",
    "page": "machine-tools",
    "expand": "fill",
@@ -1242,9 +1242,9 @@
   },
   "Task-Result.dc.html": {
    "x": 0,
-   "y": 1091,
+   "y": 1093,
    "w": 1440,
-   "h": 720,
+   "h": 740,
    "title": "How a big task ends",
    "page": "machine-tools",
    "expand": "fill",
@@ -1264,7 +1264,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 1029,
+   "h": 1031,
    "title": "New virtual disk",
    "page": "virtual-disks",
    "expand": "fill",
@@ -1272,7 +1272,7 @@
   },
   "Quick-Pack.dc.html": {
    "x": 0,
-   "y": 1189,
+   "y": 1191,
    "w": 1440,
    "h": 860,
    "title": "Quick pack",
@@ -1282,7 +1282,7 @@
   },
   "Disk-Change.dc.html": {
    "x": 1940,
-   "y": 1189,
+   "y": 1191,
    "w": 1440,
    "h": 860,
    "title": "Resize, compact and convert",
@@ -1292,7 +1292,7 @@
   },
   "Disk-Chain.dc.html": {
    "x": 0,
-   "y": 2209,
+   "y": 2211,
    "w": 1440,
    "h": 860,
    "title": "Disks that build on each other",
@@ -1302,7 +1302,7 @@
   },
   "Disk-Boot.dc.html": {
    "x": 1940,
-   "y": 2209,
+   "y": 2211,
    "w": 1440,
    "h": 860,
    "title": "Dev Drive and starting Windows from a disk",
@@ -1334,7 +1334,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 876,
+   "h": 878,
    "title": "Test machines",
    "page": "test-machines",
    "expand": "fill",
@@ -1344,7 +1344,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 991,
+   "h": 993,
    "title": "New test machine",
    "page": "test-machines",
    "expand": "fill",
@@ -1352,9 +1352,9 @@
   },
   "Test-Machine.dc.html": {
    "x": 0,
-   "y": 1151,
+   "y": 1153,
    "w": 1440,
-   "h": 910,
+   "h": 912,
    "title": "One test machine",
    "page": "test-machines",
    "expand": "fill",
@@ -1362,9 +1362,9 @@
   },
   "Domain-Controller.dc.html": {
    "x": 1940,
-   "y": 1151,
+   "y": 1153,
    "w": 1440,
-   "h": 862,
+   "h": 864,
    "title": "Domain controller",
    "page": "test-machines",
    "expand": "fill",
@@ -1372,7 +1372,7 @@
   },
   "Machine-Host.dc.html": {
    "x": 0,
-   "y": 2221,
+   "y": 2225,
    "w": 1440,
    "h": 860,
    "title": "What the machines need",
@@ -1382,7 +1382,7 @@
   },
   "Test-Machines-Phone.dc.html": {
    "x": 1940,
-   "y": 2221,
+   "y": 2225,
    "w": 360,
    "h": 780,
    "title": "Test machines on a small window",
@@ -1403,7 +1403,7 @@
    "x": 1940,
    "y": 0,
    "w": 1440,
-   "h": 879,
+   "h": 881,
    "title": "Files in the installer",
    "page": "installer-builder",
    "expand": "fill",
@@ -1411,9 +1411,9 @@
   },
   "Installer-Flow.dc.html": {
    "x": 0,
-   "y": 1039,
+   "y": 1041,
    "w": 1440,
-   "h": 924,
+   "h": 926,
    "title": "Setup screens",
    "page": "installer-builder",
    "expand": "fill",
@@ -1421,7 +1421,7 @@
   },
   "Installer-Convert.dc.html": {
    "x": 1940,
-   "y": 1039,
+   "y": 1041,
    "w": 1440,
    "h": 860,
    "title": "Convert an installer",
@@ -1431,7 +1431,7 @@
   },
   "Installer-Build.dc.html": {
    "x": 0,
-   "y": 2123,
+   "y": 2127,
    "w": 1440,
    "h": 860,
    "title": "Build and test",
@@ -1459,9 +1459,29 @@
    "expand": "fill",
    "is_interactive": true
   },
-  "Site-Menu.dc.html": {
+  "Site-Parts.dc.html": {
    "x": 0,
    "y": 1020,
+   "w": 1440,
+   "h": 1393,
+   "title": "Every part",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Look.dc.html": {
+   "x": 1940,
+   "y": 1020,
+   "w": 1440,
+   "h": 893,
+   "title": "Pages and look of a site",
+   "page": "container-sites",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Site-Menu.dc.html": {
+   "x": 0,
+   "y": 2573,
    "w": 1440,
    "h": 809,
    "title": "The editor menu",
@@ -1471,9 +1491,9 @@
   },
   "Site-Data.dc.html": {
    "x": 1940,
-   "y": 1020,
+   "y": 2573,
    "w": 1440,
-   "h": 874,
+   "h": 876,
    "title": "Connect a site to data",
    "page": "container-sites",
    "expand": "fill",
@@ -1481,9 +1501,9 @@
   },
   "Site-Compare.dc.html": {
    "x": 0,
-   "y": 2054,
+   "y": 3609,
    "w": 1440,
-   "h": 886,
+   "h": 888,
    "title": "Versions of a site",
    "page": "container-sites",
    "expand": "fill",
@@ -1491,7 +1511,7 @@
   },
   "Site-Deploy.dc.html": {
    "x": 1940,
-   "y": 2054,
+   "y": 3609,
    "w": 1440,
    "h": 860,
    "title": "Put a site online",
@@ -1500,8 +1520,8 @@
    "is_interactive": true
   },
   "Site-Editor-Phone.dc.html": {
-   "x": 0,
-   "y": 3100,
+   "x": 3880,
+   "y": 3609,
    "w": 360,
    "h": 780,
    "title": "Site editor on a small window",
@@ -1512,7 +1532,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 790,
+   "h": 927,
    "title": "Tools",
    "page": "tools",
    "expand": "fill",
@@ -2300,6 +2320,8 @@
   "Installer-Build.dc.html",
   "Site-Projects.dc.html",
   "Site-Studio.dc.html",
+  "Site-Parts.dc.html",
+  "Site-Look.dc.html",
   "Site-Menu.dc.html",
   "Site-Data.dc.html",
   "Site-Compare.dc.html",
@@ -3185,7 +3207,7 @@
   },
   "note-task-result": {
    "x": 1480,
-   "y": 1091,
+   "y": 1093,
    "w": 340,
    "page": "machine-tools",
    "fill": "blue",
@@ -3209,7 +3231,7 @@
   },
   "note-quick-pack": {
    "x": 1480,
-   "y": 1189,
+   "y": 1191,
    "w": 340,
    "page": "virtual-disks",
    "fill": "blue",
@@ -3217,7 +3239,7 @@
   },
   "note-disk-change": {
    "x": 3420,
-   "y": 1189,
+   "y": 1191,
    "w": 340,
    "page": "virtual-disks",
    "fill": "blue",
@@ -3225,7 +3247,7 @@
   },
   "note-disk-chain": {
    "x": 1480,
-   "y": 2209,
+   "y": 2211,
    "w": 340,
    "page": "virtual-disks",
    "fill": "blue",
@@ -3233,7 +3255,7 @@
   },
   "note-disk-boot": {
    "x": 3420,
-   "y": 2209,
+   "y": 2211,
    "w": 340,
    "page": "virtual-disks",
    "fill": "blue",
@@ -3273,7 +3295,7 @@
   },
   "note-test-machine": {
    "x": 1480,
-   "y": 1151,
+   "y": 1153,
    "w": 340,
    "page": "test-machines",
    "fill": "blue",
@@ -3281,7 +3303,7 @@
   },
   "note-domain-controller": {
    "x": 3420,
-   "y": 1151,
+   "y": 1153,
    "w": 340,
    "page": "test-machines",
    "fill": "blue",
@@ -3289,7 +3311,7 @@
   },
   "note-machine-host": {
    "x": 1480,
-   "y": 2221,
+   "y": 2225,
    "w": 340,
    "page": "test-machines",
    "fill": "blue",
@@ -3297,7 +3319,7 @@
   },
   "note-test-machines-phone": {
    "x": 2340,
-   "y": 2221,
+   "y": 2225,
    "w": 340,
    "page": "test-machines",
    "fill": "blue",
@@ -3321,7 +3343,7 @@
   },
   "note-installer-flow": {
    "x": 1480,
-   "y": 1039,
+   "y": 1041,
    "w": 340,
    "page": "installer-builder",
    "fill": "blue",
@@ -3329,7 +3351,7 @@
   },
   "note-installer-convert": {
    "x": 3420,
-   "y": 1039,
+   "y": 1041,
    "w": 340,
    "page": "installer-builder",
    "fill": "blue",
@@ -3337,7 +3359,7 @@
   },
   "note-installer-build": {
    "x": 1480,
-   "y": 2123,
+   "y": 2127,
    "w": 340,
    "page": "installer-builder",
    "fill": "blue",
@@ -3359,9 +3381,25 @@
    "fill": "blue",
    "text": "Site editor\n\nShows: The editor: parts and layers, the page itself, and settings for the chosen part. Marks show what differs from the desktop size.\n\nTry: Type a new heading. Switch to Phone: the size is marked as changed there. Turn on Code. See Dragging.\n\nStill unbuilt: All of it. Keyboard moves (Alt and arrows) do the same as dragging."
   },
-  "note-site-menu": {
+  "note-site-parts": {
    "x": 1480,
    "y": 1020,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Every part\n\nShows: All the parts a page can be made of, in groups, with a search. The last two groups are parts this app adds and parts you saved.\n\nTry: Search \"price\", then \"map\". Choose a part to read what it does and what it needs.\n\nStill unbuilt: All of it. Each part has to work in the finished site, not only look right here."
+  },
+  "note-site-look": {
+   "x": 3420,
+   "y": 1020,
+   "w": 340,
+   "page": "container-sites",
+   "fill": "blue",
+   "text": "Pages and look of a site\n\nShows: Every page with its address and who may open it, and the few colours, sizes and corners that every part follows.\n\nTry: Choose another set of colours: the sample changes at once. See \"Hard to read\" and \"Address taken\".\n\nStill unbuilt: All of it. The first person who makes an account on the finished site owns it."
+  },
+  "note-site-menu": {
+   "x": 1480,
+   "y": 2573,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
@@ -3369,7 +3407,7 @@
   },
   "note-site-data": {
    "x": 3420,
-   "y": 1020,
+   "y": 2573,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
@@ -3377,7 +3415,7 @@
   },
   "note-site-compare": {
    "x": 1480,
-   "y": 2054,
+   "y": 3609,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
@@ -3385,15 +3423,15 @@
   },
   "note-site-deploy": {
    "x": 3420,
-   "y": 2054,
+   "y": 3609,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
    "text": "Put a site online\n\nShows: Four places a site can run, what each needs, the log while it goes up, and one press back to the version before.\n\nTry: Choose AWS to see what costs money before anything is made. See Failed: the old version keeps running.\n\nStill unbuilt: All of it. No image was published, no server was touched and no AWS account was used."
   },
   "note-site-editor-phone": {
-   "x": 400,
-   "y": 3100,
+   "x": 4280,
+   "y": 3609,
    "w": 340,
    "page": "container-sites",
    "fill": "blue",
@@ -3405,7 +3443,7 @@
    "w": 340,
    "page": "tools",
    "fill": "blue",
-   "text": "Tools\n\nShows: The one page behind Tools in the main navigation. Each tool is a page inside it, and its code is fetched the first time it is opened.\n\nTry: Search for \"csv\". Then look at Opening and Did not load in the board switch.\n\nStill unbuilt: All of it. Other groups of tools add their own heading to this list; this board shows only the group that runs on the device."
+   "text": "Tools\n\nShows: The one page behind Tools in the main navigation. Each tool is a page inside it, and its code is fetched the first time it is opened.\n\nTry: Search for \"csv\". Then look at Opening and Did not load in the board switch.\n\nStill unbuilt: All of it. Other groups of tools add their own heading to this list; this board shows the group that runs on the device and the group that needs the desktop app."
   },
   "note-converter": {
    "x": 1480,

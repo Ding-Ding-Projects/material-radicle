@@ -1,6 +1,8 @@
 {
  "Site-Projects": { "none": { "st": "none" }, "delete": { "st": "ask" } },
  "Site-Studio": { "phone-size": { "size": "small", "tab": "style", "left": "layers", "code": true }, "dragging": { "st": "drag" } },
+ "Site-Parts": { "search": { "q": "pric" } },
+ "Site-Look": { "address-taken": { "st": "taken", "set": "sea", "round": "full" }, "hard-to-read": { "st": "low" } },
  "Site-Menu": { "search": { "q": "undo" } },
  "Site-Data": { "changed": { "st": "bad" } },
  "Site-Compare": { "bring-back": { "st": "ask" } },

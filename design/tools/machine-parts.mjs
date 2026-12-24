@@ -1,20 +1,14 @@
 // Parts shared by the Windows machine tool boards, on top of lib.mjs.
-import { app, badge, btn, chip, code, head, help, ic, iconBtn, li, mut, note, panel, pre, row, subTabs, v } from './lib.mjs';
+import { badge, btn, chip, code, head, help, ic, iconBtn, li, mut, note, panel, pre, row, subTabs, v } from './lib.mjs';
 export const LINE = `1px solid ${v('outline-variant')}`;
 
 /** Turns a real function into board values: fn(state, board, set, flip, data). */
 export const logic = (fn, data) => `...(${fn.toString().replace(/\n\s*/g, ' ')})(s, this, set, flip, ${JSON.stringify(data ?? null)}),`;
 
-/** The app frame on the Tools page. The rail gains one item, between Confusion and History. */
-export function tools(tab, body, o = {}) {
-  const page = app({ nav: 'Tools', tab, ...o }, body);
-  if (page.includes('>Tools</a>')) return page;
-  const item = `<a href="Machine-Tools.dc.html" aria-current="page" style="width:76px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:650;color:${v('on-surface')}"><span style="width:48px;height:26px;border-radius:999px;display:grid;place-items:center;background:${v('secondary-container')};color:${v('on-secondary-container')}">${ic('handyman', 20, 1)}</span>Tools</a>`;
-  const at = page.lastIndexOf('<a href', page.indexOf('>History</a>'));
-  return page.slice(0, at) + item + page.slice(at);
-}
+/** The app frame on the Tools page, shared with the other tool boards. */
+export { tools } from './boards/feat-tools/parts.mjs';
 
-export const SUITE = [['All tools', 'handyman', 0, 'Machine-Tools'], ['Virtual disks', 'hard_drive', 0, 'Virtual-Disks'], ['Test machines', 'desktop_windows', 0, 'Test-Machines'], ['Installer builder', 'deployed_code', 0, 'Installer-Studio'], ['Container sites', 'web', 0, 'Site-Projects']];
+export const SUITE = [['Overview', 'handyman', 0, 'Machine-Tools'], ['Virtual disks', 'hard_drive', 0, 'Virtual-Disks'], ['Test machines', 'desktop_windows', 0, 'Test-Machines'], ['Installer builder', 'deployed_code', 0, 'Installer-Studio'], ['Container sites', 'web', 0, 'Site-Projects']];
 /** Page title plus the tabs of this suite. back: [label, board] puts a way back above the title. */
 export const suite = (active, title, sub, actions = '', back) => `${back ? `<a href="${back[1]}.dc.html" class="hit" style="display:inline-flex;align-items:center;gap:4px;align-self:flex-start;min-height:24px;margin-bottom:-10px;font-size:13px;font-weight:600;text-decoration:none">${ic('arrow_back', 16)}${back[0]}</a>` : ''}${head(title, sub, actions)}
 ${back ? '' : subTabs('Machine tools', SUITE, active)}`;
@@ -59,7 +53,7 @@ export const badLine = (t, d, r = '') => li(`${ic('error', 20, 1, 'color:var(--d
 export const p2 = v('primary-container'), onp2 = v('on-primary-container'), t2 = v('tertiary-container'), ont2 = v('on-tertiary-container'), s2 = v('secondary-container'), ons2 = v('on-secondary-container');
 
 /** Rows with fixed columns on a wide screen that wrap on a phone. Use with GRID_CSS. */
-export const GRID_CSS = '.g>:last-child:has(button,a){justify-self:end}.g{display:grid;gap:0 14px;align-items:center;width:100%}.g>*{min-width:0}.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-width:700px){.g{display:flex;flex-wrap:wrap;gap:4px 12px}.g>:first-child,.g>:has(>.mr-wide)+*{flex:1 1 100%}.g>:has(>.mr-wide){display:none}.g>:first-child:has(>.ms:only-child){flex:0 0 22px}.g>:has(>.ms:only-child)+*{flex:1 1 calc(100% - 40px)}.gh{display:none!important}}';
+export const GRID_CSS = '.g>:last-child:has(button,a){justify-self:end}.g{display:grid;gap:0 14px;align-items:center;width:100%}.g>*{min-width:0}.clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media (max-width:700px){.g{display:flex;flex-wrap:wrap;gap:4px 12px}.g>:last-child:has(button,a){margin-left:auto}.g>:first-child,.g>:has(>.mr-wide)+*{flex:1 1 100%}.g>:has(>.mr-wide){display:none}.g>:first-child:has(>.ms:only-child){flex:0 0 22px}.g>:has(>.ms:only-child)+*{flex:1 1 calc(100% - 40px)}.gh{display:none!important}}';
 export const gridHead = (tpl, cells) => `<div class="g gh" style="grid-template-columns:${tpl};min-height:34px;padding:0 16px;font-size:12px;font-weight:600;color:${v('on-surface-variant')};background:${v('surface-container')}">${cells.map((c) => `<span>${c}</span>`).join('')}</div>`;
 export const gridRow = (tpl, cells, o = {}) => `<${o.pick ? `button type="button" class="g row" aria-pressed="{{ ${o.on} }}" onClick="{{ ${o.pick} }}"` : 'div class="g row"'} style="grid-template-columns:${tpl};min-height:${o.h ?? 52}px;padding:6px 16px;border:0;border-top:${LINE};border-radius:0;background:transparent;color:inherit;font:inherit;font-size:14px;text-align:left">${cells.map((c) => `<span>${c}</span>`).join('')}</${o.pick ? 'button' : 'div'}>`;
 export const two = (a, b) => `<strong style="font-weight:600;overflow-wrap:anywhere">${a}</strong><br><span style="font-size:12.5px;line-height:17px">${b}</span>`;
