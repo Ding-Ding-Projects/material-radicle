@@ -13,7 +13,7 @@ let shown = '';
 export function lookupSection() {
   const search = () => { shown = typed.trim(); redraw(); };
   return html`${card(html`<h2 class="md-typescale-title-large">Look up a node</h2><form class="row" @submit=${(e: Event) => { e.preventDefault(); search(); }}>
-      ${textField(say('Node id'), typed, (v) => { typed = v; }, { placeholder: 'z6Mk…', supporting: 'The id starts with z6Mk. Yours is on the Identity page.' })}
+      ${textField(say('Node id'), typed, (v) => { typed = v; }, { placeholder: 'z6Mk…', supporting: say('The id starts with z6Mk. Yours is on the Identity page.') })}
       ${btn('Look up', search, { icon: 'search', important: true })}</form>`)}
     ${shown ? load(`peer:${shown}`, async () => ({ info: await api.peer(shown), inv: await api.inventory(shown).catch(() => [] as string[]) }), ({ info, inv }) => card(html`
       <h2 class="md-typescale-title-large">${info?.alias ?? say('Node')}</h2><p>${copyValue(shown, say('node id'))}</p>
