@@ -27,7 +27,7 @@ export function createMachines({ run = runProgram, platform = process.platform, 
     check,
     'disk-inspect': ({ path }) => inspect(path),
     'disk-list': ({ folder }) => listFolder(folder),
-    'disk-create': ({ path, gigabytes }) => createVhd(path, gigabytes),
+    'disk-create': ({ folder, name, gigabytes }) => createVhd(folder, name, gigabytes),
     'disk-state': async ({ path }) => ({ attached: await attached(run, path) }),
     'disk-attach': ({ path }) => setAttached(run, path, true),
     'disk-detach': ({ path }) => setAttached(run, path, false),
@@ -40,12 +40,15 @@ export function createMachines({ run = runProgram, platform = process.platform, 
 
   return async function machines(request) {
     const op = request?.op;
-    if (!Object.hasOwn(actions, op)) return { ok: false, error: 'Unknown request.' };
-    if (op !== 'check' && platform !== 'win32') return { ok: false, error: 'These tools work on Windows only.' };
+    if (!Object.hasOwn(actions, op)) return { ok: false, error: 'Unknown request.', errorZh: '唔識呢個要求。' };
+    if (op !== 'check' && platform !== 'win32') return { ok: false, error: 'These tools work on Windows only.', errorZh: '呢啲工具淨係 Windows 用得。' };
     try { return { ok: true, value: await actions[op](request) }; }
     catch (e) {
-      const why = e?.code === 'EEXIST' ? 'A file with that name is already there.' : e?.code === 'ENOENT' ? 'That file or folder was not found.' : e?.code === 'EACCES' || e?.code === 'EPERM' ? 'Windows does not let this account read or write there.' : e?.message || String(e);
-      return { ok: false, error: why };
+      const [error, errorZh] = e?.code === 'EEXIST' ? ['A file with that name is already there.', '嗰度已經有個同名檔案。']
+        : e?.code === 'ENOENT' ? ['That file or folder was not found.', '搵唔到嗰個檔案或者資料夾。']
+        : e?.code === 'EACCES' || e?.code === 'EPERM' ? ['Windows does not let this account read or write there.', 'Windows 唔俾呢個帳戶喺嗰度讀寫。']
+        : [e?.message || String(e), e?.zh];
+      return { ok: false, error, errorZh };
     }
   };
 }

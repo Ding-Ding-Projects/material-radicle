@@ -2,6 +2,7 @@
 import { existsSync } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
 import { basename, extname, join } from 'node:path';
+import { problem } from './problem.mjs';
 
 export function findVmrun(env = process.env, exists = existsSync) {
   const bases = [env['ProgramFiles(x86)'], env.ProgramFiles].filter(Boolean);
@@ -40,19 +41,19 @@ export async function machineFiles({ appData, documents }) {
 export function createVms({ run, vmrun = findVmrun, files }) {
   const need = () => {
     const tool = vmrun();
-    if (!tool) throw new Error('VMware Workstation is not installed on this computer.');
+    if (!tool) throw problem('VMware Workstation is not installed on this computer.', '呢部機冇裝 VMware Workstation。');
     return tool;
   };
   const call = async (args, timeoutMs = 120_000) => {
     const r = await run(need(), ['-T', 'ws', ...args], { timeoutMs });
-    if (!r.ok) throw new Error(r.error || 'vmrun failed.');
+    if (!r.ok) throw problem(`vmrun said: ${r.error || 'failed'}`, `vmrun 話：${r.error || 'failed'}`);
     return r.output;
   };
   const lines = (text) => text.split(/\r?\n/).slice(1).map((l) => l.trim()).filter(Boolean);
   // Only a machine found on this computer can be acted on, so the page cannot name any other file.
   const known = async (path) => {
     const hit = (await files()).find((p) => typeof path === 'string' && key(p) === key(path));
-    if (!hit) throw new Error('That machine is not on this computer.');
+    if (!hit) throw problem('That machine is not on this computer.', '呢部機冇嗰部虛擬機。');
     return hit;
   };
 
@@ -70,7 +71,7 @@ export function createVms({ run, vmrun = findVmrun, files }) {
     async stop(path) { await call(['stop', await known(path), 'soft'], 300_000); },
     async snapshots(path) { return lines(await call(['listSnapshots', await known(path)])); },
     async snapshot(path, name) {
-      if (typeof name !== 'string' || !/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,59}$/u.test(name)) throw new Error('Use letters, numbers, spaces, dots or dashes, up to 60.');
+      if (typeof name !== 'string' || !/^[\p{L}\p{N}][\p{L}\p{N} ._-]{0,59}$/u.test(name)) throw problem('Use letters, numbers, spaces, dots or dashes, up to 60.', '淨係可以用字母、數字、空格、點同橫線，最多 60 個。');
       await call(['snapshot', await known(path), name], 600_000);
     },
   };

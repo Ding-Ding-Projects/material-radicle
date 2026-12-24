@@ -19,7 +19,7 @@ test('a new VHD is written with valid checksums and reads back', async (t) => {
   const dir = await folder(t);
   const machines = createMachines({ platform: 'win32', appData: dir, documents: dir });
   const path = join(dir, 'demo.vhd');
-  const made = await machines({ op: 'disk-create', path, gigabytes: 4 });
+  const made = await machines({ op: 'disk-create', folder: dir, name: 'demo', gigabytes: 4 });
   assert.equal(made.ok, true, made.error);
   assert.deepEqual([made.value.kind, made.value.size, made.value.grows], ['VHD', 4 * 1024 ** 3, true]);
   const bytes = await readFile(path);
@@ -29,8 +29,8 @@ test('a new VHD is written with valid checksums and reads back', async (t) => {
     part.writeUInt32BE(0, at);
     assert.equal(~part.reduce((n, x) => n + x, 0) >>> 0, stated);
   }
-  assert.equal((await machines({ op: 'disk-create', path, gigabytes: 4 })).error, 'A file with that name is already there.');
-  assert.equal((await machines({ op: 'disk-create', path: join(dir, 'big.vhd'), gigabytes: 3000 })).ok, false);
+  assert.equal((await machines({ op: 'disk-create', folder: dir, name: 'demo.vhd', gigabytes: 4 })).error, 'A file with that name is already there.');
+  assert.equal((await machines({ op: 'disk-create', folder: dir, name: 'big', gigabytes: 3000 })).ok, false);
   assert.equal((await machines({ op: 'disk-list', folder: dir })).value.length, 1);
 });
 
@@ -52,13 +52,44 @@ test('attaching a VHD goes through the Windows prompt and a refusal is not succe
   };
   const machines = createMachines({ run, platform: 'win32', appData: dir, documents: dir });
   const path = join(dir, "it's here.vhd");
-  await machines({ op: 'disk-create', path, gigabytes: 1 });
+  await machines({ op: 'disk-create', folder: dir, name: "it's here", gigabytes: 1 });
   const r = await machines({ op: 'disk-attach', path });
   assert.equal(r.value.ok, false);
   assert.equal(r.value.attached, false);
   assert.match(calls[0], /-Verb RunAs/);
   assert.match(attachCommand(path, true).shown, /it''s here\.vhd'/);
   assert.equal(attachCommand('D:\\x.iso', true).elevated, false);
+});
+
+test('a new disk stays in its folder, and nothing but an ordinary full path is touched', async (t) => {
+  const dir = await folder(t);
+  const calls = [];
+  const machines = createMachines({ run: async (...a) => { calls.push(a); return { ok: true, output: '' }; }, platform: 'win32', appData: dir, documents: dir });
+  for (const name of ['..\\up', '../up', 'a:stream', 'NUL', 'com1.x', 'end.', '', 'a|b']) {
+    const r = await machines({ op: 'disk-create', folder: dir, name, gigabytes: 1 });
+    assert.equal(r.ok, false, name);
+    assert.ok(r.errorZh, name);
+  }
+  for (const bad of ['demo', '\\\\.\\PhysicalDrive0', '\\\\?\\C:\\x']) {
+    assert.equal((await machines({ op: 'disk-create', folder: bad, name: 'd', gigabytes: 1 })).ok, false, bad);
+  }
+  for (const path of ['relative.vhd', '\\\\.\\x.vhd']) {
+    assert.equal((await machines({ op: 'disk-attach', path })).ok, false, path);
+    assert.equal((await machines({ op: 'disk-detach', path })).ok, false, path);
+  }
+  assert.equal(calls.length, 0);
+  assert.equal((await machines({ op: 'disk-list', folder: dir })).value.length, 0);
+});
+
+test('a damaged header is unknown, not a crash', async (t) => {
+  const dir = await folder(t);
+  const bytes = Buffer.alloc(0x30000 + 12);
+  bytes.write('vhdxfile');
+  bytes.write('regi', 0x30000);
+  bytes.writeUInt32LE(50, 0x30008);
+  await writeFile(join(dir, 'cut.vhdx'), bytes);
+  const machines = createMachines({ platform: 'win32', appData: dir, documents: dir });
+  assert.equal((await machines({ op: 'disk-inspect', path: join(dir, 'cut.vhdx') })).value.kind, 'unknown');
 });
 
 test('only machines found on this computer are driven, with argument lists', async (t) => {

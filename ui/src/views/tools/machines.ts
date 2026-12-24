@@ -9,7 +9,8 @@ import { pathField } from '../../pathfield';
 import { newSearch, searchBox, filterBy } from '../../regex/search-box';
 import { head, note, panel, tabs } from './parts';
 
-interface Answer<T> { ok: boolean; value?: T; error?: string }
+interface Answer<T> { ok: boolean; value?: T; error?: string; errorZh?: string }
+const why = (r: { error?: string; errorZh?: string }) => tp(r.error!, r.errorZh ?? r.error!);
 interface Host { supported: boolean; windows?: string; vmware?: boolean; virtualbox?: boolean; docker?: 'running' | 'stopped' | 'missing' }
 export interface Disk { path: string; kind: 'VHD' | 'VHDX' | 'ISO' | 'unknown'; onDisk: number; size?: number; grows?: boolean; child?: boolean }
 export interface Machine { path: string; name: string; system: string; cores: number; memoryMb: number; running: boolean }
@@ -18,12 +19,13 @@ const api = () => (globalThis as any).materialRadicle?.machines as { run(request
 
 async function ask<T>(request: object): Promise<T> {
   const r = await api()!.run(request) as Answer<T>;
-  if (!r.ok) throw new Error(r.error);
+  if (!r.ok) throw new Error(why(r));
   return r.value as T;
 }
 
 let busy = '';
 let said: { tone: 'ok' | 'bad'; text: string } | undefined;
+let lastTab = '';
 
 /** Runs one action, keeps the buttons still meanwhile, and says how it went. */
 async function act<T>(what: string, request: object, done: (value: T) => string | { bad: string }): Promise<void> {
@@ -75,18 +77,17 @@ const diskSearch = newSearch();
 const kindText = (d: Disk) => d.kind === 'unknown' ? tp('Not readable', '讀唔到') : d.kind === 'ISO' ? 'ISO' : `${d.kind}, ${d.grows === false ? tp('full size', '固定大小') : tp('grows', '自動增大')}`;
 
 function create(): void {
-  const path = `${folder.replace(/[\\/]+$/, '')}\\${newName.replace(/\.vhd$/i, '')}.vhd`;
-  void act<Disk>(tp('Making the disk', '整緊個磁碟'), { op: 'disk-create', path, gigabytes: Number(newGb) }, (d) => {
-    picked = d.path; shown = folder;
+  const into = folder.trim();
+  void act<Disk>(tp('Making the disk', '整緊個磁碟'), { op: 'disk-create', folder: into, name: newName, gigabytes: Number(newGb) }, (d) => {
+    picked = d.path; shown = into;
     return tp(`${fileName(d.path)} is ready. It has no partitions yet.`, `${fileName(d.path)} 整好喇，不過仲未分區。`);
   });
 }
 
 function setAttach(d: Disk, on: boolean): void {
-  if (d.kind !== 'ISO') said = undefined;
-  void act<{ ok: boolean; error?: string }>(d.kind === 'ISO' ? tp('Working', '做緊') : tp('Answer the Windows prompt to continue', '請喺 Windows 彈出嘅框度答佢'), { op: on ? 'disk-attach' : 'disk-detach', path: d.path }, (r) => r.ok
+  void act<{ ok: boolean; error?: string; errorZh?: string }>(d.kind === 'ISO' ? tp('Working', '做緊') : tp('Answer the Windows prompt to continue', '請喺 Windows 彈出嘅框度答佢'), { op: on ? 'disk-attach' : 'disk-detach', path: d.path }, (r) => r.ok
     ? on ? tp(`${fileName(d.path)} is attached.`, `${fileName(d.path)} 掛載咗。`) : tp(`${fileName(d.path)} is detached.`, `${fileName(d.path)} 卸載咗。`)
-    : { bad: r.error! });
+    : { bad: why(r) });
 }
 
 function detail(d: Disk): TemplateResult {
@@ -175,6 +176,8 @@ function machines(): TemplateResult {
 export function view(params: string[]): TemplateResult {
   const at = params[0] === 'disks' || params[0] === 'vms' ? params[0] : '';
   const top = html`${head(tp('Machine tools', '機器工具'), tp('Virtual disks and test virtual machines, on this computer.', '虛擬磁碟同測試虛擬機，全部喺呢部機。'))}`;
+  // What the last action said belongs to the tab it happened on.
+  if (at !== lastTab) { lastTab = at; if (!busy) said = undefined; }
   if (!api()) return html`${top}${note('plain', tp('This page needs the Windows desktop app. A browser cannot reach disks or virtual machines on a computer.', '呢頁要用 Windows 桌面版。瀏覽器掂唔到電腦入面嘅磁碟同虛擬機。'))}`;
   return html`${top}
     ${tabs(tp('Machine tools', '機器工具'), at || 'overview', [['overview', '#/tools/machines', tp('Overview', '總覽')], ['disks', '#/tools/machines/disks', tp('Virtual disks', '虛擬磁碟')], ['vms', '#/tools/machines/vms', tp('Test machines', '測試機')]])}
