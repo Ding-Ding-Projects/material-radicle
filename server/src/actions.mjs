@@ -134,6 +134,7 @@ async function perform(op, rad) {
   if (op.op === 'patch-checkout') return patchCheckout(op);
   if (op.op === 'clone') return clone(op);
   if (op.op === 'share-out') return (await import('./share-out.mjs')).shareOut(op);
+  if (['work-stat', 'work-list', 'work-read', 'work-mkdir', 'work-delete', 'work-move'].includes(op.op)) return (await import('./work-tree.mjs')).runWorkTree(op);
   if (op.op === 'handover-ready' || op.op === 'handover-start') {
     const h = await import('./handover.mjs');
     return op.op === 'handover-ready' ? h.handoverReady(op) : h.handoverStart(op);

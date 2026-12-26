@@ -1,5 +1,7 @@
 // Material Radicle desktop: a frameless Material 3 window around the web app. Actions run either on
 // this computer (allow-listed Git and `rad` commands) or on a signed-in Material Radicle host.
+import { createLiveFolder } from './webdav.mjs';
+import { createLiveMount } from './live-mount.mjs';
 import { createOpenCopy } from './open-copy.mjs';
 import { app, BrowserWindow, clipboard, dialog, ipcMain, safeStorage, shell, protocol, net, session } from 'electron';
 import { spawn } from 'node:child_process';
@@ -131,6 +133,9 @@ async function start() {
       return r;
     }),
   });
+  const localRun = (op) => runAction(op, (args) => rad(args));
+  const liveMount = createLiveMount({ live: createLiveFolder({ run: (op) => (hosts.activeHost() ? hosts.run(op) : localRun(op)) }), file: join(app.getPath('userData'), 'live-folder.json') });
+  setTimeout(() => void liveMount.restore().catch(() => {}), 5_000);
   const openCopy = createOpenCopy({ hosts, workspace: WORKSPACE, documents: app.getPath('documents'), shell });
   // Copies brought from a host stay in step with it, every ten minutes and a minute after start.
   setTimeout(() => void openCopy.keepInStep().catch(() => {}), 60_000);
@@ -149,7 +154,8 @@ async function start() {
       clipboard.writeText(`Name: ${account.username}\r\nPassword: ${account.password}`);
       return { ok: true, message: 'Name and password copied. Paste them somewhere safe.' };
     },
-    localRun: (op) => runAction(op, (args) => rad(args)),
+    localRun,
+    liveMount,
     localCapabilities,
     vault: { vault: createVault({ file: join(app.getPath('userData'), 'vault.json'), safeStorage }), dataDir: app.getPath('userData'), shell },
     signInWindow,

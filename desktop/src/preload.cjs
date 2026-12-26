@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     run: invoke('bridge:run'),
   },
   // Opens a working copy in File Explorer, copying one from another host to this computer first.
+  live: { status: invoke('live:status'), mount: invoke('live:mount'), unmount: invoke('live:unmount') },
   folders: {
     openCopy: invoke('folders:open-copy'),
     onProgress: (fn) => { const h = (_e, line) => fn(line); ipcRenderer.on('folders:progress', h); return () => ipcRenderer.removeListener('folders:progress', h); },

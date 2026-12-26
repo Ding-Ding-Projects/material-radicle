@@ -1,5 +1,5 @@
 // Git in the app for working copies on the host. Each page lives in ./git/; this file picks one.
-import { canOpenFolders, openInExplorer } from '../explorer';
+import { canOpenFolders, liveFolderCard, openInExplorer } from '../explorer';
 import { zh } from '../cantonese';
 import { openInEditor, whyNoEditor } from '../editor';
 import { nothing, TemplateResult } from 'lit';
@@ -59,7 +59,8 @@ export function gitHome(update: () => void): TemplateResult {
     <div class="row">${btn(t('repos.new'), () => (location.hash = '#/git/new'), { icon: 'create_new_folder' })}</div>`)}</div>
   ${canGit() ? read('workspaces', { op: 'git-workspaces' }, (o) => JSON.parse(o || '[]') as { name: string; rid: string; branch: string }[], (list) => list.length
     ? html`<div class="repo-grid">${list.map((w) => card(html`<a class="repo-card-link" href="#/git/${encodeURIComponent(w.name)}/changes"><h2 class="md-typescale-title-large">${icon('folder')} ${w.name}</h2></a><p class="muted">Branch ${w.branch || 'unknown'} · ${w.rid || say('not a Radicle repository yet')}</p>${canOpenFolders() ? html`<div class="row">${btn(bi('Open in File Explorer', '喺檔案總管打開'), () => void openInExplorer(w.name), { kind: 'text', icon: 'folder_open' })}</div>` : nothing}`, 'repo-card'))}</div>`
-    : empty('No working copies yet. Check one out above.', 'folder_off')) : nothing}`;
+    : empty('No working copies yet. Check one out above.', 'folder_off')) : nothing}
+  ${liveFolderCard(update)}`;
 }
 
 export function gitView(params: string[], update: () => void): TemplateResult {
