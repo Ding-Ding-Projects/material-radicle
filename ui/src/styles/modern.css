@@ -241,8 +241,13 @@ md-outlined-text-field { --md-outlined-field-top-space: 8px; --md-outlined-field
 .search-box md-outlined-text-field { --md-outlined-text-field-container-shape: 20px; }
 .search-box .search-row { align-items: center; }
 
-/* Tab strips fade at the edges, so a tab half scrolled away reads as more to come, not as cut off. */
-.tab-strip, .sub-tabs { mask-image: linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent); }
+/* A tab row fades only on a side with more tabs to scroll to (tab-overflow.ts marks the sides), so
+   a row that fits shows every tab whole and a cut tab always reads as more to come. */
+.tab-strip[data-fade-start="true"][data-fade-end="false"], .sub-tabs[data-fade-start="true"][data-fade-end="false"] { mask-image: linear-gradient(90deg, transparent, #000 32px); }
+.tab-strip[data-fade-start="false"][data-fade-end="true"], .sub-tabs[data-fade-start="false"][data-fade-end="true"] { mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); }
+.tab-strip[data-fade-start="true"][data-fade-end="true"], .sub-tabs[data-fade-start="true"][data-fade-end="true"] { mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+/* One underline under the active tab in the modern look: the rounded bar below, not the border too. */
+.sub-tabs a.active { border-bottom-color: transparent; }
 .sub-tabs { padding-inline: 12px; }
 
 /* The branch, tag and peer switcher is the dropdown itself, not a pill around it. */

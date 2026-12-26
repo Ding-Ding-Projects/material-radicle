@@ -33,6 +33,7 @@ import syncCss from './styles/github-sync.css?inline';
 import storageCss from './styles/storage.css?inline';
 import stepsCss from './styles/steps.css?inline';
 import machinesCss from './styles/machines.css?inline';
+import { startTabOverflow } from './tab-overflow';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
@@ -57,6 +58,7 @@ addEventListener('drop', async (e) => {
 });
 
 startWatching();
+startTabOverflow();
 startCopies();
 if (!settings.get().onboarded) startOnboarding();
 else maybeDimSum();
