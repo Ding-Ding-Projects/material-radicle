@@ -73,7 +73,21 @@ function localCard(hosts: Hosts, list: HostList, update: () => void): TemplateRe
     ${outcome(LOCAL)}`);
 }
 
+let editing: { id: string; name: string; url: string } | null = null;
+
+function editForm(hosts: Hosts, h: SavedHost, update: () => void): TemplateResult {
+  const e = editing!;
+  return html`<form class="account-form host-edit" @submit=${async (ev: Event) => {
+      ev.preventDefault();
+      if (await run(h.id, () => hosts.edit!(h.id, { name: e.name.trim(), url: e.url.trim() }), '', update, false)) { editing = null; update(); }
+    }}>
+    ${textField('Name', e.name, (v) => { e.name = v; })}
+    ${textField('Address', e.url, (v) => { e.url = v; }, { supporting: 'Address and port, such as https://radicle.example.org:8080. A new address is tested before it is saved.' })}
+    <div class="row">${btn('Test and save', () => {}, { icon: 'save', important: true, disabled: Boolean(busy) })}${btn('Cancel', () => { editing = null; update(); }, { kind: 'text' })}</div></form>`;
+}
+
 function hostCard(hosts: Hosts, list: HostList, h: SavedHost, update: () => void): TemplateResult {
+  if (editing?.id === h.id && hosts.edit) return card(html`<div class="host-head"><h2 class="md-typescale-title-large">Edit ${h.name}</h2></div>${editForm(hosts, h, update)}${outcome(h.id)}`);
   const active = list.active === h.id;
   const off = Boolean(busy);
   return card(html`<div class="host-head"><h2 class="md-typescale-title-large">${h.name}</h2>${active ? inUse : nothing}</div>
@@ -87,6 +101,7 @@ function hostCard(hosts: Hosts, list: HostList, h: SavedHost, update: () => void
         ? btn('Sign out', () => run(h.id, () => hosts.signOut(h.id), 'Signed out', update), { kind: 'text', icon: 'logout', disabled: off })
         : btn('Sign in', () => run(h.id, () => hosts.signIn(h.id), 'Signed in', update), { kind: 'tonal', icon: 'login', disabled: off })}
       ${h.savedSignIn && hosts.copySignIn ? btn('Copy sign-in details', () => run(h.id, () => hosts.copySignIn!(h.id), '', update, false), { kind: 'text', icon: 'key', disabled: off }) : nothing}
+      ${hosts.edit ? btn('Edit', () => { editing = { id: h.id, name: h.name, url: h.url }; update(); }, { kind: 'text', icon: 'edit', disabled: off }) : nothing}
       ${btn('Remove', async () => {
         if (await confirm(`Remove ${h.name}?`, 'The app forgets this address and signs out of it. Nothing on the host itself is deleted.', 'Remove')) await run(h.id, () => hosts.remove(h.id), 'Host removed', update);
       }, { kind: 'text', icon: 'delete', disabled: off })}

@@ -107,6 +107,18 @@ export function createStore(dataDir = defaultDataDir()) {
       return { requireSignInToRead: Boolean(s?.requireSignInToRead) };
     },
 
+    /** A random id made once for this host and kept with its data, so the app can tell it is the same host at a new address. */
+    async hostId() {
+      const file = join(dataDir, 'host-id.json');
+      const known = await readJson(file);
+      if (typeof known?.id === 'string') return known.id;
+      await prepare();
+      const id = randomBytes(16).toString('hex');
+      const temporary = await writeTemporary(file, { id });
+      try { await link(temporary, file); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { await rm(temporary, { force: true }); }
+      return (await readJson(file))?.id ?? id;
+    },
+
     async writeSettings(settings) {
       await prepare();
       await rename(await writeTemporary(settingsFile, settings), settingsFile);

@@ -129,11 +129,15 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
     isLocal: (id) => LOOPBACK.test(new URL(need(id).url).hostname),
 
     async list() {
+      let learned = false;
       const hosts = await Promise.all(state.hosts.map(async (h) => {
         const status = await currentStatus(h);
+        // Learn the id of a host saved before hosts had one, so a later address change can be checked.
+        if (status.ok && typeof status.hostId === 'string' && !h.hostId) { h.hostId = status.hostId; learned = true; }
         const session = sessions.get(h.id);
         return { id: h.id, name: h.name, url: h.url, insecure: isInsecure(h.url), signedIn: Boolean(status.signedIn && session), user: session?.user, savedSignIn: Boolean(credentials.get(h.id)), requireSignInToRead: Boolean(status.requireSignInToRead) };
       }));
+      if (learned) await save();
       return { active: state.active, hosts };
     },
 
@@ -146,6 +150,7 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
       const host = { id: randomUUID(), name: label, url: origin };
       const status = await statusOf(host);
       if (!status.ok) return status;
+      if (typeof status.hostId === 'string') host.hostId = status.hostId;
       state.hosts.push(host);
       await save();
       return { ok: true, message: status.hasOwner ? `Added ${label}. Sign in to use its actions.` : `Added ${label}. It has no owner yet: sign in to create the owner account.` };
@@ -160,6 +165,37 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
       state.hosts.push({ id, name, url: origin });
       await save();
       return id;
+    },
+
+    /**
+     * Changes a host's name or address. A new address is tested first. The saved sign-in goes on
+     * being used there only when the host at the new address has the same host id; otherwise it
+     * is dropped and never sent to the new address.
+     */
+    async edit(id, { name, url } = {}) {
+      const host = find(id);
+      if (!host) return { ok: false, error: 'That host is no longer saved.' };
+      const label = String(name ?? '').trim().slice(0, 60) || host.name;
+      let origin = host.url;
+      if (url !== undefined && String(url).trim()) {
+        try { origin = hostOrigin(url); } catch (error) { return { ok: false, error: error.message }; }
+      }
+      if (origin !== host.url && state.hosts.some((h) => h.id !== id && h.url === origin)) return { ok: false, error: 'Another saved host already has that address.' };
+      if (origin === host.url) { host.name = label; await save(); return { ok: true, message: `Renamed to ${label}.` }; }
+      const trial = { id: `trial-${id}`, name: label, url: origin };
+      const status = await statusOf(trial);
+      if (!status.ok) return { ok: false, error: `Nothing was changed: the new address did not answer as a Material Radicle host. ${status.error ?? ''}`.trim() };
+      sessions.delete(trial.id);
+      const same = typeof host.hostId === 'string' && host.hostId === status.hostId;
+      if (!same) {
+        sessions.delete(id);
+        await credentials.delete(id);
+      }
+      host.name = label;
+      host.url = origin;
+      if (typeof status.hostId === 'string') host.hostId = status.hostId;
+      await save();
+      return { ok: true, message: same ? `Saved. ${label} is the same host at its new address, and you stay signed in.` : `Saved. The app could not tell that this is the same host, so sign in to ${label} again.` };
     },
 
     async remove(id) {

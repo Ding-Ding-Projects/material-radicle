@@ -27,6 +27,7 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
   handle('hosts:list', () => hosts.list());
   handle('hosts:add', (_e, host) => hosts.add(host));
   handle('hosts:remove', (_e, id) => hosts.remove(id));
+  handle('hosts:edit', (_e, id, change) => hosts.edit(id, change));
   handle('hosts:select', (_e, id) => hosts.select(id ?? LOCAL));
   handle('hosts:test', (_e, id) => hosts.test(id));
   handle('hosts:sign-in', async (event, id) => {

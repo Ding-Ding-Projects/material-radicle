@@ -33,6 +33,7 @@ export interface Hosts {
   list(): Promise<HostList>;
   add(host: { name: string; url: string }): Promise<Outcome>;
   remove(id: string): Promise<Outcome>;
+  edit?(id: string, change: { name?: string; url?: string }): Promise<Outcome>;
   select(id: string): Promise<Outcome>;
   test(id: string): Promise<Outcome>;
   signIn(id: string): Promise<Outcome>;

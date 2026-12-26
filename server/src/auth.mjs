@@ -88,10 +88,11 @@ export function createAuth({ dataDir, send, readBody, allowedOrigins = process.e
   async function status(req, res) {
     if (!originOk(req, false)) return refuse(res, 403, 'This request came from a different web address and was refused.');
     const session = sessions.get(cookieToken(req));
-    const [owner, settings] = await Promise.all([store.readOwner(), store.readSettings()]);
+    const [owner, settings, hostId] = await Promise.all([store.readOwner(), store.readSettings(), store.hostId().catch(() => null)]);
     json(res, 200, {
       auth: true,
       level: LEVEL,
+      ...(hostId ? { hostId } : {}),
       hasOwner: Boolean(owner),
       signedIn: Boolean(session),
       requireSignInToRead: settings.requireSignInToRead,
