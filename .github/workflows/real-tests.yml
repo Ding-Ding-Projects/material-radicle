@@ -52,3 +52,31 @@ jobs:
       - name: Install and start the released apps
         shell: pwsh
         run: ./scripts/ci/windows-install.ps1
+
+  deploy-app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the deploy app's packages
+        run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Deploy the published host image to Docker on this computer, then update, stop, start and remove it
+        run: node deployer/scripts/real-deploy-test.mjs docker-local
+      - name: Start a throwaway machine with sshd and the Docker client
+        run: |
+          ssh-keygen -q -t ed25519 -N '' -f $RUNNER_TEMP/key
+          mkdir -p $RUNNER_TEMP/ssh && cp $RUNNER_TEMP/key.pub $RUNNER_TEMP/ssh/authorized_keys
+          cat > $RUNNER_TEMP/Dockerfile <<'DOCKER'
+          FROM docker:cli
+          RUN apk add --no-cache openssh bash && ssh-keygen -A && sed -i 's/#PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config && sed -i 's/^root:[!]*:/root:*:/' /etc/shadow
+          CMD ["/usr/sbin/sshd", "-D", "-e"]
+          DOCKER
+          docker build -q -t ssh-machine $RUNNER_TEMP
+          docker run -d --name ssh-machine --network host -v /var/run/docker.sock:/var/run/docker.sock -v $RUNNER_TEMP/ssh:/root/.ssh:ro ssh-machine /usr/sbin/sshd -D -e -p 2222 -o StrictModes=no
+          sleep 3
+          ssh -o StrictHostKeyChecking=accept-new -i $RUNNER_TEMP/key -p 2222 root@127.0.0.1 docker version --format '{{.Server.Version}}'
+      - name: Deploy over ssh to that machine, then update, stop, start and remove it
+        run: node deployer/scripts/real-deploy-test.mjs docker-ssh 127.0.0.1 2222 root $RUNNER_TEMP/key
