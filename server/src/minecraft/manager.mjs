@@ -4,7 +4,7 @@ import { spawn, execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile, rename, rm, stat, open } from 'node:fs/promises';
-import { homedir } from 'node:os';
+import { homedir, totalmem } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import * as catalogue from './catalogue.mjs';
 import * as backup from './backup.mjs';
@@ -32,6 +32,7 @@ const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { 
 export function createManager({ dir, fetcher = fetch, java = { command: process.env.MINECRAFT_JAVA || 'java', prefix: [] }, forceAfter = 60_000, saveWait = 60_000 } = {}) {
   const root = () => dir ?? home();
   const at = (id, ...more) => join(root(), id, ...more);
+  const MAX_RUNNING = 4;
   const running = new Map(); // id -> { child, state, log, since, players, stopAsked, waiting }
   const busy = new Map(); // id -> what is being done to its files
 
@@ -86,6 +87,7 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     if (typeof name !== 'string' || !name.trim() || name.length > 60 || /[\0\r\n]/.test(name)) refuse('Give the server a name of up to 60 characters.', '幫個伺服器改個名，最多 60 個字。');
     if (typeof version !== 'string' || !/^[A-Za-z0-9 ._-]{1,40}$/.test(version)) refuse('Choose a version.', '揀個版本。');
     if (!(Number.isInteger(port) && port >= 1024 && port <= 65535)) refuse('The port is a number from 1024 to 65535.', '埠號要喺 1024 至 65535 之間。');
+    if ([8080, 8081, 8776].includes(port)) refuse(`Port ${port} is used by Material Radicle itself. Choose another one.`, `${port} 號埠 Material Radicle 自己用緊，揀過第二個。`);
     if (!(Number.isInteger(memoryMb) && memoryMb >= 512 && memoryMb <= 65536)) refuse('Memory is from 512 to 65536 MB.', '記憶體要喺 512 至 65536 MB 之間。');
     const m = { id: randomBytes(6).toString('hex'), name: name.trim(), version, kind, port, memoryMb, java: null, eula: false, created: new Date().toISOString() };
     await mkdir(at(m.id, 'files'), { recursive: true });
@@ -127,7 +129,13 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
     const what = m.kind === 'fabric'
       ? ['-Dfabric.gameJarPath=server.jar', '-cp', (m.classpath ?? []).map((f) => join('libraries', 'fabric', f)).join(delimiter), catalogue.FABRIC_MAIN]
       : ['-jar', 'server.jar'];
-    const child = spawn(java.command, [...java.prefix, `-Xmx${m.memoryMb}M`, ...what, 'nogui'], { cwd: at(id, 'files'), stdio: 'pipe', windowsHide: true });
+    // Memory: all running servers together keep at least a quarter of the host's memory free.
+    const inUse = [...running.keys()].length ? (await Promise.all([...running.keys()].map((k) => meta(k).then((x) => x.memoryMb, () => 0)))).reduce((a, b) => a + b, 0) : 0;
+    if (running.size >= MAX_RUNNING) refuse(`At most ${MAX_RUNNING} servers can run at once. Stop one first.`, `最多同時行 ${MAX_RUNNING} 個伺服器，停咗一個先。`);
+    if ((inUse + m.memoryMb) * 1024 * 1024 > totalmem() * 0.75) refuse('The host does not have enough memory for this server next to the ones already running. Stop one, or give this one less memory.', '主機記憶體唔夠同時行埋呢個伺服器。停咗一個，或者畀少啲記憶體佢。');
+    // Add-ons are other people's code: the game gets no keys, sign-in or app settings from the host.
+    const env = { PATH: process.env.PATH ?? '', HOME: at(id, 'files'), USERPROFILE: at(id, 'files'), TMPDIR: at(id, 'files'), TEMP: at(id, 'files'), TMP: at(id, 'files'), ...(process.env.JAVA_HOME ? { JAVA_HOME: process.env.JAVA_HOME } : {}), ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}), LANG: 'C.UTF-8' };
+    const child = spawn(java.command, [...java.prefix, `-Xmx${m.memoryMb}M`, ...what, 'nogui'], { cwd: at(id, 'files'), stdio: 'pipe', windowsHide: true, env });
     const r = { child, state: 'starting', log: [], since: new Date().toISOString(), players: new Set(), waiting: [] };
     running.set(id, r);
     const reader = () => { let rest = ''; return (chunk) => {
@@ -418,7 +426,10 @@ export function createManager({ dir, fetcher = fetch, java = { command: process.
       case 'mc-worlds': return worldList(op.id);
       case 'mc-world-use': return useWorld(op.id, op.name);
       case 'mc-world-rename': return renameWorld(op.id, op.from, op.to);
-      case 'mc-world-piece': return receive(op.id, op.offset, op.data);
+      // World pieces are bytes: JSON from a page can't carry them, so only the desktop pipe's bytes are taken.
+      case 'mc-world-piece':
+        if (!(op.data instanceof Uint8Array) || !Number.isSafeInteger(op.offset) || op.offset < 0) refuse('Send that piece as bytes, with where it starts.', '用位元組傳呢一段，講埋由邊度開始。');
+        return receive(op.id, op.offset, op.data);
       case 'mc-world-add': return addWorld(op.id, op.name);
       case 'mc-world-export': return exportWorld(op.id, op.name);
       case 'mc-addons': return addons.list(await meta(op.id), at(op.id));

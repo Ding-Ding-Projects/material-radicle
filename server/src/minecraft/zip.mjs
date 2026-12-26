@@ -50,7 +50,7 @@ export async function entries(file, limits = LIMITS) {
     const length = tail.readUInt32LE(end + 12);
     const start = tail.readUInt32LE(end + 16);
     if (count === 0xffff || start === FULL) refuse('This ZIP is larger than 4 GB or holds over 65,000 files, which is not supported yet.', '呢個 ZIP 大過 4 GB 或者超過 65,000 個檔，暫時未得。');
-    if (count > limits.entries || start + length > size) bad();
+    if (count > limits.entries || start + length > size || length > 64 * 1024 * 1024 || length > count * (46 + 65535 * 3)) bad();
     const dir = Buffer.alloc(length);
     await fh.read(dir, 0, length, start);
     const out = [];

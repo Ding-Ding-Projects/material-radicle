@@ -155,7 +155,9 @@ export function createServer(options = {}) {
       if (!BRIDGE) return send(res, 404, { ok: false, output: '', error: 'Actions are turned off on this host.' });
       if (!auth.guard(req, res, { binary: true })) return;
       try {
-        return send(res, 200, { ok: true, ...(await hostMinecraft().piece(world[1], Number(url.searchParams.get('offset')), req)) });
+        const offset = Number(url.searchParams.get('offset'));
+        if (!url.searchParams.has('offset') || !Number.isSafeInteger(offset) || offset < 0) return send(res, 400, { ok: false, error: 'Say where this piece starts.' });
+        return send(res, 200, { ok: true, ...(await hostMinecraft().piece(world[1], offset, req)) });
       } catch (e) {
         return send(res, 409, { ok: false, error: e.message, errorZh: e.zh });
       }

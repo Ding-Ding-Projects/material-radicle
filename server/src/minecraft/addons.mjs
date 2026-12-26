@@ -2,7 +2,7 @@
 // version and loader is installed, and each file is kept only when its SHA-512 matches.
 import { readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { get, keep } from './catalogue.mjs';
+import { get, keep, bytesOf } from './catalogue.mjs';
 import { refuse } from './say.mjs';
 
 const API = 'https://api.modrinth.com/v2';
@@ -17,7 +17,7 @@ const KIND = {
 export const kindOf = (server) => KIND[server.kind] ?? refuse('A Vanilla server takes no add-ons. Make a Paper or Fabric server for those.', 'Vanilla 伺服器唔收附加元件。要就整個 Paper 或者 Fabric 伺服器。');
 
 const q = (value) => encodeURIComponent(JSON.stringify(value));
-const json = async (fetcher, address) => (await get(fetcher, address)).json();
+const json = async (fetcher, address) => JSON.parse((await bytesOf(await get(fetcher, address), 32 * 1024 * 1024)).toString('utf8'));
 
 export async function search(server, query, fetcher) {
   const k = kindOf(server);

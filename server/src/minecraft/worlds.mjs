@@ -9,7 +9,7 @@ import * as zip from './zip.mjs';
 import { refuse } from './say.mjs';
 
 const BESIDE = ['_nether', '_the_end'];
-const TAKEN = new Set(['plugins', 'mods', 'config']);
+const TAKEN = new Set(['plugins', 'mods', 'config', 'world_backups']);
 
 export function checkName(name) {
   if (typeof name !== 'string' || !worldInside(name) || name.length > 48 || TAKEN.has(name.toLowerCase()) || BESIDE.some((s) => name.toLowerCase().endsWith(s))) {

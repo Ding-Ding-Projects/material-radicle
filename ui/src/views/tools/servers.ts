@@ -298,7 +298,7 @@ function addonsPage(s: Live): TemplateResult {
     ${panel(tp('Find on Modrinth', '喺 Modrinth 搵'), html`<form class="t-pad mc-command" @submit=${(e: Event) => { e.preventDefault(); look(); }}>
       ${textField(s.kind === 'paper' ? tp('Plugin name', '插件名') : tp('Mod name', '模組名'), addonQuery, (v) => { addonQuery = v; redraw(); })}
       ${btn(tp('Search', '搵'), look, { icon: 'search', disabled: !!busy })}</form>
-      <p class="t-pad muted">${tp(`Only ones made for ${edition(s)} are shown. Add-ons are other people's programs and run on your host.`, `淨係顯示啱 ${edition(s)} 嘅。附加元件係其他人寫嘅程式，會喺你部主機行。`)}</p>
+      <p class="t-pad muted">${tp(`Only ones made for ${edition(s)} are shown. Add-ons are other people's programs and run on your host. The game runs without your Radicle key, sign-in or app settings, but an add-on can still read files the host's user can read, so install only ones you trust.`, `淨係顯示啱 ${edition(s)} 嘅。附加元件係其他人寫嘅程式，會喺你部主機行。遊戲行嘅時候唔會攞到你嘅 Radicle 鎖匙、登入或者程式設定，但係附加元件仍然讀得到主機用戶讀得到嘅檔，所以淨係裝你信得過嘅。`)}</p>
       ${asked?.id === s.id ? load<Hit[]>(`mc:find:${s.id}`, () => ask('mc-addon-search', { id: s.id, query: asked!.query }), (hits) => hits.length
         ? html`<ul class="t-list mc-rows">${hits.map((h) => html`<li><div>${icon('deployed_code')}<span class="t-grow"><strong>${h.title}</strong><span class="muted">${h.about}</span></span>
           ${btn(tp('Install', '安裝'), () => void act(tp('Downloading, checking and backing up', '下載、校驗同備份緊'), 'mc-addon-install', { id: s.id, project: h.project }, (v) => { const names = (v as { changed: string[] }).changed.join(', '); return tp(`Installed: ${names}`, `裝咗：${names}`); }), { kind: 'tonal', icon: 'download', disabled: !!busy || !still })}</div></li>`)}</ul>`

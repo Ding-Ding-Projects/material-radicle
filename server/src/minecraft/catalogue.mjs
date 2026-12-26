@@ -26,7 +26,25 @@ export async function get(fetcher, address) {
   return res;
 }
 
-const json = async (fetcher, address) => (await get(fetcher, address)).json();
+/** Reads a response, at most `limit` bytes, and refuses one that is longer. */
+export async function bytesOf(res, limit = LIMIT) {
+  const declared = Number(res.headers?.get?.('content-length'));
+  if (declared > limit) refuse('A file from the publisher is larger than expected, so it was not fetched.', '發行商個檔大過預期，所以冇攞。');
+  if (!res.body?.getReader) { const b = Buffer.from(await res.arrayBuffer()); if (b.length > limit) refuse('A file from the publisher is larger than expected, so it was thrown away.', '發行商個檔大過預期，已經掉咗。'); return b; }
+  const reader = res.body.getReader();
+  const parts = [];
+  let n = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    n += value.length;
+    if (n > limit) { await reader.cancel().catch(() => {}); refuse('A file from the publisher is larger than expected, so it was thrown away.', '發行商個檔大過預期，已經掉咗。'); }
+    parts.push(value);
+  }
+  return Buffer.concat(parts.map((p) => Buffer.from(p)));
+}
+
+const json = async (fetcher, address) => JSON.parse((await bytesOf(await get(fetcher, address), 32 * 1024 * 1024)).toString('utf8'));
 
 /** The versions one kind of server can be made with, newest first. */
 export async function listed(kind, fetcher = fetch) {
@@ -39,7 +57,7 @@ export async function listed(kind, fetcher = fetch) {
 }
 
 export async function versions(fetcher = fetch) {
-  const all = await (await get(fetcher, MANIFEST)).json();
+  const all = await json(fetcher, MANIFEST);
   return all.versions.map((v) => ({ id: v.id, type: v.type, released: v.releaseTime, url: v.url, sha1: v.sha1 }));
 }
 
@@ -47,7 +65,7 @@ export async function versions(fetcher = fetch) {
 export async function details(version, fetcher = fetch) {
   const entry = (await versions(fetcher)).find((v) => v.id === version);
   if (!entry) refuse('The publisher does not list that version.', '發行商冇列呢個版本。');
-  const body = Buffer.from(await (await get(fetcher, entry.url)).arrayBuffer());
+  const body = await bytesOf(await get(fetcher, entry.url), 32 * 1024 * 1024);
   if (createHash('sha1').update(body).digest('hex') !== entry.sha1) refuse('The version description does not match its checksum.', '版本說明對唔上校驗碼。');
   const info = JSON.parse(body.toString('utf8'));
   return { server: info.downloads?.server, java: info.javaVersion?.majorVersion ?? 8 };
@@ -56,7 +74,7 @@ export async function details(version, fetcher = fetch) {
 /** Fetches `url` to `path`. Nothing is left there unless its size and checksum are what was said. */
 export async function keep(fetcher, { url, size, algorithm, sum }, path) {
   if (size !== undefined && !(size > 0 && size <= LIMIT)) refuse('A server file has an unexpected size.', '伺服器檔嘅大小唔對路。');
-  const bytes = Buffer.from(await (await get(fetcher, url)).arrayBuffer());
+  const bytes = await bytesOf(await get(fetcher, url), LIMIT);
   if ((size !== undefined && bytes.length !== size) || bytes.length > LIMIT || createHash(algorithm).update(bytes).digest('hex') !== sum) refuse('The downloaded file does not match the publisher checksum, so it was thrown away.', '下載返嚟嘅檔對唔上發行商校驗碼，已經掉咗。');
   const part = `${path}.part`;
   try { await mkdir(dirname(path), { recursive: true }); await writeFile(part, bytes); await rename(part, path); } finally { await rm(part, { force: true }); }
