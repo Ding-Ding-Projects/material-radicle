@@ -1,6 +1,7 @@
 // Material Radicle desktop: a frameless Material 3 window around the web app. Actions run either on
 // this computer (allow-listed Git and `rad` commands) or on a signed-in Material Radicle host.
 import { createLiveFolder } from './webdav.mjs';
+import { createBackupSchedule } from './backup-schedule.mjs';
 import { createLiveMount } from './live-mount.mjs';
 import { createOpenCopy } from './open-copy.mjs';
 import { app, BrowserWindow, clipboard, dialog, ipcMain, safeStorage, shell, protocol, net, session } from 'electron';
@@ -134,8 +135,19 @@ async function start() {
     }),
   });
   const localRun = (op) => runAction(op, (args) => rad(args));
+  const { backupPath: backupPathOf } = await import(pathToFileURL(actionsPath.replace(/actions\.mjs$/, 'backup.mjs')).toString());
   const liveMount = createLiveMount({ live: createLiveFolder({ run: (op) => (hosts.activeHost() ? hosts.run(op) : localRun(op)) }), file: join(app.getPath('userData'), 'live-folder.json') });
   setTimeout(() => void liveMount.restore().catch(() => {}), 5_000);
+  const activeRun = (op) => (hosts.activeHost() ? hosts.run(op) : localRun(op));
+  const backupSchedule = createBackupSchedule({
+    file: join(app.getPath('userData'), 'backup-schedule.json'), safeStorage, run: activeRun,
+    hostUrl: () => hosts.activeHost()?.url ?? null,
+    localPath: (name) => backupPathOf(name),
+    busy: async () => { const u = hosts.activeHost()?.url; if (!u) return false; try { const r = await fetch(`${u}/auth/status`, { signal: AbortSignal.timeout(10_000) }); return (await r.json()).busy === true; } catch { return true; } },
+  });
+  // Scheduled backups: checked every hour; each runs only when due and quiet.
+  setInterval(() => void backupSchedule.tick().catch(() => {}), 60 * 60_000);
+  setTimeout(() => void backupSchedule.tick().catch(() => {}), 10 * 60_000);
   const openCopy = createOpenCopy({ hosts, workspace: WORKSPACE, documents: app.getPath('documents'), shell });
   // Copies brought from a host stay in step with it, every ten minutes and a minute after start.
   setTimeout(() => void openCopy.keepInStep().catch(() => {}), 60_000);
@@ -156,6 +168,7 @@ async function start() {
     },
     localRun,
     liveMount,
+    backupSchedule,
     localCapabilities,
     vault: { vault: createVault({ file: join(app.getPath('userData'), 'vault.json'), safeStorage }), dataDir: app.getPath('userData'), shell },
     signInWindow,

@@ -9,7 +9,7 @@ import { VOLUME } from './docker-host.mjs';
 import { registerVault } from './vault.mjs';
 import { scheduleFetch } from './schedule-fetch.mjs';
 
-export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn, editors, pathInfo, vault, machines, openCopy, liveMount }) {
+export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn, editors, pathInfo, vault, machines, openCopy, liveMount, backupSchedule }) {
   const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => {
     if (!event.senderFrame?.url.startsWith('app://ui/')) throw new Error('Refused.');
     return fn(event, ...args);
@@ -58,6 +58,15 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
   handle('editor:open', here((_e, target) => editors.open(target ?? {})));
   // Opens a working copy in File Explorer; one on another host is copied to this computer first.
   handle('hosts:run-on', (_e, id, op) => hosts.runOn(id, op));
+  if (backupSchedule) {
+    handle('backups:schedule', () => backupSchedule.status());
+    handle('backups:set', (_e, v) => backupSchedule.set(v ?? {}));
+    handle('backups:now', () => backupSchedule.tick({ force: true }));
+    handle('backups:pick-folder', async (event) => {
+      const r = await dialog.showOpenDialog(windowOf(event), { title: 'Choose where to keep backups', properties: ['openDirectory', 'createDirectory'] });
+      return r.canceled ? null : r.filePaths[0];
+    });
+  }
   if (liveMount) {
     handle('live:status', () => ({ ...liveMount.status(), free: liveMount.free() }));
     handle('live:mount', (_e, letter) => liveMount.mount(String(letter ?? '')));

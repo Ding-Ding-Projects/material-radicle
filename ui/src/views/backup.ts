@@ -1,6 +1,7 @@
 // "#/backup": back up and restore everything a host holds that cannot be made again, and a guide
 // for reinstalling Windows. The host does the work (server/src/backup.mjs); this page asks for the
 // password, shows progress, downloads the file and sends one back to restore it.
+import { scheduleCard } from './backup-schedule';
 import { nothing, TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { askBridge, canAct, capabilities, checked, runBridge, WHY_NO_BRIDGE } from '../bridge';
@@ -202,5 +203,5 @@ function restoreCard(update: () => void): TemplateResult {
 export function backupView(update: () => void): TemplateResult {
   if (list === null && checked() && canAct()) void loadList(update);
   return html`${pageHeader(tp('Backup and restore', '備份同還原'), tp('Keep your Radicle key and repositories safe, and bring them back after a reinstall.', '保住你嘅 Radicle 鎖匙同倉庫，重裝之後攞返。'))}
-    ${guide()}${backupCard(update)}${restoreCard(update)}`;
+    ${guide()}${backupCard(update)}${scheduleCard(update)}${restoreCard(update)}`;
 }

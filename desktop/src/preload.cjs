@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     run: invoke('bridge:run'),
   },
   // Opens a working copy in File Explorer, copying one from another host to this computer first.
+  backups: { schedule: invoke('backups:schedule'), set: invoke('backups:set'), now: invoke('backups:now'), pickFolder: invoke('backups:pick-folder') },
   live: { status: invoke('live:status'), mount: invoke('live:mount'), unmount: invoke('live:unmount') },
   folders: {
     openCopy: invoke('folders:open-copy'),
