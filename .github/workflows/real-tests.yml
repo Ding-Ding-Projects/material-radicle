@@ -1,0 +1,54 @@
+name: Real feature tests
+
+# Checks features against the real thing instead of stand-ins: Material File Encryptor's own code,
+# a real Ollama with a tiny model, and the released Windows installers and portable files.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+  push:
+    branches: [main]
+    paths: ['scripts/ci/**', 'server/src/encrypted-container.mjs', 'server/src/ollama.mjs', '.github/workflows/real-tests.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  encrypted-container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Ding-Ding-Projects/material-file-encryptor
+          ref: 3bb52f91636a011db8793da816fa8b3dc84b240a
+          path: mfe
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/ci/mfe-compat.mjs mfe
+
+  local-models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Ollama
+        run: curl -fsSL https://ollama.com/install.sh | sh && (ollama serve > /tmp/ollama.log 2>&1 &) && sleep 5
+      - run: node scripts/ci/ollama-real.mjs smollm:135m
+
+  windows-install:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and start the released apps
+        shell: pwsh
+        run: ./scripts/ci/windows-install.ps1
