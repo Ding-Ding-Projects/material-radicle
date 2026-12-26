@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import './no-node.mjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';

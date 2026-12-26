@@ -26,7 +26,7 @@ function cookie(req, value, maxAge) {
  * first commit. 3: encrypted storage, uploads, game servers, Radicle CI, GitHub sync and announcing
  * a new repository as its own step.
  */
-export const LEVEL = 3;
+export const LEVEL = 4;
 
 export function createAuth({ dataDir, send, readBody, allowedOrigins = process.env.ALLOWED_ORIGINS ?? '', now = Date.now, busy = () => false } = {}) {
   const store = createStore(dataDir);

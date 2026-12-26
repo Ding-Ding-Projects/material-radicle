@@ -51,9 +51,11 @@ main.dock-main { flex: 1; min-height: 0; padding: 0; position: relative; animati
 .catalog-group { margin: 12px 0 4px; font-size: .8125rem; font-weight: 650; color: var(--md-sys-color-on-surface-variant); }
 .palette-control { min-width: 0; cursor: auto; }
 .palette-control md-outlined-select, .palette-control md-slider, .palette-control md-outlined-text-field { max-width: 100%; }
-.preset-bar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
-.preset-title { font-size: .8125rem; font-weight: 600; line-height: 40px; }
-.preset { display: grid; justify-items: start; gap: 2px; max-width: 220px; }
+.preset-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); align-items: start; gap: 8px 12px; margin-block-end: 12px; }
+.preset-title { grid-column: 1 / -1; font-size: .8125rem; font-weight: 600; }
+.preset { display: grid; gap: 4px; min-width: 0; }
+.preset > :first-child { width: 100%; }
+.preset small { padding-inline: 4px; }
 .preset small { font-size: .75rem; color: var(--md-sys-color-on-surface-variant); }
 .draw-stage { position: relative; display: grid; gap: 8px; max-width: max(360px, min(1120px, calc((100vh - 470px) * 16 / 9))); }
 .draw-board { position: relative; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; overflow: hidden; background: #fff; touch-action: none; cursor: crosshair; }

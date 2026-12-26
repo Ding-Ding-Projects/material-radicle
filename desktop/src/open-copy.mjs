@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
+export const OLDER = 'The host runs an older version than this app and cannot send its working copy here. Update the host first: choose Update now on the Home page. Your data is kept.';
 const NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
 
 function git(args, cwd) {
@@ -27,7 +28,8 @@ function git(args, cwd) {
 }
 
 export function createOpenCopy({ hosts, workspace, documents, shell, fetchImpl = fetch }) {
-  const local = (name) => join(documents, 'Material Radicle', name);
+  const root = join(documents, 'Material Radicle');
+  const local = (name) => join(root, name);
 
   /** Brings the host's working copy to this computer, or updates the copy that is here. */
   async function bring(name, host, say = () => {}) {
@@ -35,6 +37,8 @@ export function createOpenCopy({ hosts, workspace, documents, shell, fetchImpl =
     const packed = await hosts.run({ op: 'git-bundle', dir: name });
     let ticket;
     try { ticket = JSON.parse(packed.output); } catch { /* below */ }
+    // The name was checked above, so a host that refuses this action does not know it yet.
+    if (/^That (Git )?action is not allowed\.$/.test(packed.error ?? '')) return { ok: false, error: OLDER };
     if (!packed.ok || !ticket?.url) return { ok: false, error: packed.error ?? 'The host could not pack the working copy.' };
     const bundle = join(tmpdir(), `material-radicle-${name}-${Date.now()}.bundle`);
     try {
@@ -108,6 +112,13 @@ export function createOpenCopy({ hosts, workspace, documents, shell, fetchImpl =
     return done;
   }
 
+  /** Brings the working copy a path such as "name/src/a.txt" is in, and says where that path is here. */
+  openCopy.locate = async (path, say) => {
+    const [name, ...rest] = String(path ?? '').split('/');
+    if (!NAME.test(name)) return { ok: false, error: 'Open a working copy first. The workspace itself is on the host.' };
+    const got = await bring(name, hosts.activeHost(), say);
+    return got.ok ? { ok: true, root, path: [name, ...rest].join('/') } : got;
+  };
   openCopy.keepInStep = keepInStep;
   return openCopy;
 }

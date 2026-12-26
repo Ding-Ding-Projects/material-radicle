@@ -6,7 +6,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 export const LOCAL = 'local';
-const LEVEL = 3; // the host level this app needs, see server/src/auth.mjs
+export const LEVEL = 4; // the host level this app needs, see server/src/auth.mjs
 const REPOS_LEVEL = 2; // below this a host cannot make new repositories at all
 const LOOPBACK = /^(localhost|127(\.\d{1,3}){3}|\[::1\])$/;
 const SHORT = 8000;

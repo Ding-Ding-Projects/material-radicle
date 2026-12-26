@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import './no-node.mjs';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

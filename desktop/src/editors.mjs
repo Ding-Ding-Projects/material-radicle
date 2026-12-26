@@ -87,10 +87,10 @@ export function createEditors({ file, exportDir, workspace, isInside, env = proc
     });
   }
 
-  /** Opens a folder or a file of the workspace. */
-  function open({ path = '', line = 1 } = {}) {
-    const full = resolve(workspace, String(path));
-    if (String(path).includes('\0') || !isInside(workspace, full, true) || !exists(full)) return Promise.resolve({ ok: false, message: 'That is not a folder or file in the workspace.' });
+  /** Opens a folder or a file of the workspace, or of `root` when the copies are kept there. */
+  function open({ path = '', line = 1 } = {}, root = workspace) {
+    const full = resolve(root, String(path));
+    if (String(path).includes('\0') || !isInside(root, full, true) || !exists(full)) return Promise.resolve({ ok: false, message: 'That is not a folder or file in the workspace.' });
     const n = Number.isInteger(line) && line > 0 ? line : 1;
     return statSync(full).isDirectory() ? launch(full, null, n) : launch(dirname(full), full, n);
   }

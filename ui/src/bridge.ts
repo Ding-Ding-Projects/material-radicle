@@ -157,7 +157,8 @@ async function runOnHost(op: BridgeOp): Promise<BridgeResult> {
  */
 export const WHY_HOST_OLDER = 'This host runs an older Material Radicle than this app, so it does not know this action yet. Update the host: in Material Radicle Deploy open Deployments and choose Update, or pull the newest image. Nothing was changed.';
 function explain(r: BridgeResult, remote: boolean): BridgeResult {
-  return remote && !r.ok && r.error === 'That action is not allowed.' ? { ...r, error: WHY_HOST_OLDER, hostOlder: true } as BridgeResult : r;
+  const unknown = r.error === 'That action is not allowed.' || (r.error === 'That Git action is not allowed.' && current.outdated);
+  return remote && !r.ok && unknown ? { ...r, error: WHY_HOST_OLDER, hostOlder: true } as BridgeResult : r;
 }
 const remoteHost = (): boolean => !desktop() || Boolean(current.hostUrl);
 

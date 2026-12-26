@@ -46,8 +46,6 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
   handle('setup:run', (event) => setup.run((line) => { if (!event.sender.isDestroyed()) event.sender.send('setup:progress', line); }));
   handle('hosts:api', (_e, path) => hosts.api(path));
 
-  // While another host is in use its files are not on this computer, so there is nothing to open.
-  const here = (fn) => (...args) => (hosts.activeHost() ? { ok: false, message: 'The working copies are on another host, not on this computer.' } : fn(...args));
   handle('editor:list', () => editors.list());
   handle('editor:choose', (_e, id) => editors.choose(id));
   handle('editor:add', async (event, args) => {
@@ -55,7 +53,16 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
     const r = await dialog.showOpenDialog(windowOf(event), { title: 'Choose your editor program', properties: ['openFile'] });
     return r.canceled ? { ok: false, message: '' } : editors.add(r.filePaths[0], args || undefined);
   });
-  handle('editor:open', here((_e, target) => editors.open(target ?? {})));
+  // A working copy on another host is copied to this computer first, as File Explorer does.
+  handle('editor:open', async (event, target) => {
+    const { path, line } = target ?? {};
+    if (!hosts.activeHost()) return editors.open({ path, line });
+    if (!editors.list().editors.length) return { ok: false, message: 'No code editor was found on this computer. Install Visual Studio Code, or add your editor in Settings.' };
+    const found = await openCopy.locate(path, (text) => { if (!event.sender.isDestroyed()) event.sender.send('folders:progress', text); });
+    if (!found.ok) return { ok: false, message: found.error };
+    const r = await editors.open({ path: found.path, line }, found.root);
+    return r.ok ? { ...r, message: `${r.message} This is a copy in Documents\\Material Radicle. Changes there do not reach the host by themselves.` } : r;
+  });
   // Opens a working copy in File Explorer; one on another host is copied to this computer first.
   handle('hosts:run-on', (_e, id, op) => hosts.runOn(id, op));
   if (backupSchedule) {
