@@ -72,7 +72,7 @@ export async function auth(op) {
 }
 
 // Jobs that are still moving data: while one runs, the host computer should not be switched off.
-const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge', 'git-rad-init', 'git-rad-announce', 'fork', 'lfs-pin', 'lfs-materialize']);
+const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge', 'git-rad-init', 'git-rad-announce', 'share-out', 'fork', 'lfs-pin', 'lfs-materialize']);
 const running = new Map();
 let jobId = 0;
 export const runningJobs = () => [...running.values()];
@@ -133,6 +133,7 @@ async function perform(op, rad) {
   if (op.op === 'node-logs') return nodeLogs(op.lines);
   if (op.op === 'patch-checkout') return patchCheckout(op);
   if (op.op === 'clone') return clone(op);
+  if (op.op === 'share-out') return (await import('./share-out.mjs')).shareOut(op);
   if (op.op === 'auth') return auth(op);
   if (op.op === 'config-set') return configSet(op, rad);
   if (op.op === 'patch-merge') return mergePatch(op);

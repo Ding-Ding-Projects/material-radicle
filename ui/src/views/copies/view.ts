@@ -2,16 +2,17 @@
 // answer and the questions.
 import { nothing, TemplateResult } from 'lit';
 import { choose, copies, CopyNode, CopyRepo, doneCount, Picture, refreshCopies, remoteHost, repoCopies, safe, statusOf, switchOff, waitedFor, Blocker } from '../../copies';
-import { canAct } from '../../bridge';
+import { canAct, runBridge } from '../../bridge';
 import { t, tf } from '../../i18n';
 import { QUESTION_WORDS } from '../../i18n-copies';
 import { btn, icon } from '../../c';
-import { formatTime } from '../../ui';
+import { formatTime, sound, toast } from '../../ui';
 import { jobs } from '../../jobs';
 import { card } from '../parts';
 import { act, ridPath } from '../repo/common';
 import { newSearch, searchBox, matcher } from '../search';
-import { html } from '../../words';
+import { html, say } from '../../words';
+import { redraw } from '../../load';
 
 const NOTICE = 'https://radicle.dev/faq';
 const clock = (ms: number) => formatTime(ms, { date: false, seconds: true, zone: false });
@@ -69,7 +70,37 @@ function nodeRow(p: Picture, repo: CopyRepo, n: CopyNode): TemplateResult {
   </li>`;
 }
 
-const syncNow = (rid: string) => act({ op: 'sync', rid }, t('copies.sync')).then(refreshCopies);
+interface ShareStep { label: string; ok: boolean; detail: string }
+interface Shared { steps: ShareStep[]; nodes: { node: string; alias: string; inSync: boolean }[]; copies: number; safe: boolean }
+/** The last Upload for each repository, shown on its panel until the page is left. */
+const shared = new Map<string, { busy: boolean; result?: Shared; error?: string; at: number }>();
+let redrawCopies: () => void = () => redraw();
+
+/**
+ * Upload: starts the node if needed, seeds the repository here, connects to the public seeds
+ * when there is no peer, announces it, then reads which nodes hold the newest version.
+ */
+async function syncNow(rid: string): Promise<void> {
+  shared.set(rid, { busy: true, at: Date.now() });
+  redrawCopies();
+  const r = await runBridge({ op: 'share-out', rid } as never);
+  let result: Shared | undefined;
+  try { result = JSON.parse(r.output) as Shared; } catch { /* no picture */ }
+  shared.set(rid, { busy: false, result, error: r.ok ? undefined : r.error, at: Date.now() });
+  if (result?.safe) { toast(say('Sent. Another computer on the network holds the newest version, so this one can be switched off.')); sound('success'); }
+  void refreshCopies();
+  redrawCopies();
+}
+
+function sharePanel(rid: string): TemplateResult | typeof nothing {
+  const s = shared.get(rid);
+  if (!s) return nothing;
+  if (s.busy) return html`<div class="steps-run"><div class="steps-bar moving" role="progressbar" aria-label=${say('Sending it to the network')}><i style="width:10%"></i></div><p class="steps-status">${say('Sending it: starting Radicle, connecting to the network and telling it about the repository…')}</p></div>`;
+  const res = s.result;
+  return html`<div class="steps-run">${res ? html`<ol class="steps-list">${res.steps.map((x) => html`<li class=${x.ok ? 's-done' : 's-warn'}>${icon(x.ok ? 'check_circle' : 'warning')}<span><strong>${say(x.label)}</strong>${x.detail ? html`<small>${x.detail}</small>` : nothing}</span></li>`)}</ol>
+    <p class="steps-status">${res.safe ? say(`${res.copies} other computer${res.copies === 1 ? '' : 's'} on the network ${res.copies === 1 ? 'has' : 'have'} the newest version. This computer can be switched off.`) : say('Nothing else on the network has a copy yet. Public servers take new repositories only sometimes, so it may take a while or not happen. The sure way is a second host of your own that keeps a copy: set one up with Material Radicle Deploy, then press Upload again.')}</p>` : nothing}
+    ${s.error ? html`<p class="error">${s.error}</p>` : nothing}</div>`;
+}
 const questionsLink = () => btn(t('qa.link'), () => { location.hash = '#/help/copies'; }, { kind: 'text', icon: 'contact_support' });
 
 function privateNote(): TemplateResult {
@@ -86,7 +117,8 @@ export function downloads(p: Picture): TemplateResult[] {
 }
 
 /** The panel on a repository's page. */
-export function copyPanel(rid: string): TemplateResult | typeof nothing {
+export function copyPanel(rid: string, update?: () => void): TemplateResult | typeof nothing {
+  if (update) redrawCopies = update;
   if (!canAct()) return card(html`<h2 class="md-typescale-title-large">${t('copies.title')}</h2><p>${t('copies.state.unknown')}. ${t('copies.unavailable')}</p>`, 'copy-card');
   const p = copies();
   const r = repoCopies(rid);
@@ -103,7 +135,8 @@ export function copyPanel(rid: string): TemplateResult | typeof nothing {
     ${fresh && r.version && r.nodes.some((n) => n.version && n.version !== r.version) ? html`<p class="help">${tf('copies.still', { version: r.nodes.find((n) => n.version && n.version !== r.version)!.version! })}</p>` : nothing}
     ${r.nodes.length ? html`<ul class="copy-nodes">${r.nodes.map((n) => nodeRow(p, r, n))}</ul>` : nothing}
     ${r.private ? privateNote() : nothing}
-    <div class="row">${btn(t('copies.sync'), () => syncNow(rid), { kind: 'tonal', icon: 'sync' })}${total ? nothing : btn(t('copies.addSeed'), () => { location.hash = '#/nodes'; }, { kind: 'text', icon: 'add' })}${questionsLink()}</div>`, 'copy-card');
+    ${sharePanel(rid)}
+    <div class="row">${btn(say('Upload'), () => void syncNow(rid), { kind: 'tonal', icon: 'cloud_upload', disabled: Boolean(shared.get(rid)?.busy) })}${total ? nothing : btn(t('copies.addSeed'), () => { location.hash = '#/nodes'; }, { kind: 'text', icon: 'add' })}${questionsLink()}</div>`, 'copy-card');
 }
 
 /** A short line with the small bar, for the repository list and the repository header. */

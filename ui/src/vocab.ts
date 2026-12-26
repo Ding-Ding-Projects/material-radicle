@@ -140,12 +140,13 @@ export function applyVocabulary(text: string): string {
     if (!keys.length) return text;
     compiled = { re: new RegExp(`\\b(${keys.join('|')})(s|es)?\\b`, 'gi'), map };
   }
-  return text.replace(compiled.re, (m, word: string, plural?: string) => {
+  // Placeholders such as {repo} are filled in after this, so the words inside them never change.
+  return text.split(/(\{[A-Za-z0-9_.]+\})/).map((part, i) => (i % 2 ? part : part.replace(compiled!.re, (m, word: string, plural?: string) => {
     const rep = compiled!.map.get(word.toLowerCase());
     if (!rep) return m;
     const out = /^[A-Z]/.test(m) && !/^[A-Z]/.test(rep) ? rep[0].toUpperCase() + rep.slice(1) : rep;
     return plural ? out + 's' : out;
-  });
+  }))).join('');
 }
 
 function isSchoolMode(): boolean {
