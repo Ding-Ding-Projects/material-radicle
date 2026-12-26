@@ -8,6 +8,8 @@ import type { Outcome } from './hosts';
 import { t } from './i18n';
 import { refresh } from './load';
 import { sound, toast } from './ui';
+import { jobs } from './jobs';
+import { bi } from './views/github/l';
 
 interface Setup { run(): Promise<Outcome>; onProgress(fn: (line: string) => void): () => void }
 const desktopSetup = () => (globalThis as any).materialRadicle?.setup as Setup | undefined;
@@ -42,11 +44,38 @@ export async function startSetup(): Promise<void> {
   alsoDraw();
 }
 
+// Automatic host updates. On by default: an older host is updated by itself at a quiet moment,
+// at most once every six hours, so a failed update is not tried again and again. "Not now" waits a day.
+const AUTO = 'mr.hostAutoUpdate';
+const TRIED = 'mr.hostUpdateTried';
+const SNOOZE = 'mr.hostUpdateSnooze';
+const stored = (k: string): number => Number(localStorage.getItem(k) ?? 0) || 0;
+export const autoUpdateOn = (): boolean => localStorage.getItem(AUTO) !== 'off';
+export function setAutoUpdate(on: boolean): void { localStorage.setItem(AUTO, on ? 'on' : 'off'); alsoDraw(); refresh('setup:'); }
+/** What the automatic update waits for, or '' when it can start now. */
+export function updateWaitsFor(): string {
+  const busy = jobs.running();
+  if (busy.length) return `${busy.length} action${busy.length === 1 ? '' : 's'} still running (${busy.map((j) => j.title).slice(0, 2).join(', ')})`;
+  return '';
+}
+function maybeAutoUpdate(): void {
+  if (running || !autoUpdateOn() || !capabilities().outdated || !desktopSetup()) return;
+  const now = Date.now();
+  if (now < stored(SNOOZE) || now - stored(TRIED) < 6 * 3_600_000 || updateWaitsFor()) return;
+  localStorage.setItem(TRIED, String(now));
+  queueMicrotask(() => void startSetup());
+}
+
 export function setupBanner(): TemplateResult | typeof nothing {
   if (!needed()) return nothing;
+  maybeAutoUpdate();
   if (running) return html`<div class="setup-banner" aria-busy="true"><p role="status">${line}</p><div class="setup-bar">${progress()}</div></div>`;
   const [text, button, icon] = offer();
-  return html`<div class="setup-banner ${failure ? 'failed' : ''}" role=${failure ? 'alert' : 'note'}><p>${failure || t(text)}</p>${btn(t(button), () => void startSetup(), { icon, important: true })}</div>`;
+  const outdated = capabilities().outdated;
+  const waits = outdated && autoUpdateOn() ? updateWaitsFor() : '';
+  return html`<div class="setup-banner ${failure ? 'failed' : ''}" role=${failure ? 'alert' : 'note'}><p>${failure || t(text)}${waits ? html` <small>${bi('Updates by itself once nothing is running:', '冇嘢行緊就會自己更新：')} ${waits}.</small>` : nothing}</p>${btn(t(button), () => void startSetup(), { icon, important: true })}
+    ${outdated ? btn(bi('Not now', '遲啲先'), () => { localStorage.setItem(SNOOZE, String(Date.now() + 86_400_000)); alsoDraw(); refresh('setup:'); }, { kind: 'text' }) : nothing}
+    ${outdated ? html`<label class="plainpick"><input type="checkbox" .checked=${autoUpdateOn()} @change=${(e: Event) => setAutoUpdate((e.target as HTMLInputElement).checked)}> ${bi('Update the host by itself', '主機自己更新')}</label>` : nothing}</div>`;
 }
 
 /** The same offer inside the first-run window, which draws itself. */
