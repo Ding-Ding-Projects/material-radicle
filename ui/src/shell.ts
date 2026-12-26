@@ -1,4 +1,5 @@
 // The app frame: title bar, navigation rail or bottom bar, tabs, content and keyboard shortcuts.
+import { exploreView, publicBanner } from './views/explore';
 import { accountsView } from './views/accounts';
 import { extensionsView } from './views/extensions';
 import { toolsView } from './views/tools';
@@ -93,6 +94,7 @@ function content(l: Location): TemplateResult {
     case 'signin': return accountView(draw);
     case 'connect': return connectView(draw);
     case 'accounts': return accountsView(draw);
+    case 'explore': return exploreView();
     case 'appearance': return appearanceView(draw);
     case 'locks': return locksView(draw);
     case 'tickets': return ticketsView(l.params, draw);
@@ -187,6 +189,7 @@ function drawNow(): void {
       ${narrow ? nothing : rail()}
       <div class="main">
         ${updateBanner()}
+        ${publicBanner()}
         ${isDemo() && !bannerClosed ? html`<div class="demo-banner" role="note">${icon('science')}<span class="demo-long" title=${t('demo.banner')}>${t('demo.banner')}</span><span class="demo-short" title=${t('demo.banner')}>${t('shell.demo')}</span><a href="#/connect">${t('banner.connect')}</a><button type="button" aria-label=${t('action.dismiss')} @click=${() => { bannerClosed = true; draw(); }}>×</button></div>` : nothing}
         ${setupBanner()}
         ${aidStrip(draw)}

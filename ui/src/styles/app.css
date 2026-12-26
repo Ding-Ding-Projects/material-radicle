@@ -274,3 +274,5 @@ details.tools { margin-top: 12px; } details.tools summary { cursor: pointer; fon
 .account-row .avatar { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 1.2rem; flex: none; }
 .account-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 200px; min-width: 0; }
 .account-text small { color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
+.public-banner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 16px; background: var(--md-sys-color-tertiary-container, var(--md-sys-color-secondary-container)); color: var(--md-sys-color-on-tertiary-container, var(--md-sys-color-on-secondary-container)); }
+.public-banner span { flex: 1 1 240px; }

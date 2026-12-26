@@ -24,6 +24,7 @@ export const PAGES: Page[] = [
   { id: 'signin', key: 'nav.account', icon: 'account_circle', group: 'node' },
   { id: 'connect', key: 'nav.hosts', icon: 'lan', group: 'node' },
   { id: 'accounts', key: 'nav.accounts', icon: 'switch_account', group: 'node' },
+  { id: 'explore', key: 'nav.explore', icon: 'travel_explore', group: 'node' },
   { id: 'appearance', key: 'nav.appearance', icon: 'palette', group: 'mine' },
   { id: 'locks', key: 'nav.locks', icon: 'lock', group: 'mine' },
   { id: 'tickets', key: 'nav.tickets', icon: 'support_agent', group: 'mine' },

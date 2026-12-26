@@ -38,6 +38,10 @@ export class ApiError extends Error {
 // makes the requests. The page never sees the password or the session.
 interface DesktopHostApi { api(path: string): Promise<{ status: number; body: any; url: string } | null> }
 let remoteBase: string | null = null;
+/** Looking around a public Radicle server, read only, without a host of your own. */
+let publicBase: string | null = sessionStorage.getItem('mr.publicView');
+export function setPublicView(url: string | null): void { publicBase = url; if (url) sessionStorage.setItem('mr.publicView', url); else sessionStorage.removeItem('mr.publicView'); }
+export const publicView = (): string | null => publicBase;
 export function setRemoteBase(url: string | null): void { remoteBase = url; }
 
 export function apiBase(): string {
@@ -63,9 +67,9 @@ async function getThroughDesktop<T>(path: string): Promise<T | undefined> {
 
 async function get<T>(path: string): Promise<T> {
   if (isDemo()) return demo.answer(path) as T;
-  const forwarded = await getThroughDesktop<T>(path);
+  const forwarded = publicBase ? undefined : await getThroughDesktop<T>(path);
   if (forwarded !== undefined) return forwarded;
-  const url = `${apiBase()}/api/v1${path}`;
+  const url = `${publicBase ?? apiBase()}/api/v1${path}`;
   const job = jobs.start('Fetch', path, ['Request sent']);
   try {
     const res = await fetch(url, { headers: { accept: 'application/json' } });

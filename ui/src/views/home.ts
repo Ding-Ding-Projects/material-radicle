@@ -1,3 +1,5 @@
+import { look, PUBLIC_SERVERS } from './explore';
+import { publicView } from '../api';
 import { nothing } from 'lit';
 import { api, apiBase, isDemo, RepoSummary } from '../api';
 import { load } from '../load';
@@ -21,10 +23,19 @@ function inboxSummary(output: string) {
   return html`<p>${text}</p><div class="row">${btn(say('Open inbox'), () => go('inbox'), { kind: 'tonal', icon: 'inbox' })}</div>`;
 }
 
+/** For someone with no host yet: the public network to look around, so the app is never empty. */
+function firstLook() {
+  if (canAct() || isDemo() || publicView()) return nothing;
+  return card(html`<h2 class="md-typescale-title-large">${say('New here? Look around the public network')}</h2>
+    <p class="help">${say('Read public repositories on a Radicle server right away. To make your own, connect a host or set one up.')}</p>
+    <div class="row">${btn(say('Look around'), () => look(PUBLIC_SERVERS[0].url), { icon: 'travel_explore', kind: 'tonal' })}${btn(say('Open a Radicle link'), () => { location.hash = '#/explore'; }, { kind: 'text', icon: 'link' })}</div>`, 'first-look');
+}
+
 export function homeView(update: () => void) {
-  if (hub()) return dashboard(serverDetails(), update, safePanel());
+  if (hub()) return html`${firstLook()}${dashboard(serverDetails(), update, safePanel())}`;
   return html`${pageHeader(t('home.title'), html`${t('home.connected')} <code>${isDemo() ? 'demo data' : apiBase() || location.origin}</code>`,
     html`${btn('Browse repositories', () => go('repos'), { icon: 'folder_open', important: true })}${btn(say('Node settings'), () => go('settings', 'connection'), { kind: 'tonal', icon: 'tune' })}`)}
+  ${firstLook()}
   ${safePanel()}
   ${serverDetails()}`;
 }

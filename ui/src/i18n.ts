@@ -54,6 +54,7 @@ const S: Record<string, Entry> = {
   'nav.account': { en: 'Account', yue: '帳戶' },
   'nav.hosts': { en: 'Hosts', yue: '主機' },
   'nav.accounts': { en: 'Accounts', yue: '帳戶' },
+  'nav.explore': { en: 'Look around', yue: '四圍睇吓' },
   'repo.source': { en: 'Source', yue: '原始碼' },
   'repo.commits': { en: 'Commits', yue: '提交' },
   'repo.issues': { en: 'Issues', yue: '議題' },
