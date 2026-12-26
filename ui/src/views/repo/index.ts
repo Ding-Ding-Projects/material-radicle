@@ -17,6 +17,7 @@ import { patchDetail } from './patch';
 import { activity, gitLink, peers, repoNetwork } from './other';
 import './demo-samples';
 import { html, say } from '../../words';
+import { cloneHere, cloningNote, isCloning } from './clone';
 import { hub } from '../github/l';
 import { hubHeader } from '../github/header';
 import { hubCodeView } from '../github/code';
@@ -46,14 +47,16 @@ function header(repo: RepoSummary, update: () => void): TemplateResult {
   const rid = repo.rid;
   const watching = isWatching(rid);
   return html`${pageHeader(repo.name, repo.description || 'No description', html`
-      ${btn(t('repo.clone'), () => copy(cloneCommand(rid), 'Clone command'), { icon: 'content_copy', kind: 'tonal', title: cloneCommand(rid) })}
+      ${actionBtn(t('repo.clone'), () => cloneHere(rid, repo.name, update), { kind: 'tonal', icon: isCloning(rid) ? 'hourglass_top' : 'download' })}
+      ${btn(say('Copy the command'), () => copy(cloneCommand(rid), 'Clone command'), { icon: 'content_copy', kind: 'text', title: cloneCommand(rid) })}
       ${actionBtn(t('repo.seed'), () => act({ op: 'seed', rid }, say('Seeding started')), { kind: 'tonal', icon: 'eco' })}
       ${btn(watching ? 'Stop watching' : 'Watch', () => { toggleWatch(rid, repo.name); toast(isWatching(rid) ? say('Watching: you will hear when a peer pushes') : 'Stopped watching'); update(); }, { kind: 'text', icon: watching ? 'notifications_off' : 'notifications_active' })}
       ${actionBtn('Fork', () => act({ op: 'fork', rid }, say('Forked into your namespace')), { kind: 'text', icon: 'fork_right' })}
       ${repo.visibility === 'private' ? actionBtn('Make public', async () => { if (await superConfirm(say('this repository public on the Radicle network'), repo.name, 'Make')) await act({ op: 'publish', rid }, 'Now public'); }, { kind: 'text', icon: 'public' }) : nothing}
       ${actionBtn(t('repo.unseed'), async () => { if (await superConfirm(say('this repository on this node'), repo.name, say('Stop seeding'))) await act({ op: 'unseed', rid }, say('Seeding stopped')); }, { kind: 'text', icon: 'block' })}`)}
     <div class="repo-meta">${idChip(rid, 'Repository id')}<span>${say(repo.visibility ?? '')}</span><span>${repo.seeding} ${say('seeding')}</span>
-      <span>Delegates: ${repo.delegates.map((d) => person(d))}</span><span>Threshold ${repo.threshold}</span><code class="clone-cmd">${cloneCommand(rid)}</code></div>`;
+      <span>Delegates: ${repo.delegates.map((d) => person(d))}</span><span>Threshold ${repo.threshold}</span><code class="clone-cmd">${cloneCommand(rid)}</code></div>
+    ${cloningNote(rid)}`;
 }
 
 function body(repo: RepoSummary, section: string, rest: string[], update: () => void): TemplateResult {

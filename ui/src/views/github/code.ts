@@ -2,6 +2,7 @@
 import { viewHash } from '../../router';
 import { nothing, TemplateResult } from 'lit';
 import { api, authorName, cloneCommand, RepoSummary, TreeEntry } from '../../api';
+import { cloneHere } from '../repo/clone';
 import { load } from '../../load';
 import { btn, icon } from '../../c';
 import { canAct, runBridge } from '../../bridge';
@@ -54,8 +55,9 @@ function codeButton(repo: RepoSummary): TemplateResult {
   return html`<details class="hub-code-menu"><summary>${icon('code')} ${bi('Code', '程式碼')} ${icon('arrow_drop_down')}</summary>
     <div class="hub-menu">
       <strong>${bi('Clone', '複製到本機')}</strong>
+      ${btn(bi('Make a working copy', '整一個工作副本'), () => void cloneHere(repo.rid, repo.name, () => {}), { kind: 'filled', icon: 'download' })}
       <code>${cloneCommand(repo.rid)}</code>
-      ${btn(bi('Copy command', '複製指令'), () => copy(cloneCommand(repo.rid), 'Clone command'), { kind: 'tonal', icon: 'content_copy' })}
+      ${btn(bi('Copy command', '複製指令'), () => copy(cloneCommand(repo.rid), 'Clone command'), { kind: 'text', icon: 'content_copy' })}
       <a href=${ridPath(repo.rid, 'git')}>${bi('Open local clone', '打開本機副本')}</a>
     </div></details>`;
 }
