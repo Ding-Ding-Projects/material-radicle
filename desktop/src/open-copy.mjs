@@ -5,7 +5,7 @@
 // it. The copy keeps the host as a remote called "host" for later updates.
 import { spawn } from 'node:child_process';
 import { createWriteStream, existsSync } from 'node:fs';
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -16,26 +16,21 @@ const NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
 function git(args, cwd) {
   return new Promise((done) => {
     let err = '';
+    let out = '';
     let child;
     try { child = spawn('git', args, { cwd, windowsHide: true }); } catch (e) { done({ ok: false, error: String(e) }); return; }
     child.stderr.on('data', (d) => (err += d));
+    child.stdout.on('data', (d) => (out += d));
     child.on('error', (e) => done({ ok: false, error: e.code === 'ENOENT' ? 'Git is not installed on this computer. Set up now on the Home page installs it.' : e.message }));
-    child.on('close', (code) => done(code === 0 ? { ok: true } : { ok: false, error: err.trim() || `git ended with code ${code}` }));
+    child.on('close', (code) => done(code === 0 ? { ok: true, output: out.trim() } : { ok: false, error: err.trim() || `git ended with code ${code}` }));
   });
 }
 
 export function createOpenCopy({ hosts, workspace, documents, shell, fetchImpl = fetch }) {
   const local = (name) => join(documents, 'Material Radicle', name);
 
-  return async function openCopy(name, say = () => {}) {
-    if (!NAME.test(name ?? '')) return { ok: false, error: 'That is not a working copy name.' };
-    const host = hosts.activeHost();
-    if (!host) {
-      const dir = join(workspace, name);
-      if (!existsSync(dir)) return { ok: false, error: 'That working copy is not on this computer.' };
-      const r = await shell.openPath(dir);
-      return r ? { ok: false, error: r } : { ok: true, path: dir };
-    }
+  /** Brings the host's working copy to this computer, or updates the copy that is here. */
+  async function bring(name, host, say = () => {}) {
     say('Asking the host to pack the working copy');
     const packed = await hosts.run({ op: 'git-bundle', dir: name });
     let ticket;
@@ -59,12 +54,60 @@ export function createOpenCopy({ hosts, workspace, documents, shell, fetchImpl =
         const c = await git(['clone', '--origin', 'host', bundle, dir]);
         if (!c.ok) return c;
       }
-      const r = await shell.openPath(dir);
-      return r ? { ok: false, error: r } : { ok: true, path: dir, copied: true };
+      await catchUp(dir);
+      return { ok: true, path: dir, copied: true };
     } catch (e) {
       return { ok: false, error: `The copy could not be made: ${e.message}` };
     } finally {
       await rm(bundle, { force: true });
     }
-  };
+  }
+
+  /** Moves the current branch forward to the host's, only when nothing here would be lost. */
+  async function catchUp(dir) {
+    const branch = await git(['symbolic-ref', '-q', '--short', 'HEAD'], dir);
+    if (!branch.ok || !branch.output) return;
+    const clean = await git(['status', '--porcelain'], dir);
+    if (!clean.ok || clean.output) return; // changes here: leave them alone
+    await git(['merge', '--ff-only', '-q', `host/${branch.output}`], dir);
+  }
+
+  async function openCopy(name, say = () => {}) {
+    if (!NAME.test(name ?? '')) return { ok: false, error: 'That is not a working copy name.' };
+    const host = hosts.activeHost();
+    if (!host) {
+      const dir = join(workspace, name);
+      if (!existsSync(dir)) return { ok: false, error: 'That working copy is not on this computer.' };
+      const r = await shell.openPath(dir);
+      return r ? { ok: false, error: r } : { ok: true, path: dir };
+    }
+    const got = await bring(name, host, say);
+    if (!got.ok) return got;
+    const r = await shell.openPath(got.path);
+    return r ? { ok: false, error: r } : got;
+  }
+
+  /**
+   * Keeps every copy brought here in step with the host in the background: the host's branches
+   * arrive as host/<branch>, and a clean branch moves forward. Nothing here is ever overwritten.
+   */
+  async function keepInStep() {
+    const host = hosts.activeHost();
+    if (!host) return [];
+    let names = [];
+    try { names = await readdir(join(documents, 'Material Radicle')); } catch { return []; }
+    const done = [];
+    for (const name of names.filter((n) => NAME.test(n))) {
+      const dir = local(name);
+      if (!existsSync(join(dir, '.git'))) continue;
+      const remote = await git(['remote', 'get-url', 'host'], dir);
+      if (!remote.ok) continue;
+      const r = await bring(name, host);
+      done.push({ name, ok: r.ok, error: r.error });
+    }
+    return done;
+  }
+
+  openCopy.keepInStep = keepInStep;
+  return openCopy;
 }

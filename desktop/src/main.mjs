@@ -131,11 +131,15 @@ async function start() {
       return r;
     }),
   });
+  const openCopy = createOpenCopy({ hosts, workspace: WORKSPACE, documents: app.getPath('documents'), shell });
+  // Copies brought from a host stay in step with it, every ten minutes and a minute after start.
+  setTimeout(() => void openCopy.keepInStep().catch(() => {}), 60_000);
+  setInterval(() => void openCopy.keepInStep().catch(() => {}), 10 * 60_000);
   registerHandlers({
     machines: createMachines({ appData: app.getPath('appData'), documents: app.getPath('documents') }),
     editors: createEditors({ file: join(app.getPath('userData'), 'editors.json'), exportDir: join(app.getPath('userData'), 'exports'), workspace: WORKSPACE, isInside }),
     pathInfo: (path) => pathInfo(path, { workspace: WORKSPACE, isInside }),
-    openCopy: createOpenCopy({ hosts, workspace: WORKSPACE, documents: app.getPath('documents'), shell }),
+    openCopy,
     hosts,
     dockerHost,
     setup,
