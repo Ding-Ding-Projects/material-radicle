@@ -35,7 +35,7 @@ export function settingsScreen() {
         ${choose('reach', 'whoOpens', [['lan', tr('reachShortLan')], ['local', tr('reachShortLocal')]])}
         ${choose('imageSource', 'image', [['published', tr('publishedImage')], ['build', tr('builtImage')]])}</div></section>
       <section><h2>${tr('whenDone')}</h2>${choose('moments', 'moments', [['window', tr('momentsWindow')], ['notification', tr('momentsNotification')]])}
-        ${flip('openOwner', 'openOwner', 'openOwnerHelp')}${flip('sound', 'sound')}</section>
+        ${flip('openOwner', 'openOwner', 'openOwnerHelp')}${flip('autoUpdateHosts', 'autoUpdateHosts', 'autoUpdateHostsHelp')}${flip('sound', 'sound')}</section>
       <section><h2>${tr('downloads')}</h2><div class="field"><label for="folder">${tr('folder')}</label><div class="row nowrap"><input id="folder" readonly .value=${s.downloads}>
         ${button(tr('browse'), { kind: 'outlined', on: () => safely(async () => { const path = await api.pick('folder'); if (path) await saveSettings({ downloads: path }); }) })}</div></div>${why('downloads')}</section>
       <section><div class="row"><h2 class="grow">${tr('tools')}</h2>${button(tr('checkAgain'), { kind: 'text', icon: 'refresh', on: detect })}</div>

@@ -266,6 +266,8 @@ export const STRINGS = {
   momentsNotification: ["Show a notification only", "只顯示通知"],
   openOwner: ["Open the new host when it is ready", "主機整好就開啟"],
   openOwnerHelp: ["The first person to register owns it, so the page to register opens right away.", "第一個註冊嘅人係擁有者，所以即刻開註冊頁。"],
+  autoUpdateHosts: ['Keep deployed hosts up to date', '自動更新已部署嘅主機'],
+  autoUpdateHostsHelp: ['At a quiet moment, every six hours. The old version stays until the new one answers, and comes back by itself if it does not.', '每六個鐘喺冇嘢做嗰陣更新。新版本有回應之前會保留舊版本，唔得就自動還原。'],
   system: ["Same as the computer", "跟隨電腦"],
   downloads: ["Downloads", "下載"],
   folder: ["Folder", "資料夾"],

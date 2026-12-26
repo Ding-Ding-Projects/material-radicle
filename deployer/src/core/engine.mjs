@@ -69,14 +69,18 @@ export function createEngine({ targets, base, emit = () => {} }) {
     const finished = (async () => {
       await null;
       try {
-        send({ type: 'result', result: await work(ctx, steps), left: ctx.leftBehind() });
+        const result = await work(ctx, steps);
+        send({ type: 'result', result, left: ctx.leftBehind() });
+        return { ok: true, result };
       } catch (error) {
         if (error instanceof CancelledError || abort.signal.aborted) {
           send({ type: 'cancelled', step: current, left: ctx.leftBehind() });
-        } else {
-          if (current) ctx.step(current, 'failed');
-          send({ type: 'failure', failure: failureOf(error, steps.get(current)), left: ctx.leftBehind() });
+          return { ok: false, cancelled: true };
         }
+        if (current) ctx.step(current, 'failed');
+        const failure = failureOf(error, steps.get(current));
+        send({ type: 'failure', failure, left: ctx.leftBehind() });
+        return { ok: false, failure };
       } finally {
         jobs.delete(jobId);
       }

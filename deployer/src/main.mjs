@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { targets } from './targets/index.mjs';
 import { closeTunnels } from './targets/aws-appliance/ssh.mjs';
 import { createEngine } from './core/engine.mjs';
+import { startAutoUpdate } from './core/auto-update.mjs';
 import { createRegistry } from './core/registry.mjs';
 import { createSettings } from './core/settings.mjs';
 import { createSecrets } from './core/secrets.mjs';
@@ -54,6 +55,8 @@ export function createApp({ dataDir, sourceDir, overrides = {}, emit, pick, chro
     ...overrides,
   };
   const engine = createEngine({ targets, base, emit });
+  // Deployed hosts update themselves at a quiet moment; Settings has the switch.
+  startAutoUpdate({ engine, enabled: () => settings.get().autoUpdateHosts !== false, log: (line) => emit?.({ type: 'auto-update', line }) });
   const handlers = createHandlers({
     engine,
     settings,

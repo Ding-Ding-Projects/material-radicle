@@ -28,7 +28,7 @@ function cookie(req, value, maxAge) {
  */
 export const LEVEL = 3;
 
-export function createAuth({ dataDir, send, readBody, allowedOrigins = process.env.ALLOWED_ORIGINS ?? '', now = Date.now } = {}) {
+export function createAuth({ dataDir, send, readBody, allowedOrigins = process.env.ALLOWED_ORIGINS ?? '', now = Date.now, busy = () => false } = {}) {
   const store = createStore(dataDir);
   const sessions = createSessions(now);
   const perClient = createLimiter({ limit: 10, windowMs: WINDOW, now });
@@ -92,6 +92,8 @@ export function createAuth({ dataDir, send, readBody, allowedOrigins = process.e
     json(res, 200, {
       auth: true,
       level: LEVEL,
+      // Whether work is running, so an updater can wait for a quiet moment. Nothing more is said.
+      busy: Boolean(busy()),
       ...(hostId ? { hostId } : {}),
       hasOwner: Boolean(owner),
       signedIn: Boolean(session),

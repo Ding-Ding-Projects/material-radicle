@@ -1,5 +1,6 @@
 // Material Radicle host server: serves the web app, forwards /api to radicle-httpd, and runs a
 // small allow-listed set of `rad` commands for actions that need the node's identity.
+import { runningJobs } from './actions.mjs';
 import http from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
@@ -90,7 +91,7 @@ async function serveStatic(res, url) {
 }
 
 export function createServer(options = {}) {
-  const auth = createAuth({ send, readBody, ...options });
+  const auth = createAuth({ send, readBody, busy: () => runningJobs().length > 0, ...options });
   return http.createServer(async (req, res) => {
     // A request that cannot be read is answered, never thrown: an unhandled error stops the server.
     let url;
