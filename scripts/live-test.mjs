@@ -707,7 +707,7 @@ async function storageLive() {
 async function fullSize(b, p, put, appNid, json) {
   const { createHash } = await import('node:crypto');
   const SIZE = 1100 * 1024 * 1024;
-  const PIECE = 32 * 1024 * 1024;
+  const PIECE = 8 * 1024 * 1024; // the host takes pieces of at most 16 MiB
   const piece = (i) => { const out = Buffer.alloc(Math.min(PIECE, SIZE - i * PIECE)); let h = createHash('sha256').update(`piece ${i}`).digest(); for (let o = 0; o < out.length; o += 32) { h.copy(out, o); h = createHash('sha256').update(h).digest(); } return out; };
   const whole = createHash('sha256');
   const repo = `live-full-${randomBytes(3).toString('hex')}`;
