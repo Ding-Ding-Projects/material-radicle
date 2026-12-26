@@ -86,7 +86,7 @@ Run `node scripts/features.mjs` for the counts.
 | `git-compare` | Git | done | done | Compare any two commits |
 | `git-worktrees` | Git | done | done | Worktrees |
 | `git-submodules` | Git | done | done | Submodules |
-| `api-client` | Tools | partial | done | API client: collections, environments, secrets, sign in, checks and runs, Postman import and export, code, documentation, history, allowed addresses; scripts, mocks and live connections are not built |
+| `api-client` | Tools | done | done | API client: collections, environments, secrets, sign in, checks and runs, Postman import and export, code, documentation, history, allowed addresses; request scripts before sending and after the answer (Postman pm: variables, response, test, expect) in a worker with no network and a 2 second limit; mocks that answer from saved examples; live WebSocket and server-event connections with a message log, on the allowed list |
 | `local-models` | Tools | done | done | Ollama models: state, download, chat and remove. Checked in CI against a real Ollama with a tiny model (real-tests: download, listed, a chat answer, unload, remove) |
 | `cheap-lfs` | Git | done | done | Cheap LFS: pin large files as release assets, pointers in Git, verified restore |
 | `github-sync-list` | GitHub sync | partial | done | Sync from GitHub: list every repository of the added GitHub accounts and organisations (REST API, every page) with description, language, size, stars, visibility, fork, archived and template marks, topics, last push and sync state; search, organisation filter and bulk selection. Unit tested with a fake GitHub API; not yet tried with a real GitHub token |

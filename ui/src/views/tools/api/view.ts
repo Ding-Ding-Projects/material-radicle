@@ -17,11 +17,14 @@ import { loadData, saveData, collectionAt, itemAt, toSpec, fromSpec, variables, 
 import { sendRequest, runCheck, hasHost, type Outcome } from './send';
 import { importCollection, exportCollection, secretsIn, IMPORT_LIMIT } from './exchange';
 import { LANGUAGES } from './snippets';
+import { livePage } from './live';
+import { mockAnswer, runScript, saveExample, scriptOf, setScript, examplesOf, type ScriptKind, type ScriptResult } from './scripts';
 
-const SECTIONS = [['requests', 'send'], ['variables', 'data_object'], ['runs', 'playlist_play'], ['share', 'swap_horiz'], ['docs', 'article'], ['history', 'history'], ['allowed', 'shield']] as const;
-type Part = 'params' | 'auth' | 'headers' | 'body' | 'checks';
+const SECTIONS = [['requests', 'send'], ['live', 'cable'], ['variables', 'data_object'], ['runs', 'playlist_play'], ['share', 'swap_horiz'], ['docs', 'article'], ['history', 'history'], ['allowed', 'shield']] as const;
+type Part = 'params' | 'auth' | 'headers' | 'body' | 'checks' | 'scripts';
 
-interface Open { c: number; path: number[]; spec: RequestSpec; part: Part; outcome?: Outcome; busy: boolean; code: boolean }
+interface Open { c: number; path: number[]; spec: RequestSpec; part: Part; outcome?: Outcome; busy: boolean; code: boolean; pre?: ScriptResult; post?: ScriptResult; mocked?: boolean }
+let mockMode = false;
 let open: Open | null = null;
 let started = false;
 let language = 'curl';
@@ -169,14 +172,57 @@ function checksPart(d: Data): TemplateResult {
 async function send(): Promise<void> {
   const mine = open;
   if (!mine || mine.busy) return;
-  mine.busy = true; mine.outcome = undefined; draw();
+  mine.busy = true; mine.outcome = undefined; mine.pre = undefined; mine.post = undefined; mine.mocked = false; draw();
   const d = loadData();
   const item = itemAt(collectionAt(d, mine.c), mine.path);
-  mine.outcome = await sendRequest(clone(mine.spec), vars(d, mine.c));
+  let v = vars(d, mine.c);
+  const req = () => { const b = buildRequest(clone(mine.spec), v) as { url: string; headers: Record<string, string> }; return { method: mine.spec.method, url: b.url, headers: Object.entries(b.headers ?? {}) as [string, string][] }; };
+  // The pre-request script may set variables, which then fill in the request.
+  const pre = scriptOf(item, 'prerequest');
+  if (pre) { mine.pre = await runScript(pre, { vars: v, request: req() }); keepVars(v, mine.pre.vars); v = mine.pre.vars; }
+  const mock = mockMode ? mockAnswer(item, mine.spec.method) : null;
+  mine.mocked = Boolean(mock);
+  mine.outcome = mock ? { answer: mock } : mockMode ? { error: t('api.mock.none') } : await sendRequest(clone(mine.spec), v);
+  const testCode = scriptOf(item, 'test');
+  if (testCode && mine.outcome.answer) { mine.post = await runScript(testCode, { vars: v, request: req(), response: mine.outcome.answer }); keepVars(v, mine.post.vars); }
   mine.busy = false;
   const { answer, error } = mine.outcome;
   // The address is kept as written, so a variable's value never reaches the history.
   change((data) => { data.history.unshift({ at: Date.now(), name: item?.name ?? '', method: mine.spec.method, url: mine.spec.url, status: answer?.status ?? 0, ms: answer?.ms ?? 0, error: answer ? undefined : error }); });
+}
+
+/** Variables a script set or changed are kept in the chosen environment (or a new "Scripts" one). */
+function keepVars(before: Record<string, string>, after: Record<string, string>): void {
+  const changed = Object.entries(after).filter(([k, val]) => before[k] !== val);
+  const gone = Object.keys(before).filter((k) => !(k in after));
+  if (!changed.length && !gone.length) return;
+  change((data) => {
+    let e = data.environments.find((x) => x.name === data.env);
+    if (!e) { e = { name: 'Scripts', vars: [] }; data.environments.push(e); data.env = e.name; }
+    for (const [k, val] of changed) { const row = e.vars.find((r) => r.key === k); if (row) row.value = val; else e.vars.push({ key: k, value: val, on: true } as Row); }
+    e.vars = e.vars.filter((r) => !gone.includes(r.key));
+  });
+}
+
+function scriptsPart(d: Data): TemplateResult {
+  const item = itemAt(collectionAt(d, open!.c), open!.path);
+  const area = (kind: ScriptKind, label: string) => html`<label class="api-script"><span>${label}</span>
+    <textarea spellcheck="false" rows="6" ?readonly=${open!.c < 0} .value=${live(scriptOf(item, kind))} @change=${(e: Event) => change((data) => { const i = itemAt(data.collections[open!.c], open!.path); if (i) setScript(i, kind, (e.target as HTMLTextAreaElement).value); })}></textarea></label>`;
+  return html`<p class="help">${t('api.scripts.help')}</p>
+    ${area('prerequest', t('api.scripts.pre'))}${area('test', t('api.scripts.test'))}
+    <pre class="api-pre">pm.environment.set('token', pm.response.json().token);
+pm.test('status is 200', () => pm.response.to.have.status(200));</pre>`;
+}
+
+function scriptResults(): TemplateResult | typeof nothing {
+  const all = [open!.pre, open!.post].filter(Boolean) as ScriptResult[];
+  if (!all.length) return nothing;
+  const tests = all.flatMap((r) => r.tests);
+  const logs = all.flatMap((r) => r.logs);
+  const errors = all.map((r) => r.error).filter(Boolean);
+  return html`${tests.length ? html`<ul class="results">${tests.map((x) => verdict(x.passed, x.error ? `${x.name}: ${x.error}` : x.name))}</ul>` : nothing}
+    ${errors.map((e) => html`<p class="error">${t('api.scripts.error')} ${e}</p>`)}
+    ${logs.length ? html`<details><summary>${t('api.scripts.log')} (${logs.length})</summary><pre class="api-pre" data-user-text>${logs.join('\n')}</pre></details>` : nothing}`;
 }
 
 async function allowAndSend(address: string): Promise<void> {
@@ -199,6 +245,8 @@ function answerPanel(d: Data): TemplateResult {
     <p class="api-status" role="status"><span class="status-pill ${a.status < 300 ? 'ok' : a.status < 400 ? 'warn' : 'bad'}">${a.status} ${a.statusText}</span><span>${a.ms} ms</span><span>${size(a.size)}</span>${iconBtn('content_copy', t('api.answer.copy'), () => void copy(a.body, t('api.answer')))}</p>
     ${a.redirects.map((r) => html`<p class="muted">${tf('api.answer.redirect', { status: r.status, to: r.to })}</p>`)}
     ${checks.length ? html`<ul class="results">${checks.map((c) => verdict(runCheck(c, a), `${t(`api.check.${c.kind}`)} ${c.path ?? ''} ${c.value}`))}</ul>` : nothing}
+    ${scriptResults()}
+    ${open!.c >= 0 && !open!.mocked ? btn(t('api.mock.save'), () => change((data) => { const i = itemAt(data.collections[open!.c], open!.path); if (i) saveExample(i, a, open!.spec.method, open!.spec.url); toast(t('api.mock.saved')); }), { kind: 'text', icon: 'bookmark_add' }) : nothing}
     ${a.truncated ? html`<p class="muted">${t('api.answer.truncated')}</p>` : nothing}
     ${a.binary ? html`<p class="muted">${t('api.answer.binary')}</p>` : !a.body ? html`<p class="muted">${t('api.answer.empty')}</p>` : html`<pre class="api-pre" tabindex="0" data-user-text>${shown}</pre>`}
     <details><summary>${t('api.part.headers')} (${a.headers.length})</summary><dl class="api-headers">${a.headers.map(([k, v]) => html`<dt data-user-text>${k}</dt><dd data-user-text>${v}</dd>`)}</dl></details></section>`;
@@ -226,7 +274,7 @@ function requestsPage(d: Data): TemplateResult {
   if (!open) return html`<div class="api-bench">${tree(d)}<div class="api-work">${empty(t('api.pick'), 'send', btn(t('api.newCollection'), addCollection, { kind: 'tonal', icon: 'add' }))}</div></div>`;
   const spec = open.spec;
   const item = itemAt(collectionAt(d, open.c), open.path)!;
-  const counts: Record<Part, number> = { params: spec.params?.length ?? 0, auth: spec.auth && spec.auth.type !== 'none' ? 1 : 0, headers: spec.headers?.length ?? 0, body: spec.body && spec.body.mode !== 'none' ? 1 : 0, checks: checksOf(item).length };
+  const counts: Record<Part, number> = { scripts: (scriptOf(item, 'prerequest') ? 1 : 0) + (scriptOf(item, 'test') ? 1 : 0), params: spec.params?.length ?? 0, auth: spec.auth && spec.auth.type !== 'none' ? 1 : 0, headers: spec.headers?.length ?? 0, body: spec.body && spec.body.mode !== 'none' ? 1 : 0, checks: checksOf(item).length };
   return html`<div class="api-bench">${tree(d)}<div class="api-work">
     <div class="api-title">${open.c < 0 ? html`<h2 data-user-text>${builtIn(item.name, true)}</h2><span class="status-pill">${t('api.readOnly')}</span>`
       : textField(t('api.name'), item.name, (v) => change((data) => { const i = itemAt(data.collections[open!.c], open!.path); if (i) i.name = v; }))}
@@ -238,13 +286,14 @@ function requestsPage(d: Data): TemplateResult {
       <input class="api-address" aria-label=${t('api.address')} placeholder="https://" spellcheck="false" .value=${live(spec.url)} @input=${(e: Event) => edit((s) => { s.url = (e.target as HTMLInputElement).value; })}>
       ${btn(t('api.send'), () => void send(), { icon: 'send', disabled: open.busy })}
     </form>
-    <p class="muted">${t(hasHost() ? 'api.viaHost' : 'api.viaBrowser')}</p>
+    <p class="muted">${t(hasHost() ? 'api.viaHost' : 'api.viaBrowser')}
+      <label class="api-mock"><input type="checkbox" .checked=${mockMode} @change=${(e: Event) => { mockMode = (e.target as HTMLInputElement).checked; draw(); }}> ${t('api.mock.use')} ${examplesOf(item).length ? html`<span class="count-pill">${examplesOf(item).length}</span>` : nothing}</label></p>
     ${open.code ? codePanel(d) : nothing}
     <div class="api-pair"><section class="card">
-      <div class="part-tabs" role="group" aria-label=${t('api.title')}>${(['params', 'auth', 'headers', 'body', 'checks'] as Part[]).map((p) => html`<button type="button" aria-pressed=${String(open!.part === p)} @click=${() => { open!.part = p; draw(); }}>${t(`api.part.${p}`)}${counts[p] ? html` <span class="count-pill">${counts[p]}</span>` : nothing}</button>`)}</div>
+      <div class="part-tabs" role="group" aria-label=${t('api.title')}>${(['params', 'auth', 'headers', 'body', 'checks', 'scripts'] as Part[]).map((p) => html`<button type="button" aria-pressed=${String(open!.part === p)} @click=${() => { open!.part = p; draw(); }}>${t(`api.part.${p}`)}${counts[p] ? html` <span class="count-pill">${counts[p]}</span>` : nothing}</button>`)}</div>
       ${open.part === 'params' ? rows(spec.params ?? [], (next) => edit((s) => { s.params = next; }))
         : open.part === 'headers' ? rows(spec.headers ?? [], (next) => edit((s) => { s.headers = next; }))
-          : open.part === 'auth' ? authPart(spec) : open.part === 'body' ? bodyPart(spec) : checksPart(d)}
+          : open.part === 'auth' ? authPart(spec) : open.part === 'body' ? bodyPart(spec) : open.part === 'scripts' ? scriptsPart(d) : checksPart(d)}
     </section>
     ${answerPanel(d)}</div>
   </div></div>`;
@@ -433,9 +482,9 @@ export function view(params: string[], redraw: () => void): TemplateResult {
   draw = redraw;
   const section = SECTIONS.find((s) => s[0] === params[0])?.[0] ?? 'requests';
   const d = loadData();
-  if (section === 'allowed' || section === 'variables' || section === 'requests' || section === 'runs') needSettings();
+  if (section === 'allowed' || section === 'variables' || section === 'requests' || section === 'runs' || section === 'live') needSettings();
   const picker = select(t('api.environment'), d.env, [['', t('api.env.host')], ...d.environments.map((e): [string, string] => [e.name, e.name])], (v) => change((x) => { x.env = v; }));
   return html`${pageHeader(t('api.title'), t('api.subtitle'), picker)}
     <nav class="sub-tabs" aria-label=${t('api.sections')}>${SECTIONS.map(([id, ic]) => html`<a href="#/tools/api/${id}" class=${section === id ? 'active' : ''} aria-current=${section === id ? 'page' : 'false'}>${icon(ic)}${t(`api.tab.${id}`)}</a>`)}</nav>
-    ${section === 'requests' ? requestsPage(d) : section === 'variables' ? variablesPage(d) : section === 'runs' ? runsPage(d) : section === 'share' ? sharePage(d) : section === 'docs' ? docsPage(d) : section === 'history' ? historyPage(d) : allowedPage()}`;
+    ${section === 'requests' ? requestsPage(d) : section === 'live' ? livePage(settingsState?.allowed ?? [], draw) : section === 'variables' ? variablesPage(d) : section === 'runs' ? runsPage(d) : section === 'share' ? sharePage(d) : section === 'docs' ? docsPage(d) : section === 'history' ? historyPage(d) : allowedPage()}`;
 }

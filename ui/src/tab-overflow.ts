@@ -77,7 +77,7 @@ function place(row: HTMLElement): void {
   if (row.dataset.fadeStart !== String(start)) row.dataset.fadeStart = String(start);
   if (row.dataset.fadeEnd !== String(end)) row.dataset.fadeEnd = String(end);
   let c = controls.get(row);
-  if (!more) { if (c) { c.back.remove(); c.next.remove(); c.more.remove(); controls.delete(row); } return; }
+  if (!more) { if (c) { c.back.remove(); c.next.remove(); c.more.remove(); controls.delete(row); row.style.paddingInlineEnd = ''; row.style.scrollPaddingInline = ''; } return; }
   if (!layer) { layer = document.createElement('div'); layer.className = 'overflow-layer'; document.body.append(layer); }
   if (!c) {
     const step = () => Math.max(120, row.clientWidth * 0.7);
@@ -99,6 +99,15 @@ function place(row: HTMLElement): void {
   c.back.style.cssText = `left:${box.left + 2}px;top:${y}`;
   c.more.style.cssText = `left:${box.right - 2}px;top:${y}`;
   c.next.style.cssText = `left:${box.right - 6 - c.more.offsetWidth}px;top:${y}`;
+  // Room at the end, so the last tab and the open tab can always come out from under the buttons.
+  const reserve = c.more.offsetWidth + c.next.offsetWidth + 16;
+  if (row.style.paddingInlineEnd !== `${reserve}px`) { row.style.paddingInlineEnd = `${reserve}px`; row.style.scrollPaddingInline = `40px ${reserve}px`; }
+  const active = row.querySelector<HTMLElement>('.active, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]');
+  if (active && !row.dataset.placed) {
+    row.dataset.placed = '1';
+    const a = active.getBoundingClientRect();
+    if (a.right > box.right - reserve || a.left < box.left) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
 }
 
 const seen = new WeakSet<HTMLElement>();
