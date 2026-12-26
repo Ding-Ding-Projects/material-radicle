@@ -53,6 +53,16 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
     return host;
   };
 
+  /** The upload address for a piece of a file, or null for any other action. */
+  function pieceAddress(op) {
+    if (!(op?.data instanceof Uint8Array) || !Number.isSafeInteger(op.offset) || op.offset < 0) return null;
+    const id = String(op.id ?? '');
+    if (op.op === 'upload-piece' && /^[A-Za-z0-9_-]{6,64}$/.test(id)) return `/bridge/upload/${id}?offset=${op.offset}`;
+    if (op.op === 'mc-world-piece' && /^[0-9a-f]{12}$/.test(id)) return `/bridge/minecraft-world/${id}?offset=${op.offset}`;
+    if (op.op === 'backup-piece' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.mrbackup$/.test(String(op.name ?? ''))) return `/bridge/backup/${op.name}?offset=${op.offset}`;
+    return null;
+  }
+
   async function request(host, method, path, body, timeout = SHORT) {
     const session = sessions.get(host.id);
     const response = await fetchImpl(`${host.url}${path}`, {
@@ -286,6 +296,18 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
     async run(op) {
       const host = need(state.active);
       if (!sessions.has(host.id)) return { ok: false, output: '', error: `Sign in to ${host.name} first, on the Hosts page.` };
+      // A piece of a file goes to the host's own upload address as raw bytes: the action address
+      // takes only small JSON. Only these upload addresses are reached this way.
+      const piece = pieceAddress(op);
+      if (piece) {
+        try {
+          const session = sessions.get(host.id);
+          const response = await fetchImpl(`${host.url}${piece}`, { method: 'PUT', redirect: 'error', signal: AbortSignal.timeout(LONG), headers: { accept: 'application/json', 'content-type': 'application/octet-stream', origin: host.url, cookie: session.cookie, 'x-csrf-token': session.csrf }, body: Buffer.from(op.data) });
+          const body = await response.json().catch(() => ({}));
+          if (response.status === 401) sessions.delete(host.id);
+          return { ok: response.ok && body.ok !== false, output: JSON.stringify(body), error: response.ok ? undefined : body.error ?? `The host answered ${response.status}.` };
+        } catch (error) { return { ok: false, output: '', error: reason(error) }; }
+      }
       try {
         const r = await request(host, 'POST', '/bridge/run', op, LONG);
         return r.body && typeof r.body.ok === 'boolean' ? r.body : { ok: false, output: '', error: `The host answered ${r.status}.` };

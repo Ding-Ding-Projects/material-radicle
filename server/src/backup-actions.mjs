@@ -1,6 +1,17 @@
 // The backup and restore actions the app asks the host for.
-import { applyPendingRestore, backupStatus, finishBackupUpload, inspectBackup, listBackups, makeBackup, PARTS, plan, restoreBackup } from './backup.mjs';
+import { receiveBackupPiece, applyPendingRestore, backupStatus, finishBackupUpload, inspectBackup, listBackups, makeBackup, PARTS, plan, restoreBackup } from './backup.mjs';
+import { randomBytes } from 'node:crypto';
+import { backupPath } from './backup.mjs';
 import { run } from './git.mjs';
+
+const tickets = new Map(); // one-use download tickets: token -> { name, until }
+/** Takes a download ticket once; gives the backup's name, or null. */
+export function takeBackupTicket(token) {
+  const t = tickets.get(token);
+  tickets.delete(token);
+  for (const [k, v] of tickets) if (v.until < Date.now()) tickets.delete(k);
+  return t && t.until >= Date.now() ? t.name : null;
+}
 
 const ok = (value) => ({ ok: true, output: JSON.stringify(value) });
 const no = (error) => ({ ok: false, output: '', error });
@@ -17,7 +28,18 @@ export async function runBackup(op, { busy = () => false } = {}) {
         return makeBackup({ password: op.password, parts: parts(op.parts) });
       case 'backup-status': return ok(backupStatus(op.name));
       case 'backup-inspect': return typeof op.password === 'string' ? inspectBackup(op.name, op.password) : no('Type the backup\'s password.');
+      case 'backup-piece': {
+        if (!(op.data instanceof Uint8Array)) return no('That piece has no data.');
+        const r = await receiveBackupPiece(op.name, op.offset, [Buffer.from(op.data)]);
+        return r.conflict ? { ok: false, output: JSON.stringify(r), error: `The host has ${r.received} bytes of this backup; send from there.` } : ok(r);
+      }
       case 'backup-upload-finish': return finishBackupUpload(op.name);
+      case 'backup-download': {
+        if (!backupPath(op.name)) return no('There is no such backup on this host.');
+        const token = randomBytes(24).toString('base64url');
+        tickets.set(token, { name: op.name, until: Date.now() + 60_000 });
+        return ok({ url: `/bridge/backup-download/${token}`, name: op.name });
+      }
       case 'backup-restore': {
         if (typeof op.password !== 'string') return no('Type the backup\'s password.');
         if (busy()) return no('Something is still running on this host. Wait until it has finished, then restore.');

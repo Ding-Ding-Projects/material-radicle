@@ -14,6 +14,7 @@ export const PAGES: Page[] = [
   { id: 'git', key: 'nav.git', icon: 'account_tree', group: 'work' },
   { id: 'github-sync', key: 'nav.githubSync', icon: 'cloud_sync', group: 'work' },
   { id: 'storage', key: 'nav.storage', icon: 'enhanced_encryption', group: 'work' },
+  { id: 'backup', key: 'nav.backup', icon: 'backup', group: 'node' },
   { id: 'tools', key: 'nav.tools', icon: 'handyman', group: 'work' },
   { id: 'draw', key: 'nav.draw', icon: 'draw', group: 'work' },
   { id: 'extensions', key: 'nav.extensions', icon: 'extension', group: 'node' },

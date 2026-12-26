@@ -77,7 +77,6 @@ const desktop = () => (globalThis as any).materialRadicle?.bridge as undefined |
 
 /** Why uploads cannot go from here, or ''. */
 export function uploadBlocked(): string {
-  if (desktop() && capabilities().hostUrl) return 'With another host selected, send big files from that host’s web page; the desktop app sends them only to this computer.';
   return '';
 }
 

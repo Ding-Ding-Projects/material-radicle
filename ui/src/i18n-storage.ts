@@ -1,6 +1,7 @@
 // Copy for Encrypted storage that search needs in both languages. Each entry is [English, Hong Kong Cantonese].
 export const STORAGE_COPY: Record<string, [string, string]> = {
   'nav.storage': ['Encrypted storage', '加密儲存'],
+  'nav.backup': ['Backup and restore', '備份同還原'],
   'set.storage-open': ['Encrypted storage disks', '加密儲存磁碟'],
   'set.storage-open.help': ['Make a disk with your own password, add files, and sync it to Radicle in parts.', '用你自己嘅密碼整磁碟、加檔案，再一部分一部分咁同步去 Radicle。'],
   'set.storage-upload': ['Big files on this host', '主機上嘅大檔案'],

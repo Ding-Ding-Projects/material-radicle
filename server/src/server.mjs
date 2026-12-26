@@ -11,6 +11,7 @@ import { runAction, startCopies, startGithubSync, startStorage, lockStorage, sta
 import { receivePiece, MAX_PIECE } from './uploads.mjs';
 import { takeTicket } from './storage-actions.mjs';
 import { backupPath, receiveBackupPiece } from './backup.mjs';
+import { takeBackupTicket } from './backup-actions.mjs';
 import { run as runTool } from './git.mjs';
 import { createAuth } from './auth.mjs';
 import { hostCi } from './ci.mjs';
@@ -171,12 +172,13 @@ export function createServer(options = {}) {
     // Backups: download a finished backup file, or send one in pieces to restore it here. The file
     // is encrypted with its own password; signing in to the host is needed as well.
     const backupFile = /^\/bridge\/backup\/([A-Za-z0-9][A-Za-z0-9._-]{0,120}\.mrbackup)$/.exec(url.pathname);
-    if (backupFile && req.method === 'GET') {
+    const backupTicket = /^\/bridge\/backup-download\/([A-Za-z0-9_-]{32})$/.exec(url.pathname);
+    if (backupTicket && req.method === 'GET') {
       if (!BRIDGE) return send(res, 404, { ok: false });
-      if (!auth.guard(req, res)) return;
-      const path = backupPath(backupFile[1]);
+      const name = takeBackupTicket(backupTicket[1]);
+      const path = name && backupPath(name);
       if (!path || !(await stat(path).catch(() => null))) return send(res, 404, { ok: false, error: 'There is no such backup on this host.' });
-      res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-disposition': `attachment; filename="${backupFile[1]}"`, 'cache-control': 'no-store', ...SECURITY });
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-disposition': `attachment; filename="${name}"`, 'cache-control': 'no-store', ...SECURITY });
       try { await pipeline(createReadStream(path), res); } catch { res.destroy(); }
       return;
     }

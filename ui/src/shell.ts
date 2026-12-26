@@ -32,6 +32,7 @@ import { updatesView, updateBanner } from './views/updates';
 import { questionsView } from './views/questions';
 import { problemsView } from './views/problems';
 import { dataFolderView } from './views/data-folder';
+import { backupView } from './views/backup';
 import { changelogView } from './views/changelog';
 import { historyView } from './views/history';
 import { helpView } from './views/help';
@@ -99,6 +100,7 @@ function content(l: Location): TemplateResult {
     case 'questions': return questionsView(current.params, draw);
     case 'problems': return problemsView();
     case 'data': return dataFolderView();
+    case 'backup': return backupView(draw);
     case 'history': return historyView(draw);
     case 'changelog': return changelogView(draw);
     case 'help': return helpView(current.params, draw);
