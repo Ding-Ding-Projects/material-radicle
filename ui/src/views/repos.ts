@@ -10,8 +10,10 @@ import { settings } from '../settings';
 import { exportData } from '../exports';
 import { html, say } from '../words';
 import { copyStrip } from './copies/view';
-import { canAct } from '../bridge';
-import { nothing } from 'lit';
+import { canAct, runBridge } from '../bridge';
+import { dialog, toast } from '../ui';
+import { refresh } from '../load';
+import { nothing, type TemplateResult } from 'lit';
 
 const search = newSearch();
 let show: 'all' | 'pinned' = 'all';
@@ -28,6 +30,7 @@ export function reposView(update: () => void) {
     ...(onlyFav ? [{ label: tp('Favourites', '最愛'), clear: () => { onlyFav = false; } }] : []),
   ], () => html`<div class="filters">${searchBox('Search repositories', search, update)}
     <div class="chip-row">${chip(say('All seeded'), show === 'all', () => { show = 'all'; update(); })}${chip('Pinned', show === 'pinned', () => { show = 'pinned'; update(); })}${chip('Favourites', onlyFav, () => { onlyFav = !onlyFav; update(); })}</div></div>`, update)}
+  ${canAct() ? load('repos:work', () => runBridge({ op: 'git-workspaces' }), (r) => notShared(r.ok ? r.output : '[]')) : nothing}
   ${load(`repos:${show}`, () => api.repos(show), (repos: RepoSummary[]) => {
     const m = matcher(search);
     const favs = settings.get().favourites;
@@ -50,4 +53,34 @@ function repoCard(r: RepoSummary, update: () => void) {
         update();
       }}>${icon(fav ? 'star' : 'star_outline')}</button></div>
     ${copyStrip(r.rid)}`, 'repo-card');
+}
+
+interface Work { name: string; rid: string; branch: string }
+let seededRids: string[] = [];
+const busy = new Set<string>();
+
+/** Working copies on the host that are not yet seeded and shared, so none is lost from sight. */
+function notShared(output: string): TemplateResult {
+  let list: Work[] = [];
+  try { list = JSON.parse(output || '[]') as Work[]; } catch { return html``; }
+  void api.repos('all').then((r) => { const next = r.map((x) => x.rid); if (next.join() !== seededRids.join()) { seededRids = next; refresh('repos:work'); } }, () => {});
+  const left = list.filter((w) => !w.rid || !seededRids.includes(w.rid));
+  if (!left.length) return html``;
+  return card(html`<h2 class="md-typescale-title-large">${say('Not shared yet')}</h2>
+    <p class="help">${say('These working copies are on this host but not on the network yet. Finish sharing puts each one there, as public or private.')}</p>
+    <ul class="rows">${left.map((w) => html`<li class="row"><strong>${w.name}</strong> <span class="help">${w.rid ? say('made, not kept here yet') : say('not made yet')}</span>
+      ${btn(say('Finish sharing'), () => void finish(w), { kind: 'tonal', icon: 'cloud_upload', disabled: busy.has(w.name) })}
+      ${btn(say('Open'), () => { location.hash = `#/git/${encodeURIComponent(w.name)}`; }, { kind: 'text', icon: 'folder_open' })}</li>`)}</ul>`, 'not-shared');
+}
+
+async function finish(w: Work) {
+  const pick = await dialog(say(`How should ${w.name} be shared?`), say('Public means anyone on the network can copy it, and that cannot be called back. Private shares it only with people you allow.'), [{ label: t('action.cancel'), value: 'cancel' }, { label: say('Private'), value: 'private' }, { label: say('Public'), value: 'public', primary: true }], 'confirm');
+  if (pick !== 'public' && pick !== 'private') return;
+  const pub = pick === 'public';
+  busy.add(w.name); refresh('repos:work');
+  const r = await runBridge({ op: 'git-rad-init', dir: w.name, name: w.name, description: '', private: !pub } as never);
+  busy.delete(w.name);
+  if (r.ok) { toast(say(`${w.name} is shared.`)); if (pub) void runBridge({ op: 'git-rad-announce', dir: w.name } as never); }
+  else toast(r.error ?? say('That did not work.'), { tone: 'error' });
+  refresh('repos:work'); refresh(`repos:${show}`);
 }
