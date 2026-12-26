@@ -169,6 +169,17 @@ export function createServer(options = {}) {
       try { await pipeline(createReadStream(t.path), res); } catch { res.destroy(); }
       return;
     }
+    // A piece of a file being added to a working copy from the user's computer.
+    const workFile = /^\/bridge\/workfile\/([0-9a-f]{24})$/.exec(url.pathname);
+    if (workFile && req.method === 'PUT') {
+      if (!BRIDGE) return send(res, 404, { ok: false });
+      if (!auth.guard(req, res, { binary: true })) return;
+      try {
+        const { workFilePiece } = await import('./work-files.mjs');
+        const r = await workFilePiece(workFile[1], Number(url.searchParams.get('offset')), req);
+        return send(res, r.ok ? 200 : 409, r.ok ? { ok: true, ...JSON.parse(r.output) } : { ok: false, error: r.error, ...(r.output ? JSON.parse(r.output) : {}) });
+      } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
+    }
     // Backups: download a finished backup file, or send one in pieces to restore it here. The file
     // is encrypted with its own password; signing in to the host is needed as well.
     const backupFile = /^\/bridge\/backup\/([A-Za-z0-9][A-Za-z0-9._-]{0,120}\.mrbackup)$/.exec(url.pathname);

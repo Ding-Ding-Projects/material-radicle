@@ -159,7 +159,7 @@ Object.assign(WORKSPACE_COPY, {
   'path.needFolder': ['{name} is a file. This box needs a folder. The box was not changed.', '{name} 係檔案，呢格要資料夾。格仔冇改過。'],
   'path.needFile': ['{name} is a folder. This box needs a file. The box was not changed.', '{name} 係資料夾，呢格要檔案。格仔冇改過。'],
   'path.wrongType': ['{name} is not a {types} file. The box was not changed.', '{name} 唔係 {types} 檔。格仔冇改過。'],
-  'path.outside': ['{name} is not inside this working copy. The box was not changed.', '{name} 唔喺呢個工作副本入面。格仔冇改過。'],
+  'path.outside': ['{name} is not inside this working copy yet. Use Add files on this page to copy it in.', '{name} 未喺呢個工作副本入面。用呢頁嘅「加檔案」抄入去。'],
   'path.desktopOnly': ['A web page is not told where a file is. Type the path, or use the desktop app.', '網頁唔會知道檔案喺邊。自己打路徑，或者用桌面版。'],
 } satisfies Record<string, [Words, Words]>);
 

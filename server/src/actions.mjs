@@ -134,6 +134,12 @@ async function perform(op, rad) {
   if (op.op === 'patch-checkout') return patchCheckout(op);
   if (op.op === 'clone') return clone(op);
   if (op.op === 'share-out') return (await import('./share-out.mjs')).shareOut(op);
+  if (op.op.startsWith('work-file-')) {
+    const w = await import('./work-files.mjs');
+    if (op.op === 'work-file-start') return w.startWorkFile(op);
+    if (op.op === 'work-file-cancel') return w.cancelWorkFile(op.id);
+    if (op.op === 'work-file-piece' && op.data instanceof Uint8Array) return w.workFilePiece(op.id, op.offset, [Buffer.from(op.data)]);
+  }
   if (op.op === 'auth') return auth(op);
   if (op.op === 'config-set') return configSet(op, rad);
   if (op.op === 'patch-merge') return mergePatch(op);

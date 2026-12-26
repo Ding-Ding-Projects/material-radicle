@@ -59,6 +59,7 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
     const id = String(op.id ?? '');
     if (op.op === 'upload-piece' && /^[A-Za-z0-9_-]{6,64}$/.test(id)) return `/bridge/upload/${id}?offset=${op.offset}`;
     if (op.op === 'mc-world-piece' && /^[0-9a-f]{12}$/.test(id)) return `/bridge/minecraft-world/${id}?offset=${op.offset}`;
+    if (op.op === 'work-file-piece' && /^[0-9a-f]{24}$/.test(id)) return `/bridge/workfile/${id}?offset=${op.offset}`;
     if (op.op === 'backup-piece' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.mrbackup$/.test(String(op.name ?? ''))) return `/bridge/backup/${op.name}?offset=${op.offset}`;
     return null;
   }

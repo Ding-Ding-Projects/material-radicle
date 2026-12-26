@@ -1496,5 +1496,6 @@
  "has conflicts": "有衝突",
  "up to date": "最新",
  "Finished": "做完",
- "Failed": "失敗"
+ "Failed": "失敗",
+ "Pick a file in this working copy first, or add one from this computer below.": "先揀呢個工作副本入面一個檔，或者喺下面由呢部電腦加一個。"
 }

@@ -1,4 +1,5 @@
 // What changed, what will be committed, and the commit itself.
+import { addFilesCard } from './add-files';
 import { zh } from '../../cantonese';
 import { sendRemovedInto } from '../../motion/list';
 import { extensionBar } from '../extensions';
@@ -26,7 +27,7 @@ function copyOf(dir: string): Copy {
 const key = (area: Area, path: string) => `${area}\n${path}`;
 
 export function changes(dir: string, update: () => void): TemplateResult {
-  return read(`status:${dir}`, { op: 'git-status', dir }, parseStatus, (s) => withState(dir, (state) => page(dir, s, state, update)));
+  return html`${read(`status:${dir}`, { op: 'git-status', dir }, parseStatus, (s) => withState(dir, (state) => page(dir, s, state, update)))}${card(addFilesCard(dir, update))}`;
 }
 
 export function trackingText(s: Pick<Status, 'upstream' | 'ahead' | 'behind'>): string {
