@@ -47,8 +47,11 @@ jobs:
           $done = [DateTimeOffset]::UtcNow
           $took = $done - [DateTimeOffset]::Parse($env:STARTED)
           $sums = Get-Content desktop/release/SHA256SUMS.txt -Raw
+          $advice = if (Test-Path docs/release-advice.md) { (Get-Content docs/release-advice.md -Raw).Trim() + "`n" } else { '' }
           $notes = @"
           ## Material Radicle desktop $version
+
+          $advice
 
           - **Installer:** run ``Material-Radicle-*Setup*.exe`` (Squirrel.Windows; updates come from ``RELEASES`` and the ``.nupkg``).
           - **Portable:** run ``Material-Radicle-$version-portable.exe`` from anywhere. It installs nothing.
