@@ -21,7 +21,9 @@ export function createLiveMount({ live, file, platform = process.platform, run =
       if (exists(`${letter}:\\`)) return { ok: false, error: `${letter}: is already in use. Choose another letter.` };
       await live.start();
       const r = await run(['use', `${letter}:`, live.unc(), '/persistent:no']);
-      if (!r.ok) return { ok: false, error: /67|53|WebClient/i.test(r.error ?? '') ? 'Windows could not open the folder. Its WebClient service may be switched off; it is part of Windows and starts by itself on most computers.' : r.error };
+      if (!r.ok) {
+        return { ok: false, error: /\b(67|53|1060)\b|WebClient/i.test(r.error ?? '') ? 'Windows could not open the folder: its WebDAV client (the WebClient service) is missing or switched off. It comes with Windows 10 and 11; on Windows Server it has to be added first. The copy in Documents works without it.' : r.error };
+      }
       save({ letter });
       return { ok: true, letter, message: `Your working copies are in File Explorer as ${letter}:` };
     },

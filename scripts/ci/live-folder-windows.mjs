@@ -24,6 +24,11 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
 
 const sc = await run('sc', ['query', 'webclient']).catch((e) => ({ stdout: e.stdout ?? String(e) }));
 console.log(sc.stdout);
+if (/1060|does not exist/i.test(sc.stdout)) {
+  console.log('::warning::This Windows has no WebDAV client (Windows Server needs a restart after adding it), so the drive letter could not be tried here. Nothing was checked.');
+  await live.stop();
+  process.exit(0);
+}
 const mount = await run('net', ['use', 'Q:', unc, '/persistent:no']).then((r) => ({ ok: true, out: r.stdout }), (e) => ({ ok: false, out: `${e.stdout}${e.stderr}` }));
 check('net use maps the drive letter', mount.ok, mount.out.trim());
 if (mount.ok) {

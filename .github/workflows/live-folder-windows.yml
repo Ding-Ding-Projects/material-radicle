@@ -1,29 +1,26 @@
 name: Live folder on Windows
 
 # Checks that the live folder maps with Windows' own WebDAV client and works through the drive letter.
+# GitHub's Windows runners are Windows Server, which lacks the WebDAV client until a restart, so this
+# runs by hand on a runner that has it (a self-hosted Windows 10 or 11 machine).
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['desktop/src/webdav.mjs', 'desktop/src/live-mount.mjs', 'server/src/work-tree.mjs', 'scripts/ci/live-folder-windows.mjs']
+    inputs:
+      runner:
+        description: Runner label
+        default: windows-latest
 
 permissions:
   contents: read
 
 jobs:
   live-folder:
-    runs-on: windows-latest
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install the WebDAV client if this Windows lacks it
-        shell: pwsh
-        run: |
-          $f = Get-WindowsFeature -Name WebDAV-Redirector -ErrorAction SilentlyContinue
-          if ($f -and -not $f.Installed) { Install-WindowsFeature WebDAV-Redirector | Out-Host; "installed=1" >> $env:GITHUB_OUTPUT }
-          Get-Service WebClient -ErrorAction SilentlyContinue | Format-List | Out-Host
       - name: Run the live folder check
         run: node scripts/ci/live-folder-windows.mjs
