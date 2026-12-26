@@ -134,6 +134,13 @@ async function perform(op, rad) {
   if (op.op === 'patch-checkout') return patchCheckout(op);
   if (op.op === 'clone') return clone(op);
   if (op.op === 'share-out') return (await import('./share-out.mjs')).shareOut(op);
+  if (op.op.startsWith('seeds-')) {
+    const sd = await import('./seeds.mjs');
+    if (op.op === 'seeds-find') return sd.findSeeds({ check: op.check !== false });
+    if (op.op === 'seeds-eat') return sd.ensureEaten(op);
+    if (op.op === 'seeds-eat-status') return sd.eatStatus(op.rid);
+    if (op.op === 'seeds-eat-stop') return sd.stopEating(op.rid);
+  }
   if (op.op === 'git-bundle') return (await import('./work-files.mjs')).bundleWorkingCopy(op);
   if (op.op.startsWith('work-file-')) {
     const w = await import('./work-files.mjs');

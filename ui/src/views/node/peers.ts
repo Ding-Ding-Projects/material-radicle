@@ -10,8 +10,14 @@ import { runBridge } from '../../bridge';
 import { load } from '../../load';
 import { act, copyValue, hostData, panel, redraw, reload, whyNoHost, original } from './shared';
 import { html, say } from '../../words';
+import { matcher, newSearch, searchBox } from '../search';
 
 let address = '';
+// One search over the whole page, and short lists that grow on demand.
+const q = newSearch();
+let routeLimit = 50;
+let invLimit = 50;
+const keep = (...parts: string[]) => matcher(q).test(parts.join(' '));
 const ADDRESS = /^z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}@[A-Za-z0-9.\-:[\]]{1,255}:\d{1,5}$/;
 const repoLink = (rid: string) => html`<a href="#/repo/${encodeURIComponent(rid)}/source"><code>${rid}</code></a>`;
 
@@ -45,7 +51,7 @@ function stateCard() {
 }
 
 function sessions(output: string) {
-  const list = parseSessions(output);
+  const list = parseSessions(output).filter((x) => keep(x.nid, x.address, x.state));
   if (!list.length) return output.trim() ? html`<p class="help" role="note">No peers could be read into a table. See the original text.</p>` : empty(say('No peers yet.'), 'link_off');
   return html`<div class="table-wrap"><table class="data-table stack"><caption class="sr-only">Connected peers</caption>
     <thead><tr><th scope="col">Node</th><th scope="col">Address</th><th scope="col">State</th><th scope="col">Direction</th><th scope="col">For</th></tr></thead>
@@ -55,17 +61,24 @@ function sessions(output: string) {
 }
 
 function routing(output: string) {
-  const list = parseRouting(output);
-  if (!list.length) return output.trim() ? html`<p class="help" role="note">No routes could be read into a table. See the original text.</p>` : empty('The routing table is empty.', 'route');
+  const all = parseRouting(output);
+  if (!all.length) return output.trim() ? html`<p class="help" role="note">No routes could be read into a table. See the original text.</p>` : empty('The routing table is empty.', 'route');
+  const found = all.filter((r) => keep(r.rid, r.nid));
+  const list = found.slice(0, routeLimit);
   return html`<div class="table-wrap"><table class="data-table stack"><caption class="sr-only">Routing table</caption>
     <thead><tr><th scope="col">Repository</th><th scope="col">Seeded by node</th></tr></thead>
-    <tbody>${list.map((r) => html`<tr><td data-label="Repository">${repoLink(r.rid)}</td><td data-label="Seeded by node">${copyValue(r.nid, say('node id'))}</td></tr>`)}</tbody></table></div>`;
+    <tbody>${list.map((r) => html`<tr><td data-label="Repository">${repoLink(r.rid)}</td><td data-label="Seeded by node">${copyValue(r.nid, say('node id'))}</td></tr>`)}</tbody></table></div>
+    <p class="help">${list.length} of ${found.length}${found.length !== all.length ? ` (${all.length} in all)` : ''}</p>
+    ${found.length > list.length ? btn('Show 200 more', () => { routeLimit += 200; redraw(); }, { kind: 'text', icon: 'expand_more' }) : nothing}`;
 }
 
 function inventory(output: string) {
-  const list = parseRids(output);
-  if (!list.length) return output.trim() ? html`<p class="help" role="note">No repository ids were found. See the original text.</p>` : empty(say('Your node holds no repositories yet.'), 'inventory_2');
-  return html`<ul class="rows">${list.map((rid) => html`<li>${repoLink(rid)}</li>`)}</ul>`;
+  const all = parseRids(output);
+  if (!all.length) return output.trim() ? html`<p class="help" role="note">No repository ids were found. See the original text.</p>` : empty(say('Your node holds no repositories yet.'), 'inventory_2');
+  const found = all.filter((rid) => keep(rid));
+  return html`<ul class="rows">${found.slice(0, invLimit).map((rid) => html`<li>${repoLink(rid)}</li>`)}</ul>
+    <p class="help">${Math.min(invLimit, found.length)} of ${found.length}</p>
+    ${found.length > invLimit ? btn('Show 200 more', () => { invLimit += 200; redraw(); }, { kind: 'text', icon: 'expand_more' }) : nothing}`;
 }
 
 const plainText = (output: string) => html`<pre class="cli-output" tabindex="0">${output || zh('Nothing to show.')}</pre>`;
@@ -77,8 +90,29 @@ export function connectForm(label = say('Peer address'), button = 'Connect') {
     ${btn(button, () => connect(), { kind: 'tonal', icon: 'link', disabled: !canAct() })}</form>`;
 }
 
+interface Seed { nid: string; name: string; address: string; connected: boolean; public?: boolean; repos: number; ms?: number | null; reachable?: boolean }
+
+/** Find seeds: the public seeds Radicle ships with, nodes this node talks to and nodes it knows of. */
+function seedFinder() {
+  if (!canAct()) return panel(say('Find seeds'), '', whyNoHost());
+  return panel(say('Find seeds'), say('Nodes that can keep a copy of your repositories. The public seeds are filled in; press Connect on any that answers.'), load('people:seeds', () => runBridge({ op: 'seeds-find' } as never), (r) => {
+    let seeds: Seed[] = [];
+    try { seeds = (JSON.parse(r.output) as { seeds: Seed[] }).seeds; } catch { return html`<p>${r.error ?? say('The seeds could not be read.')}</p>`; }
+    const shown = seeds.filter((x) => keep(x.nid, x.name, x.address));
+    return html`<div class="table-wrap"><table class="data-table stack"><caption class="sr-only">Servers to connect to</caption>
+      <thead><tr><th scope="col">Name</th><th scope="col">Answers now</th><th scope="col">Repositories</th><th scope="col"></th></tr></thead>
+      <tbody>${shown.slice(0, 100).map((x) => html`<tr><td data-label="Name"><strong>${x.name || say('node')}</strong>${x.public ? html` <span class="badge state-open">public</span>` : nothing}<br><small><code>${x.address || x.nid}</code></small></td>
+        <td data-label="Answers now">${x.connected ? html`<span class="badge state-open">connected</span>` : x.reachable ? `${x.ms} ms` : x.address ? 'no' : 'no address known'}</td>
+        <td data-label="Repositories">${x.repos}</td>
+        <td>${!x.connected && x.address ? btn('Connect', () => act({ op: 'node-connect', address: x.address } as never, 'Connecting', 'sessions', 'seeds'), { kind: 'tonal', icon: 'link' }) : nothing}</td></tr>`)}</tbody></table></div>
+      <p class="help">${shown.length} of ${seeds.length}</p>`;
+  }), 'seeds');
+}
+
 export function overviewSection() {
-  return html`${stateCard()}
+  return html`<div class="node-search">${searchBox(say('Search peers, seeds and repositories'), q, () => { routeLimit = 50; invLimit = 50; redraw(); })}</div>
+    ${stateCard()}
+    ${seedFinder()}
     ${panel(say('Connected peers'), say('Every session your node has open with another node.'), html`
       ${connectForm()}
       ${hostData('sessions', { op: 'node-sessions' }, sessions)}`, 'sessions')}
