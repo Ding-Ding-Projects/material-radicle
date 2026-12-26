@@ -34,6 +34,7 @@ export interface Hosts {
   add(host: { name: string; url: string }): Promise<Outcome>;
   remove(id: string): Promise<Outcome>;
   edit?(id: string, change: { name?: string; url?: string }): Promise<Outcome>;
+  runOn?(id: string, op: Record<string, unknown>): Promise<{ ok: boolean; output: string; error?: string; hostName?: string }>;
   select(id: string): Promise<Outcome>;
   test(id: string): Promise<Outcome>;
   signIn(id: string): Promise<Outcome>;

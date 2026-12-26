@@ -25,6 +25,7 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     add: invoke('hosts:add'),
     remove: invoke('hosts:remove'),
     edit: invoke('hosts:edit'),
+    runOn: invoke('hosts:run-on'),
     select: invoke('hosts:select'),
     test: invoke('hosts:test'),
     signIn: invoke('hosts:sign-in'),

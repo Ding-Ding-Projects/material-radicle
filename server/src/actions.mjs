@@ -72,7 +72,7 @@ export async function auth(op) {
 }
 
 // Jobs that are still moving data: while one runs, the host computer should not be switched off.
-const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge', 'git-rad-init', 'git-rad-announce', 'share-out', 'fork', 'lfs-pin', 'lfs-materialize']);
+const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge', 'git-rad-init', 'git-rad-announce', 'share-out', 'handover-start', 'fork', 'lfs-pin', 'lfs-materialize']);
 const running = new Map();
 let jobId = 0;
 export const runningJobs = () => [...running.values()];
@@ -134,6 +134,10 @@ async function perform(op, rad) {
   if (op.op === 'patch-checkout') return patchCheckout(op);
   if (op.op === 'clone') return clone(op);
   if (op.op === 'share-out') return (await import('./share-out.mjs')).shareOut(op);
+  if (op.op === 'handover-ready' || op.op === 'handover-start') {
+    const h = await import('./handover.mjs');
+    return op.op === 'handover-ready' ? h.handoverReady(op) : h.handoverStart(op);
+  }
   if (op.op.startsWith('seeds-')) {
     const sd = await import('./seeds.mjs');
     if (op.op === 'seeds-find') return sd.findSeeds({ check: op.check !== false });

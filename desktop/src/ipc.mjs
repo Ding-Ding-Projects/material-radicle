@@ -57,6 +57,7 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
   });
   handle('editor:open', here((_e, target) => editors.open(target ?? {})));
   // Opens a working copy in File Explorer; one on another host is copied to this computer first.
+  handle('hosts:run-on', (_e, id, op) => hosts.runOn(id, op));
   if (openCopy) handle('folders:open-copy', (event, name) => openCopy(name, (line) => { if (!event.sender.isDestroyed()) event.sender.send('folders:progress', line); }));
   handle('editor:export', (_e, file) => editors.openExport(file ?? {}));
   handle('paths:info', (_e, path) => pathInfo(path));

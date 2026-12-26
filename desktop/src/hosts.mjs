@@ -294,6 +294,18 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
       } catch { return { ...none, state: 'no-host' }; }
     },
 
+    /** A few actions on another saved host, for handing a repository over to it. */
+    async runOn(id, op) {
+      if (!['handover-ready', 'seeds-eat', 'seeds-eat-status', 'seeds-eat-stop'].includes(op?.op)) return { ok: false, output: '', error: 'That action is not allowed on another host.' };
+      const host = state.hosts.find((h) => h.id === id);
+      if (!host) return { ok: false, output: '', error: 'That host is not saved.' };
+      if (!sessions.has(host.id)) return { ok: false, output: '', error: `Sign in to ${host.name} first, on the Hosts page.` };
+      try {
+        const r = await request(host, 'POST', '/bridge/run', op, LONG);
+        return r.body && typeof r.body.ok === 'boolean' ? { ...r.body, hostName: new URL(host.url).hostname } : { ok: false, output: '', error: `The host answered ${r.status}.` };
+      } catch (error) { return { ok: false, output: '', error: reason(error) }; }
+    },
+
     async run(op) {
       const host = need(state.active);
       if (!sessions.has(host.id)) return { ok: false, output: '', error: `Sign in to ${host.name} first, on the Hosts page.` };

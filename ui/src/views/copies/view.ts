@@ -6,6 +6,7 @@ import { canAct, runBridge } from '../../bridge';
 import { t, tf } from '../../i18n';
 import { QUESTION_WORDS } from '../../i18n-copies';
 import { btn, icon, select } from '../../c';
+import { handoverPanel } from './handover';
 import { formatTime, sound, toast } from '../../ui';
 import { jobs } from '../../jobs';
 import { card } from '../parts';
@@ -128,7 +129,8 @@ function sharePanel(rid: string): TemplateResult | typeof nothing {
   return html`<div class="steps-run">${res ? html`<ol class="steps-list">${res.steps.map((x) => html`<li class=${x.ok ? 's-done' : 's-warn'}>${icon(x.ok ? 'check_circle' : 'warning')}<span><strong>${say(x.label)}</strong>${x.detail ? html`<small>${x.detail}</small>` : nothing}</span></li>`)}</ol>
     <p class="steps-status">${res.safe ? say(`${res.copies} other computer${res.copies === 1 ? '' : 's'} on the network ${res.copies === 1 ? 'has' : 'have'} the newest version. This computer can be switched off.`) : say('Nothing else on the network has a copy yet. Public servers take new repositories only sometimes, so it may take a while or not happen. The sure way is a second host of your own that keeps a copy: set one up with Material Radicle Deploy, then press Upload again.')}</p>` : nothing}
     ${s.error ? html`<p class="error">${s.error}</p>` : nothing}
-    ${res && !res.safe ? eatPanel(rid) : nothing}</div>`;
+    ${res && !res.safe ? eatPanel(rid) : nothing}
+    ${res ? handoverPanel(rid, redrawCopies) : nothing}</div>`;
 }
 const questionsLink = () => btn(t('qa.link'), () => { location.hash = '#/help/copies'; }, { kind: 'text', icon: 'contact_support' });
 
