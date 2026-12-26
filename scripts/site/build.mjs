@@ -69,7 +69,7 @@ const built = new Set(Object.keys(PAGE_PATHS));
 const pages = [];
 const add = (key, meta, render, file = PAGE_PATHS[key]) => pages.push({ key, meta, render, file });
 
-add('home', { title: 'Material Radicle: every peer keeps the whole repository', description: 'An app for Radicle, the peer-to-peer network for Git. Web app, Docker host, appliance and Windows app.', current: '' }, home);
+add('home', { title: 'Material Radicle: every peer keeps the whole repository', description: 'An app for Radicle, the peer-to-peer network for Git. Web app, Docker host, appliance and Windows app.', current: '' }, home(releases));
 const named = (name) => `${name} - Material Radicle`;
 add('guide', { title: named('How a patch travels'), description: 'Step through one change between three peers: an illustration.', current: 'guide' }, guide);
 add('docs', { title: named('Documentation'), description: 'Guides grouped by task, and the wiki.', current: 'docs' }, docsHome(articles, wiki));

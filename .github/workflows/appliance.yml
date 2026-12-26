@@ -79,7 +79,7 @@ jobs:
           - **Boot check:** before publishing, GitHub Actions booted this exact image under KVM and waited until the Radicle node answered through the app.
           NOTES
           echo "Unsigned, unofficial build. Source: $SHA" >> "$RUNNER_TEMP/notes.md"
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SHA" --title "Appliance $tag" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/out/*
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SHA" --latest=false --title "Appliance $tag" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/out/*
 
   # The Raspberry Pi 4 and 5 image. It has its own release, tag and checksums, so a failure here
   # never holds back the PC image above, and the two are never mistaken for each other.

@@ -62,7 +62,7 @@ jobs:
           $sums
           ``````
           "@
-          gh release create $tag --target $sha --title "Desktop $version (build ${{ github.run_number }})" --notes $notes @($files.FullName)
+          gh release create $tag --target $sha --latest --title "Desktop $version (build ${{ github.run_number }})" --notes $notes @($files.FullName)
           gh release view $tag --json assets --jq '.assets[].name'
 
   # The same two apps for Linux, built with the build-installer.sh a person runs: .deb, .rpm and
@@ -107,5 +107,5 @@ jobs:
             echo '```'
           } > notes.md
           # shellcheck disable=SC2086
-          gh release create "$tag" --target "$sha" --title "Desktop $version for Linux (build ${{ github.run_number }})" --notes-file notes.md $files desktop/release/SHA256SUMS-linux.txt
+          gh release create "$tag" --target "$sha" --latest=false --title "Desktop $version for Linux (build ${{ github.run_number }})" --notes-file notes.md $files desktop/release/SHA256SUMS-linux.txt
           gh release view "$tag" --json assets --jq '.assets[].name'

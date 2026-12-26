@@ -4,8 +4,11 @@ import { AREA_YUE } from '../lib/features.mjs';
 
 export const DOCKER_RUN = `docker run -d --name material-radicle -p 127.0.0.1:8080:8080 -p 8776:8776 -v radicle-home:/radicle ${IMAGE}`;
 
-export function home({ link, data, base, size }) {
+export const home = (releases) => (ctx) => homePage(releases, ctx);
+
+function homePage(releases, { link, data, base, size }) {
   const { features, areas, done } = data;
+  const setup = releases.desktop?.assets.find((a) => /^Material-Radicle-[\d.]+-Setup\.exe$/.test(a.name));
   const partial = features.length - done;
   // Captures are taken at twice the size they are shown at.
   const shot = (name, alt, cls = '') => { const { width, height } = size(name); return `<img${cls ? ` class="${cls}"` : ''} src="${base}shots/${name}.webp" alt="${alt}" width="${width / 2}" height="${height / 2}"${cls ? ' loading="lazy"' : ''}>`; };
@@ -27,7 +30,8 @@ export function home({ link, data, base, size }) {
 <h1 class="display">${t('Every peer keeps the whole repository.', '每個同伴，都有齊成個倉庫。')}</h1>
 <div class="say">
 <p class="lead">${t('Material Radicle is an app for Radicle, the peer-to-peer network for Git. Browse code, review patches and answer issues without a company in the middle.', 'Material Radicle 係 Radicle 嘅程式。Radicle 係點對點嘅 Git 網絡：睇代碼、審補丁、覆議題，中間唔使經任何公司。')}</p>
-<div class="acts"><a class="btn fill" href="${DEMO}">${t('Try it in your browser', '喺瀏覽器試下')}</a>${go('host', t('Run your own node', '開你自己嘅節點'))}</div>
+<div class="acts"><a class="btn fill dl-setup" href="${esc(setup?.url ?? link('download'))}">${icon.down}${t('Download for Windows', '下載 Windows 版')}</a><a class="btn line" href="${DEMO}">${t('Try it in your browser', '喺瀏覽器試下')}</a>${go('download', t('Linux, appliance and every file', 'Linux、開機映像同全部檔案'))}</div>
+<p class="small muted dl-version" aria-live="polite">${setup ? `${t('Version', '版本')} ${esc(setup.name.match(/Material-Radicle-([\d.]+)-Setup/)[1])} · ${releases.desktop.date}` : ''}</p>
 </div>
 </div>
 <div class="stage live" id="stage" role="img" aria-label="The same repository, demo-garden, open in Material Radicle on three peers: Alice and Bo on desktops, Chen on a phone. A patch Alice pushed is on all three." data-yue-aria-label="同一個倉庫 demo-garden，喺三個同伴嘅 Material Radicle 開住：Alice 同 Bo 用桌面電腦，Chen 用手機。Alice 推送嘅補丁三部機都有。">

@@ -107,18 +107,21 @@
   }
 })();
 
-// Point the download button at the exact installer of the newest desktop release, with its version.
-// The address written when the site was built stays when GitHub does not answer.
+// Point the Windows download buttons at the exact installer of the newest Windows release, with its
+// version. The Linux releases have no installer exe, so they are skipped. The address written when
+// the site was built stays when GitHub does not answer.
 (async () => {
-  const main = document.getElementById('dl-main'), version = document.getElementById('dl-version');
-  if (!main) return;
+  const buttons = [...document.querySelectorAll('#dl-main, .dl-setup')];
+  const versions = [...document.querySelectorAll('#dl-version, .dl-version')];
+  if (!buttons.length) return;
   try {
-    const r = await fetch('https://api.github.com/repos/Ding-Ding-Projects/material-radicle/releases?per_page=20', { headers: { accept: 'application/vnd.github+json' } });
+    const r = await fetch('https://api.github.com/repos/Ding-Ding-Projects/material-radicle/releases?per_page=30', { headers: { accept: 'application/vnd.github+json' } });
     if (!r.ok) return;
-    const release = (await r.json()).find((x) => /^desktop-/.test(x.tag_name) && !x.draft && !x.prerelease);
+    const release = (await r.json()).filter((x) => /^desktop-v/.test(x.tag_name) && !x.draft && !x.prerelease).sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)))[0];
     const asset = release?.assets?.find((a) => /^Material-Radicle-[\d.]+-Setup\.exe$/.test(a.name));
     if (!asset) return;
-    main.href = asset.browser_download_url;
-    if (version) version.textContent = `${asset.name.match(/Material-Radicle-([\d.]+)-Setup/)[1]} · ${String(release.published_at).slice(0, 10)}`;
-  } catch { /* keep the link written at build time */ }
+    for (const b of buttons) b.href = asset.browser_download_url;
+    const text = `${asset.name.match(/Material-Radicle-([\d.]+)-Setup/)[1]} · ${String(release.published_at).slice(0, 10)}`;
+    for (const v of versions) v.textContent = text;
+  } catch { /* keep the links written at build time */ }
 })();
