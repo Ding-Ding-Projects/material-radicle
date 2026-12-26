@@ -5,7 +5,7 @@ import { choose, copies, CopyNode, CopyRepo, doneCount, Picture, refreshCopies, 
 import { canAct, runBridge } from '../../bridge';
 import { t, tf } from '../../i18n';
 import { QUESTION_WORDS } from '../../i18n-copies';
-import { btn, icon } from '../../c';
+import { btn, icon, select } from '../../c';
 import { formatTime, sound, toast } from '../../ui';
 import { jobs } from '../../jobs';
 import { card } from '../parts';
@@ -72,6 +72,34 @@ function nodeRow(p: Picture, repo: CopyRepo, n: CopyNode): TemplateResult {
 
 interface ShareStep { label: string; ok: boolean; detail: string }
 interface Shared { steps: ShareStep[]; nodes: { node: string; alias: string; inSync: boolean }[]; copies: number; safe: boolean }
+/** Keep trying: the host connects to more servers and announces again, with pauses, until enough copies. */
+interface Eat { state: 'running' | 'done' | 'short' | 'stopped' | 'failed'; round: number; rounds: number; copies: number; want: number; note: string; nodes: { nid: string; inSync: boolean }[] }
+const eating = new Map<string, Eat>();
+let wanted = 1;
+async function keepTrying(rid: string): Promise<void> {
+  const start = await runBridge({ op: 'seeds-eat', rid, want: wanted } as never);
+  if (!start.ok) { toast(start.error ?? say('That did not work.'), { tone: 'error' }); return; }
+  const poll = async () => {
+    const r = await runBridge({ op: 'seeds-eat-status', rid } as never);
+    let e: Eat | null = null;
+    try { e = JSON.parse(r.output) as Eat | null; } catch { /* nothing yet */ }
+    if (e) eating.set(rid, e);
+    redrawCopies();
+    if (e?.state === 'running') setTimeout(() => void poll(), 5000);
+    else if (e?.state === 'done') { toast(say('Done. Enough other computers hold the newest version, so this one can be switched off.')); sound('success'); void refreshCopies(); }
+  };
+  await poll();
+}
+function eatPanel(rid: string): TemplateResult | typeof nothing {
+  const e = eating.get(rid);
+  if (!e) return html`<div class="row">${select(say('Copies wanted'), String(wanted), [1, 2, 3, 5].map((n) => [String(n), String(n)] as [string, string]), (v) => { wanted = Number(v); redrawCopies(); })}
+    ${btn(say('Keep trying until they have it'), () => void keepTrying(rid), { kind: 'tonal', icon: 'autorenew' })}</div>`;
+  const pct = e.state === 'running' ? Math.round((e.round / Math.max(1, e.rounds)) * 100) : 100;
+  return html`<div class="steps-run"><div class=${`steps-bar${e.state === 'running' ? ' moving' : ''}`} role="progressbar" aria-valuenow=${pct} aria-valuemin="0" aria-valuemax="100" aria-label=${say('Trying')}><i style=${`width:${pct}%`}></i></div>
+    <p class="steps-status">${say(`${e.copies} of ${e.want} copies`)}${e.state === 'running' ? say(`, try ${e.round} of ${e.rounds}`) : ''}. ${e.note}</p>
+    ${e.state === 'running' ? btn(say('Stop trying'), async () => { await runBridge({ op: 'seeds-eat-stop', rid } as never); eating.delete(rid); redrawCopies(); }, { kind: 'text', icon: 'stop' }) : btn(say('Try again'), () => { eating.delete(rid); void keepTrying(rid); }, { kind: 'text', icon: 'refresh' })}</div>`;
+}
+
 /** The last Upload for each repository, shown on its panel until the page is left. */
 const shared = new Map<string, { busy: boolean; result?: Shared; error?: string; at: number }>();
 let redrawCopies: () => void = () => redraw();
@@ -99,7 +127,8 @@ function sharePanel(rid: string): TemplateResult | typeof nothing {
   const res = s.result;
   return html`<div class="steps-run">${res ? html`<ol class="steps-list">${res.steps.map((x) => html`<li class=${x.ok ? 's-done' : 's-warn'}>${icon(x.ok ? 'check_circle' : 'warning')}<span><strong>${say(x.label)}</strong>${x.detail ? html`<small>${x.detail}</small>` : nothing}</span></li>`)}</ol>
     <p class="steps-status">${res.safe ? say(`${res.copies} other computer${res.copies === 1 ? '' : 's'} on the network ${res.copies === 1 ? 'has' : 'have'} the newest version. This computer can be switched off.`) : say('Nothing else on the network has a copy yet. Public servers take new repositories only sometimes, so it may take a while or not happen. The sure way is a second host of your own that keeps a copy: set one up with Material Radicle Deploy, then press Upload again.')}</p>` : nothing}
-    ${s.error ? html`<p class="error">${s.error}</p>` : nothing}</div>`;
+    ${s.error ? html`<p class="error">${s.error}</p>` : nothing}
+    ${res && !res.safe ? eatPanel(rid) : nothing}</div>`;
 }
 const questionsLink = () => btn(t('qa.link'), () => { location.hash = '#/help/copies'; }, { kind: 'text', icon: 'contact_support' });
 
