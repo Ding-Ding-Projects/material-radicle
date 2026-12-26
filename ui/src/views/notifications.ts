@@ -18,7 +18,7 @@ const sel = new Selection();
 
 const samples = (): Notice[] => [
   { id: 'sample-1', at: Date.now() - 120_000, source: 'watch', tone: 'info', title: 'demo-garden: alice/main changed', href: '#/repos', read: false },
-  { id: 'sample-2', at: Date.now() - 3_600_000, source: 'fetch', tone: 'error', title: 'Could not load /repos', detail: say('The node did not answer.'), href: '#/confusion', read: true },
+  { id: 'sample-2', at: Date.now() - 3_600_000, source: 'fetch', tone: 'error', title: 'Could not load /repos', detail: say('The node did not answer.'), href: '#/activity', read: true },
 ];
 
 export function notificationsView(update: () => void) {

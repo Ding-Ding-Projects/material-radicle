@@ -34,9 +34,9 @@ export function filterNotices(list: Notice[], filter: NoticeFilter): Notice[] {
 
 /** What a finished job is worth telling: every host action, and any fetch that failed. */
 export function noticeFromJob(j: Job): Omit<Notice, 'id' | 'read' | 'at'> | null {
-  if (j.kind === 'Action' && j.state === 'done') return { source: 'action', tone: 'info', title: `${j.title} finished`, href: '#/confusion' };
-  if (j.kind === 'Action' && j.state === 'failed') return { source: 'action', tone: 'error', title: `${j.title} failed`, detail: j.error, href: '#/confusion' };
-  if (j.kind === 'Fetch' && j.state === 'failed') return { source: 'fetch', tone: 'error', title: `Could not load ${j.title}`, detail: j.error, href: '#/confusion' };
+  if (j.kind === 'Action' && j.state === 'done') return { source: 'action', tone: 'info', title: `${j.title} finished`, href: '#/activity' };
+  if (j.kind === 'Action' && j.state === 'failed') return { source: 'action', tone: 'error', title: `${j.title} failed`, detail: j.error, href: '#/activity' };
+  if (j.kind === 'Fetch' && j.state === 'failed') return { source: 'fetch', tone: 'error', title: `Could not load ${j.title}`, detail: j.error, href: '#/activity' };
   return null;
 }
 

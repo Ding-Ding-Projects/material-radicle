@@ -71,7 +71,7 @@ export async function auth(op) {
 }
 
 // Jobs that are still moving data: while one runs, the host computer should not be switched off.
-const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge', 'git-rad-init', 'fork', 'lfs-pin', 'lfs-materialize']);
+const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge', 'git-rad-init', 'git-rad-announce', 'fork', 'lfs-pin', 'lfs-materialize']);
 const running = new Map();
 let jobId = 0;
 export const runningJobs = () => [...running.values()];

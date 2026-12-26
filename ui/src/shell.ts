@@ -94,7 +94,7 @@ function content(l: Location): TemplateResult {
     case 'locks': return locksView(draw);
     case 'tickets': return ticketsView(l.params, draw);
     case 'authenticator': return authenticatorView(draw);
-    case 'confusion': return confusionView();
+    case 'activity': return confusionView();
     case 'updates': return updatesView();
     case 'questions': return questionsView(current.params, draw);
     case 'problems': return problemsView();
@@ -215,7 +215,7 @@ export function startShell(el: HTMLElement): void {
   drafts.start(root);
   feedFromJobs();
   notifications.subscribe(draw);
-  jobs.subscribe(() => { if (current.name === 'confusion' || current.name === 'home') draw(); else drawBusyOnly(); });
+  jobs.subscribe(() => { if (current.name === 'activity' || current.name === 'home') draw(); else drawBusyOnly(); });
   history.subscribe(() => { if (current.name === 'history') draw(); });
   settings.subscribe(() => draw());
   narrowQuery?.addEventListener('change', draw);

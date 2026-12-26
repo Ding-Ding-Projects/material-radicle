@@ -21,7 +21,7 @@ export function stepsFor(reason: string): { label: string; href: string }[] {
   const steps: { label: string; href: string }[] = [];
   if (/sign in/i.test(reason)) steps.push({ label: tp('Open the sign-in page', '去登入頁'), href: '#/signin' });
   if (/desktop app|docker|host|git installed|\brad\b/i.test(reason)) steps.push({ label: tp('Choose a host', '揀主機'), href: '#/connect' });
-  steps.push({ label: tp('See what the app can reach', '睇下個 app 連到啲乜'), href: '#/confusion' });
+  steps.push({ label: tp('See what the app can reach', '睇下個 app 連到啲乜'), href: '#/activity' });
   return steps;
 }
 

@@ -146,7 +146,7 @@ export const SHELL: Record<string, [string, string]> = {
   'ob.data.hint': ['Leave empty to use this page’s address. For your own node this is usually http://127.0.0.1:8080', '留空就用呢頁嘅地址。自己嘅節點通常係 http://127.0.0.1:8080'],
   'ob.look': ['Choose a look and a language', '揀外觀同語言'],
   'ob.done': ['All set', '搞掂'],
-  'ob.done.body': ['Press Ctrl+Shift+F any time to search everything. The 🐤 tab shows what the app is doing right now.', '隨時撳 Ctrl+Shift+F 搜尋所有嘢。🐤 分頁顯示程式而家做緊乜。'],
+  'ob.done.body': ['Press Ctrl+Shift+F any time to search everything. The Activity page shows what the app is doing right now.', '隨時撳 Ctrl+Shift+F 搜尋所有嘢。「動態」頁顯示程式而家做緊乜。'],
   'ob.step': ['Step {step} of {of}', '第 {step} 步，共 {of} 步'],
   'ob.back': ['Back', '返回'],
   'ob.next': ['Next', '下一步'],

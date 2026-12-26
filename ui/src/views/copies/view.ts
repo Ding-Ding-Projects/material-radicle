@@ -129,7 +129,7 @@ function overall(p: Picture): TemplateResult | typeof nothing {
 const jobName = (op: string) => `rad ${op.replace(/^git-/, 'git ')}`;
 
 function blockerRow(b: Blocker): TemplateResult {
-  if (b.kind === 'job') return html`<li><span class="grow">${tf('safe.block.job', { job: jobName(b.job!.op) })}</span>${btn(t('safe.openJob'), () => { location.hash = '#/confusion'; }, { kind: 'text' })}</li>`;
+  if (b.kind === 'job') return html`<li><span class="grow">${tf('safe.block.job', { job: jobName(b.job!.op) })}</span>${btn(t('safe.openJob'), () => { location.hash = '#/activity'; }, { kind: 'text' })}</li>`;
   const r = b.repo!;
   if (b.kind === 'unpushed') return html`<li><span class="grow">${tf('safe.block.unpushed', { repo: r.name, copies: list(r.unpushed!) })}</span>
     ${btn(t('safe.openCopy'), () => { location.hash = `#/git/${encodeURIComponent(r.unpushed![0])}/changes`; }, { kind: 'text' })}</li>`;

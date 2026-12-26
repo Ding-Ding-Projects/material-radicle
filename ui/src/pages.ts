@@ -26,7 +26,7 @@ export const PAGES: Page[] = [
   { id: 'locks', key: 'nav.locks', icon: 'lock', group: 'mine' },
   { id: 'tickets', key: 'nav.tickets', icon: 'support_agent', group: 'mine' },
   { id: 'authenticator', key: 'nav.authenticator', icon: 'key', group: 'mine' },
-  { id: 'confusion', key: 'confusion.title', icon: 'help', emojiOnly: '🐤', group: 'app' },
+  { id: 'activity', key: 'activity.nav', icon: 'monitor_heart', group: 'app' },
   { id: 'history', key: 'nav.history', icon: 'history', group: 'app' },
   { id: 'changelog', key: 'nav.changelog', icon: 'update', group: 'app' },
   { id: 'updates', key: 'nav.updates', icon: 'system_update_alt', group: 'app' },

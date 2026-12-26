@@ -12,7 +12,9 @@ export function inRoute<T>(hash: string, work: () => T): T {
 
 export function parse(hash = viewHash()): Location {
   const raw = hash.replace(/^#\/?/, '') || 'home';
-  const [name, ...params] = raw.split('/').map(decodeURIComponent);
+  const [first, ...params] = raw.split('/').map(decodeURIComponent);
+  // Saved tabs and links from older versions used another name for the Activity page.
+  const name = first === 'confusion' ? 'activity' : first;
   return { name, params, raw };
 }
 

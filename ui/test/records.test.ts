@@ -316,7 +316,7 @@ describe('problem log', () => {
 describe('every page can be reached', () => {
   it('lists the pages and settings in the palette, with both languages', () => {
     const commands = JSON.stringify(buildCommands([], { newTab: () => {} } as any));
-    for (const id of ['history', 'changelog', 'help', 'updates', 'questions', 'problems', 'data', 'confusion']) {
+    for (const id of ['history', 'changelog', 'help', 'updates', 'questions', 'problems', 'data', 'activity']) {
       expect(PAGES.some((p) => p.id === id), id).toBe(true);
       expect(commands).toContain(id);
     }

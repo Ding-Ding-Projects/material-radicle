@@ -9,6 +9,7 @@ import { record, sound, toast } from '../../ui';
 import { html, say } from '../../words';
 import { bi, hub } from '../github/l';
 import { card, pageHeader } from '../parts';
+import { newRun, Run, runCard, step, tick } from '../../steps-progress';
 
 export interface NewRepo { from: 'empty' | 'folder'; name: string; folder: string; description: string; private: boolean }
 const form: NewRepo = { from: 'empty', name: '', folder: '', description: '', private: false };
@@ -33,32 +34,91 @@ export function blocked(f: NewRepo, can: boolean, outdated = false): string {
   return '';
 }
 
+let run: Run | null = null;
+let made: { rid: string; dir: string; private: boolean } | null = null;
+
+const LABELS = (f: NewRepo) => [
+  ...(f.from === 'empty' ? [bi('Make the folder with a README and a first commit', '開資料夾，加 README 同第一個 commit')] : []),
+  bi(say('Make the repository on this node'), '喺呢個節點開倉庫'),
+  ...(f.private ? [] : [{ label: bi(say('Announce it to the network'), '話俾網絡知'), background: true }]),
+];
+
+/**
+ * Makes the repository in real steps. Only the steps on this node are waited on: as soon as the
+ * repository exists it can be opened, committed to and pushed to, and announcing to the network
+ * carries on in the background. Try again picks up the repository already made.
+ */
 async function create(update: () => void): Promise<void> {
   if (busy || blocked(form, canAct(), capabilities().outdated)) return;
-  busy = true; update();
-  let output = '';
-  for (const op of steps(form)) {
-    const r = await runBridge(op);
-    if (!r.ok) {
-      busy = false;
-      toast(`${bi('The repository was not created:', '倉庫開唔到：')} ${r.error ?? r.output}`, { tone: 'error', timeout: 12000 });
-      sound('error');
-      refresh('git:');
-      return;
+  const f = { ...form };
+  const again = run?.steps.some((x) => x.state === 'fail') && run.title.endsWith(f.name);
+  if (!again) { run = newRun(bi(`Making ${f.name}`, `開緊 ${f.name}`), LABELS(f), 120_000); made = null; }
+  const r = run!;
+  r.ended = undefined; r.cancelled = false;
+  busy = true; tick(r, update); update();
+  const ops = steps(f);
+  const announce = !f.private;
+  try {
+    for (let i = 0; i < ops.length; i++) {
+      if (r.steps[i].state === 'done' || r.steps[i].state === 'warn') continue;
+      const res = await step(r, i, () => runBridge(ops[i]), update);
+      if (r.cancelled) return;
+      if (!res.ok) { r.steps[i].state = 'fail'; r.steps[i].detail = res.error ?? res.output; sound('error'); return; }
+      r.steps[i].state = 'done';
+      if (ops[i].op === 'git-rad-init') {
+        const rid = res.output.match(/rad:z[1-9A-HJ-NP-Za-km-z]+/)?.[0] ?? '';
+        let info: { warning?: string | null; made?: boolean } = {};
+        try { info = JSON.parse(res.output.split('\n').slice(1).join('\n') || '{}'); } catch { /* plain output */ }
+        made = { rid, dir: f.from === 'empty' ? f.name : f.folder, private: f.private };
+        r.steps[i].detail = `${info.made === false ? bi('Picked up the repository made earlier:', '用返之前開好嘅倉庫：') : bi('Repository id:', '倉庫 ID：')} ${rid}`;
+        if (info.warning) { r.steps[i].state = 'warn'; r.steps[i].detail += ` ${info.warning}`; }
+        record('git', `created ${f.name}`);
+        refresh();
+      }
     }
-    output = r.output;
+  } catch (e) {
+    const i = r.steps.findIndex((x) => x.state === 'run');
+    if (i >= 0) { r.steps[i].state = 'fail'; r.steps[i].detail = (e as Error).message; }
+    sound('error');
+    return;
+  } finally {
+    busy = false;
+    if (!announce || r.steps.some((x) => x.state === 'fail') || r.cancelled) { r.ended = r.steps.some((x) => x.state === 'fail') ? undefined : Date.now(); tick(r, update); update(); }
   }
-  busy = false;
-  const dir = form.from === 'empty' ? form.name : form.folder;
-  toast(`${bi('Created', '開好咗')} ${form.name}`);
+  if (!made) return;
+  toast(`${bi('Created', '開好咗')} ${f.name}`);
   sound('success');
-  record('git', `created ${form.name}`);
-  Object.assign(form, { name: '', folder: '', description: '' });
-  refresh();
+  Object.assign(form, { name: '', folder: '', description: '', private: false });
+  if (announce) void announceInBackground(r, made.dir, update);
+  update();
+}
+
+async function announceInBackground(r: Run, dir: string, update: () => void): Promise<void> {
+  const i = r.steps.length - 1;
+  busy = false;
+  try {
+    const res = await step({ ...r, limitMs: 90_000 } as Run, i, () => runBridge({ op: 'git-rad-announce', dir }), update);
+    r.steps[i].state = res.ok ? 'done' : 'warn';
+    r.steps[i].detail = res.ok ? bi(say('Other nodes can find it now.'), '其他節點而家搵到佢。') : (res.error ?? res.output);
+  } catch (e) { r.steps[i].state = 'warn'; r.steps[i].detail = (e as Error).message; }
+  r.ended = Date.now(); tick(r, update); update();
+}
+
+function openMade(): void {
+  if (!made) return;
   // The host does not list private repositories in its pages, so those open as a working copy.
-  const rid = !form.private && output.match(/rad:z[1-9A-HJ-NP-Za-km-z]+/)?.[0];
-  form.private = false;
-  location.hash = rid ? `#/repo/${encodeURIComponent(rid)}/source` : `#/git/${encodeURIComponent(dir)}/radicle`;
+  location.hash = !made.private && made.rid ? `#/repo/${encodeURIComponent(made.rid)}/source` : `#/git/${encodeURIComponent(made.dir)}/radicle`;
+}
+
+function progressCard(update: () => void): TemplateResult {
+  if (!run) return html``;
+  const r = run;
+  const last = r.steps.length - 1;
+  const retryAnnounce = made && r.steps[last]?.state === 'warn' && !made.private ? () => { r.ended = undefined; tick(r, update); void announceInBackground(r, made!.dir, update); } : undefined;
+  const extra = html`${made ? btn(bi('Open the repository', '打開倉庫'), openMade, { icon: 'folder_open', important: true }) : nothing}
+    ${made ? btn(bi('Commit and push in its folder', '喺佢個資料夾 commit 同推送'), () => { location.hash = `#/git/${encodeURIComponent(made!.dir)}`; }, { kind: 'text' }) : nothing}
+    ${retryAnnounce ? btn(bi(say('Announce again'), '再話俾網絡知'), retryAnnounce, { icon: 'campaign', kind: 'text' }) : nothing}`;
+  return card(runCard(r, { retry: () => void create(update), cancel: busy ? () => { r.cancelled = true; busy = false; const i = r.steps.findIndex((x) => x.state === 'run'); if (i >= 0) { r.steps[i].state = 'fail'; r.steps[i].detail = bi('Cancelled. Whatever was already made is kept; Try again carries on from here.', '取消咗。已經整好嘅嘢會保留，撳「再試」由呢度繼續。'); } tick(r, update); update(); } : undefined, extra }));
 }
 
 function choice(name: string, on: boolean, title: string, help: string, pick: () => void): TemplateResult {
@@ -78,6 +138,7 @@ function folders(update: () => void): TemplateResult {
 export function newRepoView(update: () => void): TemplateResult {
   const why = blocked(form, canAct(), capabilities().outdated);
   return html`${pageHeader(t('repos.new'), bi(say('Makes a repository on your node.'), hub() ? '喺你部伺服器開一個倉庫。' : '喺你個節點開一個倉庫。'))}
+    ${progressCard(update)}
     ${card(html`<form class="guided-form" @submit=${(e: Event) => { e.preventDefault(); void create(update); }}>
       <fieldset class="choices"><legend>${bi('Start with', '由乜嘢開始')}</legend>
         ${choice('from', form.from === 'empty', bi('An empty repository', '空倉庫'), bi('With a README, ready to clone.', '有 README，即刻可以複製。'), () => { form.from = 'empty'; update(); })}

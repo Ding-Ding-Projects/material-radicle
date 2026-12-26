@@ -152,6 +152,46 @@ async function firstCommit(name, dir, made) {
   return run('git', [...(known ? [] : ['-c', 'user.name=Material Radicle', '-c', 'user.email=material-radicle@localhost']), 'commit', '-m', 'Initial commit', '--', 'README.md'], dir);
 }
 
+const RID_IN = /rad:z[1-9A-HJ-NP-Za-km-z]{20,60}/;
+
+/** The repository id of a working copy that `rad init` already made, or null. */
+async function ridOf(dir) {
+  const r = await run('rad', ['.'], dir, undefined, 20_000);
+  return r.ok ? (r.output.match(RID_IN)?.[0] ?? null) : null;
+}
+
+/**
+ * Makes the repository on this node only: `rad init` without seeding or announcing, so it never
+ * waits on the network. The repository counts as made when its id exists, whatever rad init's
+ * exit code was, and a second press picks up the one already made instead of making another.
+ * Seeding is set next, so the node lists it; announcing is its own step (git-rad-announce).
+ */
+async function radInit(op, dir, desc, branch) {
+  let rid = await ridOf(dir);
+  const made = !rid;
+  let failed = null;
+  if (!rid) {
+    const r = await run('rad', ['init', '--name', op.name, `--description=${desc}`, '--default-branch', branch, op.private ? '--private' : '--public', '--no-seed', '--no-confirm'], dir, undefined, 120_000);
+    rid = r.output.match(RID_IN)?.[0] ?? (r.error ?? '').match(RID_IN)?.[0] ?? await ridOf(dir);
+    if (!rid) return r.ok ? no('rad init finished without giving a repository id.') : r;
+    if (!r.ok) failed = r.error ?? '';
+  }
+  const seeded = await run('rad', ['seed', rid, '--no-fetch'], dir, undefined, 60_000);
+  const result = { rid, made, private: op.private === true, seeded: seeded.ok, warning: seeded.ok ? null : `The repository was made, but this node could not be set to seed it yet (${seeded.error ?? 'no answer'}). It shows in the list once the node is running; choose Try again then.` };
+  if (failed && !result.warning) result.note = 'rad init reported a problem after making the repository; the repository itself is there.';
+  return { ok: true, output: `Repository id: ${rid}\n${JSON.stringify(result)}` };
+}
+
+/** Tells the network about a public repository. Slow or offline networks only delay this step. */
+async function radAnnounce(dir) {
+  const rid = await ridOf(dir);
+  if (!rid) return no('This folder is not a Radicle repository yet.');
+  const r = await run('rad', ['sync', rid, '--announce', '--timeout', '30s'], dir, undefined, 60_000);
+  if (r.ok) return r;
+  if (/node must be running|node is not running|control socket/i.test(`${r.error} ${r.output}`)) return { ok: false, output: '', error: 'Your node is not running, so the repository is not announced yet. It is safe on this computer. Start the node on the Node page, then choose Announce again.' };
+  return { ok: false, output: r.output, error: /not connected|no seeds|could not connect|timed out|Connection refused/i.test(`${r.error} ${r.output}`) ? 'No other node answered yet, so the repository is not announced. It is safe on this node, and the node announces it by itself once it is connected. Choose Try again to announce it now.' : r.error };
+}
+
 export async function runGit(op) {
   if (op.op === 'git-workspaces') return { ok: true, output: JSON.stringify(await workingCopies()) };
   if (op.op === 'git-checkout-rid') {
@@ -180,8 +220,9 @@ export async function runGit(op) {
     if (!isName(op.name)) return no('Give the repository a name of letters, digits, dots, dashes or underscores.');
     const desc = typeof op.description === 'string' ? op.description.slice(0, 500) : '';
     const branch = isRef(op.branch) ? op.branch : 'main';
-    return run('rad', ['init', '--name', op.name, `--description=${desc}`, '--default-branch', branch, op.private ? '--private' : '--public', '--no-confirm'], dir, undefined, 300_000);
+    return radInit(op, dir, desc, branch);
   }
+  if (op.op === 'git-rad-announce') return radAnnounce(dir);
   if (op.op === 'git-rad-remote-list') return run('rad', ['remote', 'list'], dir);
   if (op.op === 'git-rad-remote-add') {
     if (!/^(did:key:)?z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}$/.test(op.nid ?? '')) return no('Not a node id.');
