@@ -49,7 +49,7 @@ const design = readFileSync(at('design', 'site', 'canvas', 'site.css'), 'utf8')
   .replace(/\.mr\.plain/g, ':root[data-plain] .mr')
   .replace(/\.mr\.still/g, ':root[data-still] .mr');
 put('assets/site.css', fonts + design + readFileSync(at('site', 'extra.css'), 'utf8'));
-for (const f of ['site.js', 'search.js', 'search-worker.js', 'guide.js', 'host.js', 'choose.js', 'settings.js', 'canvas.js', 'icon.svg']) cpSync(at('site', f), join(OUT, 'assets', f));
+for (const f of ['site.js', 'menu.js', 'search.js', 'search-worker.js', 'guide.js', 'host.js', 'choose.js', 'settings.js', 'canvas.js', 'icon.svg']) cpSync(at('site', f), join(OUT, 'assets', f));
 cpSync(at('site', 'social-preview.png'), join(OUT, 'social-preview.png'));
 // The dropdown shared with the app, as a plain script.
 buildSync({ entryPoints: [at('ui', 'src', 'select-box.ts')], bundle: true, format: 'iife', target: 'es2020', outfile: join(OUT, 'assets', 'select-box.js'), logLevel: 'warning' });

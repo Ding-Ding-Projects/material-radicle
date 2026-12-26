@@ -98,6 +98,7 @@ ${body.trim()}
 ${footer(link, base)}
 <script src="${base}select-box.js" defer></script>
 <script src="${base}site.js" defer></script>
+<script src="${base}menu.js" defer></script>
 ${scripts.map((s) => `<script src="${base}${s}" defer></script>`).join('\n')}
 </body>
 </html>
