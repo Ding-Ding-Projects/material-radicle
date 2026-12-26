@@ -10,6 +10,7 @@ import { spawn } from 'node:child_process';
 import { runAction, startCopies, startGithubSync, startStorage, lockStorage, startGameSchedules } from './actions.mjs';
 import { receivePiece, MAX_PIECE } from './uploads.mjs';
 import { takeTicket } from './storage-actions.mjs';
+import { backupPath, receiveBackupPiece } from './backup.mjs';
 import { run as runTool } from './git.mjs';
 import { createAuth } from './auth.mjs';
 import { hostCi } from './ci.mjs';
@@ -166,6 +167,26 @@ export function createServer(options = {}) {
       res.writeHead(200, { 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${safe}"; filename*=UTF-8''${encodeURIComponent(t.name)}`, 'cache-control': 'no-store', ...SECURITY });
       try { await pipeline(createReadStream(t.path), res); } catch { res.destroy(); }
       return;
+    }
+    // Backups: download a finished backup file, or send one in pieces to restore it here. The file
+    // is encrypted with its own password; signing in to the host is needed as well.
+    const backupFile = /^\/bridge\/backup\/([A-Za-z0-9][A-Za-z0-9._-]{0,120}\.mrbackup)$/.exec(url.pathname);
+    if (backupFile && req.method === 'GET') {
+      if (!BRIDGE) return send(res, 404, { ok: false });
+      if (!auth.guard(req, res)) return;
+      const path = backupPath(backupFile[1]);
+      if (!path || !(await stat(path).catch(() => null))) return send(res, 404, { ok: false, error: 'There is no such backup on this host.' });
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-disposition': `attachment; filename="${backupFile[1]}"`, 'cache-control': 'no-store', ...SECURITY });
+      try { await pipeline(createReadStream(path), res); } catch { res.destroy(); }
+      return;
+    }
+    if (backupFile && req.method === 'PUT') {
+      if (!BRIDGE) return send(res, 404, { ok: false });
+      if (!auth.guard(req, res, { binary: true })) return;
+      try {
+        const r = await receiveBackupPiece(backupFile[1], Number(url.searchParams.get('offset')), req);
+        return send(res, r.conflict ? 409 : 200, { ok: !r.conflict, ...r });
+      } catch (e) { return send(res, 400, { ok: false, error: e.message }); }
     }
     if (url.pathname === '/bridge/run' && req.method === 'POST') {
       if (!BRIDGE) return send(res, 404, { ok: false, output: '', error: 'Actions are turned off on this host.' });

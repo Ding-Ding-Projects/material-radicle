@@ -15,6 +15,12 @@ rad self || true
 git config --global user.name >/dev/null 2>&1 || git config --global user.name "$ALIAS"
 git config --global user.email >/dev/null 2>&1 || git config --global user.email "$ALIAS@radicle.local"
 
+APP_DIR=${APP_DIR:-$(dirname "$0")}
+[ -d "$APP_DIR/ui" ] || APP_DIR=/app
+# A restore from a backup is put in place here, before the node starts, so nothing is in use.
+node "$APP_DIR/server/src/apply-restore.mjs" || true
+export MR_ENTRYPOINT=1
+
 echo "Starting radicle-node on 0.0.0.0:${RAD_NODE_PORT:-8776}"
 # The node writes to node/node.log, where `rad node logs` reads it; the log is also shown here.
 mkdir -p "$RAD_HOME/node"
@@ -31,8 +37,6 @@ APP=
 # The app is told first and waited for: it asks running game servers to save their worlds.
 trap '[ -n "$APP" ] && kill $APP 2>/dev/null && wait $APP; kill $NODE $HTTPD 2>/dev/null; exit 0' INT TERM
 echo "Material Radicle on http://0.0.0.0:${PORT:-8080}"
-APP_DIR=${APP_DIR:-$(dirname "$0")}
-[ -d "$APP_DIR/ui" ] || APP_DIR=/app
 RADICLE_HTTPD=http://127.0.0.1:8081 STATIC_DIR="$APP_DIR/ui" node "$APP_DIR/server/src/server.mjs" &
 APP=$!
 # Exit if any part stops, so the container restarts cleanly.

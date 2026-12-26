@@ -16,6 +16,7 @@ import { runGithubSync, startGithubSync } from './github-sync.mjs';
 import { runStorage, uploadingInto } from './storage-actions.mjs';
 import { runUploads, resumeUploads } from './uploads.mjs';
 import { startStorageSync, lockAll } from './storage-disk.mjs';
+import { runBackup } from './backup-actions.mjs';
 
 export { startGithubSync };
 
@@ -116,6 +117,8 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
   // Storage disks and uploads keep their own journals; the copy watcher is not told.
   if (op.op.startsWith('storage-')) return runStorage(op);
   if (op.op.startsWith('upload-')) return runUploads(op);
+  // Backups read the whole Radicle home and keep their own progress.
+  if (op.op.startsWith('backup-')) return runBackup(op, { busy: () => running.size > 0 });
   if (!MOVES.has(op.op)) {
     try { return await perform(op, rad); } finally { copies?.changed(); }
   }
