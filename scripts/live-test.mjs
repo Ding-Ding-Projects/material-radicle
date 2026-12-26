@@ -286,7 +286,7 @@ async function main() {
   if (!rid) { await finish(); return; }
 
   // Reading it back through radicle-httpd.
-  await step('repo-list', 'GET /repos?show=all', () => api(APP, '/repos?show=all'), (r) => (JSON.stringify(r.body).includes(rid) ? true : 'repository not listed'));
+  await step('repo-list', 'GET /repos?show=all', () => api(APP, '/repos?show=all&perPage=500'), (r) => (JSON.stringify(r.body).includes(rid) ? true : 'repository not listed'));
   await step('repo-overview', 'GET /repos/:rid', () => api(APP, `/repos/${rid}`));
   await step('source-browse', 'GET tree', async () => { const c = await api(APP, `/repos/${rid}/commits`); const sha = c.body?.[0]?.id ?? c.body?.commits?.[0]?.commit?.id; return api(APP, `/repos/${rid}/tree/${sha}/`); });
   await step('commits', 'GET commits', () => api(APP, `/repos/${rid}/commits`));
