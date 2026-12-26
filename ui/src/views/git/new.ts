@@ -49,7 +49,7 @@ const LABELS = (f: NewRepo) => [
  * carries on in the background. Try again picks up the repository already made.
  */
 async function create(update: () => void): Promise<void> {
-  if (busy || blocked(form, canAct(), capabilities().outdated)) return;
+  if (busy || blocked(form, canAct(), capabilities().noRepos)) return;
   const f = { ...form };
   const again = run?.steps.some((x) => x.state === 'fail') && run.title.endsWith(f.name);
   if (!again) { run = newRun(bi(`Making ${f.name}`, `開緊 ${f.name}`), LABELS(f), 120_000); made = null; }
@@ -136,7 +136,7 @@ function folders(update: () => void): TemplateResult {
 }
 
 export function newRepoView(update: () => void): TemplateResult {
-  const why = blocked(form, canAct(), capabilities().outdated);
+  const why = blocked(form, canAct(), capabilities().noRepos);
   return html`${pageHeader(t('repos.new'), bi(say('Makes a repository on your node.'), hub() ? '喺你部伺服器開一個倉庫。' : '喺你個節點開一個倉庫。'))}
     ${progressCard(update)}
     ${card(html`<form class="guided-form" @submit=${(e: Event) => { e.preventDefault(); void create(update); }}>

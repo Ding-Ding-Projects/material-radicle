@@ -208,7 +208,7 @@ export function createSetup({ hosts, dockerHost, credentials, confirmInstall, as
     const old = await containerAt(url);
     const label = old?.Config?.Labels?.[DEPLOY];
     // Only containers this app or the deploy app made: how others were started is not known here.
-    if (!old || !(label || old.name === CONTAINER) || !old.HostConfig?.Binds?.length) return no('This host is too old to make repositories, and it was not made by this app. Update it where you set it up, then try again.');
+    if (!old || !(label || old.name === CONTAINER) || !old.HostConfig?.Binds?.length) return no('This host runs an older version than this app, and it was not set up by this app, so it cannot be replaced from here. Update it in Material Radicle Deploy (Deployments, then Update) or where you set it up, then choose Check again.');
     say('Downloading the newest version of the host');
     const pulled = await run(['pull', IMAGE], { onLine: say, timeoutMs: 20 * 60_000 });
     if (!pulled.ok) return no(`The newest version could not be downloaded, so nothing was changed: ${pulled.err}`);
@@ -251,7 +251,7 @@ export function createSetup({ hosts, dockerHost, credentials, confirmInstall, as
 
   async function finish(id, say) {
     if (await hosts.outdated(id)) {
-      if (!hosts.isLocal(id)) return no('This host is too old to make repositories. Update it where it runs, then try again.');
+      if (!hosts.isLocal(id)) return no('This host runs an older version than this app. Update it in Material Radicle Deploy (Deployments, then Update) or where it runs, then choose Check again.');
       const updated = await update(id, hosts.addressOf(id), say);
       if (!updated.ok) return updated;
     }

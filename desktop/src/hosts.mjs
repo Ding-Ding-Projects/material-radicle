@@ -6,7 +6,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 export const LOCAL = 'local';
-const LEVEL = 2; // the host level this app needs, see server/src/auth.mjs
+const LEVEL = 3; // the host level this app needs, see server/src/auth.mjs
+const REPOS_LEVEL = 2; // below this a host cannot make new repositories at all
 const LOOPBACK = /^(localhost|127(\.\d{1,3}){3}|\[::1\])$/;
 const SHORT = 8000;
 const LONG = 6 * 60_000; // cloning a large repository takes a while
@@ -235,6 +236,8 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
       const none = { git: false, rad: false, docker: false, hostUrl: host.url };
       const status = await currentStatus(host);
       none.outdated = status.ok && !(status.level >= LEVEL);
+      none.level = status.ok ? (status.level ?? 1) : undefined;
+      none.noRepos = status.ok && !(status.level >= REPOS_LEVEL);
       if (!status.ok) return { ...none, state: 'no-host' };
       if (!status.signedIn || !sessions.has(host.id)) return { ...none, state: 'signed-out' };
       try {

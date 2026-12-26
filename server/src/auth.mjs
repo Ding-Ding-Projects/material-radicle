@@ -21,8 +21,12 @@ function cookie(req, value, maxAge) {
   return `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secureRequest(req) ? '; Secure' : ''}`;
 }
 
-/** Raised when the desktop app needs something older hosts cannot do. 2: a new repository gets a first commit. */
-export const LEVEL = 2;
+/**
+ * Raised when the desktop app needs something older hosts cannot do. 2: a new repository gets a
+ * first commit. 3: encrypted storage, uploads, game servers, Radicle CI, GitHub sync and announcing
+ * a new repository as its own step.
+ */
+export const LEVEL = 3;
 
 export function createAuth({ dataDir, send, readBody, allowedOrigins = process.env.ALLOWED_ORIGINS ?? '', now = Date.now } = {}) {
   const store = createStore(dataDir);

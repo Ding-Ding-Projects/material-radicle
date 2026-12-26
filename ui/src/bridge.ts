@@ -56,6 +56,9 @@ export interface Capabilities {
   state?: 'ready' | 'signed-out' | 'no-host';
   /** Desktop only: the host is too old to make a new repository. */
   outdated?: boolean;
+  /** The host is so old that it cannot make new repositories. */
+  noRepos?: boolean;
+  level?: number;
 }
 
 interface DesktopBridge { run(op: BridgeOp): Promise<BridgeResult>; capabilities(): Promise<Capabilities> }
@@ -147,11 +150,22 @@ async function runOnHost(op: BridgeOp): Promise<BridgeResult> {
   return (await res.json()) as BridgeResult;
 }
 
+/**
+ * A host refuses an action it does not know with "That action is not allowed.". When the app talks
+ * to a host (not to this computer), that almost always means the host runs an older Material
+ * Radicle than the app, so say that and how to update it, instead of a dead end.
+ */
+export const WHY_HOST_OLDER = 'This host runs an older Material Radicle than this app, so it does not know this action yet. Update the host: in Material Radicle Deploy open Deployments and choose Update, or pull the newest image. Nothing was changed.';
+function explain(r: BridgeResult, remote: boolean): BridgeResult {
+  return remote && !r.ok && r.error === 'That action is not allowed.' ? { ...r, error: WHY_HOST_OLDER, hostOlder: true } as BridgeResult : r;
+}
+const remoteHost = (): boolean => !desktop() || Boolean(current.hostUrl);
+
 /** Like runBridge, for questions asked again and again: no job is listed and nothing is suggested. */
 export async function askBridge(op: BridgeOp): Promise<BridgeResult> {
   if (isDemo()) return (await import('./demo-bridge')).answerDemo(op);
   const d = desktop();
-  return d ? d.run(op) : runOnHost(op);
+  return explain(await (d ? d.run(op) : runOnHost(op)), remoteHost());
 }
 
 export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
@@ -162,6 +176,7 @@ export async function runBridge(op: BridgeOp): Promise<BridgeResult> {
     if (isDemo()) r = (await import('./demo-bridge')).answerDemo(op);
     else if (d) r = await d.run(op);
     else r = await runOnHost(op);
+    r = explain(r, !isDemo() && remoteHost());
     if (!r.ok && r.error) r = { ...r, error: hostMessage(r.error) };
     if (r.ok) { jobs.finish(job); offerNext(op); }
     else jobs.fail(job, r.error ?? r.output);

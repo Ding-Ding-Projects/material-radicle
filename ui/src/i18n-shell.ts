@@ -4,7 +4,7 @@ export const SHELL: Record<string, [string, string]> = {
   'nav.notifications': ['Notifications', '通知'],
   'setup.needed': ['Radicle is not set up on this computer yet.', '呢部電腦未設定好 Radicle。'],
   'setup.signIn': ['Sign in to your Radicle host to make changes.', '登入你部 Radicle 主機先可以改嘢。'],
-  'setup.outdated': ['Your Radicle host needs an update before it can make new repositories. Your data is kept.', '你部 Radicle 主機要更新先可以開新倉庫，資料會保留。'],
+  'setup.outdated': ['Your Radicle host runs an older version than this app. Encrypted storage, game servers, CI and GitHub sync need the update. Your repositories, keys and sign-in are kept.', '你部 Radicle 主機版本比呢個程式舊。加密儲存、遊戲伺服器、CI 同 GitHub 同步要更新先用到。倉庫、鎖匙同登入都會保留。'],
   'setup.update': ['Update now', '而家更新'],
   'setup.start': ['Set up now', '而家設定'],
   'setup.finish': ['Sign in', '登入'],
