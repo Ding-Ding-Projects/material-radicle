@@ -331,7 +331,12 @@
   ["Virtual-Disks-in-use","Virtual disks: in use"],
   ["Windows-Approval-allowed","Before Windows asks: allowed"],
   ["Windows-Approval-refused","Before Windows asks: refused"],
-  ["Windows-Approval-waiting","Before Windows asks: waiting"]
+  ["Windows-Approval-waiting","Before Windows asks: waiting"],
+  ["Accounts","Accounts"],
+  ["Find-Servers","Find servers and Keep trying"],
+  ["Live-Folder","Live folder in File Explorer"],
+  ["Backup-Schedule","Scheduled backups"],
+  ["Look-Around","Look around the public network"]
  ]},
  {"id": "deploy", "en": "The deploy app", "yue": "部署程式", "dir": "design/deploy", "boards": [
   ["Main","Choose a target"],
