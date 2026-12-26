@@ -32,8 +32,11 @@ export async function plan(folder) {
   // A whole user folder holds browser sign-ins, keys and app data, so it is never packed as one.
   const lower = root.toLowerCase().replace(/[\\/]+$/, '');
   const home = homedir().toLowerCase().replace(/[\\/]+$/, '');
-  if (lower === home || lower === dirname(home) || /[\\/]appdata([\\/]|$)/.test(lower) || (process.env.APPDATA && lower.startsWith(process.env.APPDATA.toLowerCase())) || (process.env.LOCALAPPDATA && lower.startsWith(process.env.LOCALAPPDATA.toLowerCase())))
-    throw problem('Choose a project folder, not your whole user folder or AppData. Those hold sign-ins and keys.', '揀一個項目資料夾，唔好揀成個用戶資料夾或者 AppData，嗰度有登入資料同鎖匙。');
+  const tidy = (p) => (p ? p.toLowerCase().replace(/[\\/]+$/, '') : '\0');
+  const roots = [home, dirname(home), join(home, 'appdata'), tidy(process.env.APPDATA), tidy(process.env.LOCALAPPDATA), join(home, 'appdata', 'locallow')].map(tidy);
+  const browser = /[\\/](google[\\/]chrome|microsoft[\\/]edge|mozilla[\\/]firefox|bravesoftware|opera software|vivaldi)([\\/]|$)/;
+  if (roots.includes(lower) || browser.test(lower))
+    throw problem('Choose a project folder, not your whole user folder, AppData or a browser folder. Those hold sign-ins and keys.', '揀一個項目資料夾，唔好揀成個用戶資料夾、AppData 或者瀏覽器資料夾，嗰度有登入資料同鎖匙。');
   const files = [];
   const left = [];
   let bytes = 0;
