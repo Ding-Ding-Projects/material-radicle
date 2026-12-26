@@ -78,7 +78,7 @@ jobs:
           - The console shows the address to open. Peers connect on port 8776.
           - **Boot check:** before publishing, GitHub Actions booted this exact image under KVM and waited until the Radicle node answered through the app.
           NOTES
-          if [ -f docs/release-advice.md ]; then { echo; cat docs/release-advice.md; } >> "$RUNNER_TEMP/notes.md"; fi
+          if [ -f .github/release-advice.md ]; then { echo; cat .github/release-advice.md; } >> "$RUNNER_TEMP/notes.md"; fi
           echo "Unsigned, unofficial build. Source: $SHA" >> "$RUNNER_TEMP/notes.md"
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SHA" --latest=false --title "Appliance $tag" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/out/*
 
@@ -121,6 +121,6 @@ jobs:
           - No login user is made. The first account created in the browser owns the host.
           - **Boot check:** this image's files were booted in QEMU on a generic arm64 machine with Ubuntu's generic kernel, and the Radicle node answered through the app. It has **not** been started on a real Raspberry Pi, and the check does not cover the Raspberry Pi firmware, kernel or hardware.
           NOTES
-          if [ -f docs/release-advice.md ]; then { echo; cat docs/release-advice.md; } >> "$RUNNER_TEMP/notes.md"; fi
+          if [ -f .github/release-advice.md ]; then { echo; cat .github/release-advice.md; } >> "$RUNNER_TEMP/notes.md"; fi
           echo "Unsigned, unofficial build. Source: $SHA" >> "$RUNNER_TEMP/notes.md"
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$SHA" --latest=false --title "Appliance $tag" --notes-file "$RUNNER_TEMP/notes.md" "$RUNNER_TEMP"/out/*

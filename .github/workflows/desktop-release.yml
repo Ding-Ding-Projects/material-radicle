@@ -47,7 +47,7 @@ jobs:
           $done = [DateTimeOffset]::UtcNow
           $took = $done - [DateTimeOffset]::Parse($env:STARTED)
           $sums = Get-Content desktop/release/SHA256SUMS.txt -Raw
-          $advice = if (Test-Path docs/release-advice.md) { (Get-Content docs/release-advice.md -Raw).Trim() + "`n" } else { '' }
+          $advice = if (Test-Path .github/release-advice.md) { (Get-Content .github/release-advice.md -Raw).Trim() + "`n" } else { '' }
           $notes = @"
           ## Material Radicle desktop $version
 
