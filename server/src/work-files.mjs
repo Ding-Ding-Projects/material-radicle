@@ -94,3 +94,25 @@ export async function cancelWorkFile(id) {
   if (j) { await rm(j.part, { force: true }); jobs.delete(id); }
   return ok({ cancelled: true });
 }
+
+// A working copy's whole history as one Git bundle, for the desktop app to make a copy on the
+// user's own computer. Fetched once by a ticket that runs out after a minute.
+const bundles = new Map(); // token -> { path, name, until }
+export async function bundleWorkingCopy(op) {
+  const dir = workingCopy(op.dir);
+  if (!dir) return no('That folder is not a working copy in the workspace.');
+  const { run } = await import('./git.mjs');
+  const { tmpdir } = await import('node:os');
+  const path = join(tmpdir(), `mr-${randomBytes(8).toString('hex')}.bundle`);
+  const r = await run('git', ['bundle', 'create', path, '--all'], dir, undefined, 600_000);
+  if (!r.ok) return no(/empty bundle/i.test(r.error ?? '') ? 'This working copy has no commits yet, so there is nothing to copy. Commit something first.' : r.error);
+  const token = randomBytes(24).toString('base64url');
+  bundles.set(token, { path, name: `${op.dir}.bundle`, until: Date.now() + 60_000 });
+  setTimeout(() => { const b = bundles.get(token); if (b) { bundles.delete(token); rm(b.path, { force: true }); } }, 120_000).unref();
+  return ok({ url: `/bridge/bundle/${token}`, name: `${op.dir}.bundle` });
+}
+export function takeBundle(token) {
+  const b = bundles.get(token);
+  bundles.delete(token);
+  return b && b.until >= Date.now() ? b : null;
+}

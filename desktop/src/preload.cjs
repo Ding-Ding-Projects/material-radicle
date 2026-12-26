@@ -12,6 +12,11 @@ contextBridge.exposeInMainWorld('materialRadicle', {
     capabilities: invoke('bridge:capabilities'),
     run: invoke('bridge:run'),
   },
+  // Opens a working copy in File Explorer, copying one from another host to this computer first.
+  folders: {
+    openCopy: invoke('folders:open-copy'),
+    onProgress: (fn) => { const h = (_e, line) => fn(line); ipcRenderer.on('folders:progress', h); return () => ipcRenderer.removeListener('folders:progress', h); },
+  },
   // Machine tools: virtual disks and virtual machines on this computer.
   machines: { run: invoke('machines:run') },
   // Saved hosts. Passwords and sessions stay in the main process.

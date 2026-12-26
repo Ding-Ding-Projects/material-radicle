@@ -9,7 +9,7 @@ import { VOLUME } from './docker-host.mjs';
 import { registerVault } from './vault.mjs';
 import { scheduleFetch } from './schedule-fetch.mjs';
 
-export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn, editors, pathInfo, vault, machines }) {
+export function registerHandlers({ hosts, dockerHost, localRun, localCapabilities, signInWindow, setup, copySignIn, editors, pathInfo, vault, machines, openCopy }) {
   const handle = (channel, fn) => ipcMain.handle(channel, (event, ...args) => {
     if (!event.senderFrame?.url.startsWith('app://ui/')) throw new Error('Refused.');
     return fn(event, ...args);
@@ -56,6 +56,8 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
     return r.canceled ? { ok: false, message: '' } : editors.add(r.filePaths[0], args || undefined);
   });
   handle('editor:open', here((_e, target) => editors.open(target ?? {})));
+  // Opens a working copy in File Explorer; one on another host is copied to this computer first.
+  if (openCopy) handle('folders:open-copy', (event, name) => openCopy(name, (line) => { if (!event.sender.isDestroyed()) event.sender.send('folders:progress', line); }));
   handle('editor:export', (_e, file) => editors.openExport(file ?? {}));
   handle('paths:info', (_e, path) => pathInfo(path));
   handle('paths:browse', async (event, kind) => {

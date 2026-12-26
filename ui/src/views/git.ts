@@ -1,4 +1,5 @@
 // Git in the app for working copies on the host. Each page lives in ./git/; this file picks one.
+import { canOpenFolders, openInExplorer } from '../explorer';
 import { zh } from '../cantonese';
 import { openInEditor, whyNoEditor } from '../editor';
 import { nothing, TemplateResult } from 'lit';
@@ -57,7 +58,7 @@ export function gitHome(update: () => void): TemplateResult {
   ${card(html`<h2 class="md-typescale-title-large">Start a new repository</h2><p class="help">Makes the folder, a README and a first commit, then shares it with Radicle.</p>
     <div class="row">${btn(t('repos.new'), () => (location.hash = '#/git/new'), { icon: 'create_new_folder' })}</div>`)}</div>
   ${canGit() ? read('workspaces', { op: 'git-workspaces' }, (o) => JSON.parse(o || '[]') as { name: string; rid: string; branch: string }[], (list) => list.length
-    ? html`<div class="repo-grid">${list.map((w) => card(html`<a class="repo-card-link" href="#/git/${encodeURIComponent(w.name)}/changes"><h2 class="md-typescale-title-large">${icon('folder')} ${w.name}</h2></a><p class="muted">Branch ${w.branch || 'unknown'} · ${w.rid || say('not a Radicle repository yet')}</p>`, 'repo-card'))}</div>`
+    ? html`<div class="repo-grid">${list.map((w) => card(html`<a class="repo-card-link" href="#/git/${encodeURIComponent(w.name)}/changes"><h2 class="md-typescale-title-large">${icon('folder')} ${w.name}</h2></a><p class="muted">Branch ${w.branch || 'unknown'} · ${w.rid || say('not a Radicle repository yet')}</p>${canOpenFolders() ? html`<div class="row">${btn(bi('Open in File Explorer', '喺檔案總管打開'), () => void openInExplorer(w.name), { kind: 'text', icon: 'folder_open' })}</div>` : nothing}`, 'repo-card'))}</div>`
     : empty('No working copies yet. Check one out above.', 'folder_off')) : nothing}`;
 }
 
@@ -70,6 +71,7 @@ export function gitView(params: string[], update: () => void): TemplateResult {
   const current = SECTIONS.find(([id]) => id === section) ?? SECTIONS[0];
   const off = { disabled: !canGit(), why: WHY_NO_GIT };
   return html`<div class="git-page">${pageHeader(dir, 'Working copy on the host', canGit() ? html`
+      ${canOpenFolders() ? btn(bi('Open in File Explorer', '喺檔案總管打開'), () => void openInExplorer(dir), { kind: 'outlined', icon: 'folder_open' }) : nothing}
       ${btn(t('editor.open'), () => void openInEditor(dir), { kind: 'outlined', icon: 'open_in_new', disabled: !!whyNoEditor(), title: whyNoEditor() || undefined })}
       ${queueButton({ dir, title: 'Fetch', op: () => ({ op: 'git-fetch', dir }), run: () => act({ op: 'git-fetch', dir }, 'Fetched', 'Fetch'), kind: 'tonal', icon: 'sync' })}
       ${queueButton({ dir, title: 'Pull', op: () => ({ op: 'git-pull', dir }), run: () => act({ op: 'git-pull', dir }, 'Pulled', 'Pull'), kind: 'tonal', icon: 'download', hint: 'Only moves forward; stops if both sides have new commits' })}

@@ -169,6 +169,17 @@ export function createServer(options = {}) {
       try { await pipeline(createReadStream(t.path), res); } catch { res.destroy(); }
       return;
     }
+    // A working copy packed as a Git bundle, by a one-use ticket.
+    const bundleTicket = /^\/bridge\/bundle\/([A-Za-z0-9_-]{32})$/.exec(url.pathname);
+    if (bundleTicket && req.method === 'GET') {
+      if (!BRIDGE) return send(res, 404, { ok: false });
+      const { takeBundle } = await import('./work-files.mjs');
+      const b = takeBundle(bundleTicket[1]);
+      if (!b) return send(res, 404, { ok: false, error: 'That download address was used or has run out. Press the button again.' });
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'content-disposition': `attachment; filename="${b.name}"`, 'cache-control': 'no-store', ...SECURITY });
+      try { await pipeline(createReadStream(b.path), res); } catch { res.destroy(); }
+      return;
+    }
     // A piece of a file being added to a working copy from the user's computer.
     const workFile = /^\/bridge\/workfile\/([0-9a-f]{24})$/.exec(url.pathname);
     if (workFile && req.method === 'PUT') {

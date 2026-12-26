@@ -1,5 +1,6 @@
 // Material Radicle desktop: a frameless Material 3 window around the web app. Actions run either on
 // this computer (allow-listed Git and `rad` commands) or on a signed-in Material Radicle host.
+import { createOpenCopy } from './open-copy.mjs';
 import { app, BrowserWindow, clipboard, dialog, ipcMain, safeStorage, shell, protocol, net, session } from 'electron';
 import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
@@ -134,6 +135,7 @@ async function start() {
     machines: createMachines({ appData: app.getPath('appData'), documents: app.getPath('documents') }),
     editors: createEditors({ file: join(app.getPath('userData'), 'editors.json'), exportDir: join(app.getPath('userData'), 'exports'), workspace: WORKSPACE, isInside }),
     pathInfo: (path) => pathInfo(path, { workspace: WORKSPACE, isInside }),
+    openCopy: createOpenCopy({ hosts, workspace: WORKSPACE, documents: app.getPath('documents'), shell }),
     hosts,
     dockerHost,
     setup,

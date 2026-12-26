@@ -134,6 +134,7 @@ async function perform(op, rad) {
   if (op.op === 'patch-checkout') return patchCheckout(op);
   if (op.op === 'clone') return clone(op);
   if (op.op === 'share-out') return (await import('./share-out.mjs')).shareOut(op);
+  if (op.op === 'git-bundle') return (await import('./work-files.mjs')).bundleWorkingCopy(op);
   if (op.op.startsWith('work-file-')) {
     const w = await import('./work-files.mjs');
     if (op.op === 'work-file-start') return w.startWorkFile(op);
