@@ -72,7 +72,7 @@ export async function auth(op) {
 }
 
 // Jobs that are still moving data: while one runs, the host computer should not be switched off.
-const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge', 'git-rad-init', 'git-rad-announce', 'share-out', 'handover-start', 'fork', 'lfs-pin', 'lfs-materialize']);
+const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge', 'git-rad-init', 'git-rad-announce', 'share-out', 'handover-start', 'split-git-publish', 'fork', 'lfs-pin', 'lfs-materialize']);
 const running = new Map();
 let jobId = 0;
 export const runningJobs = () => [...running.values()];
@@ -145,6 +145,20 @@ async function perform(op, rad) {
     if (op.op === 'seeds-eat') return sd.ensureEaten(op);
     if (op.op === 'seeds-eat-status') return sd.eatStatus(op.rid);
     if (op.op === 'seeds-eat-stop') return sd.stopEating(op.rid);
+  }
+  if (op.op === 'split-git-publish') {
+    // A working copy over Radicle's fetch limit: its history goes out as part repositories and a master.
+    const { publishGitSplit } = await import('./split-git.mjs');
+    const { safePath } = await import('./git-safe.mjs');
+    const dir = safePath(op.dir);
+    if (!dir) return { ok: false, output: '', error: 'That folder is not a working copy in the workspace.' };
+    const { mkdtemp, rm } = await import('node:fs/promises');
+    const { tmpdir } = await import('node:os');
+    const workRoot = await mkdtemp(join(tmpdir(), 'git-split-'));
+    try {
+      const r = await publishGitSplit({ dir, name: op.dir, visibility: op.visibility === 'private' ? 'private' : 'public', allow: Array.isArray(op.allow) ? op.allow : [], workRoot, state: {}, save: async () => {} });
+      return { ok: true, output: JSON.stringify(r) };
+    } catch (e) { return { ok: false, output: '', error: e.message }; } finally { await rm(workRoot, { recursive: true, force: true }); }
   }
   if (op.op === 'git-bundle') return (await import('./work-files.mjs')).bundleWorkingCopy(op);
   if (op.op.startsWith('work-file-')) {

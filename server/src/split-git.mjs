@@ -96,6 +96,10 @@ export async function joinGitHistory(manifest, files, dest, { run = defaultRun }
     await out(run, dest, ['fetch', '-q', f, '+refs/heads/*:refs/heads/*', '+refs/tags/*:refs/tags/*', '+refs/material-radicle-split/*:refs/material-radicle-split/*'], `Could not take in part ${i + 1}`);
   }
   for (const r of (await out(run, dest, ['for-each-ref', '--format=%(refname)', 'refs/material-radicle-split/'], 'Could not list refs')).split('\n').filter(Boolean)) await git(run, dest, ['update-ref', '-d', r]);
+  // HEAD points at the branch the history came from, so a clone checks it out.
+  const heads = (await out(run, dest, ['for-each-ref', '--format=%(refname)', 'refs/heads/'], 'Could not list branches')).split('\n').filter(Boolean);
+  const head = [manifest.branch && `refs/heads/${manifest.branch}`, 'refs/heads/main', 'refs/heads/master'].find((h) => h && heads.includes(h)) ?? heads[0];
+  if (head) await git(run, dest, ['symbolic-ref', 'HEAD', head]);
   return dest;
 }
 

@@ -695,7 +695,7 @@ async function storageLive() {
     const bigMaster = json(done)?.master;
     if (bigMaster) await step('host-upload-split', 'second node: fetch and join, same SHA-256', p({ op: 'upload-join', master: bigMaster, seeds: [appNid] }), (r) => (json(r)?.sha256 === sha(big) ? true : r.output));
   }
-  if (process.env.FULL_SIZE === '1') await fullSize(b, p, put, appNid, json);
+  if (process.env.FULL_SIZE === '1') { await fullSize(b, p, put, appNid, json); await fullHistory(b, p, appNid, json); }
   await finish();
 }
 
@@ -727,6 +727,37 @@ async function fullSize(b, p, put, appNid, json) {
   }, (r) => (JSON.parse(r.output).parts.length >= 3 ? true : `parts: ${JSON.parse(r.output).parts.length}`));
   const master = json(done)?.master;
   if (master) await step('split-master', 'second node: fetch every part over the limit, join, same SHA-256', p({ op: 'upload-join', master, seeds: [appNid] }), (r) => (json(r)?.sha256 === sum ? true : r.output));
+}
+
+/**
+ * Git history over the real limit: a throwaway working copy with three commits of 230 MiB of data
+ * that does not compress, split into history bundles, published as part repositories and a master,
+ * and joined on the second node into a working copy with the same newest commit.
+ */
+async function fullHistory(b, p, appNid, json) {
+  const { createHash } = await import('node:crypto');
+  const { open } = await import('node:fs/promises');
+  const { execFileSync } = await import('node:child_process');
+  const dir = `live-history-${randomBytes(3).toString('hex')}`;
+  await step('split-git-history', 'a new working copy', b({ op: 'git-init', name: dir }));
+  await step('split-git-history', 'three commits of 230 MiB each', async () => {
+    for (let c = 1; c <= 3; c++) {
+      const f = await open(join(WORKSPACE, dir, `data-${c}.bin`), 'w');
+      let h = createHash('sha256').update(`history ${dir} ${c}`).digest();
+      const chunk = Buffer.alloc(8 * 1024 * 1024);
+      for (let n = 0; n < 230 / 8; n++) { for (let o = 0; o < chunk.length; o += 32) { h.copy(chunk, o); h = createHash('sha256').update(h).digest(); } await f.write(chunk); }
+      await f.close();
+      const st = await bridge(APP, { op: 'git-stage', dir, files: [`data-${c}.bin`] });
+      if (!st.ok) return st;
+      const cm = await bridge(APP, { op: 'git-commit', dir, message: `Data ${c}` });
+      if (!cm.ok) return cm;
+    }
+    return { ok: true, output: '' };
+  });
+  const head = execFileSync('git', ['-c', 'safe.directory=*', '-C', join(WORKSPACE, dir), 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  const done = await step('split-git-history', 'split the history over the fetch limit and publish it', b({ op: 'split-git-publish', dir }), (r) => (json(r)?.split && json(r).parts.length >= 2 ? true : r.output));
+  const master = json(done)?.master;
+  if (master) await step('split-git-history', 'second node: fetch every part, join, same newest commit', p({ op: 'upload-join', master, seeds: [appNid] }), (r) => (json(r)?.head === head ? true : r.output));
 }
 
 async function finish() {

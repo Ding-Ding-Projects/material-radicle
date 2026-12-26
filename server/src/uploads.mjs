@@ -284,7 +284,8 @@ export async function joinSplit(op) {
   const work = join(UPLOADS(), 'joining', randomBytes(6).toString('hex'));
   try {
     const got = await radicleParts({ workRoot: work, run: toolsRun }).fetchAll({ master: op.master, into: work, seeds: Array.isArray(op.seeds) ? op.seeds : [] });
-    if (got.manifest.kind !== 'file') throw new Error('That master repository holds an encrypted disk or Git history, not one file. Open a disk on the Encrypted storage page.');
+    if (got.manifest.kind === 'git-history') return await joinHistory(got, work);
+    if (got.manifest.kind !== 'file') throw new Error('That master repository holds an encrypted disk, not one file. Open it on the Encrypted storage page.');
     const safe = String(got.manifest.name).replace(/[^A-Za-z0-9._ -]/g, '_').replace(/^\.+/, '') || 'joined.bin';
     const outDir = join(UPLOADS(), 'joined');
     await mkdir(outDir, { recursive: true });
@@ -293,6 +294,23 @@ export async function joinSplit(op) {
     return { path: dest, name: got.manifest.name, size: r.size, sha256: r.sha256, parts: got.manifest.parts.length };
   } finally { await rm(work, { recursive: true, force: true }); }
 }
+/** Git history split into parts: joined into a bare repository, then a working copy in the workspace. */
+async function joinHistory(got, work) {
+  const { joinGitHistory } = await import('./split-git.mjs');
+  const { safePath, WORKSPACE } = await import('./git-safe.mjs');
+  const { run } = await import('./git.mjs');
+  const bare = join(work, 'bare.git');
+  await joinGitHistory(got.manifest, got.files, bare);
+  const base = String(got.manifest.name).replace(/[^A-Za-z0-9._-]/g, '-').replace(/^[.-]+/, '') || 'joined';
+  let name = base;
+  for (let i = 2; safePath(name) && (await stat(join(WORKSPACE, name)).catch(() => null)); i++) name = `${base}-${i}`;
+  await mkdir(WORKSPACE, { recursive: true });
+  const c = await run('git', ['clone', '-q', bare, join(WORKSPACE, name)], WORKSPACE, undefined, 30 * 60_000);
+  if (!c.ok) throw new Error(`The joined history could not be checked out: ${c.error}`);
+  const head = await run('git', ['rev-parse', 'HEAD'], join(WORKSPACE, name));
+  return { kind: 'git', name, parts: got.manifest.parts.length, head: head.output.trim() };
+}
+
 let toolsRun;
 /** Tests give joinSplit the stand-in rad. */
 export function setJoinRun(run) { toolsRun = run; }
