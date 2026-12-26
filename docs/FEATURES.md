@@ -105,5 +105,5 @@ Run `node scripts/features.mjs` for the counts.
 | `appliance` | Hosts | done | done | Bootable appliance image |
 | `desktop` | Hosts | done | done | Desktop app with Squirrel installer and portable exe, built and released by CI. CI installs both released Setup.exe files on a Windows runner, starts the installed apps and both portable files and checks they keep running (real-tests) |
 | `landing` | Hosts | done | done | Landing page with plain look |
-| `deploy-app` | Hosts | partial | done | Separate deploy app with installer and portable exe: Docker on this computer and over SSH, VMware and VirtualBox are built and tested with stand-in tools only; USB, Raspberry Pi and both AWS targets are built and tested with stand-ins only; no target has had a real run yet |
+| `deploy-app` | Hosts | partial | done | Separate deploy app with installer and portable exe. Docker on this computer and over ssh pass real tests in CI (real-tests: the published host deployed, health, update, stop, start, restart, remove). VMware, VirtualBox, USB, Raspberry Pi and both AWS targets are tested with stand-in tools only: they need real hardware, a desktop hypervisor or a paid account |
 | `deploy-premade-account` | Hosts | done | done | Deploy app option to pre make the host sign-in account; tested on a real host start with the option on and off |

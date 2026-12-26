@@ -51,7 +51,7 @@ async function run(target, values, label) {
   }
   for (const a of ['update', 'stop', 'start', 'restart']) {
     const r = await engine.action(inst.id, a).finished;
-    check(r?.ok, `${label}: ${a}${r?.result?.detail ? ` (${r.result.detail})` : ''}`);
+    check(r?.ok, `${label}: ${a}${typeof r?.result?.detail === 'string' ? ` (${r.result.detail})` : r?.result?.detail?.en ? ` (${r.result.detail.en})` : ''}`);
   }
   check((await engine.health(inst.id)).ok, `${label}: healthy again`);
   const gone = await engine.action(inst.id, 'remove', { deleteData: true }).finished;
