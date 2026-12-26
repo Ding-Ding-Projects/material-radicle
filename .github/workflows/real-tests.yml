@@ -53,6 +53,19 @@ jobs:
         shell: pwsh
         run: ./scripts/ci/windows-install.ps1
 
+  machine-tools-windows:
+    # The setup and unpack programs the machine tools make are compiled and run on real Windows.
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build, install, run and remove a made setup program, and pack and unpack a folder
+        working-directory: desktop
+        run: node --test test/installer.test.mjs test/pack.test.mjs test/machines-audit.test.mjs
+
   deploy-app:
     runs-on: ubuntu-24.04
     timeout-minutes: 40

@@ -1,7 +1,7 @@
 // Quick pack: one chosen folder becomes one zip, or one exe that unpacks it again. Files that look
 // like they hold a secret are left out, and the person sees that list before packing.
 import { constants, copyFile, lstat, mkdtemp, open, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { fullPath } from './disks.mjs';
 import { writeZip } from './zip.mjs';
@@ -10,8 +10,8 @@ import { problem } from './problem.mjs';
 export const MAX_FILES = 20_000;
 export const MAX_BYTES = 2 * 1024 ** 3 - 1024 ** 2;
 
-const FOLDERS = new Set(['.git', '.ssh', '.aws', '.azure', '.gnupg', '.radicle', '.kube']);
-const NAMES = /^(\.env(\..+)?|\.npmrc|\.netrc|_netrc|\.pypirc|\.git-credentials|credentials(\.[a-z]+)?|secrets?(\.[a-z]+)?|id_(rsa|dsa|ecdsa|ed25519)|.+\.(pem|key|pfx|p12|ppk|kdbx|jks|keystore))$/i;
+const FOLDERS = new Set(['.git', '.ssh', '.aws', '.azure', '.gnupg', '.radicle', '.kube', '.docker', 'appdata', '.mozilla', 'local storage', 'session storage', 'indexeddb']);
+const NAMES = /^(\.env(\..+)?|\.npmrc|\.netrc|_netrc|\.pypirc|\.git-credentials|credentials(\.[a-z]+)?|secrets?(\.[a-z]+)?|id_(rsa|dsa|ecdsa|ed25519)|.+\.(pem|key|pfx|p12|ppk|kdbx|kdb|jks|keystore|ovpn|rdp|gpg|asc|wallet|sqlite-wal)|login data( for account)?|cookies(-journal)?|web data|local state|wallet\.dat|key[34]\.db|logins\.json|cert[89]\.db|\.bash_history|\.zsh_history|consolehost_history\.txt|\.pgpass|\.htpasswd|known_hosts|authorized_keys)$/i;
 const EXAMPLE = /\.(example|sample|template)$/i;
 const INSIDE = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{40,}|\bxox[baprs]-[A-Za-z0-9-]{20,}/;
 
@@ -29,6 +29,11 @@ export async function plan(folder) {
   const root = fullPath(folder);
   if (!(await lstat(root)).isDirectory()) throw problem('Choose a folder.', '要揀一個資料夾。');
   if (dirname(root) === root) throw problem('Choose a folder, not a whole drive.', '揀一個資料夾，唔好揀成個磁碟機。');
+  // A whole user folder holds browser sign-ins, keys and app data, so it is never packed as one.
+  const lower = root.toLowerCase().replace(/[\\/]+$/, '');
+  const home = homedir().toLowerCase().replace(/[\\/]+$/, '');
+  if (lower === home || lower === dirname(home) || /[\\/]appdata([\\/]|$)/.test(lower) || (process.env.APPDATA && lower.startsWith(process.env.APPDATA.toLowerCase())) || (process.env.LOCALAPPDATA && lower.startsWith(process.env.LOCALAPPDATA.toLowerCase())))
+    throw problem('Choose a project folder, not your whole user folder or AppData. Those hold sign-ins and keys.', '揀一個項目資料夾，唔好揀成個用戶資料夾或者 AppData，嗰度有登入資料同鎖匙。');
   const files = [];
   const left = [];
   let bytes = 0;

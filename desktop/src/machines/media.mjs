@@ -3,8 +3,8 @@
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { lstat, mkdir, open, rename, rm } from 'node:fs/promises';
-import { extname, join } from 'node:path';
-import { fullPath } from './disks.mjs';
+import { dirname, extname, join } from 'node:path';
+import { fullPath, needRoom } from './disks.mjs';
 import { problem } from './problem.mjs';
 
 export function microsoftAddress(link) {
@@ -39,11 +39,16 @@ async function download(fetcher, link, target, expected) {
     url = microsoftAddress(new URL(response.headers.get('location'), url).href);
   }
   if (!response.ok || !response.body) throw problem(`Microsoft answered ${response.status}. Get a fresh link.`, `Microsoft 回覆 ${response.status}，攞過條新連結啦。`);
+  // Windows media is a few GB; a missing size is taken as 8 GB, and the download stops past 16 GB.
+  const declared = Number(response.headers.get('content-length')) || 8 * 1024 ** 3;
+  if (declared > 16 * 1024 ** 3) throw problem('That file is far larger than Windows media.', '嗰個檔大過 Windows 安裝檔好多。');
+  await needRoom(dirname(target), declared);
   const part = `${target}.part`;
   const out = await open(part, 'w');
   const hash = createHash('sha256');
   try {
-    for await (const chunk of response.body) { hash.update(chunk); await out.write(chunk); }
+    let got = 0;
+    for await (const chunk of response.body) { got += chunk.length; if (got > 16 * 1024 ** 3) throw problem('The download is far larger than Windows media, so it was stopped.', '下載大過 Windows 安裝檔好多，已經停咗。'); hash.update(chunk); await out.write(chunk); }
     await out.close();
     if (hash.digest('hex') !== expected) throw mismatch();
     await rename(part, target);

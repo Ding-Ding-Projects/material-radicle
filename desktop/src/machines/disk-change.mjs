@@ -2,7 +2,7 @@
 // permission prompt. Every change is made on a new file, so the original is left as it was.
 import { constants, copyFile, lstat, unlink } from 'node:fs/promises';
 import { dirname, extname } from 'node:path';
-import { attached, elevatedPowershell, fullPath, inspect, newPath, quoted } from './disks.mjs';
+import { attached, elevatedPowershell, fullPath, inspect, needRoom, newPath, quoted } from './disks.mjs';
 import { problem } from './problem.mjs';
 
 const GB = 1024 ** 3;
@@ -21,7 +21,7 @@ function scripted(path) {
 export function diskpartScript(lines, mounted) {
   return `$ErrorActionPreference='Stop'; $f = Join-Path $env:SystemRoot ('Temp\\mr-' + [guid]::NewGuid() + '.txt'); `
     + `Set-Content -LiteralPath $f -Encoding Unicode -Value @(${lines.map(quoted).join(',')}); `
-    + `try { diskpart.exe /s $f | Out-Null; $code = $LASTEXITCODE } finally { Remove-Item -LiteralPath $f -Force`
+    + `try { & (Join-Path $env:SystemRoot 'System32\\diskpart.exe') /s $f | Out-Null; $code = $LASTEXITCODE } finally { Remove-Item -LiteralPath $f -Force`
     + (mounted ? `; Dismount-DiskImage -ImagePath ${quoted(mounted)} -ErrorAction SilentlyContinue | Out-Null` : '')
     + ` }; exit $code`;
 }
@@ -62,6 +62,7 @@ export async function createFixed(run, folder, name, gigabytes) {
   const target = newPath(folder, name, '.vhd');
   const file = scripted(target);
   if (!Number.isInteger(gigabytes) || gigabytes < 1 || gigabytes > MAX_GB['.vhd']) throw problem(`A VHD holds 1 to ${MAX_GB['.vhd']} GB, in whole numbers.`, `VHD 容量係 1 至 ${MAX_GB['.vhd']} GB，要整數。`);
+  await needRoom(dirname(target), gigabytes * GB);
   return intoNewFile(target, () => run10h(run, [`create vdisk file=${file} maximum=${gigabytes * 1024} type=fixed`]),
     (d) => d.grows === false && d.size === gigabytes * GB);
 }
@@ -74,6 +75,7 @@ export async function resize(run, path, name, gigabytes) {
   const file = scripted(target);
   if (!Number.isInteger(gigabytes) || gigabytes > MAX_GB[ext] || !(gigabytes * GB > image.size))
     throw problem(`Choose a whole number of GB, bigger than the disk now and at most ${MAX_GB[ext]}.`, `要整數 GB，大過而家個容量，最多 ${MAX_GB[ext]}。`);
+  await needRoom(dirname(target), image.grows === false ? gigabytes * GB : image.onDisk);
   return intoNewFile(target, async () => {
     await copyFile(path, target, constants.COPYFILE_EXCL);
     return run10h(run, [`select vdisk file=${file}`, `expand vdisk maximum=${gigabytes * 1024}`]);
@@ -88,6 +90,7 @@ export async function convert(run, path, name, format, fixed) {
   const target = beside(path, name, `.${format}`);
   const file = scripted(target);
   const from = scripted(fullPath(path));
+  await needRoom(dirname(target), fixed ? image.size : image.onDisk);
   return intoNewFile(target, () => run10h(run, [`create vdisk file=${file} source=${from} type=${fixed ? 'fixed' : 'expandable'}`]),
     (d) => d.kind === format.toUpperCase() && (d.grows === undefined || d.grows === !fixed));
 }
@@ -98,6 +101,7 @@ export async function compact(run, path, name) {
   if (image.grows === false) throw problem('A fixed size disk has nothing to give back.', '固定大小嘅磁碟冇位可以還。');
   const target = beside(path, name, extname(path).toLowerCase());
   const file = scripted(target);
+  await needRoom(dirname(target), image.onDisk);
   return intoNewFile(target, async () => {
     await copyFile(path, target, constants.COPYFILE_EXCL);
     return run10h(run, [`select vdisk file=${file}`, 'attach vdisk readonly', 'compact vdisk', 'detach vdisk'], target);

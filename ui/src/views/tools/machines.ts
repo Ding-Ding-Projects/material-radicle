@@ -188,19 +188,11 @@ const vmSearch = newSearch();
 let snaps = '';
 let snapName = '';
 
-/** Both changes are final, so each one names the machine and the snapshot before anything runs. */
+/** Both changes are final, so the app asks first, naming the machine and the snapshot. */
 async function changeSnapshot(m: Machine, name: string, what: 'restore' | 'delete'): Promise<void> {
   if (busy) return;
   const restore = what === 'restore';
-  const yes = await confirm(
-    restore ? tp(`Go ${m.name} back to "${name}"?`, `將 ${m.name} 還原去「${name}」？`) : tp(`Delete "${name}" from ${m.name}?`, `由 ${m.name} 刪走「${name}」？`),
-    restore
-      ? tp(`Everything changed inside ${m.name} since the snapshot "${name}" is lost, and a running machine stops. Take a snapshot first to keep it. This PC and other machines do not change.`,
-        `${m.name} 入面由快照「${name}」之後改過嘅嘢全部會冇，行緊嘅話會停。想留就先影多張快照。呢部電腦同其他虛擬機唔受影響。`)
-      : tp(`The snapshot "${name}" of ${m.name} is removed for good. ${m.name} can no longer go back to it. The machine itself stays as it is now.`,
-        `${m.name} 嘅快照「${name}」會永久移除，之後返唔到去嗰刻。部機而家嘅狀態唔變。`),
-    restore ? tp('Go back', '還原') : tp('Delete snapshot', '刪除快照'));
-  if (!yes) return;
+  // The app asks before it changes anything, outside this page, with the machine and snapshot named.
   await act(restore ? tp(`Going back to ${name}`, `還原緊去 ${name}`) : tp(`Deleting ${name}`, `刪緊 ${name}`),
     { op: restore ? 'vm-restore' : 'vm-delete-snapshot', path: m.path, name },
     () => restore ? tp(`${m.name} is back at "${name}".`, `${m.name} 返咗去「${name}」。`) : tp(`"${name}" is deleted from ${m.name}.`, `${m.name} 嘅「${name}」刪咗。`));

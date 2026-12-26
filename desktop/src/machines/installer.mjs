@@ -44,6 +44,18 @@ static class Setup {
     return full;
   }
   static string Shortcut() { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), Name + ".lnk"); }
+  // The Start menu entry and the Windows app list entry carry only the product name, so another app
+  // of the same name could own them. They are changed or removed only when they point at this folder.
+  static string KeyLocation() {
+    using (var key = Registry.CurrentUser.OpenSubKey(Key)) return key == null ? null : key.GetValue("InstallLocation") as string;
+  }
+  static string LinkTarget() {
+    if (!File.Exists(Shortcut())) return null;
+    Type shell = Type.GetTypeFromProgID("WScript.Shell");
+    object link = shell.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, Activator.CreateInstance(shell), new object[] { Shortcut() });
+    return link.GetType().InvokeMember("TargetPath", BindingFlags.GetProperty, null, link, null) as string;
+  }
+  static bool Here(string path, string root) { return path != null && path.StartsWith(root, StringComparison.OrdinalIgnoreCase); }
   static bool Ask(bool quiet, string question) {
     return quiet || MessageBox.Show(question, Name + " " + Version, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) == DialogResult.OK;
   }
@@ -74,6 +86,12 @@ static class Setup {
   static int Install(string root, string exe, bool quiet, bool plain) {
     if (Directory.Exists(root) && Directory.GetFileSystemEntries(root).Length > 0 && !File.Exists(root + List))
       throw new IOException("This folder already holds something else: " + root);
+    if (!plain) {
+      string owner = KeyLocation();
+      if (owner != null && !owner.Equals(root, StringComparison.OrdinalIgnoreCase)) throw new IOException("Another copy of " + Name + " is installed in " + owner + ". Remove that one first, or choose /plain.");
+      string target = LinkTarget();
+      if (target != null && !Here(target, root)) throw new IOException("A Start menu entry named " + Name + " already opens " + target + ". Rename it, or choose /plain.");
+    }
     if (!Ask(quiet, "Install " + Name + " " + Version + " for this account into " + root + "?\\n\\u88dd\\u5728\\u5462\\u500b\\u5e33\\u6236\\u55ce\\uff1f")) return 2;
     var written = new List<string>();
     if (File.Exists(root + List)) written.AddRange(File.ReadAllLines(root + List));
@@ -121,13 +139,15 @@ static class Setup {
     folders.Sort((a, b) => b.Length - a.Length);
     foreach (string d in folders) if (Directory.Exists(d) && Directory.GetFileSystemEntries(d).Length == 0) Directory.Delete(d);
     if (!plain) {
-      File.Delete(Shortcut());
-      Registry.CurrentUser.DeleteSubKeyTree(Key, false);
+      if (Here(LinkTarget(), root)) File.Delete(Shortcut());
+      string owner = KeyLocation();
+      if (owner != null && owner.Equals(root, StringComparison.OrdinalIgnoreCase)) Registry.CurrentUser.DeleteSubKeyTree(Key, false);
     }
     if (!quiet) MessageBox.Show(Name + " is removed.\\n\\u5df2\\u7d93\\u79fb\\u9664\\u3002", Name);
     // A running program cannot delete itself, so a hidden command does it a moment later.
     string self = root + Remover;
-    if (File.Exists(self)) Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 3 127.0.0.1 >nul & del /f /q \\"" + self + "\\" & rmdir \\"" + root.TrimEnd('\\\\') + "\\"") { CreateNoWindow = true, UseShellExecute = false });
+    // %, ^ and & in a folder name mean something to cmd, so such a folder keeps its remover file.
+    if (File.Exists(self) && root.IndexOfAny(new[] { '%', '^', '&', '"', '!' }) < 0) Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), "/c ping -n 3 127.0.0.1 >nul & del /f /q \\"" + self + "\\" & rmdir \\"" + root.TrimEnd('\\\\') + "\\"") { CreateNoWindow = true, UseShellExecute = false });
     return 0;
   }
 }

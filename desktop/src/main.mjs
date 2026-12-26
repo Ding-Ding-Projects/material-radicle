@@ -153,7 +153,14 @@ async function start() {
   setTimeout(() => void openCopy.keepInStep().catch(() => {}), 60_000);
   setInterval(() => void openCopy.keepInStep().catch(() => {}), 10 * 60_000);
   registerHandlers({
-    machines: createMachines({ appData: app.getPath('appData'), documents: app.getPath('documents') }),
+    machines: createMachines({
+      appData: app.getPath('appData'), documents: app.getPath('documents'),
+      confirm: async ([title, titleZh, detail, detailZh]) => {
+        const win = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
+        const r = await dialog.showMessageBox(win, { type: 'warning', buttons: ['Cancel 取消', 'Go ahead 繼續'], defaultId: 0, cancelId: 0, noLink: true, title: 'Material Radicle', message: `${title}\n${titleZh}`, detail: `${detail}\n\n${detailZh}` });
+        return r.response === 1;
+      },
+    }),
     editors: createEditors({ file: join(app.getPath('userData'), 'editors.json'), exportDir: join(app.getPath('userData'), 'exports'), workspace: WORKSPACE, isInside }),
     pathInfo: (path) => pathInfo(path, { workspace: WORKSPACE, isInside }),
     openCopy,

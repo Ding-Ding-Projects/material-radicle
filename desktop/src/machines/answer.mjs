@@ -5,7 +5,10 @@ const part = (name, pass) => `<component name="${name}" processorArchitecture="a
 const create = (order, type, size) => `<CreatePartition wcm:action="add"><Order>${order}</Order><Type>${type}</Type>${size ? `<Size>${size}</Size>` : '<Extend>true</Extend>'}</CreatePartition>`;
 const format = (order, id, type, more) => `<ModifyPartition wcm:action="add"><Order>${order}</Order><PartitionID>${id}</PartitionID><Format>${type}</Format>${more}</ModifyPartition>`;
 // A test machine in VMware has no security chip of its own, so Setup is told not to require one.
-const LAB = ['BypassTPMCheck', 'BypassSecureBootCheck'].map((name, i) => `<RunSynchronousCommand wcm:action="add"><Order>${i + 1}</Order><Path>reg add HKLM\\SYSTEM\\Setup\\LabConfig /v ${name} /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>`).join('');
+// Before anything is erased: on a computer that is not a VMware machine, Setup shuts down at once,
+// so these answers can never wipe a real PC that was started from the same media by mistake.
+const ONLY_VMWARE = '<RunSynchronousCommand wcm:action="add"><Order>1</Order><Path>cmd /c reg query HKLM\\HARDWARE\\DESCRIPTION\\System\\BIOS /v SystemManufacturer | find /i &quot;VMware&quot; || wpeutil shutdown</Path><Description>Stop unless this is a VMware machine</Description></RunSynchronousCommand>';
+const LAB = ['BypassTPMCheck', 'BypassSecureBootCheck'].map((name, i) => `<RunSynchronousCommand wcm:action="add"><Order>${i + 2}</Order><Path>reg add HKLM\\SYSTEM\\Setup\\LabConfig /v ${name} /t REG_DWORD /d 1 /f</Path></RunSynchronousCommand>`).join('');
 
 /** `system` is 'win11' or 'server2025'. Only Windows 11 gets an account; a server asks in the machine. */
 export function answerFile({ system, computer, account }) {
@@ -14,7 +17,7 @@ export function answerFile({ system, computer, account }) {
       // Disk 0 is the new, empty virtual disk of this machine. Setup erases it.
       `<DiskConfiguration><Disk wcm:action="add"><DiskID>0</DiskID><WillWipeDisk>true</WillWipeDisk><CreatePartitions>${create(1, 'EFI', 260)}${create(2, 'MSR', 16)}${create(3, 'Primary')}</CreatePartitions><ModifyPartitions>${format(1, 1, 'FAT32', '<Label>System</Label>')}${format(2, 3, 'NTFS', '<Label>Windows</Label><Letter>C</Letter>')}</ModifyPartitions></Disk></DiskConfiguration>`
       + '<ImageInstall><OSImage><InstallTo><DiskID>0</DiskID><PartitionID>3</PartitionID></InstallTo></OSImage></ImageInstall>'
-      + (system === 'win11' ? `<RunSynchronous>${LAB}</RunSynchronous>` : ''));
+      + `<RunSynchronous>${ONLY_VMWARE}${system === 'win11' ? LAB : ''}</RunSynchronous>`);
   const oobe = system === 'win11'
     ? `<OOBE><HideOnlineAccountScreens>true</HideOnlineAccountScreens><HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE><ProtectYourPC>3</ProtectYourPC></OOBE><UserAccounts><LocalAccounts><LocalAccount wcm:action="add"><Name>${xml(account)}</Name><Group>Administrators</Group></LocalAccount></LocalAccounts></UserAccounts>`
     : '<OOBE><ProtectYourPC>3</ProtectYourPC></OOBE>';

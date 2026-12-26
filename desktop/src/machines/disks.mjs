@@ -1,6 +1,6 @@
 // Virtual disk files. Reading headers and making a growing VHD need no special permission;
 // attaching a VHD or VHDX does, so that goes through the normal Windows prompt.
-import { open, readdir, stat, unlink } from 'node:fs/promises';
+import { open, readdir, stat, statfs, unlink } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { extname, isAbsolute, join, resolve } from 'node:path';
 import { problem } from './problem.mjs';
@@ -9,6 +9,8 @@ export const KINDS = ['.vhd', '.vhdx', '.iso'];
 export const MAX_GB = 2040;
 const GB = 1024 ** 3;
 const BLOCK = 2 * 1024 * 1024;
+/** Found by its full path, never through PATH, so another program of that name is never run. */
+export const POWERSHELL_EXE = join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
 
 async function read(handle, position, length) {
   const buffer = Buffer.alloc(length);
@@ -110,9 +112,29 @@ function geometry(bytes) {
   return { cylinders: Math.floor(cylinderHeads / heads), heads, perTrack };
 }
 
+/** Windows' own folders, where this app never makes or changes a file, even with permission. */
+export function systemFolder(path, env = process.env) {
+  const p = resolve(path).toLowerCase().replace(/[\\/]+$/, '');
+  const roots = [env.SystemRoot, env.windir, env.ProgramFiles, env['ProgramFiles(x86)'], env.ProgramW6432, env.ProgramData, 'C:\\Windows', 'C:\\Program Files', 'C:\\Program Files (x86)', 'C:\\ProgramData']
+    .filter(Boolean).map((r) => resolve(r).toLowerCase().replace(/[\\/]+$/, ''));
+  return roots.some((r) => p === r || p.startsWith(`${r}\\`) || p.startsWith(`${r}/`));
+}
+
+/** Refuses when the folder's drive has less than `bytes` free, with 2 GB left over for Windows. */
+export async function needRoom(folder, bytes) {
+  let s;
+  try { s = await statfs(folder); } catch { return; }
+  const free = Number(s.bavail) * Number(s.bsize);
+  if (free < bytes + 2 * GB) {
+    const gb = (n) => (n / GB).toFixed(1);
+    throw problem(`That drive has ${gb(free)} GB free, and this needs about ${gb(bytes)} GB plus 2 GB left for Windows.`, `嗰個磁碟得 ${gb(free)} GB 空位，呢個要大約 ${gb(bytes)} GB，再留 2 GB 畀 Windows。`);
+  }
+}
+
 /** A new file in a folder, from a plain name: no other folder, no hidden file stream, no Windows device name. */
 export function newPath(folder, name, ext) {
   const root = fullPath(folder);
+  if (systemFolder(root)) throw problem('Choose a folder of your own. Windows folders and Program Files are left alone.', '揀你自己嘅資料夾。Windows 同 Program Files 資料夾唔會郁。');
   const typed = typeof name === 'string' ? name.trim() : '';
   const stem = typed.toLowerCase().endsWith(ext) ? typed.slice(0, -ext.length) : typed;
   if (!stem || stem.length > 200 || /[\\/:*?"<>|\x00-\x1f]/.test(stem) || /[. ]$/.test(stem) || /^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(stem))
@@ -175,15 +197,15 @@ const encoded = (script) => Buffer.from(script, 'utf16le').toString('base64');
 const POWERSHELL = ['-NoProfile', '-NonInteractive', '-EncodedCommand'];
 
 /** Runs a script through the normal Windows permission prompt, and waits for it. */
-const prompted = (inner) => `$ErrorActionPreference='Stop'; $p = Start-Process powershell.exe -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList '-NoProfile','-NonInteractive','-EncodedCommand','${encoded(inner)}'; exit $p.ExitCode`;
-export const elevatedPowershell = (run, inner, timeoutMs) => run('powershell.exe', [...POWERSHELL, encoded(prompted(inner))], { timeoutMs });
+const prompted = (inner) => `$ErrorActionPreference='Stop'; $p = Start-Process (Join-Path $env:SystemRoot 'System32\\WindowsPowerShell\\v1.0\\powershell.exe') -Verb RunAs -WindowStyle Hidden -Wait -PassThru -ArgumentList '-NoProfile','-NonInteractive','-EncodedCommand','${encoded(inner)}'; exit $p.ExitCode`;
+export const elevatedPowershell = (run, inner, timeoutMs) => run(POWERSHELL_EXE, [...POWERSHELL, encoded(prompted(inner))], { timeoutMs });
 
 /** The exact command for attaching or detaching. `elevated` ones open the Windows prompt. */
 export function attachCommand(path, attach) {
   const elevated = extname(path).toLowerCase() !== '.iso';
   const inner = `$ErrorActionPreference='Stop'; ${attach ? 'Mount-DiskImage' : 'Dismount-DiskImage'} -ImagePath ${quoted(path)} | Out-Null`;
   const script = elevated ? prompted(inner) : inner;
-  return { elevated, file: 'powershell.exe', args: [...POWERSHELL, encoded(script)], shown: inner };
+  return { elevated, file: POWERSHELL_EXE, args: [...POWERSHELL, encoded(script)], shown: inner };
 }
 
 /** Attaches or detaches, then asks Windows what is true now instead of trusting the exit code. */
@@ -201,7 +223,7 @@ export async function setAttached(run, path, attach) {
 }
 
 export async function attached(run, path) {
-  const r = await run('powershell.exe', [...POWERSHELL, encoded(`(Get-DiskImage -ImagePath ${quoted(path)}).Attached`)], { timeoutMs: 60_000 });
+  const r = await run(POWERSHELL_EXE, [...POWERSHELL, encoded(`(Get-DiskImage -ImagePath ${quoted(path)}).Attached`)], { timeoutMs: 60_000 });
   const text = r.output.trim().toLowerCase();
   return r.ok && (text === 'true' || text === 'false') ? text === 'true' : null;
 }
