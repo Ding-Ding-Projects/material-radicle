@@ -296,7 +296,7 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
 
     /** A few actions on another saved host, for handing a repository over to it. */
     async runOn(id, op) {
-      if (!['handover-ready', 'seeds-eat', 'seeds-eat-status', 'seeds-eat-stop'].includes(op?.op)) return { ok: false, output: '', error: 'That action is not allowed on another host.' };
+      if (!['self', 'handover-ready', 'seeds-eat', 'seeds-eat-status', 'seeds-eat-stop'].includes(op?.op)) return { ok: false, output: '', error: 'That action is not allowed on another host.' };
       const host = state.hosts.find((h) => h.id === id);
       if (!host) return { ok: false, output: '', error: 'That host is not saved.' };
       if (!sessions.has(host.id)) return { ok: false, output: '', error: `Sign in to ${host.name} first, on the Hosts page.` };
