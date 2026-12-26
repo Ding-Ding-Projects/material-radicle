@@ -83,7 +83,7 @@ export const checked = (): boolean => current !== NONE;
 /** Runs when what the host can do changes, so the page can redraw. */
 export function onAvailability(fn: () => void): void { watchers.add(fn); }
 
-const WHY_RAD_DEFAULT = 'This needs a Radicle identity on the machine. Use the desktop app or the Docker host, or install the rad command line tool on the server, to make this usable.';
+const WHY_RAD_DEFAULT = 'This needs a Radicle identity on the machine. Use the desktop app or the Docker host, or set up Radicle on the server from the Home page.';
 const WHY_RAD_DESKTOP = 'Radicle is not set up on this computer yet.';
 const WHY_GIT_DEFAULT = 'This needs Git on the machine that runs the actions. Use the desktop app with Git installed, or the Docker host.';
 export const WHY_OUTDATED = 'Your Radicle host needs an update before it can make new repositories.';

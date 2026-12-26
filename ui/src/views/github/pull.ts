@@ -189,7 +189,7 @@ function side(repo: RepoSummary, p: Patch, update: () => void): TemplateResult {
       <ul class="hub-facts">${[...p.revisions].reverse().map((r, i) => html`<li><strong>${bi('Update', '更新')} ${p.revisions.length - i}</strong> ${when(r.timestamp)}</li>`)}</ul>
       <a href=${ridPath(repo.rid, 'patch', p.id, 'changes')}>${bi('Compare updates', '比較更新')}</a>
       <h3>${bi('Pull request ID', '拉取請求 ID')}</h3>${idChip(p.id, 'Pull request id')}
-      <p class="help">${bi('On the command line:', '喺指令列：')} <code>rad patch checkout ${shortId(p.id)}</code></p>
+      <details class="cli-hint"><summary>${bi('For the command line', '用指令列嘅話')}</summary><code>rad patch checkout ${shortId(p.id)}</code></details>
       <h3>${bi('More', '更多')}</h3>
       <div class="row">${p.state === 'draft' ? actionBtn(bi('Ready for review', '準備好俾人審'), () => act({ op: 'patch-ready', ...base }, bi('Marked ready', '已標記準備好')), { kind: 'tonal' })
         : p.state === 'open' ? actionBtn(bi('Convert to draft', '改返做草稿'), () => act({ op: 'patch-ready', ...base, undo: true }, bi('Back to draft', '變返草稿')), { kind: 'text', icon: 'edit_note' }) : nothing}

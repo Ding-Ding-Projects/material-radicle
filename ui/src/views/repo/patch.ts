@@ -217,6 +217,6 @@ export function patchDetail(repo: RepoSummary, id: string, tab: string, update: 
           if (!(await superConfirm(say('patch, its revisions and comments, on your node'), p.title, 'Delete'))) return;
           if (await act({ op: 'patch-delete', ...base }, say('Patch deleted'))) location.hash = ridPath(rid, 'patches');
         }, { kind: 'text', icon: 'delete' })}</div>
-        <p class="help">From the command line: <code>rad patch checkout ${shortId(p.id)}</code></p>`)}</aside></div>`;
+        <details class="cli-hint"><summary>For the command line</summary><code>rad patch checkout ${shortId(p.id)}</code></details>`)}</aside></div>`;
   });
 }

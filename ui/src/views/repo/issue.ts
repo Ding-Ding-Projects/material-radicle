@@ -60,7 +60,7 @@ export function issueDetail(repo: RepoSummary, id: string, update: () => void): 
           if (!(await superConfirm(say('issue and its comments, on your node'), i.title, 'Delete'))) return;
           if (await act({ op: 'issue-delete', ...base }, 'Issue deleted')) location.hash = ridPath(rid, 'issues');
         }, { kind: 'text', icon: 'delete' })}</div>
-        <p class="help">From the command line: <code>rad issue show ${shortId(i.id)}</code></p>`)}</aside>
+        <details class="cli-hint"><summary>For the command line</summary><code>rad issue show ${shortId(i.id)}</code></details>`)}</aside>
     </div>`;
   });
 }

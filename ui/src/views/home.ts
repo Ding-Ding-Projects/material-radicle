@@ -61,14 +61,12 @@ function serverDetails() {
     ${load('home:pinned', () => api.repos('pinned').catch(() => api.repos('all')), (repos: RepoSummary[]) => card(html`
       <h2 class="md-typescale-title-large">Pinned repositories</h2>
       ${repos.length ? html`<ul class="link-list">${repos.slice(0, 8).map((r) => html`<li><a href="#/repo/${encodeURIComponent(r.rid)}/source">${r.name}</a><span class="muted">${r.description}</span></li>`)}</ul>` : html`<p>${t('empty.repos')}</p>`}`))}
-    ${card(html`<h2 class="md-typescale-title-large">Get started with Radicle</h2>
+    ${card(html`<h2 class="md-typescale-title-large">${say('Get started with Radicle')}</h2>
       <ol class="steps">
-        <li>Install the Radicle command line tool: <code>curl -sSLf https://radicle.dev/install | sh</code></li>
-        <li>Create your identity: <code>rad auth</code></li>
-        <li>Start your node: <code>rad node start</code></li>
-        <li>Share a Git repository on the network: <code>rad init</code></li>
-        <li>Clone someone else's: <code>rad clone &lt;repository id&gt;</code></li>
-      </ol>
-      <p class="help">The Docker host and the appliance image do steps 1 to 3 for you.</p>`)}
+        <li>${say('Get a host:')} <a href="#/connect">${say('connect one or set one up')}</a>. ${say('It installs Radicle and makes your key for you.')}</li>
+        <li>${say('Make your own repository:')} <a href="#/git/new">${say('New repository')}</a></li>
+        <li>${say('Get someone else\'s:')} <a href="#/explore">${say('Look around')}</a> ${say('and press Clone.')}</li>
+        <li>${say('Send it out:')} ${say('press Upload on its page.')}</li>
+      </ol>`)}
   </div>`;
 }

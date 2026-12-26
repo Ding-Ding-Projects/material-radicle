@@ -34,7 +34,7 @@ export function confusionView() {
     ${card(html`<h2 class="md-typescale-title-large">${t('confusion.help')}</h2><dl class="faq">
       <dt>${t('confusion.q.node')}</dt><dd>${t('confusion.a.node')}${quickAddress()}</dd>
       <dt>${t('confusion.q.grey')}</dt><dd>${t('confusion.a.grey')}</dd>
-      <dt>${t('confusion.q.missing')}</dt><dd>${t('confusion.a.missing')} <code>rad seed &lt;id&gt;</code></dd>
+      <dt>${t('confusion.q.missing')}</dt><dd>${t('confusion.a.missing')} <a href="#/explore">${t('confusion.a.missing.go')}</a></dd>
     </dl><p><a href="#/questions">${t('nav.questions')}</a> · <a href="#/help">${t('nav.help')}</a></p>`)}
     ${card(html`<h2 class="md-typescale-title-large">${t('confusion.done')}</h2>${jobs.done().length ? html`<ul class="jobs compact">${jobs.done().slice(0, 10).map((j) => html`<li>${zh(j.kind)}: <span data-user-text>${jobName(j.title)}</span> <span class="muted">${j.ended ? j.ended - j.started : 0} ms</span></li>`)}</ul>` : html`<p>${t('confusion.none')}</p>`}`)}
   </div>`;

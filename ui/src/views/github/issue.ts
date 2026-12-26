@@ -40,7 +40,7 @@ export function hubIssue(repo: RepoSummary, i: Issue, heading: TemplateResult | 
       ${btn(isWatching(rid) ? bi('Stop watching', '唔再留意') : bi('Watch this repository', '留意呢個倉庫'), () => { toggleWatch(rid, repo.name); toast(isWatching(rid) ? bi('Watching', '留意緊') : bi('Stopped watching', '唔再留意')); update(); }, { kind: 'outlined', icon: 'visibility' })}
       <p class="help">${bi('Watching covers the whole repository.', '留意係成個倉庫一齊計。')}</p>
       <h3>${bi('Issue ID', '議題 ID')}</h3>${idChip(i.id, 'Issue id')}
-      <p class="help">${bi('On the command line:', '喺指令列：')} <code>rad issue show ${shortId(i.id)}</code></p>`)}
+      <details class="cli-hint"><summary>${bi('For the command line', '用指令列嘅話')}</summary><code>rad issue show ${shortId(i.id)}</code></details>`)}
       ${actionBtn(bi('Delete issue', '刪除議題'), async () => {
         if (!(await superConfirm(say('issue and its comments, on your node'), i.title, bi('Delete', '刪除')))) return;
         if (await act({ op: 'issue-delete', ...base }, bi('Deleted', '刪咗'))) location.hash = ridPath(rid, 'issues');
