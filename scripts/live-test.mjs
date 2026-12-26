@@ -695,7 +695,38 @@ async function storageLive() {
     const bigMaster = json(done)?.master;
     if (bigMaster) await step('host-upload-split', 'second node: fetch and join, same SHA-256', p({ op: 'upload-join', master: bigMaster, seeds: [appNid] }), (r) => (json(r)?.sha256 === sha(big) ? true : r.output));
   }
+  if (process.env.FULL_SIZE === '1') await fullSize(b, p, put, appNid, json);
   await finish();
+}
+
+/**
+ * Over the real limit: 1100 MiB of throwaway data, made piece by piece so it never sits in memory,
+ * uploaded with the default part size, split into part repositories over Radicle's 500 MiB fetch
+ * limit, and joined on the second node with the same SHA-256.
+ */
+async function fullSize(b, p, put, appNid, json) {
+  const { createHash } = await import('node:crypto');
+  const SIZE = 1100 * 1024 * 1024;
+  const PIECE = 32 * 1024 * 1024;
+  const piece = (i) => { const out = Buffer.alloc(Math.min(PIECE, SIZE - i * PIECE)); let h = createHash('sha256').update(`piece ${i}`).digest(); for (let o = 0; o < out.length; o += 32) { h.copy(out, o); h = createHash('sha256').update(h).digest(); } return out; };
+  const whole = createHash('sha256');
+  const repo = `live-full-${randomBytes(3).toString('hex')}`;
+  const started = await step('split-master', 'announce a 1100 MiB upload with the default part size', b({ op: 'upload-start', name: 'live-full.bin', size: SIZE, lastModified: 2, target: { kind: 'split', name: repo, visibility: 'public' } }));
+  const id = json(started)?.id;
+  if (!id) return;
+  await step('split-master', 'send every piece', async () => {
+    for (let i = 0; i * PIECE < SIZE; i++) { const data = piece(i); whole.update(data); const r = await put(APP, id, i * PIECE, data); if (!r.ok) return { ok: false, error: `piece ${i}: ${r.status} ${await r.text()}` }; }
+    return { ok: true, output: '' };
+  });
+  const sum = whole.digest('hex');
+  const done = await step('split-master', 'split over the fetch limit and published', async () => {
+    const until = Date.now() + 40 * 60_000;
+    let s;
+    do { s = json(await bridge(APP, { op: 'upload-status', id })); if (s?.state === 'done') return { ok: true, output: JSON.stringify(s) }; if (s?.state === 'failed') break; await new Promise((r) => setTimeout(r, 5000)); } while (Date.now() < until);
+    return { ok: false, error: JSON.stringify(s) };
+  }, (r) => (JSON.parse(r.output).parts.length >= 3 ? true : `parts: ${JSON.parse(r.output).parts.length}`));
+  const master = json(done)?.master;
+  if (master) await step('split-master', 'second node: fetch every part over the limit, join, same SHA-256', p({ op: 'upload-join', master, seeds: [appNid] }), (r) => (json(r)?.sha256 === sum ? true : r.output));
 }
 
 async function finish() {
