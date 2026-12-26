@@ -12,7 +12,7 @@ export interface QueueItem { id: string; fullName: string; private: boolean; byt
 export interface Notice { kind: 'resumed' | 'damaged' | 'no-rad'; at: number; repo?: string; step?: string; done?: number; total?: number }
 export interface SyncState {
   accounts: { login: string; api: string; addedAt: number }[];
-  settings: { syncPrivate: boolean; askPrivate: boolean; allow: string[] };
+  settings: { syncPrivate: boolean; askPrivate: boolean; allow: string[]; releasesDisk?: string };
   approved: string[]; synced: Record<string, { rid: string; at: number; private: boolean }>;
   repos: GhRepo[]; refreshedAt: number; refreshError: string; limit: number; running: boolean;
   queue: { items: QueueItem[]; paused: boolean; stopAfter: boolean; startedAt: number; savedAt: number; notice: Notice | null; log: { at: number; text: string }[] };

@@ -5,7 +5,9 @@ import { zh } from '../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { tp } from '../../i18n';
 import { btn, chip, icon, iconBtn, plain, select, textField, toggle, disabledWhy } from '../../c';
-import { canAct, canGit, checked, WHY_NO_BRIDGE } from '../../bridge';
+import { canAct, canGit, checked, runBridge, WHY_NO_BRIDGE } from '../../bridge';
+let disks: string[] = [];
+let disksAsked = false;
 import { formatTime, toast, confirm } from '../../ui';
 import { openModal } from '../../modal';
 import { newSearch, searchBox, filterBy } from '../../regex/search-box';
@@ -116,6 +118,7 @@ function queueCard(s: SyncState, update: () => void): TemplateResult | typeof no
 }
 
 function settingsCards(s: SyncState, update: () => void): TemplateResult {
+  if (!disksAsked) { disksAsked = true; void runBridge({ op: 'storage-list' }).then((r) => { try { disks = (JSON.parse(r.output) as { name: string }[]).map((d) => d.name); } catch { /* none */ } update(); }); }
   const set = async (patch: Record<string, unknown>) => { const err = await change({ op: 'gh-sync-settings', ...patch }); if (err) toast(err, { tone: 'error' }); update(); };
   const allow = allowText ?? s.settings.allow.join('\n');
   const waiting = s.queue.items.filter((i) => ['waiting', 'needs-approval'].includes(i.state)).length;
@@ -129,7 +132,8 @@ function settingsCards(s: SyncState, update: () => void): TemplateResult {
       ${btn(tp('Save the allow list', '儲存准許名單'), () => { const list = allow.split(/[\s,]+/).filter(Boolean); allowText = null; void set({ allow: list }); }, { kind: 'text', icon: 'save' })}`, 'sync-card')}
     ${card(html`<h2>${tp('Big repositories', '大倉庫')}</h2>
       <p class="help">${tp(`A Radicle computer takes at most ${humanSize(s.limit)} in one fetch. A bigger repository is marked "needs split": it will be split into part repositories with one master repository that lists them. Splitting is not built yet, so these wait.`, `一部 Radicle 電腦一次最多攞 ${humanSize(s.limit)}。再大嘅倉庫會標「要拆開」：之後會拆做幾個部分倉庫，加一個列出佢哋嘅主倉庫。拆開仲未整好，所以呢啲要等。`)}</p>
-      ${toggle(tp('Turn GitHub release files into encrypted storage', '將 GitHub 發佈檔案轉去加密儲存'), false, () => toast(tp('This hands release files to encrypted storage once that exists. Until then it stays off.', '加密儲存整好之後先會將發佈檔案交過去。之前會一直關住。')), tp('Radicle has no release files; tags are kept. This switch hands release files to encrypted storage once that exists, so it stays off for now.', 'Radicle 冇發佈檔案；標籤會保留。加密儲存整好之後呢個掣先會將發佈檔案交過去，所以而家關住。'), 'gh-sync-releases')}`, 'sync-card')}
+      <p class="help">${tp('Radicle has no release files; tags are kept. Release files can go into an encrypted storage disk of yours instead, at github-releases/<repository>/<tag>. The disk has to be unlocked while the sync runs.', 'Radicle 冇發佈檔案；標籤會保留。發佈檔案可以放入你嘅加密儲存磁碟，喺 github-releases/<倉庫>/<標籤>。同步嗰陣個磁碟要解鎖。')}</p>
+      ${select(tp('Put release files in', '發佈檔案放入'), s.settings.releasesDisk ?? '', [['', tp('Nowhere (off)', '唔放（關）')], ...disks.map((d) => [d, d] as [string, string])], (v) => void set({ releasesDisk: v }), 'gh-sync-releases')}`, 'sync-card')}
     ${card(html`<h2>${tp('Safe from closing and crashes', '閂咗或者當機都唔怕')}</h2>
       <p class="help">${tp('Every step is written to disk before it starts. After a crash or a closed window the sync starts again at the step that did not finish, and checks what it had already sent instead of sending it again.', '每一步開始之前都寫落磁碟。當機或者閂咗窗之後，同步會喺未完成嗰步再開始，先檢查已經傳咗乜，唔會再傳多次。')}</p>
       <dl class="sync-facts"><dt>${tp('Queue', '隊伍')}</dt><dd>${tp(`${waiting} waiting, ${running} running`, `${waiting} 個等緊，${running} 個進行緊`)}</dd><dt>${tp('Last saved', '最後儲存')}</dt><dd>${date(s.queue.savedAt)}</dd></dl>`, 'sync-card')}

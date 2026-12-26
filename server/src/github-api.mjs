@@ -111,3 +111,20 @@ export async function listRepos(fetchFn, account, token) {
   const seen = new Set();
   return raw.map((r) => mapRepo(r, account)).filter((r) => r.fullName && !seen.has(r.id) && seen.add(r.id));
 }
+
+/**
+ * Downloads one release file to `dest`. GitHub answers with a redirect to its file storage; the
+ * token goes only to the API address, never to where the redirect points.
+ */
+export async function downloadAsset(fetchFn, api, token, assetUrl, write) {
+  if (new URL(assetUrl).origin !== new URL(api).origin) throw new Error('The release file is not on the GitHub address.');
+  const first = await fetchFn(assetUrl, { headers: { accept: 'application/octet-stream', authorization: `Bearer ${token}`, 'x-github-api-version': '2022-11-28', 'user-agent': 'material-radicle' }, redirect: 'manual' });
+  let res = first;
+  if (first.status >= 300 && first.status < 400) {
+    const to = first.headers.get('location');
+    if (!to || new URL(to).protocol !== 'https:') throw new Error('GitHub sent the release file somewhere unexpected.');
+    res = await fetchFn(to, { headers: { 'user-agent': 'material-radicle' }, redirect: 'follow' });
+  }
+  if (!res.ok || !res.body) throw new Error(`GitHub answered HTTP ${res.status} for a release file.`);
+  await write(res.body);
+}

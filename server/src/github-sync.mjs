@@ -11,15 +11,15 @@
 import { spawn } from 'node:child_process';
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { defaultDataDir } from './auth-store.mjs';
 import { gitEnv, isRef } from './git-safe.mjs';
-import { apiOrigin, cloneAllowed, hide, listRepos, webOrigin, whoAmI } from './github-api.mjs';
+import { apiOrigin, cloneAllowed, downloadAsset, hide, listAll, listRepos, webOrigin, whoAmI } from './github-api.mjs';
 import { emptyQueue, interrupted, loadQueue, logLine, saveQueue, writeAtomic } from './sync-journal.mjs';
 import { FETCH_LIMIT, needsSplit, splitRepository } from './sync-split.mjs';
 
-export const STEPS = ['fetch', 'init', 'push', 'share'];
+export const STEPS = ['fetch', 'init', 'push', 'share', 'releases'];
 const RAD = process.env.RAD_BIN ?? 'rad';
 const DID = /^did:key:z6Mk[1-9A-HJ-NP-Za-km-z]{20,60}$/;
 const NAME = /^[A-Za-z0-9._-]{1,100}$/;
@@ -211,6 +211,32 @@ export function createGithubSync({ dir = defaultDataDir(), fetch: fetchFn = glob
       if (!r.ok && !/no (changes|update)|already/i.test(r.error ?? '')) throw new Error(r.error);
       return { note: `Private. Only ${allow.length} allowed computer${allow.length === 1 ? '' : 's'} can fetch it.` };
     },
+    // Radicle has no release files, so they go into an encrypted storage disk of the person's
+    // choice, at github-releases/<repository>/<tag>/<file>; files already there are not sent again.
+    async releases(item) {
+      const { settings } = await read();
+      if (!settings.releasesDisk) return { note: 'Release files are switched off.' };
+      const disk = await import('./storage-disk.mjs');
+      const token = await tokenFor(item);
+      const list = await listAll(fetchFn, item.api, token, `/repos/${item.fullName}/releases?per_page=100`);
+      let added = 0;
+      let kept = 0;
+      for (const rel of list) {
+        for (const a of rel.assets ?? []) {
+          const path = `github-releases/${item.name}/${String(rel.tag_name).replace(/[\\/]/g, '_')}/${String(a.name).replace(/[\\/]/g, '_')}`;
+          let have;
+          try { have = await disk.storedEntry(settings.releasesDisk, path); } catch (e) { throw new Error(`Unlock the encrypted disk ${settings.releasesDisk} to add release files (${e.message}).`); }
+          if (have && have.size === a.size) { kept++; continue; }
+          const tmp = join(work, `asset-${process.pid}-${Date.now()}`);
+          try {
+            await downloadAsset(fetchFn, item.api, token, a.url, async (body) => { const { createWriteStream } = await import('node:fs'); const { Readable } = await import('node:stream'); const { pipeline } = await import('node:stream/promises'); await pipeline(Readable.fromWeb(body), createWriteStream(tmp)); });
+            await disk.addFileFromPath(settings.releasesDisk, tmp, path);
+            added++;
+          } finally { await rm(tmp, { force: true }); }
+        }
+      }
+      return { note: added || kept ? `Release files: ${added} added to ${settings.releasesDisk}, ${kept} already there.` : 'No release files.' };
+    },
   };
 
   async function splitOrStop(item, wd) {
@@ -385,6 +411,11 @@ export function createGithubSync({ dir = defaultDataDir(), fetch: fetchFn = glob
               const bad = op.allow.find((d) => !DID.test(d));
               if (bad !== undefined) throw new Error('Each allowed node must be a did:key: id.');
               s.settings.allow = [...new Set(op.allow)].slice(0, 50);
+            }
+            if (op.releasesDisk === '' || op.releasesDisk === null) delete s.settings.releasesDisk;
+            else if (typeof op.releasesDisk === 'string') {
+              if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(op.releasesDisk)) throw new Error('That is not an encrypted disk name.');
+              s.settings.releasesDisk = op.releasesDisk;
             }
           });
           return ok(await snapshot());
