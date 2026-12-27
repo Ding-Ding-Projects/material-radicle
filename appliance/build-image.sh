@@ -32,12 +32,25 @@ cp "$HERE/issue" "$WORK/issue"
 cp "$HERE/50-material-radicle-dhcp.yaml" "$WORK/50-material-radicle-dhcp.yaml"
 tar -C "$WORK/root" -cf "$WORK/payload.tar" .
 
+# Name lookups fail inside the disk while it is built on GitHub's runners, so the packages are
+# downloaded in a container, where the network works, and installed without a network. apt checks
+# their signatures during the download, as usual.
+echo "==> Downloading the system packages"
+mkdir -p "$WORK/debs/partial"
+docker run --rm -v "$WORK/debs:/debs" ubuntu:26.04 sh -ec '
+  apt-get -q -o Acquire::Retries=5 update
+  apt-get -q -y -o Acquire::Retries=5 -o APT::Sandbox::User=root -o Dir::Cache::archives=/debs --download-only install git openssh-client ca-certificates openjdk-25-jre-headless'
+rm -rf "$WORK/debs/partial" "$WORK/debs/lock"
+ls "$WORK/debs"/openjdk-25-jre-headless_*.deb >/dev/null
+
 echo "==> Building the disk"
 qemu-img convert -O qcow2 "$WORK/$NAME" "$WORK/disk.qcow2"
 qemu-img resize "$WORK/disk.qcow2" 12G
-virt-customize -a "$WORK/disk.qcow2" --network \
+virt-customize -a "$WORK/disk.qcow2" --no-network \
   --run-command 'growpart /dev/sda 1 || true; resize2fs /dev/sda1 || true' \
-  --install git,openssh-client,ca-certificates,openjdk-25-jre-headless \
+  --copy-in "$WORK/debs:/var/tmp" \
+  --run-command 'export DEBIAN_FRONTEND=noninteractive; apt-get install -y -q --allow-downgrades -o Dpkg::Options::=--force-confold /var/tmp/debs/*.deb && rm -rf /var/tmp/debs' \
+  --run-command 'git --version && java -version && test -s /etc/ssl/certs/ca-certificates.crt' \
   --tar-in "$WORK/payload.tar:/" \
   --upload "$WORK/material-radicle.service:/etc/systemd/system/material-radicle.service" \
   --upload "$WORK/issue:/etc/issue" \
