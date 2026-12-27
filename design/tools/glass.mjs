@@ -16,7 +16,8 @@ export const GLASS_CSS = `.mr{--accent:${ACCENT};${LIGHT}}
 ${tokens}
 .mr{position:relative;isolation:isolate;background-color:var(--ground-3)}
 .mr::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--lights) no-repeat}
-.mr h1{font-stretch:112%;font-weight:640!important;letter-spacing:-.022em!important}.mr h2{font-stretch:106%}
+.mr h1{font-stretch:122%;font-weight:640!important;letter-spacing:-.028em!important}.mr h2{font-stretch:112%}
+.mr .sheetp{box-shadow:inset 0 1px 0 rgb(255 255 255 / .5),inset 0 0 0 1px var(--hair)}
 .mr .pane{background:var(--pane);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--edge),var(--cast);border-color:transparent!important}
 .mr [style*="background:var(--md-sys-color-surface-container-low)"]{-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--edge);border-color:transparent!important}
 .mr [style*="box-shadow:0 "]{background:var(--pane-float)!important;-webkit-backdrop-filter:var(--frost-high);backdrop-filter:var(--frost-high);box-shadow:var(--edge),var(--cast-high)!important;border-color:transparent!important}
