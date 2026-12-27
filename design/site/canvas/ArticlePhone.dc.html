@@ -5,6 +5,7 @@
 <title>Review a patch: Material Radicle documentation</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./glass.css">
 </head>
 <body>
 <x-dc>
@@ -59,7 +60,7 @@ body{margin:0}
 </div></div></footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4b45c6","options":["#4b45c6","#0b6a61","#b0460a","#1f5fae"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":390,"height":4476}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b6e63","options":["#0b6e63","#4b45c6","#b0460a","#1f5fae"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":390,"height":4476}}'>
 class Component extends DCLogic {
 state = { menu: false, reduced: false, q: '', rx: false, cs: false, way: 0, toc: false, done: [true, false, false, false, false] };
 componentDidMount() {
@@ -82,7 +83,7 @@ renderVals() {
 const s = this.state, p = this.props;
 const moving = (p.motion ?? true) && !s.reduced;
 return {
-accent: p.accent ?? '#4b45c6',
+accent: p.accent ?? '#0b6e63',
 rootClass: 'mr' + ((p.dark ?? false) ? ' dark' : '') + (moving ? '' : ' still'),
 menuOpen: s.menu, menuShut: !s.menu, menuLabel: s.menu ? 'Close the menu' : 'Open the menu',
 toggleMenu: () => this.setState({ menu: !this.state.menu }),

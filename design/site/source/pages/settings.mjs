@@ -41,7 +41,7 @@ const changed = s.lang || s.size || s.theme || s.ink || s.plain || !s.moves;
 return { ...out,
 heading: say('Site settings', '網站設定'), intro: say('For this website only. The app has its own settings.', '只係關呢個網站事。個 app 有自己嘅設定。', '\\n'),
 resetLabel: say('Reset everything', '全部還原'), unchanged: !changed,
-accent: s.ink ? ${JSON.stringify(INKS.map((c) => c[0]))}[s.ink] : (p.accent ?? '#4b45c6'),
+accent: s.ink ? ${JSON.stringify(INKS.map((c) => c[0]))}[s.ink] : (p.accent ?? '#0b6e63'),
 rootClass: 'mr' + (isDark ? ' dark' : '') + (s.plain ? ' plain' : '') + (moving && s.moves ? '' : ' still'),
 scale: 'zoom: ' + [1, 1.15, 1.3][s.size],
 ${searchVals('shown.length', 'setting', 'Saved in this browser. Nothing is sent anywhere.')} };

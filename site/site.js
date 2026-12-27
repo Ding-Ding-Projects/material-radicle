@@ -3,7 +3,7 @@
 (function () {
   const root = document.documentElement;
   const KEY = 'material-radicle-site';
-  const DEFAULTS = { lang: 'en', theme: 'auto', accent: '#4b45c6', size: 100, plain: false, motion: true };
+  const DEFAULTS = { lang: 'en', theme: 'auto', accent: '#0b6e63', size: 100, plain: false, motion: true };
   const quiet = matchMedia('(prefers-reduced-motion: reduce)');
   const night = matchMedia('(prefers-color-scheme: dark)');
 

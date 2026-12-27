@@ -1,7 +1,7 @@
 /* Material Radicle website: tokens and components shared by every board.
    Every rule hangs off .mr, a size container, so a board answers to its own width. */
 .mr {
-  --accent: #4b45c6;
+  --accent: #0b6e63;
   --ground: #ffffff; --panel: #f2f2f7; --raised: #ffffff; --ink: #15141f; --muted: #55536a; --line: #d8d7e2; --line-strong: #8a889c;
   --primary: var(--accent); --on-primary: #ffffff; --primary-soft: color-mix(in oklab, var(--accent) 12%, var(--ground));
   --alice: var(--accent); --bo: #b0460a; --chen: #0b6a61; --good: #1c6b3a; --partial: #9a4a00;

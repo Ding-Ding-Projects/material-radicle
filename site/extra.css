@@ -1,7 +1,7 @@
 /* What the website adds to design/site/canvas/site.css: fonts, the language choice, and the few
    pieces that only a real page needs. */
-.mr { --accent: var(--accent-choice, #4b45c6); --sans: 'Roboto Flex', 'TC Fallback', system-ui, 'Segoe UI', sans-serif; --mono: 'Roboto Mono', 'TC Fallback', 'Cascadia Mono', Consolas, monospace; margin: 0; min-height: 100vh; }
-:root { background: #fff; } :root[data-theme="dark"] { background: #121218; }
+.mr { --accent: var(--accent-choice, #0b6e63); --sans: 'Roboto Flex', 'TC Fallback', system-ui, 'Segoe UI', sans-serif; --mono: 'Roboto Mono', 'TC Fallback', 'Cascadia Mono', Consolas, monospace; margin: 0; min-height: 100vh; }
+:root { background: #f4fbf9; } :root[data-theme="dark"] { background: #0a1412; } :root[data-plain] { background: #fff; } :root[data-plain][data-theme="dark"] { background: #121218; }
 :root[data-plain] .mr { --sans: system-ui, 'TC Fallback', sans-serif; --mono: ui-monospace, Consolas, monospace; }
 .mr main { zoom: var(--scale, 1); display: block; }
 .mr [hidden] { display: none !important; }
@@ -51,7 +51,7 @@
 .mr .show figure img { width: 100%; }
 
 /* The dim sum surprise, outside .mr so it stays in the corner of the window */
-.dim-sum { position: fixed; z-index: 30; right: 16px; bottom: 16px; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 20px; background: #15141f; color: #f1f0f8; font: 600 17px/1.4 'Roboto Flex', 'TC Fallback', system-ui, sans-serif; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
+.dim-sum { position: fixed; z-index: 30; right: 16px; bottom: 16px; max-width: calc(100vw - 32px); padding: 12px 20px; border-radius: 20px; background: #0b2320; color: #e6f4f0; font: 600 17px/1.4 'Roboto Flex', 'TC Fallback', system-ui, sans-serif; box-shadow: 0 10px 30px rgb(0 0 0 / .35); }
 
 /* Both languages: actions stack their two lines and footer links may wrap */
 :root[data-lang="both"] .mr .hero .acts .btn, :root[data-lang="both"] .mr .sheet .btn { flex-direction: column; gap: 2px; padding-block: 8px; }
@@ -132,9 +132,9 @@
 .mr .liveboard .frame { position: relative; width: 100%; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 8px 28px rgb(0 0 0 / .06); }
 .mr .liveboard iframe { position: absolute; inset: 0 auto auto 0; border: 0; transform-origin: 0 0; background: #fff; pointer-events: none; }
 .mr .liveboard .frame.using iframe { pointer-events: auto; }
-.mr .liveboard .use { position: absolute; inset: auto 12px 12px auto; min-height: 44px; max-width: calc(100% - 24px); padding: 0 16px; font-size: .9rem; border-radius: 999px; border: 0; background: var(--accent, #4f46e5); color: #fff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgb(0 0 0 / .18); }
+.mr .liveboard .use { position: absolute; inset: auto 12px 12px auto; min-height: 44px; max-width: calc(100% - 24px); padding: 0 16px; font-size: .9rem; border-radius: 999px; border: 0; background: var(--accent, #0b6e63); color: #fff; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgb(0 0 0 / .18); }
 .mr .liveboard .frame.using .use { display: none; }
-.mr .liveboard .frame.using { outline: 3px solid var(--accent, #4f46e5); outline-offset: 2px; }
+.mr .liveboard .frame.using { outline: 3px solid var(--accent, #0b6e63); outline-offset: 2px; }
 .mr .liveboard .sticky { max-width: 72ch; padding: 14px 16px; border-radius: 12px; background: color-mix(in srgb, #ffd54f 28%, var(--panel)); line-height: 1.5; }
 :root[data-plain] .mr .liveboard .frame, :root[data-plain] .mr .liveboard .use { border-radius: 0; box-shadow: none; }
 :root[data-plain] .mr .liveboard .sticky { border-radius: 0; background: var(--panel); border: 1px solid var(--line); }
@@ -152,3 +152,14 @@
 :root[data-plain] .mr .site-menu button { min-height: 28px; font-weight: 400; }
 :root[data-plain] .mr .site-menu .msi { display: none; }
 @media (prefers-reduced-motion: reduce) { .mr .site-menu { animation: none; } }
+
+/* Sea glass for the parts only the real pages have (the shared rules are in design/site/source/glass.css). */
+:root:not([data-plain]) .mr .site-menu { padding: 6px; border: 0; border-radius: 22px; background: var(--sheen), var(--pane-float); -webkit-backdrop-filter: var(--frost-high); backdrop-filter: var(--frost-high); box-shadow: var(--edge), var(--cast-high); }
+:root:not([data-plain]) .mr .site-menu button { border-radius: 16px; padding: 0 14px; }
+:root:not([data-plain]) .mr .site-menu button:hover, :root:not([data-plain]) .mr .site-menu button:focus-visible { background: var(--mark); box-shadow: var(--edge); }
+:root:not([data-plain]) .mr .liveboard .frame { border: 0; border-radius: 26px; background: var(--pane); box-shadow: 0 0 0 7px var(--pane), 0 0 0 8px var(--hair), var(--cast-high); }
+:root:not([data-plain]) .mr .liveboard .sticky { border-radius: 20px; background: color-mix(in srgb, var(--glass-lamp) 26%, var(--pane)); box-shadow: var(--edge); }
+:root:not([data-plain]) .mr .prose pre { border-radius: 22px; background: var(--pane); box-shadow: var(--edge); }
+:root:not([data-plain]) .mr .pager { border-top: 0; }
+:root:not([data-plain]) .mr .pager a { padding: 14px 22px; border-radius: 26px; background: var(--sheen), var(--pane); box-shadow: var(--edge); }
+:root:not([data-plain]) .mr .noscript { margin: 12px var(--slab); border-radius: 22px; background: var(--pane); }

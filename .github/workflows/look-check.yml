@@ -30,7 +30,7 @@ jobs:
           if grep -q '"deploy": *true' .look/plan.json; then sudo apt-get install -y xvfb >/dev/null; MRD_OUT=/tmp/frames/deploy timeout 600 xvfb-run -a npm run captures -w deployer -- --no-sandbox || true; fi
       - if: always()
         run: |
-          if grep -q '"site": *true' .look/plan.json; then node scripts/site/build.mjs && node .look/site.mjs /tmp/frames; fi
+          if grep -q '"site": *true' .look/plan.json; then node scripts/site/capture-app.mjs; mkdir -p /tmp/frames/shots; cp site/shots/*.webp /tmp/frames/shots/; node scripts/site/build.mjs && node .look/site.mjs /tmp/frames; node scripts/site/check-behaviour.mjs > /tmp/frames/site/behaviour.txt 2>&1 || true; tail -5 /tmp/frames/site/behaviour.txt; fi
       - if: always()
         run: |
           git config user.name github-actions; git config user.email 41898282+github-actions[bot]@users.noreply.github.com

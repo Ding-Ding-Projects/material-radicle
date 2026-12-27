@@ -5,6 +5,7 @@
 <title>Site settings: Material Radicle</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./glass.css">
 </head>
 <body>
 <x-dc>
@@ -43,7 +44,7 @@ body{margin:0}
 </div></div></footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4b45c6","options":["#4b45c6","#0b6a61","#b0460a","#1f5fae"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":1730}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b6e63","options":["#0b6e63","#4b45c6","#b0460a","#1f5fae"],"section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":1730}}'>
 class Component extends DCLogic {
 state = { menu: false, reduced: false, q: '', rx: false, cs: false, sys: false, lang: 0, size: 0, theme: 0, ink: 0, plain: false, moves: true };
 componentDidMount() {
@@ -66,7 +67,7 @@ renderVals() {
 const s = this.state, p = this.props;
 const moving = (p.motion ?? true) && !s.reduced;
 return {
-accent: p.accent ?? '#4b45c6',
+accent: p.accent ?? '#0b6e63',
 rootClass: 'mr' + ((p.dark ?? false) ? ' dark' : '') + (moving ? '' : ' still'),
 menuOpen: s.menu, menuShut: !s.menu, menuLabel: s.menu ? 'Close the menu' : 'Open the menu',
 toggleMenu: () => this.setState({ menu: !this.state.menu }),
@@ -84,7 +85,7 @@ const changed = s.lang || s.size || s.theme || s.ink || s.plain || !s.moves;
 return { ...out,
 heading: say('Site settings', '網站設定'), intro: say('For this website only. The app has its own settings.', '只係關呢個網站事。個 app 有自己嘅設定。', '\n'),
 resetLabel: say('Reset everything', '全部還原'), unchanged: !changed,
-accent: s.ink ? ["#4b45c6","#0b6a61","#b0460a","#1f5fae"][s.ink] : (p.accent ?? '#4b45c6'),
+accent: s.ink ? ["#4b45c6","#0b6a61","#b0460a","#1f5fae"][s.ink] : (p.accent ?? '#0b6e63'),
 rootClass: 'mr' + (isDark ? ' dark' : '') + (s.plain ? ' plain' : '') + (moving && s.moves ? '' : ' still'),
 scale: 'zoom: ' + [1, 1.15, 1.3][s.size],
 q: s.q, rx: s.rx, cs: s.cs, hasQuery: !!s.q, findClass: 'find' + (s.rx ? ' rx' : ''),
