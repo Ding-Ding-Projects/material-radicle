@@ -24,9 +24,10 @@ function cookie(req, value, maxAge) {
 /**
  * Raised when the desktop app needs something older hosts cannot do. 2: a new repository gets a
  * first commit. 3: encrypted storage, uploads, game servers, Radicle CI, GitHub sync and announcing
- * a new repository as its own step.
+ * a new repository as its own step. 5: a working copy can be packed and brought to this computer;
+ * level 4 announced that too, but refused it.
  */
-export const LEVEL = 4;
+export const LEVEL = 5;
 
 export function createAuth({ dataDir, send, readBody, allowedOrigins = process.env.ALLOWED_ORIGINS ?? '', now = Date.now, busy = () => false } = {}) {
   const store = createStore(dataDir);

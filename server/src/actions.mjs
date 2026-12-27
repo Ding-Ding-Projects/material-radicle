@@ -128,6 +128,8 @@ export async function runAction(op, rad = (args) => run(RAD, args, undefined, un
 }
 
 async function perform(op, rad) {
+  // Before the other git- actions: runGit does not know this one and would refuse it.
+  if (op.op === 'git-bundle') return (await import('./work-files.mjs')).bundleWorkingCopy(op);
   if (op.op.startsWith('git-') || op.op.startsWith('lfs-')) return runGit(op);
   if (op.op.startsWith('ext-')) return runExtensions(op);
   if (op.op === 'node-logs') return nodeLogs(op.lines);
@@ -160,7 +162,6 @@ async function perform(op, rad) {
       return { ok: true, output: JSON.stringify(r) };
     } catch (e) { return { ok: false, output: '', error: e.message }; } finally { await rm(workRoot, { recursive: true, force: true }); }
   }
-  if (op.op === 'git-bundle') return (await import('./work-files.mjs')).bundleWorkingCopy(op);
   if (op.op.startsWith('work-file-')) {
     const w = await import('./work-files.mjs');
     if (op.op === 'work-file-start') return w.startWorkFile(op);

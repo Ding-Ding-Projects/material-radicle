@@ -12,6 +12,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
 export const OLDER = 'The host runs an older version than this app and cannot send its working copy here yet. Update it now; your data is kept.';
+export const REFUSED = 'The host refused to pack this working copy, although its version is new enough. Updating it will not help. Please report this problem.';
 const NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
 
 function git(args, cwd) {
@@ -37,8 +38,10 @@ export function createOpenCopy({ hosts, workspace, documents, shell, fetchImpl =
     const packed = await hosts.run({ op: 'git-bundle', dir: name });
     let ticket;
     try { ticket = JSON.parse(packed.output); } catch { /* below */ }
-    // The name was checked above, so a host that refuses this action does not know it yet.
-    if (/^That (Git )?action is not allowed\.$/.test(packed.error ?? '')) return { ok: false, older: true, error: OLDER };
+    // Only a host that says it is older is called older: updating a current one would change nothing.
+    if (/^That (Git )?action is not allowed\.$/.test(packed.error ?? '')) {
+      return await hosts.outdated(host.id) ? { ok: false, older: true, error: OLDER } : { ok: false, error: REFUSED };
+    }
     if (!packed.ok || !ticket?.url) return { ok: false, error: packed.error ?? 'The host could not pack the working copy.' };
     const bundle = join(tmpdir(), `material-radicle-${name}-${Date.now()}.bundle`);
     try {

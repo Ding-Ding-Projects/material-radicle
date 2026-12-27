@@ -100,7 +100,7 @@ export async function cancelWorkFile(id) {
 const bundles = new Map(); // token -> { path, name, until }
 export async function bundleWorkingCopy(op) {
   const dir = workingCopy(op.dir);
-  if (!dir) return no('That folder is not a working copy in the workspace.');
+  if (!dir || !(await exists(dir))) return no('That folder is not a working copy in the workspace.');
   const { run } = await import('./git.mjs');
   const { tmpdir } = await import('node:os');
   const path = join(tmpdir(), `mr-${randomBytes(8).toString('hex')}.bundle`);

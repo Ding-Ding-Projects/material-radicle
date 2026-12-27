@@ -5,12 +5,12 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createOpenCopy, OLDER } from '../src/open-copy.mjs';
+import { createOpenCopy, OLDER, REFUSED } from '../src/open-copy.mjs';
 import { LEVEL as NEEDED } from '../src/hosts.mjs';
 import { LEVEL as GIVEN } from '../../server/src/auth.mjs';
 
 const host = { url: 'http://host.invalid' };
-const withHost = (documents, answer, fetchImpl) => createOpenCopy({ hosts: { activeHost: () => host, run: async () => answer }, workspace: join(documents, 'none'), documents, shell: { openPath: async () => '' }, fetchImpl });
+const withHost = (documents, answer, fetchImpl, old = true) => createOpenCopy({ hosts: { activeHost: () => host, run: async () => answer, outdated: async () => old }, workspace: join(documents, 'none'), documents, shell: { openPath: async () => '' }, fetchImpl });
 
 test('the app asks for the level this version of the host has', () => assert.equal(NEEDED, GIVEN));
 
@@ -19,6 +19,8 @@ test('a host that does not know the action is named as older, in both buttons', 
     const open = withHost(tmpdir(), { ok: false, output: '', error });
     assert.equal((await open('demo')).error, OLDER);
     assert.equal((await open.locate('demo/a.txt')).error, OLDER);
+    const current = await withHost(tmpdir(), { ok: false, output: '', error }, undefined, false)('demo');
+    assert.deepEqual([current.error, current.older], [REFUSED, undefined]);
   }
   assert.equal((await withHost(tmpdir(), { ok: false, output: '', error: 'The disk is full.' })('demo')).error, 'The disk is full.');
 });
