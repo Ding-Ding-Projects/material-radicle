@@ -1,5 +1,6 @@
 // Shared parts for the boards. Every function returns markup with inline styles, so a person can
 // still select and restyle any element on the canvas.
+import { LISTBOX_CSS, LISTBOX_JS, listboxes } from './listbox.mjs';
 import { GLASS_CSS, ACCENT } from './glass.mjs';
 export const v = (n) => `var(--md-sys-color-${n})`;
 const LINE = `1px solid ${v('outline-variant')}`;
@@ -192,17 +193,17 @@ export function file(b, h) {
 </head>
 <body>
 <x-dc>
-${HELMET.replace('</style>', `${SWITCH_CSS}\n${RADIO_CSS}\n${b.css ?? ''}</style>`)}
+${HELMET.replace('</style>', `${LISTBOX_CSS}\n${SWITCH_CSS}\n${RADIO_CSS}\n${b.css ?? ''}</style>`)}
 <div class="mr" ref="{{ rootRef }}" data-motion="{{ motionState }}" data-dark="{{ darkState }}" style="${size};position:relative;display:flex;flex-direction:column;color:${v('on-surface')};font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
-${b.body}
+${listboxes(b.body)}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='${JSON.stringify(props)}'>
 class Component extends DCLogic {
   state = ${b.state ?? '{}'};
   rootRef = (el) => { this.root = el; this.paint(); };
-  paint() { if (this.root) this.root.style.setProperty('--accent', this.state.tint || (this.props.accent ?? '${ACCENT}')); }
-  componentDidMount() { this.paint(); this.root?.querySelectorAll('[data-tab-on]').forEach((t) => { const s = t.parentElement; s.scrollLeft = t.offsetLeft - s.offsetLeft - (s.clientWidth - t.offsetWidth) / 2; }); }
+  paint() { if (this.root) this.root.style.setProperty('--accent', this.state.tint || (this.props.accent ?? '${ACCENT}')); this.lists(); }
+${LISTBOX_JS}  componentDidMount() { this.paint(); this.root?.querySelectorAll('[data-tab-on]').forEach((t) => { const s = t.parentElement; s.scrollLeft = t.offsetLeft - s.offsetLeft - (s.clientWidth - t.offsetWidth) / 2; }); }
   componentDidUpdate() { this.paint();${b.methods ? ' this.settle();' : ''} }
 ${b.methods ?? ''}  renderVals() {
     const s = this.state;

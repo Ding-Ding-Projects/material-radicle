@@ -1,5 +1,6 @@
 // Shared parts for the deploy app boards. Every function returns markup with inline styles, so any
 // element can still be selected and restyled on the canvas. Token names match the main app.
+import { LISTBOX_CSS, LISTBOX_JS, listboxes } from '../../tools/listbox.mjs';
 import { GLASS_CSS, ACCENT } from '../../tools/glass.mjs';
 export const v = (n) => `var(--md-sys-color-${n})`;
 export const LINE = `1px solid ${v('outline-variant')}`;
@@ -156,17 +157,17 @@ export function file(b) {
 </head>
 <body>
 <x-dc>
-${HELMET.replace('/*board*/', b.css ?? '')}
+${HELMET.replace('/*board*/', () => `${LISTBOX_CSS}\n${b.css ?? ''}`)}
 <div class="mr" ref="{{ rootRef }}" data-motion="{{ motionState }}" data-dark="{{ darkState }}" style="height:100vh;position:relative;overflow:hidden;display:flex;flex-direction:column;color:${v('on-surface')};font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
-${b.body}
+${listboxes(b.body)}
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='${JSON.stringify(props).replace(/'/g, '&#39;')}'>
 class Component extends DCLogic {
   state = ${b.state ?? '{}'};
   rootRef = (el) => { this.root = el; this.paint(); };
-  paint() { if (this.root) this.root.style.setProperty('--accent', this.props.accent ?? '${ACCENT}'); }
-  componentDidMount() { this.paint(); }
+  paint() { if (this.root) this.root.style.setProperty('--accent', this.props.accent ?? '${ACCENT}'); this.lists(); }
+${LISTBOX_JS}  componentDidMount() { this.paint(); }
   componentDidUpdate() { this.paint(); }
   renderVals() {
     const s = this.state;

@@ -23,7 +23,7 @@ export function codeView(text, o = {}) {
     let out = '', at = 0;
     for (const m of line.matchAll(words)) {
       out += esc(line.slice(at, m.index)); at = m.index + m[0].length;
-      const c = o.lang === 'js' ? (m[1] ? v('on-surface-variant') : m[2] ? 'var(--add)' : m[3] ? v('primary') : 'var(--warn)') : (m[2] ? v('primary') : m[1] ? 'var(--add)' : 'var(--warn)');
+      const c = o.lang === 'js' ? (m[1] ? v('on-surface-variant') : m[2] ? 'var(--add)' : m[3] ? v('primary') : 'var(--warn)') : (m[2] ? v('primary') : m[1] ? 'var(--add)' : 'color-mix(in srgb,var(--warn) 86%,var(--md-sys-color-on-surface))');
       out += `<span style="color:${c}">${esc(m[0])}</span>`;
     }
     out += esc(line.slice(at));
