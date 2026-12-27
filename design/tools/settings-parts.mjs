@@ -20,7 +20,7 @@ export const SECTIONS = [
   ['appearance', 'Change the look', 'palette', [
     r('look', 'Look', 'Plain uses your system’s own controls', 'Modern is Material 3 with motion. Plain keeps every feature, drops the custom styles and uses less memory.', seg('Modern', 'Plain'), 'Modern'),
     r('theme', 'Theme', 'Light, dark or the same as the system', 'System changes with your computer, for example at night. The other two stay as they are.', seg('System', 'Light', 'Dark'), 'System'),
-    r('colour', 'Theme colour', 'Every colour is made from this one', 'Buttons, selected rows and links take their tones from it. Error, added and removed colours do not change, so a warning always looks like one.', { k: 'colour' }, '#4d4fc5'),
+    r('colour', 'Theme colour', 'Every colour is made from this one', 'Buttons, selected rows and links take their tones from it. Error, added and removed colours do not change, so a warning always looks like one.', { k: 'colour' }, '#0b6e63'),
     r('density', 'Density', 'How tightly rows are packed', 'Compact fits about a third more rows on the screen. Touch targets stay 48 px high on a phone.', seg('Comfortable', 'Compact'), 'Comfortable'),
     r('textSize', 'Text size', 'Everything grows with it', 'From 80% to 160%. The layout wraps, so nothing is cut off at the largest size.', range(80, 160, 10, '%'), '100', '110'),
     r('motion', 'Motion', 'Reduce stops every animation', 'System follows your computer’s own setting. Low stimulation, under Focus and accessibility, also stops motion and wins over Full.', seg('System', 'Reduce', 'Full'), 'System'),
@@ -79,17 +79,17 @@ export const SECTIONS = [
   ]],
 ].map(([id, t, icon, rows]) => ({ id, t, icon, rows }));
 export const ROWS = SECTIONS.flatMap((s) => s.rows.map((x) => ({ ...x, sec: s.id })));
-const COLOURS = ['#4d4fc5', '#006a6a', '#b3261e', '#7d5260', '#386a20', '#8b5000', '#0061a4', '#6750a4'];
+const COLOURS = ['#0b6e63', '#006a6a', '#b3261e', '#7d5260', '#386a20', '#8b5000', '#0061a4', '#6750a4'];
 
 export const SET_CSS = `
 .srow{display:grid;grid-template-columns:minmax(0,1fr) 38px auto 38px;align-items:center;gap:0 6px;min-height:56px;padding:6px 6px 6px 16px;border-top:${LINE}}
 .srow:first-child{border-top:0}
 .srow>.lab{grid-column:1}.srow>.und{grid-column:2}.srow>.ctl{grid-column:3;display:flex;justify-content:flex-end;align-items:center;gap:8px}.srow>.inf{grid-column:4}
-.srow>.why{grid-column:1/-1;margin:4px 10px 8px 0;padding:10px 12px;border-radius:8px;background:${v('surface-container-high')};font-size:13px;line-height:1.5;animation:rise .2s cubic-bezier(.2,0,0,1) backwards}
+.srow>.why{grid-column:1/-1;margin:4px 10px 8px 0;padding:10px 12px;border-radius:12px;background:${v('surface-container-high')};font-size:13px;line-height:1.5;animation:rise .2s cubic-bezier(.2,0,0,1) backwards}
 .srow .und button{animation:pop .2s cubic-bezier(.2,0,0,1) backwards}
 .seg{display:flex;border:1px solid ${v('outline')};border-radius:999px;padding:2px}
 .seg button{min-height:32px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13.5px;font-weight:500}
-.sin{height:38px;padding:0 12px;border:1px solid ${v('outline')};border-radius:8px;background:${v('surface')};color:inherit;font:inherit;font-size:14px;max-width:100%;min-width:0}
+.sin{height:38px;padding:0 12px;border:1px solid ${v('outline')};border-radius:12px;background:${v('surface')};color:inherit;font:inherit;font-size:14px;max-width:100%;min-width:0}
 .cols{display:flex;gap:2px}
 .rng{width:180px;accent-color:${v('primary')};margin:0;min-width:0}
 .snav button{width:100%;min-height:38px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:${v('on-surface-variant')};font:inherit;font-size:14px;text-align:left;display:flex;align-items:center;gap:10px}
@@ -134,7 +134,7 @@ ${iff('adding', `<div style="padding:12px 16px 14px;border-top:${LINE};display:g
 ${iff('notAdding', `<div style="padding:8px 16px;border-top:${LINE};display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px">${btn('Add a schedule', { icon: 'add', on: 'openAdd' })}${mut('Times follow this device’s own clock. A schedule may cross midnight.')}</div>`)}`;
 }
 
-export const sectionPanel = (s) => iff(`sec_${s.id}`, `<section aria-labelledby="h-${s.id}" style="border:${LINE};border-radius:12px;background:${v('surface-container-low')};overflow:hidden;animation:rise .24s cubic-bezier(.2,0,0,1) backwards"><div style="display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 6px 4px 16px;border-bottom:${LINE}"><h2 id="h-${s.id}" style="margin:0;font-size:16px;line-height:22px;font-weight:600">${s.t}</h2><span style="flex:1"></span>${iff(`n_${s.id}`, btn(`Undo {{ c_${s.id} }}`, { kind: 'text', icon: 'undo', on: `u_${s.id}`, aria: `Undo every change in ${s.t}` }), false)}</div><div>${s.rows.map(row).join('')}</div></section>`, s.id === 'appearance');
+export const sectionPanel = (s) => iff(`sec_${s.id}`, `<section aria-labelledby="h-${s.id}" style="border:${LINE};border-radius:20px;background:${v('surface-container-low')};overflow:hidden;animation:rise .24s cubic-bezier(.2,0,0,1) backwards"><div style="display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 6px 4px 16px;border-bottom:${LINE}"><h2 id="h-${s.id}" style="margin:0;font-size:16px;line-height:22px;font-weight:600">${s.t}</h2><span style="flex:1"></span>${iff(`n_${s.id}`, btn(`Undo {{ c_${s.id} }}`, { kind: 'text', icon: 'undo', on: `u_${s.id}`, aria: `Undo every change in ${s.t}` }), false)}</div><div>${s.rows.map(row).join('')}</div></section>`, s.id === 'appearance');
 
 /** State and values behind the rows. `at` is the open section. */
 export const setState = (at) => `{ at: '${at}', q: '', re: false, flags: 'i', open: '', val: ${JSON.stringify(Object.fromEntries(ROWS.filter((x) => x.c && x.d != null).map((x) => [x.id, x.now])))}, test: '', silent: false, word: 0, wordBad: false, tint: '', adding: false, nk: 'Theme', nv: 'Dark', nf: '19:00', nt: '07:00', days: [], rules: [{ k: 'Theme', v: 'Dark', f: '19:00', t: '07:00', d: [], on: true }, { k: 'Density', v: 'Compact', f: '09:00', t: '17:00', d: [1, 2, 3, 4, 5], on: false }], dlg: '', typed: '', hold: false, pin: '', pick: false, toast: '' }`;

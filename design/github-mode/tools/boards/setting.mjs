@@ -8,7 +8,7 @@ const sample = (words) => {
   const x = (i) => `{{ ${gh ? 'g' : 'r'}${i} }}`;
   const seg = (i, on) => `<span style="padding:6px 2px;border-bottom:2px solid ${on ? v('primary') : 'transparent'};font-weight:${on ? 650 : 500}">${x(i)}</span>`;
   const pill = (t) => `<span style="padding:4px 12px;border-radius:999px;border:1px solid ${v('outline')};color:${v('primary')};font-size:13px;font-weight:600;white-space:nowrap">${t}</span>`;
-  return { vals: w.map((e, i) => `${gh ? 'g' : 'r'}${i}: zh ? ${JSON.stringify(z[i])} : ${JSON.stringify(e)},`).join(' '), html: `<div style="display:grid;gap:12px;padding:14px 16px;border-radius:10px;border:1px solid ${v('outline-variant')};background:${v('surface')};animation:pop .3s cubic-bezier(.2,0,0,1) ${gh ? 120 : 0}ms both">
+  return { vals: w.map((e, i) => `${gh ? 'g' : 'r'}${i}: zh ? ${JSON.stringify(z[i])} : ${JSON.stringify(e)},`).join(' '), html: `<div style="display:grid;gap:12px;padding:14px 16px;border-radius:14px;border:1px solid ${v('outline-variant')};background:${v('surface')};animation:pop .3s cubic-bezier(.2,0,0,1) ${gh ? 120 : 0}ms both">
 ${row(`<strong style="font-size:16px;flex:1 1 180px">${x(0)}</strong>${pill(x(1))}${pill(`${x(2)} ${x(3)}`)}`)}
 <div style="display:flex;gap:16px;font-size:13px;border-bottom:1px solid ${v('outline-variant')}">${seg(4)}${seg(5)}${seg(6, true)}</div>
 ${row(`${ic('merge', 18, 0, `color:${v('primary')}`)}<strong>${x(7)}</strong>`)}
@@ -32,7 +32,7 @@ export default [
     name: 'Main', title: 'Words the app uses', page: 'setting', props,
     note: { shows: 'The setting, in Settings, Language and wording. Both wordings side by side on the same repository. Off (Radicle words) is the default.', try: 'Choose GitHub words: the rail, the tabs and the message at the top change at once. Switch the preview to Chinese.', unbuilt: 'Everything here. The setting would be stored as "words" beside the language.' },
     body: app({ nav: 'Settings', live: true }, `${head('Settings', 'Every choice is saved on this device and applies at once.')}
-${iff('isGh', `<div role="status" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border-radius:10px;background:${v('secondary-container')};color:${v('on-secondary-container')};animation:rise .3s both">${ic('check_circle', 20)}<span style="flex:1 1 260px">GitHub words are on. Nothing was moved or removed, and every link still works.</span>${btn('Undo', { kind: 'text', on: 'pickRad' })}</div>`, false)}
+${iff('isGh', `<div role="status" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:${v('secondary-container')};color:${v('on-secondary-container')};animation:rise .3s both">${ic('check_circle', 20)}<span style="flex:1 1 260px">GitHub words are on. Nothing was moved or removed, and every link still works.</span>${btn('Undo', { kind: 'text', on: 'pickRad' })}</div>`, false)}
 ${split(`${panel('Words the app uses', `${help('You can switch at any time. Your repositories, drafts and settings stay as they are.')}${choices}`)}
 ${panel('See the difference', preview())}`, `${panel('What each word becomes', table(['Radicle', 'GitHub words'], WORDS.map(([a, b]) => [a, `<strong>${b}</strong>`]), 260), { flush: true })}
 ${panel('What never changes', `${p('Commands and IDs stay exact, so anything you copy still works in a terminal.')}${p('Text that people wrote, such as issues and commit messages, is never rewritten.')}${p('The search finds both words. Typing "seed" still finds Mirror.')}`)}`, { side: 340 })}`),
