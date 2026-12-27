@@ -1,0 +1,1 @@
+design:Main,Repositories,Patch-Review,Git,Settings,Command-Palette,Context-Menu,Network,Source,Phone-Navigation,Phone-Patch,Appliance,Installer,Server-Overview,Api-Request deploy:all github-mode:Main,Pull-Request

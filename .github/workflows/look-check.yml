@@ -17,6 +17,13 @@ jobs:
       - run: npm run build -w ui
       - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright-core@1.49.1 --no-audit --no-fund
       - run: node .look/capture.mjs /tmp/frames
+      - name: Boards
+        run: |
+          mkdir -p /tmp/frames/boards; B=$(cat .look/boards.txt); [ -z "$B" ] && exit 0
+          for d in design/tools design/deploy/tools design/github-mode/tools; do
+            n=$(basename $(dirname $d)); case "$B" in *"$n:"*) L=$(echo "$B" | tr ' ' '\n' | grep "^$n:" | cut -d: -f2 | tr ',' ' ' ); [ "$L" = all ] && L=""; mkdir -p /tmp/frames/boards/$n; timeout 900 node $d/render.mjs $L > /tmp/frames/boards/$n.txt 2>&1 || true
+            for f in $(git status --porcelain -- $(dirname $d)/frames | awk '{print $2}'); do cp "$f" /tmp/frames/boards/$n/; done; tail -30 /tmp/frames/boards/$n.txt;; esac
+          done
       - if: always()
         run: |
           if grep -q '"deploy": *true' .look/plan.json; then sudo apt-get install -y xvfb >/dev/null; MRD_OUT=/tmp/frames/deploy timeout 600 xvfb-run -a npm run captures -w deployer -- --no-sandbox || true; fi
