@@ -14,8 +14,8 @@ const tokens = readFileSync(new URL('../../ui/src/styles/glass-tokens.css', impo
 export const GLASS_CSS = `.mr{--accent:${ACCENT};${LIGHT}}
 .mr[data-dark="on"]{${DARK}}
 ${tokens}
-.mr{position:relative;isolation:isolate}
-.mr::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--lights);background-size:100% min(100%,1100px);background-color:var(--ground-3)}
+.mr{position:relative;isolation:isolate;background-color:var(--ground-3)}
+.mr::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--lights) no-repeat}
 .mr h1{font-stretch:112%;font-weight:640!important;letter-spacing:-.022em!important}.mr h2{font-stretch:106%}
 .mr .pane{background:var(--pane);-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--edge),var(--cast);border-color:transparent!important}
 .mr [style*="background:var(--md-sys-color-surface-container-low)"]{-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--edge);border-color:transparent!important}

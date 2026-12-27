@@ -41,32 +41,31 @@ export function homeView(update: () => void) {
 }
 
 function serverDetails() {
-  return html`<div class="grid">
+  return html`<div class="home-grid">
     ${load('home:node', async () => ({ node: await api.node(), root: await api.root(), stats: await api.stats() }), ({ node, root, stats }) => card(html`
-      <h2 class="md-typescale-title-large">${node.alias ?? say('Unnamed node')}</h2>
-      <dl class="facts">
-        <dt>Node id</dt><dd>${idChip(node.id, say('Node id'))}</dd>
-        <dt>State</dt><dd><span class="badge state-${node.state === 'running' ? 'open' : 'closed'}">${say(node.state ?? 'unknown')}</span></dd>
-        <dt>HTTP service</dt><dd>${root.service ?? 'radicle-httpd'} ${root.version ?? ''}</dd>
-        <dt>Repositories</dt><dd>${stats.repos}</dd>
-        ${safeFact() ? html`<dt>${t('safe.fact')}</dt><dd>${safeFact()}</dd>` : nothing}
-        <dt>Seeding policy</dt><dd>${node.seedingPolicy ? say(node.seedingPolicy) : say('not shared by this node')}</dd>
-        ${node.externalAddresses.length ? html`<dt>Addresses</dt><dd>${node.externalAddresses.map((a) => html`<code>${a}</code> `)}</dd>` : nothing}
+      <div class="node-head"><h2 class="node-name">${node.alias ?? say('Unnamed node')}</h2><span class="badge state-${node.state === 'running' ? 'open' : 'closed'}">${say(node.state ?? 'unknown')}</span></div>
+      <dl class="tiles">
+        <div class="wide"><dt>Node id</dt><dd>${idChip(node.id, say('Node id'))}</dd></div>
+        <div><dt>Repositories</dt><dd class="big">${stats.repos}</dd></div>
+        <div><dt>HTTP service</dt><dd>${root.service ?? 'radicle-httpd'} ${root.version ?? ''}</dd></div>
+        <div><dt>Seeding policy</dt><dd>${node.seedingPolicy ? say(node.seedingPolicy) : say('not shared by this node')}</dd></div>
+        ${safeFact() ? html`<div><dt>${t('safe.fact')}</dt><dd>${safeFact()}</dd></div>` : nothing}
+        ${node.externalAddresses.length ? html`<div class="wide"><dt>Addresses</dt><dd>${node.externalAddresses.map((a) => html`<code>${a}</code> `)}</dd></div>` : nothing}
       </dl>`, 'node-card'))}
     ${card(html`<h2 class="md-typescale-title-large">Response times</h2><p class="help">How long this node takes to answer, live, in milliseconds.</p>${liveChart(() => {
       const done = jobs.all().filter((j) => j.kind === 'Fetch' && j.ended).slice(0, 40).reverse();
       return done.map((j) => ({ at: j.ended!, v: j.ended! - j.started }));
-    })}`)}
+    })}`, 'chart-card')}
     ${canAct() ? panel(say('Inbox'), '', hostData('inbox', { op: 'inbox' }, inboxSummary), 'inbox') : nothing}
     ${load('home:pinned', () => api.repos('pinned').catch(() => api.repos('all')), (repos: RepoSummary[]) => card(html`
       <h2 class="md-typescale-title-large">Pinned repositories</h2>
-      ${repos.length ? html`<ul class="link-list">${repos.slice(0, 8).map((r) => html`<li><a href="#/repo/${encodeURIComponent(r.rid)}/source">${r.name}</a><span class="muted">${r.description}</span></li>`)}</ul>` : html`<p>${t('empty.repos')}</p>`}`))}
+      ${repos.length ? html`<ul class="link-list">${repos.slice(0, 8).map((r) => html`<li><a href="#/repo/${encodeURIComponent(r.rid)}/source">${r.name}</a><span class="muted">${r.description}</span></li>`)}</ul>` : html`<p>${t('empty.repos')}</p>`}`, 'pinned-card'))}
     ${card(html`<h2 class="md-typescale-title-large">${say('Get started with Radicle')}</h2>
       <ol class="steps">
         <li>${say('Get a host:')} <a href="#/connect">${say('connect one or set one up')}</a>. ${say('It installs Radicle and makes your key for you.')}</li>
         <li>${say('Make your own repository:')} <a href="#/git/new">${say('New repository')}</a></li>
         <li>${say('Get someone else\'s:')} <a href="#/explore">${say('Look around')}</a> ${say('and press Clone.')}</li>
         <li>${say('Send it out:')} ${say('press Upload on its page.')}</li>
-      </ol>`)}
+      </ol>`, 'start-card')}
   </div>`;
 }

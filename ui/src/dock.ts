@@ -310,7 +310,7 @@ function placeTools(): void {
 
 function create(element: HTMLElement): void {
   api = createDockview(element, {
-    theme: { ...themeLight, className: 'dockview-theme-light mr-dock' },
+    theme: { ...themeLight, className: 'dockview-theme-light mr-dock', gap: 10 },
     createRightHeaderActionComponent: (group) => {
       const el = document.createElement('div');
       el.className = 'dock-tools';

@@ -4,15 +4,15 @@
    made from the scheme colours, so any accent and both themes work.
    The names a host page has to provide: --md-sys-color-primary and --glass-second. */
 :root {
-  --glass-second: #456179;
+  --glass-second: #3d8fd1;
   --glass-lamp: #ffb65c;
   --lit-ink: color-mix(in oklab, var(--md-sys-color-primary) 60%, #06211d);
-  --lit-a: color-mix(in oklab, var(--md-sys-color-primary) 38%, #fff);
-  --lit-b: color-mix(in oklab, var(--glass-second) 40%, #fff);
-  --lit-c: color-mix(in oklab, var(--glass-lamp) 62%, #fff);
-  --ground-1: color-mix(in oklab, var(--md-sys-color-primary) 7%, #f7fbfa);
-  --ground-2: color-mix(in oklab, var(--glass-second) 17%, #eef4f5);
-  --ground-3: color-mix(in oklab, var(--md-sys-color-primary) 20%, #e9f1ee);
+  --lit-a: color-mix(in oklab, var(--md-sys-color-primary) 30%, #e9fff9);
+  --lit-b: color-mix(in oklab, var(--glass-second) 42%, #f2faff);
+  --lit-c: color-mix(in oklab, var(--glass-lamp) 64%, #fff6e6);
+  --ground-1: color-mix(in oklab, var(--md-sys-color-primary) 4%, #fafffd);
+  --ground-2: color-mix(in oklab, var(--glass-second) 13%, #f3fafd);
+  --ground-3: color-mix(in oklab, var(--md-sys-color-primary) 13%, #edfaf6);
   --pane: rgb(255 255 255 / .62);
   --pane-strong: rgb(255 255 255 / .78);
   --pane-float: color-mix(in oklab, var(--md-sys-color-primary) 4%, rgb(255 255 255 / .86));
@@ -23,6 +23,7 @@
   --tint-3: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
   --mark: linear-gradient(180deg, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 60%), color-mix(in srgb, var(--md-sys-color-primary) 22%, rgb(255 255 255 / .7));
   --hair: color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+  --hair-line: color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent);
   --glass-shade: color-mix(in srgb, var(--lit-ink) 26%, transparent);
   --edge: inset 0 1px 0 rgb(255 255 255 / .95), inset 1px 0 0 rgb(255 255 255 / .4), inset 0 -1px 0 rgb(255 255 255 / .25), 0 0 0 1px var(--hair);
   --cast: 0 1px 2px color-mix(in srgb, var(--lit-ink) 8%, transparent), 0 14px 30px -20px var(--glass-shade);
@@ -33,7 +34,7 @@
   --round-s: 12px; --round-m: 16px; --round-l: 24px; --round-xl: 32px;
 }
 :root[data-dark="true"] {
-  --glass-second: #adcae5;
+  --glass-second: #5aa7e6;
   --glass-lamp: #e08a2c;
   --lit-ink: #000;
   --lit-a: color-mix(in oklab, var(--md-sys-color-primary) 42%, #04100e);
@@ -52,6 +53,7 @@
   --tint-3: rgb(255 255 255 / .13);
   --mark: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / 0) 60%), color-mix(in srgb, var(--md-sys-color-primary) 26%, transparent);
   --hair: rgb(255 255 255 / .11);
+  --hair-line: rgb(255 255 255 / .13);
   --glass-shade: rgb(0 0 0 / .7);
   --edge: inset 0 1px 0 rgb(255 255 255 / .2), inset 1px 0 0 rgb(255 255 255 / .06), 0 0 0 1px var(--hair);
   --cast: 0 14px 34px -18px rgb(0 0 0 / .8);
