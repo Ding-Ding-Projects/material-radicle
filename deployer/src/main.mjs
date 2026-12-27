@@ -95,8 +95,8 @@ export function registerScheme() {
 
 export function windowOptions() {
   return {
-    width: 1180, height: 800, minWidth: 450, minHeight: 320, backgroundColor: '#fcf8ff', show: false, title: 'Material Radicle Deploy', autoHideMenuBar: true,
-    titleBarStyle: 'hidden', titleBarOverlay: { color: '#f0ecf6', symbolColor: '#1b1b21', height: 39 },
+    width: 1180, height: 800, minWidth: 450, minHeight: 320, backgroundColor: '#eef8f5', show: false, title: 'Material Radicle Deploy', autoHideMenuBar: true,
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#14201d', height: 43 },
     webPreferences: { preload: join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   };
 }
@@ -128,7 +128,7 @@ function start() {
           new Notification({ title: event.type === 'result' ? textOf({ en: 'Deployment ready', 'zh-HK': '部署完成' }, lang) : textOf({ en: 'Deployment failed', 'zh-HK': '部署失敗' }, lang), body, silent: true }).show();
         }
       },
-      chrome: (colors) => { if (win && !win.isDestroyed() && process.platform !== 'darwin') win.setTitleBarOverlay({ ...colors, height: 39 }); },
+      chrome: (colors) => { if (win && !win.isDestroyed() && process.platform !== 'darwin') win.setTitleBarOverlay({ ...colors, height: 43 }); },
       pick: async (kind) => {
         const chosen = await dialog.showOpenDialog(win, { properties: [kind === 'folder' ? 'openDirectory' : 'openFile'] });
         return chosen.canceled ? null : chosen.filePaths[0];

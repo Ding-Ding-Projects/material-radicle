@@ -9,7 +9,8 @@
   --md-menu-container-color: var(--pane-solid); --md-menu-container-shape: 18px;
   --md-dialog-container-color: var(--pane-solid); --md-dialog-container-shape: 30px;
   --md-filled-text-field-container-color: var(--tint-2); --md-outlined-text-field-container-shape: 16px; --md-outlined-select-text-field-container-shape: 16px;
-  --md-elevated-card-container-color: var(--pane-strong); --mr-select-radius: 16px; }
+  --md-elevated-card-container-color: var(--pane-strong); --mr-select-radius: 16px;
+  --md-filter-chip-container-shape: 999px; --md-assist-chip-container-shape: 999px; --md-input-chip-container-shape: 999px; --md-suggestion-chip-container-shape: 999px; }
 body { background: transparent; }
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--lights); background-color: var(--ground-2); pointer-events: none; }
 ::selection { background: color-mix(in srgb, var(--md-sys-color-primary) 30%, transparent); }
@@ -134,12 +135,22 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: 
 .es::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), inset 0 0 0 1px var(--hair); background: linear-gradient(180deg, rgb(255 255 255 / .26), rgb(255 255 255 / 0) 55%); }
 .steps-bar, .sync-progress, .storage-progress, .pw-bar { background: var(--tint-3); box-shadow: inset 0 1px 3px -1px var(--glass-shade); }
 
+/* Things that open in place show an arrow that turns, not the browser's triangle. */
+:is(.card, .filters, .t-panel, .hub-box, .panel, .sheet, .dock-page) summary { list-style: none; }
+:is(.card, .filters, .t-panel, .hub-box, .panel, .sheet, .dock-page) summary::-webkit-details-marker { display: none; }
+:is(.original, .filters, .diff-file, .revisions details, .regex-insert, .ci-adapter, .job details, .sheet details) > summary::before { content: ''; display: inline-block; flex: none; width: 7px; height: 7px; margin: 0 10px 2px 3px; border: solid currentColor; border-width: 0 2px 2px 0; border-radius: 1px; vertical-align: middle; transform: rotate(-45deg); transition: transform calc(var(--m-open-dur, 200ms) * .6 * var(--motion-scale, 1)) var(--ease); }
+:is(.original, .filters, .diff-file, .revisions details, .regex-insert, .ci-adapter, .job details, .sheet details)[open] > summary::before { transform: rotate(45deg); }
+.original > summary { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px 0 10px; border-radius: 999px; cursor: pointer; font-size: .875rem; font-weight: 550; color: var(--md-sys-color-on-surface-variant); }
+.original > summary:hover { background: var(--tint-2); color: var(--md-sys-color-on-surface); }
+.filters { width: fit-content; max-width: 100%; min-width: min(100%, 240px); padding: 8px 18px; }
+.filters[open] { width: auto; }
+
 /* Strips above the panels. */
 .demo-banner { margin: 0; border-radius: var(--round-m); }
 .aid-strip { border: 0; border-radius: var(--round-m); background: var(--pane); box-shadow: var(--edge); }
 
 /* Thick glass: what opens over the page. */
-.scrim { background: color-mix(in srgb, var(--lit-ink) 38%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.scrim { background: color-mix(in srgb, var(--lit-ink) 26%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .sheet, .palette, .onboarding, .super-confirm { background: var(--sheen) no-repeat 0 0 / 100% 160px, var(--pane-float); -webkit-backdrop-filter: var(--frost-high); backdrop-filter: var(--frost-high); box-shadow: var(--edge), var(--cast-high); border-radius: var(--round-xl); }
 .context-menu { padding: 6px; border-radius: 20px; background: var(--sheen), var(--pane-float); -webkit-backdrop-filter: var(--frost-high); backdrop-filter: var(--frost-high); box-shadow: var(--edge), var(--cast-high); }
 .context-menu button { align-items: center; min-height: 40px; padding: 8px 14px; border-radius: 14px; }
@@ -148,6 +159,12 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: 
 .hub-menu, .tidy-note, .tour-card, .dim-sum, .explainer, .float-panel, .spick nav { border-color: transparent !important; border-radius: 20px; background: var(--pane-float) !important; -webkit-backdrop-filter: var(--frost-high); backdrop-filter: var(--frost-high); box-shadow: var(--edge), var(--cast-high); }
 .toast { border-radius: 20px; padding: 14px 20px; background: color-mix(in srgb, var(--md-sys-color-inverse-surface) 88%, transparent); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), var(--cast-high); }
 .toast.error { background: var(--md-sys-color-error); }
+.overflow-btn { border-color: transparent; background: var(--sheen), var(--pane-solid); box-shadow: var(--edge), var(--cast); }
+.overflow-btn:hover { background: var(--mark), var(--pane-solid); }
+.overflow-menu { padding: 8px; border-radius: 20px; background: var(--pane-float); -webkit-backdrop-filter: var(--frost-high); backdrop-filter: var(--frost-high); box-shadow: var(--edge), var(--cast-high); }
+.overflow-menu input { border-radius: 999px; padding: 10px 16px; background: var(--well); }
+.overflow-menu li button { border-radius: 14px; }
+.overflow-menu li button:hover, .overflow-menu li button:focus-visible { background: var(--mark); box-shadow: var(--edge); }
 .explain, .regex-builder { border-radius: var(--round-m); background: var(--tint-2); box-shadow: inset 0 0 0 1px var(--hair); }
 .draw-tools { background: var(--sheen), var(--pane-float); box-shadow: var(--edge), var(--cast); }
 /* These cover what scrolls under them, so they cannot be see-through. */
@@ -192,7 +209,9 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: 
 /* Home: the node itself is the largest pane, its facts are tiles, the rest gathers round it. */
 .home-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
 .home-grid > * { grid-column: span 5; margin: 0; }
-.home-grid > .node-card, .home-grid > .pinned-card, .home-grid > .people-panel { grid-column: span 7; }
+.home-grid > .node-card, .home-grid > .pinned-card { grid-column: span 7; }
+.home-grid:has(> .people-panel) > .start-card { grid-column: 1 / -1; }
+.home-grid:has(> .people-panel) .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 32px; }
 .node-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 18px; }
 .card .node-name { margin: 0; font-size: clamp(1.75rem, 1rem + 3cqi, 3rem); line-height: 1.05; font-weight: 560; font-stretch: 132%; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; margin: 0; }
@@ -204,4 +223,14 @@ body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: 
 .home-grid .link-list li { border: 0; padding: 10px 14px; border-radius: 14px; }
 .home-grid .link-list li:hover { background: var(--tint-2); }
 .home-grid .link-list a { font-weight: 600; }
-@container (max-width: 860px) { .home-grid > *, .home-grid > .node-card, .home-grid > .pinned-card, .home-grid > .people-panel { grid-column: 1 / -1; } }
+@container (max-width: 860px) { .home-grid > *, .home-grid > .node-card, .home-grid > .pinned-card { grid-column: 1 / -1; } }
+
+/* Repositories: the name leads, the copies bar closes the card. */
+.repo-grid { gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.repo-card { display: flex; flex-direction: column; position: relative; }
+.repo-card h2 { margin-inline-end: 44px; font-size: 1.375rem; line-height: 1.2; font-weight: 600; font-stretch: 122%; letter-spacing: -.02em; }
+.repo-card .fav { position: absolute; inset-block-start: 14px; inset-inline-end: 12px; margin: 0; }
+.repo-card .fav:hover { background: var(--tint-3); }
+.repo-card .copy-strip { margin-top: auto; padding-top: 14px; }
+.detail-side { display: grid; align-content: start; gap: 10px; }
+.detail-side mr-select, .detail-side md-outlined-text-field { width: 100%; }

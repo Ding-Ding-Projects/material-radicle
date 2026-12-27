@@ -45,7 +45,7 @@ export function createHandlers({ engine, settings, source, info, shell }) {
     open: (url) => shell.openExternal(webUrl(url)),
     copy: (value) => shell.copy(text(value, 100_000)),
     chrome: (colors) => {
-      const hex = (v) => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : fail('Invalid colour.'));
+      const hex = (v) => (typeof v === 'string' && /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(v) ? v : fail('Invalid colour.'));
       const clean = { color: hex(colors?.color), symbolColor: hex(colors?.symbolColor) };
       shell.chrome?.(clean);
     },

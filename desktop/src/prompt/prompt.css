@@ -1,4 +1,6 @@
+/* The plain look comes first: system colours, no effects. The glass look below is added to it. */
 :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+:root[data-theme="light"] { color-scheme: light; } :root[data-theme="dark"] { color-scheme: dark; }
 body { margin: 0; padding: 20px; background: Canvas; color: CanvasText; }
 h1 { font-size: 1.4rem; margin: 0 0 8px; }
 p { margin: 0 0 12px; overflow-wrap: anywhere; }
@@ -16,3 +18,36 @@ button:disabled { opacity: .6; }
 #warning { border: 2px solid; border-radius: 8px; padding: 8px 12px; }
 #error:empty { display: none; }
 #error { font-weight: 600; }
+
+/* Sea glass, the same as the app: lights behind one frosted pane. The window can load only its own
+   files, so the few values it needs from ui/src/styles/glass-tokens.css are repeated here. */
+:root[data-look="glass"] {
+  --primary: #0b6e63; --on-primary: #fff; --text: #14201d; --soft: #3c4a46; --line: color-mix(in srgb, var(--primary) 18%, transparent); --field-line: #6a7874;
+  --ground: linear-gradient(158deg, color-mix(in oklab, var(--primary) 4%, #fafffd), color-mix(in oklab, #3d8fd1 13%, #f3fafd) 55%, color-mix(in oklab, var(--primary) 13%, #edfaf6));
+  --pane: rgb(255 255 255 / .66); --well: rgb(255 255 255 / .72); --lit: rgb(255 255 255 / .95); --tint: color-mix(in srgb, var(--primary) 8%, transparent); --bad: #9c1410; --bad-bg: rgb(214 60 50 / .16); --warn: #6b4100; --warn-bg: rgb(255 176 60 / .34);
+  --disc-a: color-mix(in oklab, var(--primary) 30%, #e9fff9); --disc-b: color-mix(in oklab, #3d8fd1 42%, #f2faff); --disc-c: color-mix(in oklab, #ffb65c 64%, #fff6e6);
+}
+:root[data-look="glass"][data-theme="dark"] {
+  --primary: #7fd8ca; --on-primary: #00382f; --text: #e3ebe8; --soft: #bccac5; --line: rgb(255 255 255 / .13); --field-line: #8a9793;
+  --ground: linear-gradient(158deg, #0b1412, #0b1218 55%, #0c1916);
+  --pane: rgb(22 32 29 / .66); --well: rgb(0 0 0 / .28); --lit: rgb(255 255 255 / .2); --tint: rgb(255 255 255 / .08); --bad: #ffb4ab; --bad-bg: rgb(255 90 78 / .2); --warn: #ffcf87; --warn-bg: rgb(255 170 50 / .22);
+  --disc-a: color-mix(in oklab, var(--primary) 42%, #04100e); --disc-b: color-mix(in oklab, #5aa7e6 34%, #050d14); --disc-c: color-mix(in oklab, #e08a2c 58%, #0c0803);
+}
+[data-look="glass"] body { min-height: 100vh; box-sizing: border-box; padding: 16px; display: grid; place-items: safe center stretch; color: var(--text); font: 15px/1.5 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; background: radial-gradient(circle at 4% 96%, var(--disc-a) 0 26vmax, transparent 27vmax), radial-gradient(circle at 98% 4%, var(--disc-c) 0 17vmax, transparent 18vmax), radial-gradient(circle at 22% 14%, var(--disc-b) 0 13vmax, transparent 14vmax), var(--ground) fixed; }
+[data-look="glass"] main { padding: 26px 24px 22px; border-radius: 30px; background: linear-gradient(180deg, rgb(255 255 255 / .2), transparent 50%), var(--pane); -webkit-backdrop-filter: blur(26px) saturate(1.5); backdrop-filter: blur(26px) saturate(1.5); box-shadow: inset 0 1px 0 var(--lit), 0 0 0 1px var(--line), 0 30px 60px -28px rgb(0 20 16 / .5); }
+[data-look="glass"] h1 { font-size: 1.85rem; line-height: 1.12; font-weight: 650; letter-spacing: -.025em; }
+[data-look="glass"] #where { color: var(--soft); }
+[data-look="glass"] #note:empty { display: none; }
+[data-look="glass"] label { font-size: .875rem; font-weight: 600; }
+[data-look="glass"] input { padding: 0 16px; border: 1px solid var(--field-line); border-radius: 16px; background: var(--well); color: var(--text); font-weight: 400; font-size: 1rem; }
+[data-look="glass"] .check { padding: 10px 14px; border-radius: 18px; background: var(--tint); box-shadow: inset 0 0 0 1px var(--line); }
+[data-look="glass"] .check input { accent-color: var(--primary); padding: 0; }
+[data-look="glass"] .check small { font-weight: 400; color: var(--soft); opacity: 1; }
+[data-look="glass"] button { padding: 0 24px; border: 0; border-radius: 999px; font-weight: 600; color: var(--primary); background: var(--tint); box-shadow: inset 0 1px 0 var(--lit), inset 0 0 0 1px var(--line); cursor: pointer; }
+[data-look="glass"] button.primary { color: var(--on-primary); background: linear-gradient(180deg, rgb(255 255 255 / .22), transparent 60%), var(--primary); }
+[data-look="glass"] button:hover:not(:disabled) { filter: brightness(1.06); }
+[data-look="glass"] :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+[data-look="glass"] #warning { border: 0; border-radius: 16px; padding: 10px 14px; color: var(--warn); background: var(--warn-bg); }
+[data-look="glass"] #error:not(:empty) { padding: 10px 14px; border-radius: 16px; color: var(--bad); background: var(--bad-bg); }
+[data-look="glass"][data-solid="true"] main { background: Canvas; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 2px currentColor; }
+@media (forced-colors: active) { [data-look="glass"] main { border: 1px solid CanvasText; } }

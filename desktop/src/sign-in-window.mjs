@@ -5,6 +5,16 @@ import { join } from 'node:path';
 
 let open = false; // the window's message channels can serve only one window
 
+const HEX = /^#[0-9a-f]{6}$/i;
+/** The look the app's own window has now, so this one matches it: plain or glass, light or dark, and the accent. */
+export async function lookOf(parent) {
+  const seen = await parent?.webContents.executeJavaScript(`(() => { const r = document.documentElement, c = getComputedStyle(r); const v = (n) => c.getPropertyValue('--md-sys-color-' + n).trim();
+    return { plain: r.dataset.look === 'plain', dark: r.dataset.dark === 'true', solid: r.dataset.glass === 'solid', still: r.dataset.motion === 'reduced', primary: v('primary'), onPrimary: v('on-primary') }; })()`).catch(() => null);
+  if (!seen) return { plain: false };
+  const colour = (v) => (typeof v === 'string' && HEX.test(v) ? v : undefined);
+  return { plain: seen.plain === true, dark: seen.dark === true, solid: seen.solid === true, still: seen.still === true, primary: colour(seen.primary), onPrimary: colour(seen.onPrimary) };
+}
+
 /** Opens the window and resolves with the outcome. `submit` returns { ok, error }. */
 export function openSignInWindow(parent, preload, config, submit) {
   if (open) return Promise.resolve({ ok: false, error: 'The sign-in window is already open.' });
@@ -19,7 +29,8 @@ export function openSignInWindow(parent, preload, config, submit) {
     let outcome = { ok: false, error: 'Cancelled.' };
     let working = false;
     const own = (event) => event.sender === contents;
-    const onConfig = (event) => (own(event) ? config : null);
+    const look = lookOf(parent);
+    const onConfig = async (event) => (own(event) ? { ...config, look: await look } : null);
     const onSubmit = async (event, values) => {
       if (!own(event) || working) return { ok: false, error: 'Please wait.' };
       working = true;

@@ -17,6 +17,7 @@ jobs:
       - run: npm run build -w ui
       - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright-core@1.49.1 --no-audit --no-fund
       - run: node .look/capture.mjs /tmp/frames
+      - run: node .look/prompt.mjs /tmp/frames
       - name: Boards
         run: |
           mkdir -p /tmp/frames/boards; B=$(cat .look/boards.txt); [ -z "$B" ] && exit 0

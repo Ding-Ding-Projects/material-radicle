@@ -15,6 +15,7 @@ const ROLES: (keyof ReturnType<Scheme['toJSON']>)[] = [
 const GLASS: Record<string, string> = {
   surface: 'var(--well)', surfaceContainerLowest: 'var(--well)', surfaceContainerLow: 'var(--pane)', surfaceContainer: 'var(--tint-1)',
   surfaceContainerHigh: 'var(--tint-2)', surfaceContainerHighest: 'var(--tint-3)', outlineVariant: 'var(--hair-line)',
+  primaryContainer: 'var(--lit-tint)',
 };
 const CONTAINERS = ['surfaceDim', 'surfaceBright', 'surfaceContainerLowest', 'surfaceContainerLow', 'surfaceContainer', 'surfaceContainerHigh', 'surfaceContainerHighest'];
 

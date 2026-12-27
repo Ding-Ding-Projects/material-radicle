@@ -1,9 +1,11 @@
 // The page. It only talks to the main process through window.deployer.
 import { html, render, nothing } from 'lit';
-import '@fontsource-variable/roboto-flex';
+import '@fontsource-variable/roboto-flex/wdth.css';
 import '@fontsource-variable/roboto-mono';
 import 'material-symbols/rounded.css';
+import '../../ui/src/styles/glass-tokens.css';
 import './styles.css';
+import './glass.css';
 import '../../ui/src/select-box.ts';
 import { applyTheme } from './theme.mjs';
 import { movingScreen } from './motion.mjs';

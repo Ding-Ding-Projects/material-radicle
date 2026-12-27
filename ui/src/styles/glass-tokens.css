@@ -15,7 +15,7 @@
   --ground-3: color-mix(in oklab, var(--md-sys-color-primary) 13%, #edfaf6);
   --pane: rgb(255 255 255 / .62);
   --pane-strong: rgb(255 255 255 / .78);
-  --pane-float: color-mix(in oklab, var(--md-sys-color-primary) 4%, rgb(255 255 255 / .86));
+  --pane-float: color-mix(in oklab, var(--md-sys-color-primary) 4%, rgb(255 255 255 / .93));
   --pane-solid: color-mix(in oklab, var(--md-sys-color-primary) 3%, #fbfdfc);
   --well: rgb(255 255 255 / .7);
   --tint-1: color-mix(in srgb, var(--md-sys-color-primary) 6%, transparent);
@@ -23,6 +23,7 @@
   --tint-3: color-mix(in srgb, var(--md-sys-color-primary) 14%, transparent);
   --mark: linear-gradient(180deg, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 60%), color-mix(in srgb, var(--md-sys-color-primary) 22%, rgb(255 255 255 / .7));
   --hair: color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+  --lit-tint: color-mix(in oklab, var(--md-sys-color-primary) 26%, #effffb);
   --hair-line: color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent);
   --glass-shade: color-mix(in srgb, var(--lit-ink) 26%, transparent);
   --edge: inset 0 1px 0 rgb(255 255 255 / .95), inset 1px 0 0 rgb(255 255 255 / .4), inset 0 -1px 0 rgb(255 255 255 / .25), 0 0 0 1px var(--hair);
@@ -45,7 +46,7 @@
   --ground-3: color-mix(in oklab, var(--md-sys-color-primary) 16%, #060b0a);
   --pane: color-mix(in srgb, color-mix(in oklab, var(--md-sys-color-primary) 14%, #101615) 62%, transparent);
   --pane-strong: color-mix(in srgb, color-mix(in oklab, var(--md-sys-color-primary) 14%, #131a18) 78%, transparent);
-  --pane-float: color-mix(in srgb, color-mix(in oklab, var(--md-sys-color-primary) 12%, #171e1c) 86%, transparent);
+  --pane-float: color-mix(in srgb, color-mix(in oklab, var(--md-sys-color-primary) 12%, #171e1c) 92%, transparent);
   --pane-solid: color-mix(in oklab, var(--md-sys-color-primary) 10%, #151b1a);
   --well: rgb(0 0 0 / .28);
   --tint-1: rgb(255 255 255 / .055);
@@ -53,6 +54,7 @@
   --tint-3: rgb(255 255 255 / .13);
   --mark: linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / 0) 60%), color-mix(in srgb, var(--md-sys-color-primary) 26%, transparent);
   --hair: rgb(255 255 255 / .11);
+  --lit-tint: color-mix(in oklab, var(--md-sys-color-primary) 34%, #0a1614);
   --hair-line: rgb(255 255 255 / .13);
   --glass-shade: rgb(0 0 0 / .7);
   --edge: inset 0 1px 0 rgb(255 255 255 / .2), inset 1px 0 0 rgb(255 255 255 / .06), 0 0 0 1px var(--hair);
