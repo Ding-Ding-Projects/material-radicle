@@ -54,7 +54,7 @@ export function identityView(update: () => void) {
 }
 
 function account() {
-  return html`${canAct()
+  return html`<div class="page-grid identity-grid">${canAct()
       ? hostData('self', { op: 'self' }, (out) => view(parseSelf(out)))
       : panel('Your identity', say('Your identity lives on the machine that runs your node.'), html`${hostData('self', { op: 'self' }, () => html``)}<div class="row">${btn(say('Connect to a host'), () => { location.hash = '#/connect'; }, { kind: 'tonal', icon: 'lan' })}${btn(say('Open Accounts'), () => { location.hash = '#/accounts'; }, { kind: 'text', icon: 'switch_account' })}</div>`)}
     ${panel(say('Create an identity'), say('Only for a computer with no Radicle identity yet. The passphrase locks your key; leave it empty for none. It goes straight to rad and is not kept by the app.'), html`
@@ -62,5 +62,5 @@ function account() {
         ${textField(say('Alias'), create.alias, (v) => (create.alias = v.trim()), { placeholder: 'my-name' })}
         ${textField('Passphrase (optional)', create.pass, (v) => (create.pass = v), { type: 'password' })}
         ${btn(say('Create identity'), () => createIdentity(), { icon: 'key', disabled: !canAct() })}</form>${whyNoHost()}`)}
-    ${panel(say('Who you follow and what you seed'), say('Following, blocking and seeding are on the Nodes page.'), html`<div class="row">${btn('Open policies', () => { showSection('policies'); go('nodes'); }, { kind: 'tonal', icon: 'policy' })}</div>`)}`;
+    ${panel(say('Who you follow and what you seed'), say('Following, blocking and seeding are on the Nodes page.'), html`<div class="row">${btn('Open policies', () => { showSection('policies'); go('nodes'); }, { kind: 'tonal', icon: 'policy' })}</div>`)}</div>`;
 }
