@@ -100,3 +100,4 @@
 @media (prefers-reduced-transparency: reduce) { .mr:not(.plain) { --pane: var(--pane-solid); --pane-strong: var(--pane-solid); --pane-float: var(--pane-solid); --frost-high: none; --lights: none; } }
 @media (forced-colors: active) { .mr:not(.plain)::before { display: none; } .mr:not(.plain) :is(.top .wrap, .tasks a, .ledger li, .opts button, .steps button, .answer, .chip) { border: 1px solid CanvasText; } }
 @media print { .mr:not(.plain)::before { display: none; } .mr:not(.plain) .top { position: static; } }
+.mr:not(.plain) .switch { width: fit-content; max-width: 100%; }
