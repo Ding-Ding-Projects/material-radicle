@@ -1,4 +1,5 @@
 // The questions people ask, each with its own address.
+import { copyLink } from '../share';
 import { nothing } from 'lit';
 import { html } from '../words';
 import { questions } from '../records/faq';
@@ -21,6 +22,6 @@ export function questionsView(params: string[], update: () => void) {
     ${card(searchBox({ label: t('questions.search'), state: search, onChange: update }))}
     ${found.items.length ? card(html`${found.items.map((q) => html`<details data-user-text class="question" id="q-${q.id}" ?open=${q.id === want}>
         <summary>${q.q}</summary>${rendered(q.a, { label: q.q })}
-        ${btn(t('questions.link'), () => void copy(`${location.href.split('#')[0]}#/questions/${q.id}`, t('questions.link')), { kind: 'text', icon: 'link' })}</details>`)}`)
+        ${btn(t('questions.link'), () => void copyLink(`#/questions/${q.id}`, t('questions.link')), { kind: 'text', icon: 'link' })}</details>`)}`)
       : found.pending ? nothing : card(empty(t('questions.none'), 'quiz'))}`;
 }

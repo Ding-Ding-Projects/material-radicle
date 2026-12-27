@@ -59,7 +59,7 @@ export function registerHandlers({ hosts, dockerHost, localRun, localCapabilitie
     if (!hosts.activeHost()) return editors.open({ path, line });
     if (!editors.list().editors.length) return { ok: false, message: 'No code editor was found on this computer. Install Visual Studio Code, or add your editor in Settings.' };
     const found = await openCopy.locate(path, (text) => { if (!event.sender.isDestroyed()) event.sender.send('folders:progress', text); });
-    if (!found.ok) return { ok: false, message: found.error };
+    if (!found.ok) return { ok: false, older: found.older, message: found.error };
     const r = await editors.open({ path: found.path, line }, found.root);
     return r.ok ? { ...r, message: `${r.message} This is a copy in Documents\\Material Radicle. Changes there do not reach the host by themselves.` } : r;
   });

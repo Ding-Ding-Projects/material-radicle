@@ -1,5 +1,5 @@
 // What only the desktop app can do with this computer: open a code editor and read a dropped path.
-export interface Outcome { ok: boolean; message?: string }
+export interface Outcome { ok: boolean; message?: string; older?: boolean }
 export interface PathInfo { exists: boolean; path?: string; name?: string; directory?: boolean; workspacePath?: string | null }
 export interface Editor { id: string; name: string; program: string }
 

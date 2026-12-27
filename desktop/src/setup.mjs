@@ -251,7 +251,7 @@ export function createSetup({ hosts, dockerHost, credentials, confirmInstall, as
 
   async function finish(id, say) {
     if (await hosts.outdated(id)) {
-      if (!hosts.isLocal(id)) return no('This host runs an older version than this app. Update it in Material Radicle Deploy (Deployments, then Update) or where it runs, then choose Check again.');
+      if (!hosts.isHere(id)) return no('This host runs an older version than this app. Update it in Material Radicle Deploy (Deployments, then Update) or where it runs, then choose Check again.');
       const updated = await update(id, hosts.addressOf(id), say);
       if (!updated.ok) return updated;
     }
@@ -267,7 +267,7 @@ export function createSetup({ hosts, dockerHost, credentials, confirmInstall, as
 
   async function setUp(say) {
     const active = hosts.activeHost();
-    if (active && (!hosts.isLocal(active.id) || (await hosts.test(active.id)).ok)) return finish(active.id, say);
+    if (active && (!hosts.isHere(active.id) || (await hosts.test(active.id)).ok)) return finish(active.id, say);
 
     say('Looking for Docker');
     const ready = await needDocker(say);

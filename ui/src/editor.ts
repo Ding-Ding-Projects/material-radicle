@@ -5,6 +5,7 @@ import { t } from './i18n';
 import { btn, select } from './c';
 import { toast, record } from './ui';
 import { editorApi, Editor, Outcome } from './local';
+import { offerHostUpdate } from './setup';
 
 export const whyNoEditor = () => (editorApi() ? '' : t('editor.desktopOnly'));
 
@@ -18,7 +19,8 @@ export async function openInEditor(path = ''): Promise<void> {
   if (!api) { toast(t('editor.desktopOnly'), { tone: 'error' }); return; }
   const r = await api.open({ path });
   if (r.ok) record('editor', `opened ${path || 'the workspace'}`);
-  report(r);
+  if (r.older) offerHostUpdate(r.message ?? '', () => void openInEditor(path));
+  else report(r);
 }
 
 export async function openExportInEditor(name: string, text: string): Promise<boolean> {

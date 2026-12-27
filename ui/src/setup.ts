@@ -29,9 +29,9 @@ function offer(): [string, string, string] {
   return capabilities().state === 'signed-out' ? ['setup.signIn', 'setup.finish', 'login'] : ['setup.needed', 'setup.start', 'rocket_launch'];
 }
 
-export async function startSetup(): Promise<void> {
+export async function startSetup(): Promise<boolean> {
   const setup = desktopSetup();
-  if (!setup || running) return;
+  if (!setup || running) return false;
   running = true; failure = ''; line = t('setup.starting');
   redraw();
   const stop = setup.onProgress((l) => { line = l; redraw(); });
@@ -42,6 +42,17 @@ export async function startSetup(): Promise<void> {
   resetBridgeCache();
   refresh();
   alsoDraw();
+  return r.ok;
+}
+
+/** Says that the host is too old for an action, with the update in the same message; then `again`. */
+export function offerHostUpdate(message: string, again: () => void): void {
+  if (!desktopSetup()) { toast(message, { tone: 'error', timeout: 10000 }); return; }
+  toast(message, {
+    tone: 'error', timeout: 60_000, action: t('setup.update'),
+    onAction: () => { toast(t('setup.starting')); void startSetup().then((ok) => { if (ok) again(); else if (failure) toast(failure, { tone: 'error', timeout: 15000 }); }); },
+    extra: html`<label><input type="checkbox" .checked=${autoUpdateOn()} @change=${(e: Event) => setAutoUpdate((e.target as HTMLInputElement).checked)}> ${bi('Update the host by itself from now on', '以後主機自己更新')}</label>`,
+  });
 }
 
 // Automatic host updates. On by default: an older host is updated by itself at a quiet moment,

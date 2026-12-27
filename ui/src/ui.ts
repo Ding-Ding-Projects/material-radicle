@@ -14,7 +14,7 @@ import { html, say as worded } from './words';
 
 let toastHost: HTMLElement | null = null;
 
-export function toast(message: string, o: { action?: string; onAction?: () => void; timeout?: number; tone?: 'error' | 'info' } = {}): void {
+export function toast(message: string, o: { action?: string; onAction?: () => void; timeout?: number; tone?: 'error' | 'info'; extra?: TemplateResult } = {}): void {
   message = zh(message);
   o = { ...o, action: zh(o.action) };
   if (!toastHost) {
@@ -26,7 +26,7 @@ export function toast(message: string, o: { action?: string; onAction?: () => vo
   }
   const el = document.createElement('div');
   el.className = `toast ${o.tone ?? 'info'}`;
-  render(html`<span>${message}</span>${o.action ? html`<button class="toast-action" @click=${() => { o.onAction?.(); el.remove(); }}>${o.action}</button>` : nothing}<button class="toast-close" aria-label=${t('action.dismiss')} @click=${() => el.remove()}>×</button>`, el);
+  render(html`<span>${message}</span>${o.action ? html`<button class="toast-action" @click=${() => { o.onAction?.(); el.remove(); }}>${o.action}</button>` : nothing}<button class="toast-close" aria-label=${t('action.dismiss')} @click=${() => el.remove()}>×</button>${o.extra ? html`<div class="toast-extra">${o.extra}</div>` : nothing}`, el);
   toastHost.append(el);
   setTimeout(() => el.remove(), o.timeout ?? 5000);
   narrate(message, 'info');

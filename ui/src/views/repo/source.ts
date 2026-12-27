@@ -1,3 +1,5 @@
+import { copyLink, pointerSize } from '../../share';
+import { bi } from '../github/l';
 import { viewHash } from '../../router';
 import '../../select-box';
 // The source browser: branch, tag and peer switcher, file tree, folder listings and files.
@@ -132,16 +134,18 @@ export function fileView(repo: RepoSummary, pathWithSuffix: string, update: () =
   const head = at ?? headOf(repo);
   return layout(repo, head, path, load(`blob:${repo.rid}:${head}:${path}`, () => api.blob(repo.rid, head, path), (b) => {
     const image = isImageName(b.name) ? imageSource(b.name, b.content, b.binary) : null;
+    const big = b.binary ? null : pointerSize(b.content);
     const isMd = !b.binary && /\.(md|markdown)$/i.test(b.name);
     const key = `${repo.rid}:${path}`;
     const raw = rawMarkdown.has(key) || parseSuffix(viewHash()).range !== undefined;
     return card(html`${crumbs(repo, path, 'blob', at)}
       ${at ? html`<p class="pinned">Showing commit <code>${at.slice(0, 7)}</code>. <a href=${filePath(repo.rid, 'blob', path)}>Show the current version</a></p>` : nothing}
+      ${big === null ? nothing : html`<p class="pinned" role="note">${bi(`This is a placeholder for a large file of ${(big / 1e6).toFixed(1)} MB. The file itself is not in the repository, so Download saves only this placeholder. Open the Cheap LFS tab of the working copy to get it.`, `呢個係一個 ${(big / 1e6).toFixed(1)} MB 大檔案嘅佔位。真檔案唔喺倉庫入面，所以下載只會攞到呢個佔位。去工作副本嘅 Cheap LFS 分頁攞返佢。`)}</p>`}
       <div class="row blob-actions">
         ${isMd ? html`${chip('Rendered', !raw, () => { rawMarkdown.delete(key); history.replaceState(null, '', pinned(filePath(repo.rid, 'blob', path), at)); update(); })}${chip('Raw', raw, () => { rawMarkdown.add(key); update(); })}` : nothing}
         ${b.binary ? nothing : html`<span class="muted">${textLines(b.content).length} lines</span>${btn(t('action.copy'), () => copy(b.content, 'File'), { kind: 'text', icon: 'content_copy' })}`}
         ${!b.binary || image ? btn('Download', () => saveFile(b, image), { kind: 'text', icon: 'download' }) : nothing}
-        ${btn('Copy link', () => copy(`${location.href.split('#')[0]}${filePath(repo.rid, 'blob', path)}?at=${head}`, 'Link to this version'), { kind: 'text', icon: 'link' })}
+        ${btn('Copy link', () => void copyLink(`${filePath(repo.rid, 'blob', path)}?at=${head}`, 'Link to this version'), { kind: 'text', icon: 'link' })}
       </div>
       ${image && (b.binary || !raw) ? html`<figure class="image-preview"><img src=${image} alt="Preview of ${b.name}"></figure>` : nothing}
       ${b.binary ? (image ? nothing : html`<p>This is a binary file, so it is not shown. Clone the repository to open it.</p>`)

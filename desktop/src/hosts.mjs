@@ -1,6 +1,7 @@
 // Saved hosts and their sessions, kept in the main process. The page asks by host id; it never
 // sees a session cookie or a CSRF token, and no password passes through it. Requests are made
 // here, so the host needs no cross-origin access for the desktop app.
+import { networkInterfaces } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -9,6 +10,8 @@ export const LOCAL = 'local';
 export const LEVEL = 4; // the host level this app needs, see server/src/auth.mjs
 const REPOS_LEVEL = 2; // below this a host cannot make new repositories at all
 const LOOPBACK = /^(localhost|127(\.\d{1,3}){3}|\[::1\])$/;
+/** Whether a host name means this computer: loopback, or an address one of its networks gave it. */
+export const isHere = (name, networks = networkInterfaces()) => LOOPBACK.test(name) || Object.values(networks).flat().some((a) => a?.address === name.replace(/^\[|\]$/g, ''));
 const SHORT = 8000;
 const LONG = 6 * 60_000; // cloning a large repository takes a while
 
@@ -138,6 +141,8 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
     activeHost: () => find(state.active) ?? null,
     addressOf: (id) => need(id).url,
     isLocal: (id) => LOOPBACK.test(new URL(need(id).url).hostname),
+    /** Also true when the host is reached by this computer's own network address. */
+    isHere: (id) => isHere(new URL(need(id).url).hostname),
 
     async list() {
       let learned = false;

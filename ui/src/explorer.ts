@@ -6,8 +6,9 @@ import { nothing, type TemplateResult } from 'lit';
 import { html } from './words';
 import { btn, icon, select } from './c';
 import { card } from './views/parts';
+import { offerHostUpdate } from './setup';
 
-interface Folders { openCopy(name: string): Promise<{ ok: boolean; error?: string; path?: string; copied?: boolean }>; onProgress(fn: (line: string) => void): () => void }
+interface Folders { openCopy(name: string): Promise<{ ok: boolean; error?: string; older?: boolean; path?: string; copied?: boolean }>; onProgress(fn: (line: string) => void): () => void }
 const folders = () => (globalThis as any).materialRadicle?.folders as Folders | undefined;
 export const canOpenFolders = (): boolean => Boolean(folders());
 
@@ -18,6 +19,7 @@ export async function openInExplorer(name: string): Promise<void> {
   try {
     const r = await f.openCopy(name);
     if (r.ok) { if (r.copied) toast(bi(`Copied to this computer: ${r.path}`, `抄咗落呢部電腦：${r.path}`)); sound('success'); }
+    else if (r.older) { offerHostUpdate(r.error ?? '', () => void openInExplorer(name)); sound('error'); }
     else { toast(r.error ?? bi('The folder could not be opened.', '開唔到個資料夾。'), { tone: 'error', timeout: 9000 }); sound('error'); }
   } finally { stop(); }
 }

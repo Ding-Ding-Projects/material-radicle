@@ -51,6 +51,7 @@ import { githubSyncView } from './views/github-sync/view';
 import { storageView } from './views/storage/view';
 import { userView } from './views/user';
 import { setupBanner } from './setup';
+import { copyLink } from './share';
 // Host pages: account and connections.
 import { accountView } from './views/signin';
 import { connectView } from './views/connect';
@@ -273,9 +274,9 @@ export function startShell(el: HTMLElement): void {
     const setting = target.closest<HTMLElement>('.setting-item')?.id.replace('setting-', '');
     contextMenu(x, y, [
       ...(commit ? [{ label: t('menu.copyCommit'), run: () => copy(commit.getAttribute('href')!.split('/commit/')[1], 'Commit id') }] : []),
-      ...(setting ? [{ label: t('menu.settingLink'), run: () => copy(`${location.href.split('#')[0]}#/settings/${ITEMS.find((i) => i.id === setting)?.section}/${setting}`, 'Link') }] : []),
+      ...(setting ? [{ label: t('menu.settingLink'), run: () => void copyLink(`#/settings/${ITEMS.find((i) => i.id === setting)?.section}/${setting}`) }] : []),
       ...(sel ? [{ label: t('menu.copySelection'), shortcut: 'Ctrl+C', run: () => copy(sel, 'Selection') }] : []),
-      ...(link ? [{ label: t('action.open'), run: () => link.click() }, { label: t('menu.copyLink'), run: () => copy(link.href, 'Link') }] : []),
+      ...(link ? [{ label: t('action.open'), run: () => link.click() }, { label: t('menu.copyLink'), run: () => void copyLink(link.href) }] : []),
       ...elementMenu(target),
       { label: t('palette.placeholder'), shortcut: shortcut('palette'), run: openPalette },
       { label: t('tabs.new'), run: openCatalog },
