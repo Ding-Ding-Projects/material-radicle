@@ -113,12 +113,14 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
     catch (error) { return { ok: false, error: reason(error) }; }
   }
 
-  /** Like statusOf, and signs in again with the details setup saved for a host on this computer. */
+  /** Like statusOf, and signs in again with the details saved for this host, if there are any. */
   async function currentStatus(host) {
     const status = await statusOf(host);
     if (!status.ok || !status.hasOwner || (status.signedIn && sessions.has(host.id))) return status;
     const account = credentials.get(host.id);
     if (!account) return status;
+    // Another host can turn up at a saved address. The password is never offered to it.
+    if (host.hostId && status.hostId !== host.hostId) return status;
     if (!signingIn.has(host.id)) {
       signingIn.set(host.id, (async () => {
         const r = await request(host, 'POST', '/auth/login', account);
@@ -247,9 +249,15 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
       const host = need(id);
       const status = await statusOf(host);
       if (!status.ok) return status;
-      return { ok: true, mode: status.hasOwner ? 'signin' : 'register', name: host.name, url: host.url, insecure: isInsecure(host.url) };
+      return { ok: true, mode: status.hasOwner ? 'signin' : 'register', name: host.name, url: host.url, insecure: isInsecure(host.url), canStay: Boolean(credentials.canSave?.()) };
     },
-    signIn: (id, { username, password, register } = {}) => send(need(id), register ? '/auth/register' : '/auth/login', { username, password }),
+    /** `stay` keeps the details, encrypted, so the app signs in again by itself; false forgets them. */
+    async signIn(id, { username, password, register, stay } = {}) {
+      const r = await send(need(id), register ? '/auth/register' : '/auth/login', { username, password });
+      if (r.ok && stay === true) await credentials.set(id, { username, password });
+      if (r.ok && stay === false) await credentials.delete(id);
+      return r;
+    },
     async changePassword(id, { current, next } = {}) {
       if (!sessions.has(id)) return { ok: false, error: 'Sign in to this host first.' };
       const r = await send(need(id), '/auth/password', { current, next });
@@ -304,6 +312,7 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
       if (!['self', 'handover-ready', 'seeds-eat', 'seeds-eat-status', 'seeds-eat-stop'].includes(op?.op)) return { ok: false, output: '', error: 'That action is not allowed on another host.' };
       const host = state.hosts.find((h) => h.id === id);
       if (!host) return { ok: false, output: '', error: 'That host is not saved.' };
+      if (!sessions.has(host.id)) await currentStatus(host);
       if (!sessions.has(host.id)) return { ok: false, output: '', error: `Sign in to ${host.name} first, on the Hosts page.` };
       try {
         const r = await request(host, 'POST', '/bridge/run', op, LONG);
@@ -313,23 +322,33 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
 
     async run(op) {
       const host = need(state.active);
-      if (!sessions.has(host.id)) return { ok: false, output: '', error: `Sign in to ${host.name} first, on the Hosts page.` };
-      // A piece of a file goes to the host's own upload address as raw bytes: the action address
-      // takes only small JSON. Only these upload addresses are reached this way.
-      const piece = pieceAddress(op);
-      if (piece) {
-        try {
-          const session = sessions.get(host.id);
-          const response = await fetchImpl(`${host.url}${piece}`, { method: 'PUT', redirect: 'error', signal: AbortSignal.timeout(LONG), headers: { accept: 'application/json', 'content-type': 'application/octet-stream', origin: host.url, cookie: session.cookie, 'x-csrf-token': session.csrf }, body: Buffer.from(op.data) });
-          const body = await response.json().catch(() => ({}));
-          if (response.status === 401) sessions.delete(host.id);
-          return { ok: response.ok && body.ok !== false, output: JSON.stringify(body), error: response.ok ? undefined : body.error ?? `The host answered ${response.status}.` };
-        } catch (error) { return { ok: false, output: '', error: reason(error) }; }
-      }
-      try {
-        const r = await request(host, 'POST', '/bridge/run', op, LONG);
-        return r.body && typeof r.body.ok === 'boolean' ? r.body : { ok: false, output: '', error: `The host answered ${r.status}.` };
-      } catch (error) { return { ok: false, output: '', error: reason(error) }; }
+      if (!sessions.has(host.id)) await currentStatus(host);
+      const r = await runOnce(host, op);
+      // The host forgot the session (it restarted, or a day passed) and did nothing. Sign in again
+      // with the saved details and ask once more.
+      if (r.ok || sessions.has(host.id) || !credentials.get(host.id)) return r;
+      await currentStatus(host);
+      return sessions.has(host.id) ? runOnce(host, op) : r;
     },
   };
+
+  async function runOnce(host, op) {
+    if (!sessions.has(host.id)) return { ok: false, output: '', error: `Sign in to ${host.name} first, on the Hosts page.` };
+    // A piece of a file goes to the host's own upload address as raw bytes: the action address
+    // takes only small JSON. Only these upload addresses are reached this way.
+    const piece = pieceAddress(op);
+    if (piece) {
+      try {
+        const session = sessions.get(host.id);
+        const response = await fetchImpl(`${host.url}${piece}`, { method: 'PUT', redirect: 'error', signal: AbortSignal.timeout(LONG), headers: { accept: 'application/json', 'content-type': 'application/octet-stream', origin: host.url, cookie: session.cookie, 'x-csrf-token': session.csrf }, body: Buffer.from(op.data) });
+        const body = await response.json().catch(() => ({}));
+        if (response.status === 401) sessions.delete(host.id);
+        return { ok: response.ok && body.ok !== false, output: JSON.stringify(body), error: response.ok ? undefined : body.error ?? `The host answered ${response.status}.` };
+      } catch (error) { return { ok: false, output: '', error: reason(error) }; }
+    }
+    try {
+      const r = await request(host, 'POST', '/bridge/run', op, LONG);
+      return r.body && typeof r.body.ok === 'boolean' ? r.body : { ok: false, output: '', error: `The host answered ${r.status}.` };
+    } catch (error) { return { ok: false, output: '', error: reason(error) }; }
+  }
 }

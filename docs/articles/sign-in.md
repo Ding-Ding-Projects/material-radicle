@@ -30,7 +30,7 @@ In the Windows app, add the host on the **Hosts** page. You type the password in
 
 - **"This host already has an owner."** Sign in with that account. There is no second account.
 - **Too many attempts.** Sign-in is limited for 15 minutes after repeated tries.
-- **You were signed out.** A session ends after 24 hours without use, after 7 days, or when the host restarts.
+- **You were signed out.** A session ends after 24 hours without use, after 7 days, or when the host restarts. In the desktop app, leave **Stay signed in on this computer** ticked when you sign in: the app then signs in again by itself. It keeps your name and password encrypted for your user account on that computer, never offers them to a different host at the same address, and removes them when you sign out. A browser always asks again.
 - **Forgotten password.** There is no reset page. Whoever controls the host machine can remove the saved owner file in the data folder and create the owner again.
 
 ## Security

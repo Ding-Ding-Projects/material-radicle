@@ -10,6 +10,9 @@ button { padding: 0 20px; border: 1px solid GrayText; background: ButtonFace; co
 button.primary { background: Highlight; color: HighlightText; border-color: Highlight; }
 button:disabled { opacity: .6; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.check { flex-direction: row; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.check input { width: 22px; min-height: 22px; height: 22px; margin: 0; flex: none; }
+.check small { display: block; opacity: .8; }
 #warning { border: 2px solid; border-radius: 8px; padding: 8px 12px; }
 #error:empty { display: none; }
 #error { font-weight: 600; }

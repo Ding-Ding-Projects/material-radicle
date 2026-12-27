@@ -1,4 +1,5 @@
-// Sign-in details for hosts on this computer, so setup does not ask again after every restart.
+// Sign-in details for hosts, so the app does not ask again after every restart. Setup saves them for
+// a host it makes, and the sign-in window when "Stay signed in" is chosen.
 // They are encrypted for this Windows (or macOS, Linux) user and never reach the app's page.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';

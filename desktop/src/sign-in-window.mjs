@@ -11,7 +11,7 @@ export function openSignInWindow(parent, preload, config, submit) {
   open = true;
   return new Promise((done) => {
     const win = new BrowserWindow({
-      parent, modal: true, width: 440, height: 600, minWidth: 360, minHeight: 480, show: false,
+      parent, modal: true, width: 440, height: 700, minWidth: 360, minHeight: 480, show: false,
       title: 'Sign in', autoHideMenuBar: true, minimizable: false, maximizable: false,
       webPreferences: { preload: join(preload), contextIsolation: true, sandbox: true, nodeIntegration: false },
     });

@@ -25,6 +25,8 @@
   show('username-field', !change);
   show('current-field', change);
   show('repeat-field', register || change);
+  const stay = !change && config.canStay;
+  show('stay-field', stay);
   const password = form.elements.password;
   password.autocomplete = config.mode === 'signin' ? 'current-password' : 'new-password';
   if (config.mode !== 'signin') password.minLength = 10;
@@ -38,7 +40,7 @@
     if ((register || change) && v.password !== v.repeat) { get('error').textContent = 'The two passwords are not the same.'; return; }
     get('error').textContent = '';
     get('submit').disabled = true;
-    const r = await window.signInPrompt.submit(change ? { current: v.current, next: v.password } : { username: v.username, password: v.password, register });
+    const r = await window.signInPrompt.submit(change ? { current: v.current, next: v.password } : { username: v.username, password: v.password, register, ...(stay ? { stay: v.stay === 'on' } : {}) });
     get('submit').disabled = false;
     if (!r.ok) get('error').textContent = r.error;
   });

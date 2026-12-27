@@ -1502,5 +1502,6 @@
  "This Windows has no WebDAV client, which the live folder needs. Windows Server has to add it first. The copy in Documents works without it.": "呢個 Windows 冇 WebDAV 用戶端，即時資料夾要靠佢。Windows Server 要自己加返。「文件」入面嗰份副本唔使靠佢。",
  "The WebClient service is switched off on this computer. Open Services in Windows, set WebClient to Manual, then try again. The copy in Documents works without it.": "呢部電腦熄咗 WebClient 服務。去 Windows 嘅「服務」將 WebClient 設做「手動」，再試一次。「文件」入面嗰份副本唔使靠佢。",
  "Windows did not start its WebDAV client (the WebClient service), so the drive could not be shown. Wait a moment and try again. The copy in Documents works without it.": "Windows 未開到 WebDAV 用戶端（WebClient 服務），所以顯示唔到隻磁碟機。等一陣再試。「文件」入面嗰份副本唔使靠佢。",
- "The host refused to pack this working copy, although its version is new enough. Updating it will not help. Please report this problem.": "部主機唔肯打包呢個工作副本，但佢個版本夠新，更新都冇用。請回報呢個問題。"
+ "The host refused to pack this working copy, although its version is new enough. Updating it will not help. Please report this problem.": "部主機唔肯打包呢個工作副本，但佢個版本夠新，更新都冇用。請回報呢個問題。",
+ "Stays signed in on this computer.": "喺呢部電腦會一直保持登入。"
 }

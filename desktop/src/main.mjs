@@ -127,12 +127,7 @@ async function start() {
         ? 'The host runs in Docker. Setup installs the Docker engine with your package manager (apt-get or dnf), starts it and lets your user use it. The system asks for your password.'
         : 'Radicle has no version for Windows, so it runs in Docker. Setup installs Docker Desktop with Chocolatey (about 600 MB) and accepts its licence for you. It is free for personal use and small businesses. Windows asks for permission once.',
     })).response === 0,
-    // Kept for hosts on this computer only, so the next start signs in by itself.
-    askSignIn: (id, what) => signInWindow(main(), what, async (values) => {
-      const r = await hosts.signIn(id, values);
-      if (r.ok && hosts.isLocal(id)) await credentials.set(id, values);
-      return r;
-    }),
+    askSignIn: (id, what) => signInWindow(main(), what, (values) => hosts.signIn(id, values)),
   });
   const localRun = (op) => runAction(op, (args) => rad(args));
   const { backupPath: backupPathOf } = await import(pathToFileURL(actionsPath.replace(/actions\.mjs$/, 'backup.mjs')).toString());

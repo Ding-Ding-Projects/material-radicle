@@ -92,7 +92,7 @@ function hostCard(hosts: Hosts, list: HostList, h: SavedHost, update: () => void
   const off = Boolean(busy);
   return card(html`<div class="host-head"><h2 class="md-typescale-title-large">${h.name}</h2>${active ? inUse : nothing}</div>
     <p><code>${h.url}</code></p>
-    <p>${h.signedIn ? html`Signed in as <strong>${h.user}</strong>.` : say('Not signed in.')}</p>
+    <p>${h.signedIn ? html`Signed in as <strong>${h.user}</strong>.` : say('Not signed in.')}${h.savedSignIn ? html` ${say('Stays signed in on this computer.')}` : nothing}</p>
     ${h.insecure ? html`<p class="host-warning">This address uses plain http, so your password and data cross the network unprotected. Use https outside a network you trust.</p>` : nothing}
     <div class="row">
       ${active ? nothing : btn('Use this host', () => run(h.id, () => hosts.select(h.id), `Using ${h.name}`, update), { icon: 'lan', disabled: off })}
