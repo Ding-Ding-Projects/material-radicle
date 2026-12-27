@@ -29,7 +29,7 @@ export function codeView(text, o = {}) {
     out += esc(line.slice(at));
     return out.replace(/\{\{(\w+)\}\}/g, (_, n) => bv(n)).replace(/\{\{/g, '{<span>{</span>');
   };
-  return `<div tabindex="0" role="region" aria-label="${esc(o.label ?? 'Text')}" style="overflow:auto;${o.max ? `max-height:${o.max}px;` : ''}background:${v('surface-container-high')};border-radius:${o.square ? 0 : 8}px;padding:8px 0;${MONO};font-size:12.5px;line-height:20px">${text.split('\n').map((l, i) => `<div style="display:flex;min-width:max-content;${o.mark?.includes(i + 1) ? `background:${v('primary-container')}` : ''}"><span aria-hidden="true" style="width:40px;flex:none;padding-right:12px;text-align:right;color:${v('on-surface-variant')};user-select:none">${i + 1}</span><span style="white-space:pre;padding-right:16px">${paint(l) || ' '}</span></div>`).join('')}</div>`;
+  return `<div tabindex="0" role="region" aria-label="${esc(o.label ?? 'Text')}" style="overflow:auto;${o.max ? `max-height:${o.max}px;` : ''}background:var(--well);border-radius:${o.square ? 0 : 14}px;padding:8px 0;${MONO};font-size:12.5px;line-height:20px">${text.split('\n').map((l, i) => `<div style="display:flex;min-width:max-content;${o.mark?.includes(i + 1) ? `background:${v('primary-container')}` : ''}"><span aria-hidden="true" style="width:40px;flex:none;padding-right:12px;text-align:right;color:${v('on-surface-variant')};user-select:none">${i + 1}</span><span style="white-space:pre;padding-right:16px">${paint(l) || ' '}</span></div>`).join('')}</div>`;
 }
 
 /** A line of a search box and its filters, all on one middle line. */

@@ -24,7 +24,7 @@ export const steps = (name) => `<ol style="list-style:none;margin:0;padding:0;ma
 export const stepVals = (name, items, now, stop = 'false') => `${name}: ${JSON.stringify(items)}.map(([t, d, r], i) => { const n = ${now}, bad = i === n && (${stop}); return { t, d, r: i < n ? r : bad ? 'Failed' : i === n ? 'Now' : 'Waiting', icon: i < n ? 'check_circle' : bad ? 'error' : i === n ? 'progress_activity' : 'radio_button_unchecked', weight: i === n ? 650 : 500, look: i < n ? 'color:var(--add);font-variation-settings:"FILL" 1'.replace(/"/g, "'") : bad ? 'color:var(--del)' : i === n ? 'color:var(--md-sys-color-primary);animation:spin 1.2s linear infinite' : 'color:var(--md-sys-color-outline)' }; }),`;
 
 /** What a step that needs Windows permission says before it runs. */
-export const asks = (t) => note('shield', t, 'open', btn('What it runs', { kind: 'text', href: 'Windows-Approval.dc.html' }));
+export const asks = (t) => note('shield', t, 'open', btn('What it runs', { kind: 'outlined', href: 'Windows-Approval.dc.html' }));
 
 /** The same work as a script a person can copy. */
 export const script = (text, title = 'The same as a script') => panel(title, `${pre(text, 'white-space:pre-wrap;overflow-wrap:anywhere')}`, { actions: btn('Copy', { kind: 'text', icon: 'content_copy' }) });
