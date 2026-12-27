@@ -4,7 +4,7 @@ import { history, HistoryEntry } from '../history';
 import { redact } from './redact';
 
 // Window bookkeeping, not choices.
-const SKIP = new Set(['version', 'openTabs', 'pinnedTabs', 'closedTabs', 'everOffered', 'recentCommands', 'lastCleanReminder', 'tidySince', 'tourStep', 'setupStep', 'onboarded', 'tourDone', 'locks', 'schoolMode', 'workspace']);
+const SKIP = new Set(['version', 'lookEdition', 'openTabs', 'pinnedTabs', 'closedTabs', 'everOffered', 'recentCommands', 'lastCleanReminder', 'tidySince', 'tourStep', 'setupStep', 'onboarded', 'tourDone', 'locks', 'schoolMode', 'workspace']);
 
 export { redact };
 

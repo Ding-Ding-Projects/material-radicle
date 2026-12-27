@@ -16,6 +16,8 @@ export interface Settings {
   dialogEmoji: boolean;
   theme: ThemeMode;
   seedColor: string;
+  /** Which edition of the look this record was saved with. 2 is glass; before it the shipped accent was indigo. */
+  lookEdition: number;
   density: Density;
   fontScale: number;
   reducedMotion: 'system' | 'on' | 'off';
@@ -91,7 +93,8 @@ export const defaults: Settings = {
   funnyYue: 5,
   dialogEmoji: true,
   theme: 'system',
-  seedColor: '#5b5bd6',
+  seedColor: '#0b6e63',
+  lookEdition: 2,
   density: 'comfortable',
   fontScale: 1,
   reducedMotion: 'system',
@@ -155,7 +158,9 @@ export function sanitize(raw: unknown): Settings {
     funnyYue: Math.round(clamp(r.funnyYue, 1, 5, defaults.funnyYue)),
     dialogEmoji: bool(r.dialogEmoji, defaults.dialogEmoji),
     theme: pick(r.theme, ['system', 'light', 'dark'] as const, defaults.theme),
-    seedColor: /^#[0-9a-f]{6}$/i.test(String(r.seedColor)) ? String(r.seedColor) : defaults.seedColor,
+    // An older record that still holds the old shipped accent gets the new one; a colour someone chose stays.
+    seedColor: /^#[0-9a-f]{6}$/i.test(String(r.seedColor)) && !(r.version === 1 && !(r.lookEdition >= 2) && r.seedColor === '#5b5bd6') ? String(r.seedColor) : defaults.seedColor,
+    lookEdition: 2,
     density: pick(r.density, ['comfortable', 'compact'] as const, defaults.density),
     fontScale: clamp(r.fontScale, 0.8, 1.6, 1),
     reducedMotion: pick(r.reducedMotion, ['system', 'on', 'off'] as const, 'system'),

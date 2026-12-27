@@ -150,7 +150,7 @@ let schoolSwitch = 0;
 
 const voiceOptions = (match: RegExp): [string, string][] => [['', t('set.voice.auto')], ...voices().filter((v) => match.test(v.lang)).map((v) => [v.voiceURI, `${v.name} (${v.lang})`] as [string, string])];
 const ZONES = ['America/Toronto', 'device', 'UTC', 'America/Vancouver', 'America/New_York', 'Europe/London', 'Europe/Berlin', 'Asia/Hong_Kong', 'Asia/Tokyo', 'Asia/Kolkata', 'Australia/Sydney'];
-const SEEDS = ['#5b5bd6', '#006a6a', '#b3261e', '#7d5260', '#386a20', '#8b5000', '#0061a4', '#6750a4'];
+const SEEDS = ['#0b6e63', '#5b5bd6', '#b3261e', '#7d5260', '#386a20', '#8b5000', '#0061a4', '#6750a4'];
 
 export const validAddress = (v: string) => v === '' || /^https?:\/\/[^\s/]+(\/\S*)?$/i.test(v);
 

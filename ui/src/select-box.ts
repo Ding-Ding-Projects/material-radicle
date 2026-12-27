@@ -15,33 +15,33 @@ const CSS = `
 :host([hide-label]) .lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .lab { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--md-sys-color-on-surface-variant, #46464f); }
 button.trigger { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px 8px 16px; cursor: pointer;
-  border-radius: var(--mr-select-radius, 12px); border: 1px solid var(--md-sys-color-outline, #777680); background: var(--md-sys-color-surface-container-lowest, #fff);
+  border-radius: var(--mr-select-radius, 14px); border: 1px solid var(--md-sys-color-outline, #777680); background: var(--md-sys-color-surface-container-lowest, #fff);
   transition: border-color .2s, box-shadow .2s, background .2s; }
 button.trigger:hover { background: var(--md-sys-color-surface-container-low, #f5f2fa); }
-button.trigger:focus-visible, :host([open]) button.trigger { border-color: var(--md-sys-color-primary, #5b5bd6); box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary, #5b5bd6) 30%, transparent); outline: none; }
+button.trigger:focus-visible, :host([open]) button.trigger { border-color: var(--md-sys-color-primary, #0b6e63); box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary, #0b6e63) 30%, transparent); outline: none; }
 .val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .placeholder { color: var(--md-sys-color-on-surface-variant, #46464f); }
 .chev { flex: none; width: 24px; height: 24px; transition: transform .25s cubic-bezier(.2,0,0,1); fill: currentColor; }
 :host([open]) .chev { transform: rotate(180deg); }
 .pop { position: fixed; z-index: 1000; display: flex; flex-direction: column; min-width: 240px; max-width: min(520px, 94vw); overflow: hidden;
-  border-radius: 16px; background: var(--md-sys-color-surface-container, #efedf4); color: var(--md-sys-color-on-surface, #1b1b1f);
-  box-shadow: 0 8px 28px rgb(0 0 0 / .22); transform-origin: top center; animation: drop .22s cubic-bezier(.2,0,0,1) both; }
+  border-radius: 22px; background: var(--pane-float, var(--md-sys-color-surface-container, #efedf4)); -webkit-backdrop-filter: var(--frost-high, none); backdrop-filter: var(--frost-high, none); color: var(--md-sys-color-on-surface, #1b1b1f);
+  box-shadow: var(--edge, 0 0 0 0 transparent), var(--cast-high, 0 8px 28px rgb(0 0 0 / .22)); transform-origin: top center; animation: drop .22s cubic-bezier(.2,0,0,1) both; }
 .pop.up { transform-origin: bottom center; }
 .bar { display: flex; gap: 6px; align-items: center; padding: 8px; border-bottom: 1px solid var(--md-sys-color-outline-variant, #c7c5d0); }
 .bar input { flex: 1; min-width: 0; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--md-sys-color-outline-variant, #c7c5d0);
   background: var(--md-sys-color-surface-container-lowest, #fff); color: inherit; font: inherit; font-size: 14px; }
-.bar input:focus { outline: 2px solid var(--md-sys-color-primary, #5b5bd6); outline-offset: 0; }
+.bar input:focus { outline: 2px solid var(--md-sys-color-primary, #0b6e63); outline-offset: 0; }
 .rx { all: unset; cursor: pointer; min-width: 40px; height: 36px; display: grid; place-items: center; border-radius: 999px; font-family: ui-monospace, monospace; font-weight: 700; font-size: 13px;
   border: 1px solid var(--md-sys-color-outline-variant, #c7c5d0); }
-.rx[aria-pressed="true"] { background: var(--md-sys-color-primary, #5b5bd6); color: var(--md-sys-color-on-primary, #fff); border-color: transparent; }
-.rx:focus-visible { outline: 2px solid var(--md-sys-color-primary, #5b5bd6); }
+.rx[aria-pressed="true"] { background: var(--md-sys-color-primary, #0b6e63); color: var(--md-sys-color-on-primary, #fff); border-color: transparent; }
+.rx:focus-visible { outline: 2px solid var(--md-sys-color-primary, #0b6e63); }
 .msg { padding: 6px 12px; font-size: 12px; color: var(--md-sys-color-on-surface-variant, #46464f); }
 .msg.bad { color: var(--md-sys-color-error, #b3261e); }
 [role="listbox"] { list-style: none; margin: 0; padding: 6px; overflow: auto; max-height: var(--mr-list-max, 320px); }
 [role="option"] { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; cursor: pointer; scroll-margin: 6px; }
 [role="option"] .hint { font-size: 12px; color: var(--md-sys-color-on-surface-variant, #46464f); }
 [role="option"][aria-selected="true"] { background: var(--md-sys-color-secondary-container, #e2e0f9); color: var(--md-sys-color-on-secondary-container, #191a2c); font-weight: 600; }
-[role="option"].active { outline: 2px solid var(--md-sys-color-primary, #5b5bd6); outline-offset: -2px; }
+[role="option"].active { outline: 2px solid var(--md-sys-color-primary, #0b6e63); outline-offset: -2px; }
 [role="option"]:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface, #1b1b1f) 8%, transparent); }
 [role="option"][aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 mark { background: color-mix(in srgb, var(--md-sys-color-tertiary, #7b5367) 28%, transparent); color: inherit; border-radius: 3px; }

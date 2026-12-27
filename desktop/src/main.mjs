@@ -58,7 +58,7 @@ function rad(args, timeoutMs = 60_000) {
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1360, height: 880, minWidth: 720, minHeight: 560, frame: false, titleBarStyle: 'hidden', backgroundColor: '#fcf8ff', show: false,
+    width: 1360, height: 880, minWidth: 720, minHeight: 560, frame: false, titleBarStyle: 'hidden', backgroundColor: '#eef8f5', show: false,
     webPreferences: { preload: join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   win.once('ready-to-show', () => win.show());

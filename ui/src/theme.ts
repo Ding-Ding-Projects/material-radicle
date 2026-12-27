@@ -11,6 +11,14 @@ const ROLES: (keyof ReturnType<Scheme['toJSON']>)[] = [
   'shadow', 'scrim', 'inverseSurface', 'inverseOnSurface', 'inversePrimary',
 ];
 
+/** What the glass look puts in place of the solid surface tones: see styles/glass-tokens.css. */
+const GLASS: Record<string, string> = {
+  surface: 'var(--well)', surfaceContainerLowest: 'var(--well)', surfaceContainerLow: 'var(--pane)', surfaceContainer: 'var(--tint-1)',
+  surfaceContainerHigh: 'var(--tint-2)', surfaceContainerHighest: 'var(--tint-3)', outlineVariant: 'var(--hair-line)',
+  primaryContainer: 'var(--lit-tint)',
+};
+const CONTAINERS = ['surfaceDim', 'surfaceBright', 'surfaceContainerLowest', 'surfaceContainerLow', 'surfaceContainer', 'surfaceContainerHigh', 'surfaceContainerHighest'];
+
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
 
 export function prefersDark(s: Settings): boolean {
@@ -23,6 +31,11 @@ export function reducedMotion(s: Settings): boolean {
   if (s.reducedMotion === 'on' || s.adhd.lowStimulation || !s.motion.on) return true;
   if (s.reducedMotion === 'off') return false;
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Solid panes instead of see-through ones: for More contrast, and when the system asks for it. */
+export function solidPanes(s: Settings): boolean {
+  return s.contrast || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-transparency: reduce)').matches);
 }
 
 export function schemeFor(seed: string, dark: boolean): Record<string, string> {
@@ -61,13 +74,18 @@ export function applyTheme(s: Settings = settings.effective()): void {
   const modernSheet = document.getElementById('modern-look') as HTMLStyleElement | null;
   if (modernSheet) modernSheet.disabled = plain;
   if (plain) {
-    for (const r of [...ROLES, 'surfaceContainer']) root.style.removeProperty(`--md-sys-color-${kebab(r as string)}`);
+    for (const r of [...ROLES, ...CONTAINERS]) root.style.removeProperty(`--md-sys-color-${kebab(r as string)}`);
     // Stock controls and colours, in the theme the person chose.
     root.style.colorScheme = s.theme === 'system' ? 'light dark' : s.theme;
     return;
   }
   const scheme = schemeFor(s.seedColor, prefersDark(s));
-  for (const [k, v] of Object.entries(scheme)) root.style.setProperty(`--md-sys-color-${kebab(k)}`, v);
+  const solid = solidPanes(s);
+  root.dataset.glass = solid ? 'solid' : 'clear';
+  root.dataset.calm = String(s.adhd.lowStimulation);
+  for (const [k, v] of Object.entries(scheme)) root.style.setProperty(`--md-sys-color-${kebab(k)}`, (!solid && GLASS[k]) || v);
+  // Large areas that have to stay solid use the tone itself.
+  root.style.setProperty('--tone-surface', scheme.surface);
   root.style.colorScheme = prefersDark(s) ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', scheme.surface);
@@ -77,4 +95,5 @@ export function watchSystem(): void {
   if (typeof matchMedia !== 'function') return;
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => applyTheme());
+  matchMedia('(prefers-reduced-transparency: reduce)').addEventListener('change', () => applyTheme());
 }

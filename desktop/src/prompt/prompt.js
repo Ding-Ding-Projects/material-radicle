@@ -4,6 +4,12 @@
   const form = get('form');
   const config = await window.signInPrompt.config();
   if (!config) return;
+  const root = document.documentElement;
+  const look = config.look ?? {};
+  root.dataset.look = look.plain ? 'plain' : 'glass';
+  if (look.dark !== undefined) root.dataset.theme = look.dark ? 'dark' : 'light';
+  root.dataset.solid = String(!!look.solid);
+  if (look.primary && look.onPrimary) { root.style.setProperty('--primary', look.primary); root.style.setProperty('--on-primary', look.onPrimary); }
   const register = config.mode === 'register';
   const change = config.mode === 'password';
   const titles = { signin: 'Sign in', register: 'Create the owner account', password: 'Change password' };
