@@ -4,7 +4,7 @@ import { searchBox } from '../lib/search-box.mjs';
 
 const seg = (key, name, options) => `<div class="switch" role="group" aria-label="${name}">${options.map(([v, text]) => `<button type="button" data-pick="${key}" data-value="${v}" aria-pressed="false">${text}</button>`).join('')}</div>`;
 const toggle = (key, name) => `<button class="onoff" type="button" role="switch" data-switch="${key}" aria-label="${name}" aria-checked="false"></button>`;
-const INKS = [['#4b45c6', 'Indigo 靛藍'], ['#0b6a61', 'Teal 藍綠'], ['#b0460a', 'Orange 橙'], ['#1f5fae', 'Blue 藍']];
+const INKS = [['#0b6e63', 'Teal 藍綠'], ['#4b45c6', 'Indigo 靛藍'], ['#b0460a', 'Orange 橙'], ['#1f5fae', 'Blue 藍']];
 
 const GROUPS = [
   ['reading', 'Reading', '閱讀', [

@@ -2,7 +2,7 @@
 (function () {
   const said = document.querySelector('[data-said]');
   const say = (en, yue) => { said.textContent = window.site.get().lang === 'yue' ? yue : window.site.get().lang === 'both' ? `${en} ${yue}` : en; };
-  const CHOICES = { lang: ['en', 'yue', 'both'], theme: ['auto', 'light', 'dark'], size: [100, 115, 130], accent: ['#4b45c6', '#0b6a61', '#b0460a', '#1f5fae'], plain: [true, false], motion: [true, false] };
+  const CHOICES = { lang: ['en', 'yue', 'both'], theme: ['auto', 'light', 'dark'], size: [100, 115, 130], accent: ['#0b6e63', '#4b45c6', '#b0460a', '#1f5fae'], plain: [true, false], motion: [true, false] };
 
   function draw() {
     const state = window.site.get();

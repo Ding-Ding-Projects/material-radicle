@@ -39,7 +39,7 @@ export const footer = `<footer class="foot"><div class="wrap">
 
 /** One whole board. `state`, `vals` and `methods` are source text added to the shared class. */
 export function board({ title, current, body, w, h, dark = false, state = '', vals = '', methods = '', mount = '' }) {
-  const props = { accent: { editor: 'color', default: '#4b45c6', options: ['#4b45c6', '#0b6a61', '#b0460a', '#1f5fae'], section: 'Look' }, motion: { editor: 'boolean', default: true, section: 'Look' }, dark: { editor: 'boolean', default: dark, section: 'Look' }, $preview: { width: w, height: h } };
+  const props = { accent: { editor: 'color', default: '#0b6e63', options: ['#0b6e63', '#4b45c6', '#b0460a', '#1f5fae'], section: 'Look' }, motion: { editor: 'boolean', default: true, section: 'Look' }, dark: { editor: 'boolean', default: dark, section: 'Look' }, $preview: { width: w, height: h } };
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -47,6 +47,7 @@ export function board({ title, current, body, w, h, dark = false, state = '', va
 <title>${title}</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
+<link rel="stylesheet" href="./glass.css">
 </head>
 <body>
 <x-dc>
@@ -78,7 +79,7 @@ renderVals() {
 const s = this.state, p = this.props;
 const moving = (p.motion ?? true) && !s.reduced;
 return {
-accent: p.accent ?? '#4b45c6',
+accent: p.accent ?? '#0b6e63',
 rootClass: 'mr' + ((p.dark ?? ${dark}) ? ' dark' : '') + (moving ? '' : ' still'),
 menuOpen: s.menu, menuShut: !s.menu, menuLabel: s.menu ? 'Close the menu' : 'Open the menu',
 toggleMenu: () => this.setState({ menu: !this.state.menu }),

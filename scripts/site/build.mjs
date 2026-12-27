@@ -44,7 +44,9 @@ for (const [pkg, family, axis, extra] of [['roboto-flex', 'Roboto Flex', 'standa
 fonts += `@font-face { font-family: 'TC Fallback'; src: local('Noto Sans HK'), local('Noto Sans CJK HK'), local('PingFang HK'), local('Microsoft JhengHei'), local('Noto Sans CJK TC'); unicode-range: U+2E80-2FFF, U+3000-303F, U+31C0-31EF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF, U+20000-2FA1F; }\n`;
 
 // The stylesheet of the design, with its state classes turned into attributes on <html>.
-const design = readFileSync(at('design', 'site', 'canvas', 'site.css'), 'utf8')
+const design = (readFileSync(at('design', 'site', 'canvas', 'site.css'), 'utf8') + readFileSync(at('design', 'site', 'canvas', 'glass.css'), 'utf8'))
+  .replace(/\.mr\.dark:not\(\.plain\)/g, ':root[data-theme="dark"]:not([data-plain]) .mr')
+  .replace(/\.mr:not\(\.plain\)/g, ':root:not([data-plain]) .mr')
   .replace(/\.mr\.dark/g, ':root[data-theme="dark"] .mr')
   .replace(/\.mr\.plain/g, ':root[data-plain] .mr')
   .replace(/\.mr\.still/g, ':root[data-still] .mr');

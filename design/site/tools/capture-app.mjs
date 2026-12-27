@@ -12,8 +12,8 @@ const repo = '#/repo/' + encodeURIComponent('rad:z3demoGardenWq8mLrT1p3PpL9Zr4L'
 const patch = `${repo}/patch/p1a2b3c4d5e6f70818293a4b5c6d7e8f90123456`;
 const issue = `${repo}/issue/a1b2c3d4e5f60718293a4b5c6d7e8f9012345678`;
 // Three peers: three real settings of the app's own colour and theme options.
-const ALICE = { seedColor: '#5b5bd6', theme: 'light' }, BO = { seedColor: '#c2570c', theme: 'dark' }, CHEN = { seedColor: '#0f766e', theme: 'light' };
-const NIGHT = { seedColor: '#5b5bd6', theme: 'dark' };
+const ALICE = { seedColor: '#0b6e63', theme: 'light' }, BO = { seedColor: '#c2570c', theme: 'dark' }, CHEN = { seedColor: '#4b45c6', theme: 'light' };
+const NIGHT = { seedColor: '#0b6e63', theme: 'dark' };
 // name: [route, width, height, look, { crop: selector, host: true for the real host server }]
 const SHOTS = {
   'patch-alice': [patch, 1280, 860, ALICE], 'patch-bo': [patch, 1280, 860, BO], 'patch-chen': [patch, 390, 800, CHEN],
