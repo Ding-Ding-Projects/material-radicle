@@ -1,5 +1,7 @@
-0 design Main Repositories Source Patch-Review Git Network
-1 design Settings Command-Palette Context-Menu Issue-Edit Inbox Sign-In
-2 design Merge-Patch Identity Phone-Navigation Phone-Patch Repository-Copies Accounts
-8 design/deploy Main Progress Instances Remove-Instance Success
-9 design/github-mode Code Pull-Request Dashboard
+0 design Main Repositories Source Settings Issues
+1 design Onboarding Notification-Centre Accessibility-Tools History Updates
+2 design Merge-Patch Identity Phone-Navigation Phone-Patch
+3 design Repository-Copies Accounts Server-Overview Api-Request
+4 design New-Tab-Catalog Create-Owner Phone-Git Phone-Settings Connect-Host
+8 design/deploy
+9 design/github-mode

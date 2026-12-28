@@ -13,7 +13,7 @@ const LOG = [
     [3, '13:30', 'follow', 'Followed demo-chen', 'People you follow', '6 people', '7 people'],
   ]],
   ['Yesterday, 2026-12-22', [
-    [4, '19:48', 'setting', 'Changed the accent colour', 'Accent colour', '#5b5bd6', '#0b6e63'],
+    [4, '19:48', 'setting', 'Changed the accent colour', 'Accent colour', '#5b5bd6', '#0b57d0'],
     [5, '18:20', 'export', 'Exported issues as CSV', 'demo-garden, 14 rows', '', 'issues.csv'],
     [6, '18:02', 'restore', 'Restored quiet hours', 'Schedules', 'none', '22:00 to 07:00'],
     [7, '17:59', 'delete', 'Deleted the quiet hours schedule', 'Schedules', '22:00 to 07:00', 'none'],

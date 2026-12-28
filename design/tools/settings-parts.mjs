@@ -1,5 +1,6 @@
 // The settings row and its data, shared by the wide, phone and quick add boards.
 // Section and row names match SECTIONS and ITEMS in ui/src/views/settings-items.ts.
+import { GROUP_CSS } from './material.mjs';
 import { btn, esc, help, ic, iconBtn, iff, mut, v } from './lib.mjs';
 
 const LINE = `1px solid ${v('outline-variant')}`;
@@ -79,21 +80,20 @@ export const SECTIONS = [
   ]],
 ].map(([id, t, icon, rows]) => ({ id, t, icon, rows }));
 export const ROWS = SECTIONS.flatMap((s) => s.rows.map((x) => ({ ...x, sec: s.id })));
-const COLOURS = ['#0b6e63', '#006a6a', '#b3261e', '#7d5260', '#386a20', '#8b5000', '#0061a4', '#6750a4'];
+const COLOURS = ['#0b57d0', '#006a6a', '#b3261e', '#7d5260', '#386a20', '#8b5000', '#0061a4', '#6750a4'];
 
 export const SET_CSS = `
-.srow{display:grid;grid-template-columns:minmax(0,1fr) 38px auto 38px;align-items:center;gap:0 6px;min-height:56px;padding:6px 6px 6px 16px;border-top:${LINE}}
-.srow:first-child{border-top:0}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) 38px auto 38px;align-items:center;gap:0 6px;min-height:64px;margin:0 8px 2px;padding:8px 6px 8px 16px;background:var(--row);border-radius:4px}
+.srow:first-of-type{border-top-left-radius:20px;border-top-right-radius:20px}.srow:last-of-type{border-bottom-left-radius:20px;border-bottom-right-radius:20px;margin-bottom:8px}
 .srow>.lab{grid-column:1}.srow>.und{grid-column:2}.srow>.ctl{grid-column:3;display:flex;justify-content:flex-end;align-items:center;gap:8px}.srow>.inf{grid-column:4}
 .srow>.why{grid-column:1/-1;margin:4px 10px 8px 0;padding:10px 12px;border-radius:12px;background:${v('surface-container-high')};font-size:13px;line-height:1.5;animation:rise .2s cubic-bezier(.2,0,0,1) backwards}
 .srow .und button{animation:pop .2s cubic-bezier(.2,0,0,1) backwards}
-.seg{display:flex;border:1px solid ${v('outline')};border-radius:999px;padding:2px}
-.seg button{min-height:32px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;font-size:13.5px;font-weight:500}
-.sin{height:38px;padding:0 12px;border:1px solid ${v('outline')};border-radius:12px;background:${v('surface')};color:inherit;font:inherit;font-size:14px;max-width:100%;min-width:0}
+${GROUP_CSS}
+.sin{height:40px;padding:0 16px;border:1px solid ${v('outline')};border-radius:4px;background:transparent;color:inherit;font:inherit;font-size:14px;max-width:100%;min-width:0}
 .cols{display:flex;gap:2px}
 .rng{width:180px;accent-color:${v('primary')};margin:0;min-width:0}
-.snav button{width:100%;min-height:38px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:${v('on-surface-variant')};font:inherit;font-size:14px;text-align:left;display:flex;align-items:center;gap:10px}
-.snav button[aria-current="true"]{background:${v('secondary-container')};color:${v('on-secondary-container')};font-weight:650}
+.snav button{width:100%;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:transparent;color:${v('on-surface-variant')};font:inherit;font-size:14px;text-align:left;display:flex;align-items:center;gap:12px}
+.snav button[aria-current="true"]{background:${v('secondary-container')};color:${v('on-secondary-container')};font-weight:500}
 .spick{display:none;position:relative}
 .swt{border:0;background:transparent;padding:6px 0;display:inline-flex;align-items:center;min-height:38px}
 @media (max-width:700px){.sside{display:none!important}.spick{display:block}
