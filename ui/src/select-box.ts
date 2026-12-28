@@ -19,7 +19,7 @@ fieldset { position: absolute; inset: -5px 0 0; margin: 0; padding: 0 12px; min-
 legend { height: 11px; max-width: 100%; padding: 0; font-size: 12px; visibility: hidden; white-space: nowrap; overflow: hidden; }
 legend span { padding: 0 4px; }
 :host([hide-label]) legend, .bare legend { padding: 0; width: 0; } :host([hide-label]) legend span, .bare legend span { display: none; }
-button.trigger { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px 8px 16px; cursor: pointer; font-size: 16px; line-height: 24px; border-radius: var(--mr-select-radius, 4px); }
+button.trigger { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--mr-select-height, 56px); padding: 8px 12px 8px 16px; cursor: pointer; font-size: 16px; line-height: 24px; border-radius: var(--mr-select-radius, 4px); }
 :host([hide-label]) button.trigger, .bare button.trigger { min-height: 48px; }
 button.trigger:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface, #1f1f1f) 5%, transparent); }
 button.trigger:hover ~ fieldset { border-color: var(--md-sys-color-on-surface, #1f1f1f); }
