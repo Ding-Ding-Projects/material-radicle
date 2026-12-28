@@ -1,3 +1,0 @@
-0 design Main Settings Patch-Review Command-Palette --film-dir /tmp/b/film
-1 design Updates Website Website-Plain-Look Repositories Onboarding
-2 design Inbox Issues Context-Menu Sign-In

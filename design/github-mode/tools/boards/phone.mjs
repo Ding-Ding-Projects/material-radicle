@@ -10,7 +10,7 @@ const pad = (x) => `<main style="padding:16px;display:grid;grid-template-columns
 resetDelay();
 export default [
   {
-    name: 'Phone-Code', title: 'Code on a phone', page: 'phone', phone: true, w: 390, h: 1090, css,
+    name: 'Phone-Code', title: 'Code on a phone', page: 'phone', phone: true, w: 390, h: 1150, css,
     note: { shows: 'The Code tab at 390px. About comes first and short, the file table keeps the file and its age, and the README follows.', try: 'Scroll the section tabs sideways. Watch, Fork, Mirror and Favourite are in the menu at the top right.', unbuilt: 'This layout. The bottom bar exists.' },
     body: `${top('repositories', 'demo-garden')}${sections('Code')}${pad(`<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" class="sr">demo-garden, code</h1>${p('A tiny static site generator.', 'font-size:16px')}
 ${row(`${badge('Public')}${mut('42 mirrors')}${mut('3 forks')}${mut('2 maintainers')}`, { gap: 12 })}
@@ -20,7 +20,7 @@ ${panel('', `<div style="padding:12px 16px;background:${v('surface-container')};
 ${panel('README', `<div style="padding:4px 16px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;font-size:15px;line-height:1.55"><strong style="font-size:22px">demo-garden</strong>${p('It reads a folder of Markdown files and writes a website.', 'font-size:15px')}<div style="padding:12px;border-radius:12px;background:${v('surface-container-high')}">${code('rad clone rad:z3demoGardenWq8mLrT1p3PpL9Zr4L')}</div></div>`, { flush: true })}`)}${bottom}`,
   },
   {
-    name: 'Phone-Pull-Request', title: 'Pull request on a phone', page: 'phone', phone: true, w: 390, h: 1180, css,
+    name: 'Phone-Pull-Request', title: 'Pull request on a phone', page: 'phone', phone: true, w: 390, h: 1290, css,
     props: { tab: { editor: 'enum', options: prTabs.map((x) => x[0]), default: 'conversation', section: 'State' } },
     note: { shows: 'A pull request at 390px. The side column folds into one line that opens, and the merge box keeps every condition.', try: 'Open Files changed. Long lines scroll sideways inside their own box.', unbuilt: 'This layout, and the folded details line.' },
     body: `${top('pull requests', 'demo-garden')}${pad(`<div style="display:grid;gap:8px">${row(`${badge('Open', 'open', 'merge')}${mut('e58b4c0')}`)}<h1 style="margin:0;font-size:22px;line-height:28px;font-weight:600">Add an RSS feed</h1><span style="font-size:14px;line-height:1.5;color:${v('on-surface-variant')}"><strong>demo-chen</strong> wants to merge 2 commits into ${code('main')} from ${code('demo-chen/rss-feed')}</span></div>

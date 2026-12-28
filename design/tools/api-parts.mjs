@@ -60,7 +60,7 @@ ${treeRow({ t: 'Issues and patches', open: false, depth: 1, end: mut('4') })}
 ${treeRow({ t: 'People and nodes', open: false, depth: 1, end: mut('3') })}
 ${treeRow({ t: 'Sign in', open: false, depth: 1, end: mut('6') })}
 ${treeRow({ t: 'Actions', open: true, depth: 1, end: mut('2') })}
-${r('GET', 'What the host can do')}${r('POST', 'Run an action', 2, 'Api-Body')}
+${r('GET', 'Host abilities')}${r('POST', 'Run an action', 2, 'Api-Body')}
 ${o.own === false ? '' : `${treeRow({ t: 'My checks', open: true, bold: true, on: active === 'My checks', href: active === 'My checks' ? undefined : 'Api-Collections' })}${r('GET', 'Node is healthy', 1)}${r('GET', 'Open patches', 1)}${r('POST', 'Tell the team', 1)}${o.extra ? r('POST', o.extra, 1) : ''}`}
 </div>`, { actions: btn('New', { kind: 'text', icon: 'add' }), gap: 8 })}</aside>`;
 }

@@ -127,3 +127,4 @@
 @media (prefers-reduced-transparency: reduce) { .mr:not(.plain) { --float: var(--md-sys-color-surface-container-high); --frost: none; } .mr:not(.plain) .top { background: var(--ground); } }
 @media (forced-colors: active) { .mr:not(.plain) :is(.top .wrap, .tasks a, .ledger li, .opts button, .steps button, .answer, .chip) { border: 1px solid CanvasText; } }
 @media print { .mr:not(.plain) .top { position: static; } }
+.mr:not(.plain) .after h2 { margin-bottom: 24px; }

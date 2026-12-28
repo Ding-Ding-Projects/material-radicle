@@ -204,7 +204,7 @@
    "x": 0,
    "y": 0,
    "w": 390,
-   "h": 1090,
+   "h": 1150,
    "title": "Code on a phone",
    "page": "phone",
    "is_interactive": true
@@ -213,7 +213,7 @@
    "x": 890,
    "y": 0,
    "w": 390,
-   "h": 1180,
+   "h": 1290,
    "title": "Pull request on a phone",
    "page": "phone",
    "is_interactive": true
