@@ -1,1 +1,4 @@
-0 Main Ollama-Model Addon-Browse Appearance-Editor Quick-Pack Server-Settings Server-Rules Schedules Home-Not-Yet Server-Network Server-Players Motion-Graph Disk-Partitions Shared-Look Api-Auth 
+0 design Main Ollama-Model Addon-Browse Appearance-Editor
+1 design Quick-Pack Server-Settings Server-Rules Schedules
+2 design Home-Not-Yet Server-Network Server-Players Motion-Graph
+3 design Disk-Partitions Shared-Look Api-Auth
