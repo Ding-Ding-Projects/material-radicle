@@ -10,7 +10,7 @@ export default [
     body: app({ nav: 'Home' }, `${head('Good afternoon, demo-alice', '3 things need you. Everything else is quiet.', btn('Open by id', { icon: 'travel_explore' }) + btn('Start a repository', { kind: 'filled', icon: 'add' }))}
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px;align-items:stretch">
 <section style="min-width:0;padding:28px;border-radius:28px;background:${v('primary-container')};color:${v('on-primary-container')};display:flex;flex-direction:column;gap:20px;animation:rise .4s var(--fade) backwards">
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px"><h2 style="margin:0;font-size:45px;line-height:52px;font-weight:500">garden-host</h2><span style="flex:1"></span>${btn('Open Nodes', { kind: 'filled', href: 'Network.dc.html' })}</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px"><h2 style="margin:0;font-size:45px;line-height:52px;font-weight:500">garden-host</h2><span style="flex:1"></span>${btn('Open Nodes', { href: 'Network.dc.html' })}</div>
 ${row(`${beads(14, 3, '14 peers connected, 3 being tried')}`)}
 <p style="margin:0;font-size:16px;line-height:24px">Running for 9 days. 14 peers connected, 3 trying.</p>
 <div style="margin-top:auto">${tiles([['Keeps', '6', 'big'], ['Disk used', '3.3 GB of 8 GB'], ['Seeding', 'Everyone (all)'], ['Node id', idc('z6MkjJ…izQHj'), 'wide']]).replace('<dl style="', `<dl style="color:${v('on-surface')};`)}</div></section>

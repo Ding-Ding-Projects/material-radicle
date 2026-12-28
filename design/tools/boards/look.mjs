@@ -1,7 +1,7 @@
 import { app, badge, boardOnly, btn, chip, code, cols, dot, field, head, help, ic, iconBtn, iff, li, list, mut, p, panel, row, select, toggle, v } from '../lib.mjs';
 
 const LINE = `1px solid ${v('outline-variant')}`;
-const TABS = ['Home', 'Repositories', 'demo-garden', 'Add the seeding policy screen', 'Inbox', 'Git', 'heartwood', 'Issue: focus ring on tabs', 'Nodes', 'Identity', 'Hosts', 'History', 'Changelog', 'Settings'];
+const TABS = ['Home', 'Repositories', 'demo-garden', 'Seeding policy', 'Inbox', 'Git', 'heartwood', 'Issue: focus ring on tabs', 'Nodes', 'Identity', 'Hosts', 'History', 'Changelog', 'Settings'];
 const css = `.t{display:flex;align-items:center;flex:none;height:38px;padding:0 14px;border:0;border-radius:10px 10px 0 0;background:transparent;color:${v('on-surface-variant')};font:inherit;font-size:13.5px;font-weight:500;white-space:nowrap}
 .t>span{max-width:190px;overflow:hidden;text-overflow:ellipsis}
 .t[aria-selected="true"]{background:${v('surface')};color:${v('primary')}}
