@@ -29,7 +29,7 @@ export const PAGES: Page[] = [
   { id: 'locks', key: 'nav.locks', icon: 'lock', group: 'mine' },
   { id: 'tickets', key: 'nav.tickets', icon: 'support_agent', group: 'mine' },
   { id: 'authenticator', key: 'nav.authenticator', icon: 'key', group: 'mine' },
-  { id: 'activity', key: 'activity.nav', icon: 'monitor_heart', group: 'app' },
+  { id: 'activity', key: 'activity.nav', icon: 'monitor_heart', emojiOnly: '🐤', group: 'app' },
   { id: 'history', key: 'nav.history', icon: 'history', group: 'app' },
   { id: 'changelog', key: 'nav.changelog', icon: 'update', group: 'app' },
   { id: 'updates', key: 'nav.updates', icon: 'system_update_alt', group: 'app' },
@@ -40,10 +40,10 @@ export const PAGES: Page[] = [
   { id: 'settings', key: 'nav.settings', icon: 'settings', group: 'app' },
 ];
 
-/** The rail stays short: the everyday pages, then More, with the account and Settings at the foot.
+/** The rail stays short: the everyday pages, then More, with the page of what is going on, the account and Settings at the foot.
  * Every other page is in More, in Search and, once opened, in the tabs. */
 export const RAIL = ['home', 'repos', 'inbox', 'notifications', 'git', 'storage', 'tools', 'nodes'];
-export const RAIL_FOOT = ['signin', 'settings'];
+export const RAIL_FOOT = ['activity', 'signin', 'settings'];
 
 /** The destinations kept in the bottom bar on a narrow window; the rest are behind More. */
 export const BOTTOM_BAR = ['home', 'repos', 'inbox', 'notifications'];

@@ -113,3 +113,9 @@ test('a step is named by its title before its own words or its id', () => {
   assert.equal(stepName('image', { detail: 'ghcr image' }), 'ghcr image');
   assert.equal(stepName('image', {}), 'image');
 });
+
+test('the page of what is going on is named by its emoji alone', () => {
+  const page = readFileSync(new URL('../ui/app.mjs', import.meta.url), 'utf8');
+  assert.match(page, /p === 'confusion' \? html`<span aria-hidden="true" class="emoji">🐤<\/span>` : html`/);
+  assert.match(readFileSync(new URL('../ui/views/pages.mjs', import.meta.url), 'utf8'), /top: head\('🐤', /);
+});

@@ -238,7 +238,7 @@ function draw() {
     <a class="skip" href="#main" @click=${(e) => { e.preventDefault(); document.querySelector('#main').focus(); }}>${tr('skip')}</a>
     <div class="frame" ?inert=${modal}>
       <header class="titlebar">${icon('rocket_launch', 19)}<span class="brand">${appName()}</span></header>
-      <div class="shell"><nav aria-label=${tr('mainNav')}>${NAV.map(([p, i, key]) => html`<a href="#/${p}" aria-current=${current === p ? 'page' : 'false'} aria-label=${p === 'confusion' ? tr(key) : nothing} @click=${(e) => navigate(e, p)}>${p === 'confusion' ? html`<span aria-hidden="true" class="emoji">🐤</span>` : icon(i)}<span>${tr(key)}</span></a>`)}
+      <div class="shell"><nav aria-label=${tr('mainNav')}>${NAV.map(([p, i, key]) => html`<a href="#/${p}" aria-current=${current === p ? 'page' : 'false'} aria-label=${p === 'confusion' ? tr(key) : nothing} @click=${(e) => navigate(e, p)}>${p === 'confusion' ? html`<span aria-hidden="true" class="emoji">🐤</span>` : html`${icon(i)}<span>${tr(key)}</span>`}</a>`)}
         <div class="about wide"><p>${provenance()}</p>${commit && commit !== 'unknown' ? html`<p>${tr('source')} <code>${commit.slice(0, 12)}</code></p>` : nothing}</div></nav>
       <main id="main" tabindex="-1">${page()}</main></div>
     </div>

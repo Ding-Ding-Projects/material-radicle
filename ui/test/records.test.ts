@@ -32,6 +32,7 @@ import { ITEMS } from '../src/views/settings-items';
 import { hasKey, t, tr } from '../src/i18n';
 import { RECORDS_COPY } from '../src/i18n-records';
 import { historyView, changedParts } from '../src/views/history';
+import { confusionView } from '../src/views/confusion';
 import { notificationsView } from '../src/views/notifications';
 
 /** Tests run from the ui folder. */
@@ -320,6 +321,11 @@ describe('every page can be reached', () => {
       expect(PAGES.some((p) => p.id === id), id).toBe(true);
       expect(commands).toContain(id);
     }
+    // The page of what is going on is named by its emoji alone, everywhere a page is named.
+    const now = PAGES.find((p) => p.id === 'activity')!;
+    expect(now.emojiOnly).toBe('🐤');
+    expect(buildCommands([], { newTab: () => {} } as any).find((c) => c.id === 'page:activity')!.label).toBe('🐤');
+    expect(draw(confusionView()).querySelector('h1')!.textContent).toBe('🐤');
     for (const id of ['tidy', 'tidyHours', 'tidyQuiet', 'autoUpdate', 'tour']) expect(ITEMS.some((i) => i.id === id), id).toBe(true);
     for (const [key, [en, yue]] of Object.entries(RECORDS_COPY)) { expect(hasKey(key)).toBe(true); expect(en && yue, key).toBeTruthy(); }
     expect(draw(notificationsView(() => {})).textContent).toBeTruthy();

@@ -25,7 +25,7 @@ export function confusionView() {
   const running = jobs.running();
   const failed = jobs.failed();
   const calm = !running.length && !failed.length && !queue.all().length;
-  return html`${pageHeader(t('confusion.title'), t('confusion.about'))}
+  return html`${pageHeader('🐤', t('confusion.about'))}
   ${calm ? card(empty(t('confusion.calm'), 'sentiment_satisfied')) : nothing}
   <div class="grid">
     ${card(html`<h2 class="md-typescale-title-large">${tf('confusion.running', { count: running.length })}</h2>${running.length ? html`<ul class="jobs">${running.map(jobRow)}</ul>` : html`<p>${t('confusion.none')}</p>`}`)}

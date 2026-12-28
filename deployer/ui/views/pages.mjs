@@ -79,7 +79,7 @@ export function sourceScreen() {
 export function confusionScreen() {
   const jobs = [...state.jobs.entries()].map(([id, j]) => ({ ...j, id }));
   return screen({
-    top: head(`🐤 ${tr('confusionTitle')}`, tr('confusionIntro')),
+    top: head('🐤', tr('confusionIntro')),
     body: jobs.length ? jobs.reverse().map((j) => html`<section class="box card"><h2>${j.action ? tr(j.action === 'logs' ? 'logs' : j.action) : tr('deploy')}${j.target ? ` · ${titleOf(j.target)}` : ''}</h2>
       <p class="muted">${tr(j.end ? 'confusionDone' : 'confusionRunning')}</p>
       ${j.steps.size ? html`<ul>${[...j.steps.entries()].map(([k, st]) => html`<li>${tx(stepName(k, st))}: ${tr(st.state)}</li>`)}</ul>` : nothing}
