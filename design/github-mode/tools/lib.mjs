@@ -1,215 +1,23 @@
-// Shared parts for the boards. Every function returns markup with inline styles, so a person can
-// still select and restyle any element on the canvas.
-import { LISTBOX_CSS, LISTBOX_JS, listboxes } from '../../tools/listbox.mjs';
-import { GLASS_CSS, ACCENT } from '../../tools/glass.mjs';
-export const v = (n) => `var(--md-sys-color-${n})`;
-const LINE = `1px solid ${v('outline-variant')}`;
-export const MONO = `font-family:'Roboto Mono',ui-monospace,monospace`;
-export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Shared parts for the boards with GitHub words. They are the main app's parts, with this mode's page
+// names and the few pieces only it has.
+import { app as frame, avatar, badge, btn, ic, panel as pane, resetDelay, row, subTabs, v } from '../../tools/lib.mjs';
+export * from '../../tools/lib.mjs';
 
-export const HELMET = `<helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,300..900&amp;family=Roboto+Mono:wght@400;500;600&amp;family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&amp;display=block">
-<style>
-body{margin:0}
-${GLASS_CSS}
-.mr *{box-sizing:border-box}
-.mr a{color:var(--md-sys-color-primary)}.mr a:hover{color:var(--md-sys-color-on-surface)}
-.ms{font-family:'Material Symbols Rounded';font-weight:500;line-height:1;font-feature-settings:'liga';display:inline-block;width:1em;height:1em;overflow:hidden;flex:none;white-space:nowrap}
-.mr button,.mr summary,.mr label{-webkit-tap-highlight-color:transparent}
-.mr button:not(:disabled),.mr summary{cursor:pointer}
-.mr button:disabled{opacity:.55;cursor:not-allowed}
-.mr :focus-visible{outline:3px solid var(--md-sys-color-primary);outline-offset:2px}
-.mr button:not(:disabled):hover,.mr .row:hover{filter:brightness(.97)}.mr[data-dark="on"] button:hover,.mr[data-dark="on"] .row:hover{filter:brightness(1.12)}
-.mr [aria-pressed="true"],.mr [aria-selected="true"],.mr .row[data-on="true"],.mr .mr-rail a[data-on="true"]{background:var(--mark)!important;box-shadow:inset 0 1px 0 rgb(255 255 255 / .5),0 0 0 1px var(--hair);color:var(--md-sys-color-on-secondary-container)!important}
-.mr button,.mr .row,.mr .bar{transition:background .18s cubic-bezier(.2,0,0,1),width .5s cubic-bezier(.2,0,0,1),transform .25s cubic-bezier(.2,0,0,1)}
-.shine{position:relative;overflow:hidden}.shine::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.34) 50%,transparent 65%);transform:translateX(120%);animation:shine 6s cubic-bezier(.2,0,0,1) infinite;pointer-events:none}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}}
-@keyframes pop{from{opacity:0;transform:scale(.95)}}
-@keyframes sheet{from{transform:translateY(40%);opacity:0}}
-@keyframes grow{from{transform:scaleX(0)}}
-@keyframes draw{from{stroke-dashoffset:1}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{50%{transform:scale(1.7);opacity:.45}}
-@keyframes shine{0%{transform:translateX(-120%)}22%,100%{transform:translateX(120%)}}
-.mr[data-motion="off"] *,.mr[data-motion="off"] *::after{animation:none!important;transition:none!important}
-@media (prefers-reduced-motion:reduce){.mr *,.mr *::after{animation:none!important;transition:none!important}}
-@media (max-width:700px){.mr:has(>.mr-over) .mr-shell{display:none!important}.mr-over{position:static!important;flex:1;padding:12px!important}.mr-shell{flex-direction:column-reverse!important}.mr-rail{position:sticky;bottom:0;z-index:3;width:100%!important;flex-direction:row!important;align-self:auto!important;overflow-x:auto;padding:5px!important}.mr-rail a{min-width:76px!important;min-height:52px}.mr-wide{display:none!important}.mr-main{padding:16px!important}.mr button,.mr select,.mr input:not([type=checkbox]),.mr nav a,.mr header a,.mr a[style*="border-radius:999px"],.mr .hit{min-height:48px!important}.mr header a,.mr button[aria-label]{min-width:48px}.mr .inline{min-height:0!important}}
-</style>
-</helmet>`;
-
-export const ic = (n, size = 20, fill = 0, extra = '') => `<span class="ms" aria-hidden="true" style="font-size:${size}px;font-variation-settings:'FILL' ${fill};${extra}">${n}</span>`;
-
-const KIND = {
-  filled: `background:${v('primary')};color:${v('on-primary')};border:0`,
-  tonal: `background:${v('secondary-container')};background-image:var(--sheen);box-shadow:inset 0 1px 0 rgb(255 255 255 / .6),0 0 0 1px var(--hair);color:${v('on-secondary-container')};border:0`,
-  outlined: `background:${v('surface')};color:${v('primary')};border:1px solid color-mix(in srgb,${v('primary')} 46%,transparent)`,
-  text: `background:transparent;color:${v('primary')};border:0`,
-  danger: `background:${v('error')};color:${v('on-error')};border:0`,
-};
-/** o: icon, kind, on (handler name), off (disabled), aria, big (48px), href, pressed, full */
-export function btn(label, o = {}) {
-  const kind = o.kind ?? 'tonal';
-  const h = o.big ? 48 : 38;
-  const st = `${kind === 'filled' ? '' : ''}min-height:${h}px;padding:0 ${kind === 'text' ? 10 : 16}px 0 ${o.icon ? (kind === 'text' ? 8 : 12) : (kind === 'text' ? 10 : 16)}px;border-radius:999px;${KIND[kind]};font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;${o.full ? 'width:100%;' : ''}${o.style ?? ''}`;
-  const cls = kind === 'filled' && !o.off ? ' class="shine"' : '';
-  const inner = `${o.icon ? ic(o.icon, 18) : ''}${label}`;
-  if (o.href) return `<a${cls} href="${o.href}" style="${st}color:${kind === 'filled' ? v('on-primary') : kind === 'tonal' ? v('on-secondary-container') : v('primary')}">${inner}</a>`;
-  return `<button type="button"${cls}${o.on ? ` onClick="{{ ${o.on} }}"` : ''}${o.off ? ' disabled="{{ true }}"' : ''}${o.offIf ? ` disabled="{{ ${o.offIf} }}"` : ''}${o.pressed ? ` aria-pressed="{{ ${o.pressed} }}"` : ''}${o.aria ? ` aria-label="${esc(o.aria)}"` : ''} style="${st}">${inner}</button>`;
-}
-export const iconBtn = (icon, aria, o = {}) => `<button type="button" aria-label="${esc(aria)}"${o.on ? ` onClick="{{ ${o.on} }}"` : ''}${o.pressed ? ` aria-pressed="{{ ${o.pressed} }}"` : ''} style="width:${o.size ?? 38}px;height:${o.size ?? 38}px;border:0;border-radius:999px;background:transparent;color:${v('on-surface-variant')};display:inline-grid;place-items:center;flex:none;padding:0">${ic(icon, o.is ?? 20, o.fill ?? 0)}</button>`;
-/** A filter. pressed is a value name from renderVals, or true/false for a fixed state. */
-export const chip = (label, pressed, on, o = {}) => `<button type="button" aria-pressed="${typeof pressed === 'string' ? `{{ ${pressed} }}` : pressed}"${on ? ` onClick="{{ ${on} }}"` : ''} style="min-height:${o.big ? 48 : 34}px;padding:0 12px;border-radius:12px;border:1px solid ${v('outline-variant')};background:transparent;color:${v('on-surface-variant')};font:inherit;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${o.icon ? ic(o.icon, 16) : ''}${label}</button>`;
-const TONE = {
-  plain: `background:${v('surface-container-highest')};color:${v('on-surface-variant')}`,
-  open: `background:${v('primary-container')};color:${v('on-primary-container')}`,
-  merged: `background:${v('tertiary-container')};color:${v('on-tertiary-container')}`,
-  ok: 'background:var(--add-bg);color:var(--add)', bad: 'background:var(--del-bg);color:var(--del)', warn: 'background:var(--warn-bg);color:var(--warn)',
-};
-export const badge = (t, tone = 'plain', icon) => `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;line-height:18px;white-space:nowrap;${TONE[tone]}">${icon ? ic(icon, 14) : ''}${t}</span>`;
-export const label = (t) => `<span style="padding:1px 8px;border-radius:999px;border:1px solid ${v('outline-variant')};font-size:12px;line-height:18px;white-space:nowrap">${t}</span>`;
-export const code = (t, extra = '') => `<code style="${MONO};font-size:13px;overflow-wrap:anywhere;${extra}">${t}</code>`;
-export const mut = (t, extra = '') => `<span style="color:${v('on-surface-variant')};font-size:13px;${extra}">${t}</span>`;
-export const p = (t, extra = '') => `<p style="margin:0;font-size:14px;line-height:1.5;${extra}">${t}</p>`;
-export const help = (t, extra = '') => p(t, `color:${v('on-surface-variant')};font-size:13px;${extra}`);
-const HUE = { 'demo-alice': 255, 'demo-bo': 30, 'demo-chen': 175, you: 320 };
-export const avatar = (n, s = 22) => `<span aria-hidden="true" style="width:${s}px;height:${s}px;border-radius:999px;display:inline-grid;place-items:center;flex:none;font-size:${Math.round(s / 2)}px;font-weight:700;color:#fff;background:hsl(${HUE[n] ?? 210} 50% ${n === 'demo-chen' ? 28 : 38}%)">${n.replace('demo-', '')[0].toUpperCase()}</span>`;
-export const person = (n) => `<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${avatar(n)}${n}</span>`;
-export const idc = (t) => `<button type="button" aria-label="Copy ${t}" style="min-height:30px;padding:0 8px;border:0;border-radius:999px;background:${v('surface-container-highest')};color:${v('on-surface')};${MONO};font-size:12.5px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${t}${ic('content_copy', 14)}</button>`;
-
-export const row = (inner, o = {}) => `<div style="display:flex;flex-wrap:${o.nowrap ? 'nowrap' : 'wrap'};align-items:${o.align ?? 'center'};gap:${o.gap ?? 8}px;${o.style ?? ''}">${inner}</div>`;
-export const col = (inner, gap = 12, extra = '') => `<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:${gap}px;min-width:0;${extra}">${inner}</div>`;
-export const cols = (inner, min = 320, gap = 16) => `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(${min}px,100%),1fr));gap:${gap}px;align-items:start">${inner}</div>`;
-export const split = (main, side, o = {}) => `<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start"><div style="flex:999 1 ${o.main ?? 520}px;min-width:0;display:flex;flex-direction:column;gap:16px">${main}</div><aside style="flex:1 1 ${o.side ?? 300}px;min-width:0;display:flex;flex-direction:column;gap:16px">${side}</aside></div>`;
-let delay = 0;
-export const resetDelay = () => { delay = 0; };
-/** A panel. o: actions (right of the title), flush (no body padding), sub */
-export function panel(title, body, o = {}) {
-  const d = Math.min(delay++, 7) * 40;
-  const head = title ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 16px;${o.flush ? `border-bottom:${LINE}` : ''}"><h2 style="margin:0;font-size:16px;line-height:22px;font-weight:600">${title}</h2>${o.count != null ? mut(o.count) : ''}<span style="flex:1"></span>${o.actions ?? ''}</div>` : '';
-  return `<section${title && !title.includes("<") ? ` id="${title.replace(/ /g, "-").toLowerCase()}"` : ""} class="pane" style="min-width:0;border:1px solid transparent;border-radius:24px;overflow:hidden;animation:rise .32s cubic-bezier(.2,0,0,1) ${d}ms both;${o.style ?? ''}">${head}<div style="${o.flush ? '' : `padding:${title ? '2px' : '16px'} 16px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:${o.gap ?? 12}px`}">${body}</div></section>`;
-}
-export const li = (inner, o = {}) => `<li class="row"${o.on ? ` data-on="{{ ${o.on} }}"` : ''} style="display:flex;flex-wrap:${o.nowrap ? 'nowrap' : 'wrap'};align-items:center;gap:6px 12px;min-height:${o.h ?? 48}px;padding:6px 16px;border-top:${LINE};${o.style ?? ''}">${inner}</li>`;
-export const list = (items) => `<ul style="list-style:none;margin:0;padding:0;margin-top:-1px">${items.join('')}</ul>`;
-export const grow = (inner, basis = 240) => `<div style="flex:1 1 ${basis}px;min-width:0">${inner}</div>`;
-export const facts = (pairs) => `<dl style="display:grid;grid-template-columns:minmax(84px,max-content) minmax(0,1fr);gap:8px 16px;margin:0;font-size:14px;align-items:center">${pairs.map(([k, x]) => `<dt style="color:${v('on-surface-variant')};font-size:13px">${k}</dt><dd style="margin:0;min-width:0;overflow-wrap:anywhere">${x}</dd>`).join('')}</dl>`;
-export const table = (heads, rows, min = 560) => `<div style="overflow-x:auto"><table style="width:100%;min-width:${min}px;border-collapse:collapse;font-size:14px"><thead><tr>${heads.map((h) => `<th scope="col" style="padding:8px 16px;text-align:left;font-size:12px;font-weight:600;color:${v('on-surface-variant')};background:${v('surface-container')};white-space:nowrap">${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td style="padding:7px 16px;height:46px;border-top:${LINE}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-let fid = 0;
-/** A labelled input. o: help, error, type, icon, rows, on (onInput), bind (value name), ph */
-export function field(l, value = '', o = {}) {
-  const id = `f${++fid}`;
-  const st = `width:100%;min-height:${o.big ? 48 : 42}px;padding:${o.rows ? '10px 12px' : '0 12px'};border:1px solid ${o.error ? v('error') : v('outline')};border-radius:12px;background:${v('surface')};color:${v('on-surface')};font:inherit;font-size:14px;${o.mono ? MONO + ';' : ''}`;
-  const val = o.bind ? ` value="{{ ${o.bind} }}" onInput="{{ ${o.on} }}" onChange="{{ ${o.on} }}"` : '';
-  const d = o.help || o.error ? ` aria-describedby="${id}h"` : '';
-  const ctl = o.rows ? `<textarea id="${id}" rows="${o.rows}"${d}${o.bind ? val : ''} style="${st}resize:vertical;line-height:1.5">${o.bind ? '' : esc(value)}</textarea>`
-    : `<input id="${id}" type="${o.type ?? 'text'}"${o.ph ? ` placeholder="${esc(o.ph)}"` : ''}${o.auto ? ` autocomplete="${o.auto}"` : ''}${d}${o.bind ? val : ` value="${esc(value)}"`} style="${st}">`;
-  return `<div style="flex:1 1 ${o.w ?? 220}px;min-width:0;display:flex;flex-direction:column;gap:4px"><label for="${id}" style="font-size:13px;font-weight:600">${l}</label>${ctl}${o.error ? `<span id="${id}h" style="font-size:12.5px;color:${v('error')};display:flex;gap:4px;align-items:center">${ic('error', 16)}${o.error}</span>` : o.help ? `<span id="${id}h" style="font-size:12.5px;line-height:1.4;color:${v('on-surface-variant')}">${o.help}</span>` : ''}</div>`;
-}
-export function select(l, options, o = {}) {
-  const id = `f${++fid}`;
-  return `<div style="flex:1 1 ${o.w ?? 180}px;min-width:0;display:flex;flex-direction:column;gap:4px"><label for="${id}" style="font-size:13px;font-weight:600">${l}</label><select id="${id}" style="width:100%;min-height:42px;padding:0 10px;border:1px solid ${v('outline')};border-radius:12px;background:${v('surface')};color:${v('on-surface')};font:inherit;font-size:14px">${options.map((x) => `<option>${x}</option>`).join('')}</select>${o.help ? `<span style="font-size:12.5px;color:${v('on-surface-variant')}">${o.help}</span>` : ''}</div>`;
-}
-/** A switch row bound to a boolean value name, or fixed with true/false. */
-export const toggle = (l, on, o = {}) => `<button type="button" role="switch" aria-checked="${typeof on === 'string' ? `{{ ${on} }}` : on}"${o.on ? ` onClick="{{ ${o.on} }}"` : ''} style="width:100%;min-height:48px;padding:6px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:14px;text-align:left;display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><span style="font-weight:500">${l}</span>${o.help ? `<span style="display:block;font-size:12.5px;line-height:1.4;color:${v('on-surface-variant')}">${o.help}</span>` : ''}</span><span class="sw" aria-hidden="true"></span></button>`;
-export const SWITCH_CSS = `.sw{width:44px;height:26px;border-radius:999px;flex:none;position:relative;background:var(--md-sys-color-surface-container-highest);border:2px solid var(--md-sys-color-outline);transition:background .2s}.sw::after{content:'';position:absolute;left:4px;top:4px;width:14px;height:14px;border-radius:999px;background:var(--md-sys-color-outline);transition:transform .2s cubic-bezier(.2,0,0,1)}[aria-checked="true"]>.sw{background:var(--md-sys-color-primary);border-color:var(--md-sys-color-primary)}[aria-checked="true"]>.sw::after{transform:translateX(18px);background:var(--md-sys-color-on-primary)}`;
-/** One choice of several. on is a boolean value name. */
-export const radio = (l, d, on, pick, extra = '') => `<button type="button" role="radio" aria-checked="{{ ${on} }}" onClick="{{ ${pick} }}" class="opt" style="width:100%;text-align:left;min-height:48px;padding:10px 14px;border:1px solid ${v('outline-variant')};border-radius:14px;background:${v('surface')};color:inherit;font:inherit;display:flex;gap:12px;align-items:flex-start"><span class="rd" aria-hidden="true"></span><span style="flex:1;min-width:0"><span style="font-size:14px;font-weight:600">${l}</span><span style="display:block;margin-top:2px;font-size:13px;line-height:1.4;color:${v('on-surface-variant')}">${d}</span>${extra}</span></button>`;
-export const RADIO_CSS = `.rd{width:18px;height:18px;margin-top:1px;flex:none;border-radius:999px;border:2px solid var(--md-sys-color-outline)}.opt[aria-checked="true"]{border-color:var(--md-sys-color-primary)!important;background:var(--md-sys-color-secondary-container)!important}.opt[aria-checked="true"]>.rd{border:6px solid var(--md-sys-color-primary)}`;
-export const check = (aria, on, click, style = '') => `<input type="checkbox" aria-label="${esc(aria)}"${typeof on === 'string' ? ` checked="{{ ${on} }}" onChange="{{ ${click} }}"` : on ? ' checked="{{ true }}"' : ''} style="width:18px;height:18px;margin:0;flex:none;accent-color:${v('primary')};${style}">`;
-export const bar = (pct, tone = 'primary', bind) => `<div style="height:6px;border-radius:3px;background:${v('surface-container-highest')};overflow:hidden"><div class="bar" style="height:100%;width:${bind ? `{{ ${bind} }}` : pct + '%'};border-radius:3px;background:${v(tone)};transform-origin:left;animation:grow .7s cubic-bezier(.2,0,0,1) both"></div></div>`;
-export const dot = (tone = 'ok', live) => `<span aria-hidden="true" style="width:8px;height:8px;border-radius:999px;flex:none;background:${tone === 'ok' ? 'var(--add)' : tone === 'bad' ? 'var(--del)' : tone === 'warn' ? 'var(--warn)' : v('outline')};${live ? 'animation:pulse 1.8s ease-in-out infinite' : ''}"></span>`;
-export const pre = (t, extra = '') => `<pre style="margin:0;padding:12px 14px;border-radius:12px;background:${v('surface-container-high')};${MONO};font-size:12.5px;line-height:1.6;overflow-x:auto;white-space:pre;${extra}">${t}</pre>`;
-export const note = (icon, t, tone = 'plain', actions = '') => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.45;${TONE[tone]}">${ic(icon, 20)}<span style="flex:1 1 220px">${t}</span>${actions}</div>`;
-export const iff = (name, html, show = true) => `<sc-if value="{{ ${name} }}" hint-placeholder-val="{{ ${show} }}">${html}</sc-if>`;
-export const kbd = (t) => `<kbd style="${MONO};font-size:12px;padding:1px 6px;border-radius:5px;background:${v('surface-container-highest')};border:${LINE}">${t}</kbd>`;
-export const more = (summary, body, open) => `<details${open ? ' open="{{ true }}"' : ''}><summary style="min-height:44px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;list-style:none">${ic('expand_more', 20)}${summary}</summary><div style="display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:4px 0 8px">${body}</div></details>`;
-
-/** One diff line. t: ' ', '+', '-'. o: pick (handler), on (selected value name) */
-export function dl(a, b, t, text, o = {}) {
-  const bg = t === '+' ? 'var(--add-bg)' : t === '-' ? 'var(--del-bg)' : 'transparent';
-  const c = t === '+' ? 'var(--add)' : t === '-' ? 'var(--del)' : v('on-surface-variant');
-  const num = (n) => `<span style="width:40px;flex:none;text-align:right;padding-right:8px;color:${v('on-surface-variant')};user-select:none">${n ?? ''}</span>`;
-  return `<div${o.on ? ` data-on="{{ ${o.on} }}" class="line"` : ''} style="display:flex;align-items:center;min-height:24px;background:${bg};${MONO};font-size:13px;line-height:22px">${o.lead ?? ''}${num(a)}${num(b)}<span aria-label="${t === '+' ? 'added' : t === '-' ? 'removed' : 'unchanged'}" style="width:18px;flex:none;color:${c};font-weight:600">${t === ' ' ? '&nbsp;' : t}</span><span style="white-space:pre;flex:1">${esc(text)}</span>${o.tail ?? ''}</div>`;
-}
-export const hunk = (t, actions = '') => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 12px;min-height:34px;${MONO};font-size:12.5px;color:${v('on-surface-variant')};background:${v('surface-container')}"><span style="flex:1">${t}</span>${actions}</div>`;
-export const fileHead = (state, path, add, del, actions = '') => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;padding:4px 12px 4px 16px;border-bottom:${LINE};background:${v('surface-container-low')}">${badge(state)}${code(path, 'font-weight:500')}<span style="font-size:13px;font-weight:600"><span style="color:var(--add)">+${add}</span> <span style="color:var(--del)">-${del}</span></span><span style="flex:1"></span>${actions}</div>`;
-
+/** A panel that can be linked to by its title. */
+export const panel = (title, body, o = {}) => pane(title, body, { ...(title && !title.includes('<') ? { id: title.replace(/ /g, '-').toLowerCase() } : {}), ...o });
 export const PAGES = [['Home', 'home', 'Dashboard'], ['Repositories', 'folder_open', 'Code'], ['Notifications', 'notifications', 'Notifications'], ['Local clones', 'account_tree', ''], ['Server', 'dns', 'Your-Server'], ['Profile', 'account_circle', 'Profile'], ['Right now', 'contact_support', ''], ['History', 'history', ''], ['Help', 'menu_book', ''], ['Settings', 'settings', 'Main']];
 /** What the same rail says with Radicle words. The Settings board swaps between the two. */
 export const RADICLE_NAMES = { Home: 'Home', Repositories: 'Repositories', Notifications: 'Inbox', 'Local clones': 'Git', Server: 'Nodes', Profile: 'Identity' };
-const titleBar = (o = {}) => `<header class="pane mr-bar" style="min-height:52px;margin:10px 10px 0;border-radius:26px;display:flex;align-items:center;gap:12px;padding:0 8px 0 18px">
-<span style="display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px;white-space:nowrap">${ic('hub', 22, 0, `color:${v('primary')}`)}Material Radicle</span><span class="mr-wide">${badge('Sample data', 'merged')}</span>
-<a class="mr-wide" href="Command-Palette.dc.html" style="flex:1;max-width:560px;margin:0 auto;height:38px;border-radius:999px;background:${v('surface')};box-shadow:inset 0 1px 3px color-mix(in srgb,var(--lit-ink) 14%,transparent);display:flex;align-items:center;gap:8px;padding:0 14px;color:${v('on-surface-variant')};text-decoration:none;font-size:13.5px">${ic('search', 18)}<span style="flex:1">Search or jump to…</span>${kbd('Ctrl+Shift+F')}</a>
-<span style="margin-left:auto;display:flex;align-items:center;gap:2px"><a href="#" class="mr-wide" style="display:flex;align-items:center;gap:6px;padding:0 10px;font-size:13px;color:${v('on-surface-variant')};text-decoration:none;white-space:nowrap">${ic('progress_activity', 18, 0, `color:${v('primary')};animation:spin 1.4s linear infinite`)}${o.busy ?? '1 working'}</a><a href="Notifications.dc.html" aria-label="Notifications, 3 unread" style="width:38px;height:38px;display:grid;place-items:center;color:${v('on-surface-variant')};position:relative">${ic('notifications', 20)}<span aria-hidden="true" style="position:absolute;top:4px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:${v('error')};color:${v('on-error')};font-size:11px;font-weight:700;line-height:16px;text-align:center">3</span></a>
-<span class="mr-wide" style="display:flex">${iconBtn('remove', 'Minimise', { is: 18 })}${iconBtn('crop_square', 'Maximise', { is: 16 })}${iconBtn('close', 'Close window', { is: 18 })}</span></span></header>`;
-/** The app frame. nav: active page name. tabs: extra open tabs. tab: active tab. */
-export function app(o, body) {
-  const tabs = o.tabs ?? ['Home', 'Repositories', 'Notifications', 'Server', 'Settings'];
-  if (!tabs.includes(o.tab ?? o.nav)) tabs.push(o.tab ?? o.nav);
-  const act = o.tab ?? o.nav;
-  return `${titleBar(o)}
-<div class="mr-shell" style="flex:1;display:flex;min-height:0;gap:10px;padding:10px"><nav class="mr-rail pane" aria-label="Main" style="width:92px;flex:none;align-self:flex-start;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:28px">${PAGES.map(([n, i, f]) => { const on = n === o.nav; return `<a href="${f ? `${f}.dc.html` : '#'}"${on ? ' aria-current="page"' : ''} data-on="${on}" style="width:76px;min-height:54px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:${on ? 650 : 500};color:${on ? v('on-surface') : v('on-surface-variant')}"><span style="width:48px;height:24px;display:grid;place-items:center;${on ? `color:${v('primary')}` : ''}">${ic(i, 20, on ? 1 : 0)}</span><span style="text-align:center;line-height:1.15">${o.live && RADICLE_NAMES[n] ? `{{ nav_${n.replace(' ', '_')} }}` : n}</span></a>`; }).join('')}</nav>
-<div class="pane sheetp" style="flex:1;min-width:0;display:flex;flex-direction:column;border-radius:28px"><div style="display:flex;align-items:center;gap:2px;padding:7px 10px 0 7px;overflow-x:auto">${tabs.map((n) => `<span style="display:flex;align-items:center;flex:none;height:38px;padding:0 4px 0 16px;border-radius:19px;font-size:13.5px;font-weight:500;white-space:nowrap;${n === act ? `background:var(--mark);box-shadow:inset 0 1px 0 rgb(255 255 255 / .5),0 0 0 1px var(--hair);color:${v('primary')};font-weight:640` : `color:${v('on-surface-variant')};padding-right:16px`}">${o.live && RADICLE_NAMES[n] ? `{{ nav_${n.replace(' ', '_')} }}` : n}${n === act ? iconBtn('close', `Close ${n}`, { size: 28, is: 16 }) : ''}</span>`).join('')}<a class="hit" href="Command-Palette.dc.html" aria-label="New tab" style="width:38px;height:38px;flex:none;display:grid;place-items:center;color:${v('on-surface-variant')}">${ic('add', 20)}</a></div>
-<main class="mr-main" style="flex:1;padding:22px 24px 32px;display:flex;flex-direction:column;gap:16px;min-width:0">${body}</main></div></div>${o.over ?? ''}`;
-}
-export const head = (title, sub, actions = '') => { resetDelay(); return `<header style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px"><div style="flex:1 1 320px;min-width:0"><h1 style="margin:0;font-size:30px;line-height:36px;font-weight:640;letter-spacing:-.02em;overflow-wrap:anywhere">${title}</h1><p style="margin:2px 0 0;font-size:14px;line-height:1.45;color:${v('on-surface-variant')}">${sub}</p></div>${actions ? row(actions) : ''}</header>`; };
-/** Controls that only switch what the board shows. They are not part of the product. */
-export const boardOnly = (chips) => `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 12px;border:1px dashed ${v('outline')};border-radius:14px">${mut('On this board only')}${chips}</div>`;
-export const subTabs = (aria, items, active) => `<nav aria-label="${aria}" class="pane" style="display:flex;gap:2px;align-self:flex-start;max-width:100%;padding:5px;border-radius:26px;overflow-x:auto">${items.map(([n, i, c, f]) => `<a href="${f ? f + '.dc.html' : '#'}"${n === active ? ' aria-current="page"' : ''} style="display:flex;align-items:center;gap:6px;flex:none;height:40px;padding:0 14px;border-radius:20px;text-decoration:none;font-size:14px;font-weight:${n === active ? 650 : 500};color:${n === active ? v('primary') : v('on-surface-variant')};${n === active ? 'background:var(--mark);box-shadow:inset 0 1px 0 rgb(255 255 255 / .5),0 0 0 1px var(--hair);' : ''}white-space:nowrap">${ic(i, 18)}${n}${c ? `<span style="padding:0 6px;border-radius:999px;background:${v('surface-container-highest')};font-size:12px;line-height:18px;color:${v('on-surface-variant')}">${c}</span>` : ''}</a>`).join('')}</nav>`;
+/** The app frame. nav: active page name. tabs: every open tab. tab: active tab. live: names follow the board's own switch. */
+export const app = (o, body) => frame({ find: 'Search or jump to…', busy: '1 working', now: '#', access: '', bell: 'Notifications.dc.html', me: 'Profile', fab: 'New-Repository', more: 'Command-Palette', pages: PAGES, ...o,
+  allTabs: [...(o.tabs ?? ['Home', 'Repositories', 'Notifications', 'Server', 'Settings'])], name: (n) => (o.live && RADICLE_NAMES[n] ? `{{ nav_${n.replace(' ', '_')} }}` : n) }, body);
 /** The repository header: maintainer and name, visibility, then Watch, Fork, Mirror and Favourite. */
 export const repoHead = (active) => { resetDelay(); return `<header style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px"><h1 style="margin:0;flex:1 1 300px;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:22px;line-height:30px;font-weight:500">${avatar('demo-alice', 28)}<a class="inline" href="Profile.dc.html" style="text-decoration:none">demo-alice</a><span aria-hidden="true" style="color:${v('on-surface-variant')}">/</span><strong style="font-weight:700">demo-garden</strong>${badge('Public')}</h1>
 ${row(count('Watch', 'visibility', null) + count('Fork', 'fork_right', '3') + count('Mirrored', 'content_copy', '42', true) + btn('Favourite', { kind: 'outlined', icon: 'star' }))}</header>
 ${subTabs('Repository', [['Code', 'code', 0, 'Code'], ['Issues', 'adjust', 2, 'Issues'], ['Pull requests', 'merge', 2, 'Pull-Requests'], ['Forks', 'fork_right', 3], ['Activity', 'bolt'], ['Mirrors', 'dns'], ['Local clone', 'account_tree'], ['Settings', 'settings', 0, 'Repository-Settings']], active)}`; };
 /** An outlined button with a count beside it. */
-export const count = (l, icon, n, on) => `<button type="button"${on ? ' aria-pressed="true"' : ''} style="min-height:38px;padding:0 ${n ? 6 : 16}px 0 12px;border-radius:999px;border:1px solid ${v('outline')};background:transparent;color:${v('primary')};font:inherit;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${ic(icon, 18)}${l}${n ? `<span style="min-width:26px;padding:3px 8px;border-radius:999px;background:${v('surface-container-highest')};color:${v('on-surface')};font-size:12px">${n}</span>` : ''}</button>`;
+export const count = (l, icon, n, on) => `<button type="button" class="b"${on ? ' aria-pressed="true"' : ''} style="min-height:40px;padding:0 ${n ? 8 : 16}px 0 16px;border-radius:20px;border:1px solid ${v('outline-variant')};background:transparent;color:${v('on-surface-variant')};font:inherit;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap">${ic(icon, 20)}${l}${n ? `<span style="min-width:26px;padding:3px 8px;border-radius:12px;background:${v('surface-container-highest')};color:${v('on-surface')};font-size:12px">${n}</span>` : ''}</button>`;
 /** A row title that opens another board. */
 export const link = (t, to, extra = '') => `<a class="hit" href="${to ? to + '.dc.html' : '#'}" style="display:inline-flex;align-items:center;font-weight:600;font-size:15px;color:${v('on-surface')};text-decoration:none;overflow-wrap:anywhere;${extra}">${t}</a>`;
 /** One plain sentence where Radicle and GitHub really differ. */
 export const truth = (t) => `<div style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.45;color:${v('on-surface-variant')}">${ic('info', 18)}<span style="flex:1;min-width:0">${t}</span></div>`;
-/** A centred dialog over the page. */
-export const dialog = (title, body, actions, o = {}) => `<div class="mr-over" style="position:absolute;inset:0;z-index:20;background:color-mix(in srgb,var(--lit-ink) 34%,transparent);display:flex;align-items:flex-start;justify-content:center;padding:${o.top ?? 120}px 12px 12px"><div role="dialog" aria-modal="true" aria-label="${esc(title)}" class="float" style="width:min(${o.w ?? 480}px,100%);border-radius:32px;animation:pop .22s cubic-bezier(.2,0,0,1) both;overflow:hidden"><div style="padding:20px 24px 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px"><h2 style="margin:0;font-size:20px;line-height:26px;font-weight:600">${title}</h2>${body}${actions ? row(actions, { style: 'justify-content:flex-end' }) : ''}</div></div></div>`;
-/** A page with no app frame: setup, sign in, appliance console. */
-export const plainFrame = (body, o = {}) => `${`<header class="pane" style="min-height:52px;margin:10px 10px 0;border-radius:26px;display:flex;align-items:center;gap:10px;padding:0 20px;font-weight:650;font-size:15px">${ic('hub', 22, 0, `color:${v('primary')}`)}Material Radicle<span style="flex:1"></span>${o.right ?? ''}</header>`}<main class="mr-main" style="flex:1;display:flex;flex-direction:column;align-items:center;padding:40px 24px">${body}</main>`;
-
-/** Wraps a body in the full board file. */
-export function file(b, h) {
-  const props = { accent: { editor: 'color', default: ACCENT, section: 'Look' }, motion: { editor: 'boolean', default: true, section: 'Look' }, dark: { editor: 'boolean', default: false, section: 'Look' }, ...(b.props ?? {}), $preview: { width: b.w ?? 1440, height: h } };
-  const size = b.phone ? `width:${b.w}px;height:${h}px;overflow:hidden` : `min-height:${b.min ?? 860}px`;
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(b.title)}</title>
-<script src="./support.js"></script>
-</head>
-<body>
-<x-dc>
-${HELMET.replace('</style>', `${LISTBOX_CSS}\n${SWITCH_CSS}\n${RADIO_CSS}\n${b.css ?? ''}</style>`)}
-<div class="mr" ref="{{ rootRef }}" data-motion="{{ motionState }}" data-dark="{{ darkState }}" style="${size};position:relative;display:flex;flex-direction:column;color:${v('on-surface')};font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px">
-${listboxes(b.body)}
-</div>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props='${JSON.stringify(props)}'>
-class Component extends DCLogic {
-  state = ${b.state ?? '{}'};
-  rootRef = (el) => { this.root = el; this.paint(); };
-  paint() { if (this.root) this.root.style.setProperty('--accent', this.props.accent ?? '${ACCENT}'); this.lists(); }
-${LISTBOX_JS}  componentDidMount() { this.paint(); }
-  componentDidUpdate() { this.paint(); }
-  renderVals() {
-    const s = this.state;
-    const set = (patch) => () => this.setState(patch);
-    const flip = (key) => () => this.setState({ [key]: !this.state[key] });
-    return {
-      rootRef: this.rootRef,
-      motionState: (this.props.motion ?? true) ? 'on' : 'off',
-      darkState: (this.props.dark ?? false) ? 'on' : 'off',
-${(b.vals ?? '').trim().split('\n').filter(Boolean).map((l) => '      ' + l.trim()).join('\n')}
-    };
-  }
-}
-</script>
-</body>
-</html>
-`;
-}

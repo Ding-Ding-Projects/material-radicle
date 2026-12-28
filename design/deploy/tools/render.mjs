@@ -25,7 +25,7 @@ const reduced = flag('reduced');
 
 const index = JSON.parse(readFileSync(join(canvas, 'canvas.json'), 'utf8'));
 const names = args.length ? args : index.order.map((f) => f.replace('.dc.html', ''));
-const FONTS = [['Roboto Flex', '@fontsource-variable/roboto-flex/files/roboto-flex-latin-full-normal.woff2', '100 1000'], ['Roboto Mono', '@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2', '100 700'], ['Material Symbols Rounded', 'material-symbols/material-symbols-rounded.woff2', '100 700']];
+const FONTS = [['Google Sans Flex', '@fontsource-variable/google-sans-flex/files/google-sans-flex-latin-full-normal.woff2', '1 1000'], ['Google Sans Code', '@fontsource-variable/google-sans-code/files/google-sans-code-latin-wght-normal.woff2', '300 800'], ['Material Symbols Rounded', 'material-symbols/material-symbols-rounded.woff2', '100 700']];
 const css = FONTS.map(([f, , w], i) => `@font-face{font-family:'${f}';src:url(/font/${i}) format('woff2');font-weight:${w}}`).join('');
 
 const server = createServer((req, res) => {
@@ -108,8 +108,8 @@ try {
     await new Promise((r) => setTimeout(r, 1900));
     const r = await js(CHECK);
     const found = [...(Array.isArray(r) ? r : r.found), ...errors];
-    const { data } = await send('Page.captureScreenshot', { format: 'png' }, s);
-    writeFileSync(join(out, `${name}.png`), Buffer.from(data, 'base64'));
+    const { data } = await send('Page.captureScreenshot', { format: 'webp', quality: 88 }, s);
+    writeFileSync(join(out, `${name}.webp`), Buffer.from(data, 'base64'));
     if (found.length) bad++;
     console.log(`${found.length ? 'FIX ' : 'ok  '} ${name} ${w}x${h}${r.scrolls > 1 ? ` scrolls ${r.scrolls}` : ''}${r.side > 1 ? ` side scrolls ${r.side}` : ''}${found.map((f) => `\n       ${f}`).join('')}`);
   }

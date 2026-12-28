@@ -167,7 +167,7 @@ export const METHODS = String.raw`  ease = { std: 'cubic-bezier(.2,0,0,1)', emph
 `;
 
 export const MOTION_CSS = `.mr-main section{animation:none!important}
-.mlayer{position:absolute;top:0;left:0;right:0;overflow:hidden;pointer-events:none;z-index:60;font-family:'Roboto Flex',system-ui,sans-serif;font-size:14px;color:var(--md-sys-color-on-surface)}.mlayer *{animation:none!important;transition:none!important}
+.mlayer{position:absolute;top:0;left:0;right:0;overflow:hidden;pointer-events:none;z-index:60;font-family:'Google Sans Flex',system-ui,sans-serif;font-size:14px;color:var(--md-sys-color-on-surface)}.mlayer *{animation:none!important;transition:none!important}
 .mtap{border-radius:99px;background:color-mix(in srgb,var(--accent) 45%,transparent);border:2px solid var(--accent)}
 .pbg{position:absolute;inset:0;border:1px solid var(--md-sys-color-outline-variant);border-radius:20px;background:var(--md-sys-color-surface-container-low);pointer-events:none}
 .mp{position:relative;min-width:0}.mp>:not(.pbg){position:relative}.mp ul{list-style:none;margin:0;padding:0}[data-up]{z-index:4}.mrow[data-over]{z-index:2}.mp ul:last-child>.mrow:last-child{border-radius:0 0 11px 11px;margin-bottom:1px}.bare .mrow:first-child{border-top-color:transparent;border-radius:11px 11px 0 0}.bare ul{padding-top:1px}
@@ -180,7 +180,7 @@ export const MOTION_CSS = `.mr-main section{animation:none!important}
 .tl{border:0;padding:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:left;min-height:24px}.tl:hover{text-decoration:underline}
 [data-n]{display:inline-block;font-variant-numeric:tabular-nums}
 [data-pop]{position:absolute;z-index:22}[data-skin]{position:absolute;inset:0;border-radius:30px;background:var(--md-sys-color-surface-container-high);box-shadow:0 12px 36px rgba(0,0,0,.24)}[data-inner]{position:relative}
-[data-scrim]{position:absolute;inset:0;z-index:21;background:color-mix(in srgb,var(--lit-ink) 34%,transparent)}
+[data-scrim]{position:absolute;inset:0;z-index:21;background:rgb(0 0 0 / .32)}
 .mtoast{position:absolute;left:0;right:0;bottom:20px;z-index:19;display:flex;justify-content:center;pointer-events:none}.mtoast>div{pointer-events:auto;display:flex;align-items:center;gap:4px;min-height:48px;padding:0 6px 0 16px;border-radius:20px;background:var(--md-sys-color-inverse-surface);color:var(--md-sys-color-inverse-on-surface);font-size:14px;animation:toast .22s cubic-bezier(.2,0,0,1) backwards}.mtoast button{min-height:40px;border:0;background:transparent;color:inherit;font:inherit;font-weight:650;text-decoration:underline;padding:0 10px}
 @keyframes toast{from{transform:translateY(16px);opacity:0}}
 .spec{width:100%;min-width:980px;border-collapse:collapse;font-size:13px;line-height:1.4}.spec th{font-size:12px;font-weight:600;text-align:left;padding:6px 12px 6px 0;color:var(--md-sys-color-on-surface-variant)}.spec td{padding:7px 12px 7px 0;border-top:1px solid var(--md-sys-color-outline-variant);vertical-align:top}

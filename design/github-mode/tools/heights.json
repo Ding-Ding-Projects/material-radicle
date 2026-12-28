@@ -1,16 +1,16 @@
 {
- "Code": 971,
+ "Code": 1019,
  "Command-Palette": 760,
  "Dashboard": 860,
- "First-Run": 866,
- "Issue": 1083,
+ "First-Run": 880,
+ "Issue": 1131,
  "Issues": 860,
- "Main": 987,
+ "Main": 1032,
  "New-Repository": 860,
  "Notifications": 860,
  "Profile": 860,
- "Pull-Request": 1404,
+ "Pull-Request": 1452,
  "Pull-Requests": 860,
- "Repository-Settings": 1851,
- "Your-Server": 888
+ "Repository-Settings": 1899,
+ "Your-Server": 940
 }

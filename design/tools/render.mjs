@@ -60,7 +60,7 @@ const size = (width, height, mobile = false) => send('Emulation.setDeviceMetrics
 const open = async (name, q = '') => { errors = []; const l = new Promise((r) => { loaded = r; }); await send('Page.navigate', { url: `${base}/${name}.dc.html${q}` }); await l; await run('document.fonts.ready.then(() => 1)'); };
 // Frames show the finished state: motion is switched off just before the picture.
 const settle = () => run('(async () => { document.querySelector(".mr").dataset.motion = "off"; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()');
-const shot = async (file, width, height) => { await settle(); await wait(250); const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } }); writeFileSync(file, Buffer.from(data, 'base64')); };
+const shot = async (file, width, height) => { await settle(); await wait(250); const kind = file.endsWith('.webp') ? { format: 'webp', quality: 88 } : { format: 'png' }; const { data } = await send('Page.captureScreenshot', { ...kind, captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } }); writeFileSync(file, Buffer.from(data, 'base64')); };
 await send('Page.enable'); await send('Runtime.enable');
 
 /** Runs in the page. Returns the faults a picture can hide. */
@@ -146,7 +146,7 @@ for (const name of names) {
   if (!phone) heights[name] = h;
   await size(b.w, h, phone); await wait(600);
   mkdirSync(frames, { recursive: true });
-  await shot(join(frames, `${name}.png`), b.w, h);
+  await shot(join(frames, `${name}.webp`), b.w, h);
   add(`${b.w}px`, await run(`(${inspect})(${phone ? 44 : 0})`));
   add('page', await run(`(${heading})()`));
   if (phone) add('phone', await run('(() => { const r = document.querySelector(".mr"); return r.scrollHeight > r.clientHeight + 1 ? [`content is ${r.scrollHeight}px in a ${r.clientHeight}px frame`] : []; })()'));
@@ -167,7 +167,7 @@ for (const name of names) {
     await show('', b.w, phone ? b.h : 860, phone);
     const tall = phone ? b.h : await run('Math.ceil(document.querySelector(".mr").getBoundingClientRect().height)');
     await size(b.w, tall, phone); await wait(700);
-    await shot(join(frames, `${name}-${view}.png`), b.w, tall);
+    await shot(join(frames, `${name}-${view}.webp`), b.w, tall);
     await check(view, phone ? 44 : 0); add(view, await run(`(${heading})()`));
     if (phone) add(view, await run('(() => { const r = document.querySelector(".mr"); return r.scrollHeight > r.clientHeight + 1 ? [`content is ${r.scrollHeight}px in a ${r.clientHeight}px frame`] : []; })()'));
     await show('?dark=true&motion=false', b.w, phone ? b.h : 860, phone); await check(`${view} dark`, 0);

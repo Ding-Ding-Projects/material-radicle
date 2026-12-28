@@ -7,7 +7,7 @@ The boards here are the design source for Material Radicle. They are drawn from 
 | --- | --- |
 | `canvas/*.dc.html` | One board per file. Each opens in the Design canvas. |
 | `canvas/canvas.json` | The index: pages, positions, titles and the note beside each board. |
-| `frames/*.png` | One picture of each board, taken by `tools/render.mjs`. |
+| `frames/*.webp` | One picture of each board, taken by `tools/render.mjs`. |
 | `tools/` | The generator, the preview runtime and the render check. |
 | `REHEARSAL.md` | What was looked at, what was fixed and what was not checked. |
 | `HANDOFF.md` | Which board maps to which source file, and what is still unbuilt. |

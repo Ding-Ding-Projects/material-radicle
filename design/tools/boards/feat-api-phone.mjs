@@ -12,7 +12,7 @@ export default [
     note: { shows: 'The request and its answer on one small screen. The address stays readable and Send stays at the bottom, near the thumb.', try: 'Press Send. Switch between the parts of the request.', unbuilt: 'All of it. The collection list opens from Back.' },
     state: "{ part: 'params', st: 'ok' }",
     body: `${top('List repositories', 'Example, read only', 'Api-Start', menu('More for this request'))}<main style="flex:1;min-height:0;overflow:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px">
-<div style="display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid ${v('outline')};border-radius:12px;background:${v('surface')};font-family:'Roboto Mono',monospace;font-size:13px;line-height:20px">${verb('GET')}<span style="overflow-wrap:anywhere;min-width:0">${hv('base')}/api/v1/repos?show=pinned&amp;perPage=10</span></div>
+<div style="display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid ${v('outline')};border-radius:12px;background:${v('surface')};font-family:'Google Sans Code',monospace;font-size:13px;line-height:20px">${verb('GET')}<span style="overflow-wrap:anywhere;min-width:0">${hv('base')}/api/v1/repos?show=pinned&amp;perPage=10</span></div>
 ${pick('part', [['params', 'Values'], ['auth', 'Sign in'], ['test', 'Tests']], { aria: 'Part of the request' }).replaceAll('min-height:34px', 'min-height:48px')}
 ${iff('part_params', panel('Values', list([['show', 'pinned'], ['perPage', '10']].map(([a, b]) => li(`${code(a)}<span style="flex:1"></span>${code(b)}`, { h: 46 }))), { flush: true, count: 2 }))}
 ${iff('part_auth', panel('Sign in', `<span>None. This address works without it.</span>`), false)}

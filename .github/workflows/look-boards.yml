@@ -5,7 +5,7 @@ on:
     branches: [look-check]
     paths: ['.look/boards-run.txt']
 permissions:
-  contents: read
+  contents: write
 concurrency: { group: look-boards, cancel-in-progress: true }
 jobs:
   part:
@@ -20,6 +20,12 @@ jobs:
       - run: npm ci --no-audit --no-fund --ignore-scripts
       - run: |
           P=${{ matrix.part }}; mkdir -p /tmp/b
+          if [ -s .look/keys.txt ]; then
+            L=$(grep "^$P " .look/keys.txt | cut -d' ' -f2-); echo none > /tmp/b/none.txt; [ -z "$L" ] && exit 0
+            T=$(echo $L | cut -d' ' -f1); N=$(echo $L | cut -s -d' ' -f2-); mkdir -p /tmp/b/$(basename $T)
+            timeout 600 node $T/tools/render.mjs $N > /tmp/b/$(basename $T)-$P.txt 2>&1 || true; tail -40 /tmp/b/$(basename $T)-$P.txt
+            for f in $(git status --porcelain -uall -- $T/frames | grep -v '^ *D' | awk '{print $2}'); do cp "$f" /tmp/b/$(basename $T)/; done; cp $T/tools/heights.json /tmp/b/heights-$P.json 2>/dev/null; exit 0
+          fi
           case $P in
             10) mkdir -p /tmp/b/site; export DC_RUNTIME=$PWD/design/tools/preview-runtime.js
                 node design/site/tools/render-boards.mjs --measure > /tmp/b/site-10.txt 2>&1 || true
@@ -37,3 +43,14 @@ jobs:
           git diff $T/tools/heights.json > /tmp/b/heights-$P.diff || true; cp $T/tools/heights.json /tmp/b/heights-$P.json 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with: { name: 'boards-${{ matrix.part }}', path: /tmp/b, retention-days: 2 }
+  gather:
+    needs: part
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/all, merge-multiple: true }
+      - run: |
+          cd /tmp/all && ls && git init -q . && git checkout -q --orphan look-boards && echo "$GITHUB_RUN_ID" > RUN && cp RUN RUN_OK && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Boards of $GITHUB_RUN_ID"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" look-boards

@@ -2,7 +2,7 @@
 import { app, badge, btn, chip, code, esc, head, ic, iff, mut, PAGES, panel, row, subTabs, v } from './lib.mjs';
 
 const LINE = `1px solid ${v('outline-variant')}`;
-const MONO = `font-family:'Roboto Mono',ui-monospace,monospace`;
+const MONO = `font-family:'Google Sans Code',ui-monospace,monospace`;
 
 /** A variable as people write it: two braces, a name, two braces. The braces are split so the canvas does not read them as a hole. */
 export const hv = (n, bad) => `<span style="${MONO};font-size:.95em;padding:1px 4px;border-radius:5px;white-space:nowrap;background:${bad ? 'var(--del-bg)' : v('primary-container')};color:${bad ? 'var(--del)' : v('on-primary-container')}">{<span>{</span>${n}}<span>}</span></span>`;
@@ -29,7 +29,7 @@ export function codeView(text, o = {}) {
     out += esc(line.slice(at));
     return out.replace(/\{\{(\w+)\}\}/g, (_, n) => bv(n)).replace(/\{\{/g, '{<span>{</span>');
   };
-  return `<div tabindex="0" role="region" aria-label="${esc(o.label ?? 'Text')}" style="overflow:auto;${o.max ? `max-height:${o.max}px;` : ''}background:var(--well);border-radius:${o.square ? 0 : 14}px;padding:8px 0;${MONO};font-size:12.5px;line-height:20px">${text.split('\n').map((l, i) => `<div style="display:flex;min-width:max-content;${o.mark?.includes(i + 1) ? `background:color-mix(in srgb,var(--md-sys-color-primary) 10%,transparent)` : ''}"><span aria-hidden="true" style="width:40px;flex:none;padding-right:12px;text-align:right;color:${v('on-surface-variant')};user-select:none">${i + 1}</span><span style="white-space:pre;padding-right:16px">${paint(l) || ' '}</span></div>`).join('')}</div>`;
+  return `<div tabindex="0" role="region" aria-label="${esc(o.label ?? 'Text')}" style="overflow:auto;${o.max ? `max-height:${o.max}px;` : ''}background:var(--row);border-radius:${o.square ? 0 : 14}px;padding:8px 0;${MONO};font-size:12.5px;line-height:20px">${text.split('\n').map((l, i) => `<div style="display:flex;min-width:max-content;${o.mark?.includes(i + 1) ? `background:color-mix(in srgb,var(--md-sys-color-primary) 10%,transparent)` : ''}"><span aria-hidden="true" style="width:40px;flex:none;padding-right:12px;text-align:right;color:${v('on-surface-variant')};user-select:none">${i + 1}</span><span style="white-space:pre;padding-right:16px">${paint(l) || ' '}</span></div>`).join('')}</div>`;
 }
 
 /** A line of a search box and its filters, all on one middle line. */
