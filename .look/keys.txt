@@ -1,7 +1,3 @@
-0 design Main Repositories Source Settings Issues
-1 design Onboarding Notification-Centre Accessibility-Tools History Updates
-2 design Merge-Patch Identity Phone-Navigation Phone-Patch
-3 design Repository-Copies Accounts Server-Overview Api-Request
-4 design New-Tab-Catalog Create-Owner Phone-Git Phone-Settings Connect-Host
-8 design/deploy
-9 design/github-mode
+0 design Main Settings Patch-Review Command-Palette --film-dir /tmp/b/film
+1 design Updates Website Website-Plain-Look Repositories Onboarding
+2 design Inbox Issues Context-Menu Sign-In

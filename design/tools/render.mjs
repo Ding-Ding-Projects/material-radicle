@@ -40,7 +40,7 @@ if (!exe) { console.error('No Edge or Chrome found. Set BROWSER to one.'); proce
 const profile = mkdtempSync(join(tmpdir(), 'mr-boards-'));
 const child = spawn(exe, [...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), '--headless=new', '--disable-sync', '--disable-features=msImplicitSignin', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const portFile = join(profile, 'DevToolsActivePort');
-for (let i = 0; i < 100 && !existsSync(portFile); i++) await wait(100);
+for (let i = 0; i < 400 && !existsSync(portFile); i++) await wait(100);
 process.on('exit', () => { if (child.exitCode == null) child.kill(); });
 await wait(200);
 const port = readFileSync(portFile, 'utf8').split('\n')[0];

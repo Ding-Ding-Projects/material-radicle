@@ -24,7 +24,7 @@ body{margin:0}
 .mr .pane{background:var(--card)}
 .mr .sheetp{background:var(--md-sys-color-surface)}
 .mr .mr-over{--float:color-mix(in srgb,var(--md-sys-color-surface-container-high) 95%,transparent)}
-.mr .float,.mr [style*="box-shadow:0 "]{background:var(--float)!important;-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--lift-2)!important;border-color:transparent!important}
+.mr .float,.mr [style*="box-shadow:0 "]:not([style*="inverse-surface"]){background:var(--float)!important;-webkit-backdrop-filter:var(--frost);backdrop-filter:var(--frost);box-shadow:var(--lift-2)!important;border-color:transparent!important}
 .mr button:not(:disabled):not([role=switch],[role=radio]):hover,.mr a.b:hover,.mr .row:not([data-still]):hover,.mr .opt:hover{background-image:linear-gradient(var(--hover) 0 0)!important}
 .mr button:not(:disabled):not([role=switch],[role=radio]):active{background-image:linear-gradient(var(--press) 0 0)!important}
 .mr button.b,.mr a.b{transition:border-radius .35s var(--spring-fast),background-color .2s var(--fade),color .2s var(--fade)}
