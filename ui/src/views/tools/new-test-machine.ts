@@ -32,5 +32,5 @@ export function newTestMachine(act: Act, busy: boolean): TemplateResult {
       : pathField({ id: 'vm-media', label: tp('ISO file', 'ISO 檔'), value: form.path, kind: 'file', extensions: ['.iso'], onChange: set('path'), update: redraw })}
     ${textField(tp('SHA-256 from Microsoft’s page', 'Microsoft 頁面嘅 SHA-256'), form.sha256, set('sha256'), { supporting: tp('The file is used only when it matches.', '啱晒先會用個檔案。') })}
     ${note('plain', tp('Setup erases the new virtual disk only. You read and accept the Windows licence yourself inside the machine. Windows 11 is told not to require a security chip, because this test machine has none. Nothing is started until you press.', '安裝程式淨係清新嘅虛擬磁碟。Windows 授權條款要你喺部機入面自己睇、自己接受。部測試機冇安全晶片，所以叫 Windows 11 唔好要求。你唔撳就乜都唔會開。'))}
-    <div class="row">${btn(tp('Make the machine', '整部機'), make, { kind: 'filled', icon: 'add', disabled: busy || !ready })}</div></div>`);
+    <div class="row">${btn(tp('Make the machine', '整部機'), make, { important: true, kind: 'filled', icon: 'add', disabled: busy || !ready })}</div></div>`);
 }

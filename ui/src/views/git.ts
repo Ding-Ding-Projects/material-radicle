@@ -59,7 +59,7 @@ export function gitHome(update: () => void): TemplateResult {
     ${textField('Repository id', cloneRid, (v) => { cloneRid = v.trim(); update(); }, { placeholder: 'rad:z…', supporting: problem(checkRid(cloneRid)) })}${textField(say('Seed node (optional)'), cloneSeed, (v) => (cloneSeed = v.trim()), { placeholder: 'z6Mk…' })}
     ${btn('Clone', () => act({ op: 'clone', rid: cloneRid, seeds: cloneSeed ? [cloneSeed] : [] }, 'Cloned'), { icon: 'download', disabled: !canAct() || !cloneRid.startsWith('rad:z'), why: canAct() ? 'Paste a repository id that starts with rad:z.' : WHY_NO_BRIDGE })}</form>`)}
   ${card(html`<h2 class="md-typescale-title-large">Start a new repository</h2><p class="help">Makes the folder, a README and a first commit, then shares it with Radicle.</p>
-    <div class="row">${btn(t('repos.new'), () => (location.hash = '#/git/new'), { icon: 'create_new_folder' })}</div>`)}</div>
+    <div class="row">${btn(t('repos.new'), () => (location.hash = '#/git/new'), { important: true, icon: 'create_new_folder' })}</div>`)}</div>
   ${liveFolderCard(update)}`;
 }
 

@@ -164,10 +164,13 @@ describe('motion', () => {
 describe('important button shine', () => {
   // One main action per view. A new entry here is a decision, not an accident.
   const MAIN: Record<string, number> = {
-    'onboarding.ts': 1, 'setup.ts': 1, 'views/repos.ts': 1, 'views/updates.ts': 1, 'views/tools/converter.ts': 1, 'views/git/new.ts': 2, 'steps-progress.ts': 1, 'views/connect.ts': 1, 'views/backup.ts': 2, 'views/accounts.ts': 1, 'views/account-forms.ts': 2, 'views/ci.ts': 1, 'views/connect-docker.ts': 2, 'views/host-result.ts': 2, 'views/home.ts': 1,
-    'views/node/lookup.ts': 1, 'views/git/changes.ts': 1, 'views/git/conflicts.ts': 1, 'views/git/share.ts': 1, 'views/git.ts': 2,
-    'views/repo/issue.ts': 1, 'views/repo/lists.ts': 1, 'views/repo/other.ts': 3, 'views/repo/patch-merge.ts': 1,
-    'views/github/dashboard.ts': 1, 'views/github/pull.ts': 1, 'views/repo/settings-page.ts': 1,
+    'dock.ts': 1, 'onboarding.ts': 1, 'setup.ts': 1, 'steps-progress.ts': 1, 'views/account-forms.ts': 2, 'views/accounts.ts': 1, 'views/backup.ts': 2,
+    'views/ci.ts': 2, 'views/connect-docker.ts': 2, 'views/connect.ts': 1, 'views/extensions.ts': 1, 'views/git.ts': 3, 'views/git/changes.ts': 1, 'views/git/conflicts.ts': 1,
+    'views/git/new.ts': 2, 'views/git/share.ts': 1, 'views/github-sync/view.ts': 1, 'views/github/code.ts': 1, 'views/github/dashboard.ts': 1, 'views/github/pull.ts': 1, 'views/home.ts': 1,
+    'views/host-result.ts': 2, 'views/node/identity.ts': 1, 'views/node/lookup.ts': 1, 'views/repo/comments.ts': 1, 'views/repo/issue.ts': 1, 'views/repo/lists.ts': 1, 'views/repo/other.ts': 3,
+    'views/repo/patch-merge.ts': 1, 'views/repo/settings-page.ts': 1, 'views/repos.ts': 1, 'views/storage/view.ts': 1, 'views/tools/api/view.ts': 1, 'views/tools/base64.ts': 1, 'views/tools/converter.ts': 1,
+    'views/tools/installer-builder.ts': 1, 'views/tools/json.ts': 1, 'views/tools/models/view.ts': 1, 'views/tools/new-test-machine.ts': 1, 'views/tools/quick-pack.ts': 1, 'views/tools/servers.ts': 1, 'views/tools/types.ts': 1,
+    'views/updates.ts': 1,
   };
   it('is carried by exactly the listed buttons', () => {
     const found: Record<string, number> = {};
@@ -178,6 +181,17 @@ describe('important button shine', () => {
     });
     walk('');
     expect(found).toEqual(MAIN);
+  });
+  it('lights the button enough to see and leaves its label easy to read', () => {
+    const tokens = source('styles/material-tokens.css');
+    const lum = (c: number[]) => { const [r, g, b] = c.map((v) => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const ratio = (a: number[], b: number[]) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+    const alpha = [...tokens.matchAll(/--sheen: rgb\(255 255 255 \/ (\.\d+)\)/g)].map((m) => Number(m[1]));
+    const lit = (c: number[], a: number) => c.map((v) => v * (1 - a) + 255 * a);
+    expect(alpha.length).toBe(2);
+    expect(ratio(lit([11, 87, 208], alpha[0]), [255, 255, 255])).toBeGreaterThan(4.5);
+    expect(ratio(lit([168, 199, 250], alpha[1]), lit([6, 46, 111], alpha[1]))).toBeGreaterThan(4.5);
+    expect(source('styles/material.css')).toContain('var(--sheen-rim)');
   });
   it('breathes, sheens and stops for reduced motion and on a disabled button', () => {
     const css = source('styles/modern.css');

@@ -28,7 +28,7 @@ function planView(p: Plan, act: Act, busy: boolean): TemplateResult {
     ${panel(tp('The plan', '打算'), html`<div class="t-pad t-stack">
       <dl class="m-facts"><dt>${tp('From', '來源')}</dt><dd>${p.folder}</dd><dt>${tp('New file', '新檔案')}</dt><dd>${p.target}</dd><dt>${tp('Goes in', '會放入去')}</dt><dd>${tp(`${p.count} files, ${size(p.bytes)}`, `${p.count} 個檔案，${size(p.bytes)}`)}</dd><dt>${tp('Stays out', '唔放入去')}</dt><dd>${p.leftCount}</dd></dl>
       ${kind === 'exe' ? html`<p class="muted">${tp('The exe only unpacks into a new folder beside itself. It is not signed, so Windows may warn whoever opens it.', '個 exe 淨係喺自己隔籬開個新資料夾解開啲檔案。佢冇簽名，打開嗰個人可能會見到 Windows 警告。')}</p>` : nothing}
-      <div class="row">${btn(tp(`Pack ${p.count} files`, `打包 ${p.count} 個檔案`), pack, { kind: 'filled', icon: 'inventory_2', disabled: busy || !p.count })}</div></div>`)}
+      <div class="row">${btn(tp(`Pack ${p.count} files`, `打包 ${p.count} 個檔案`), pack, { important: true, kind: 'filled', icon: 'inventory_2', disabled: busy || !p.count })}</div></div>`)}
     ${p.leftCount ? panel(tp('Left out', '冇放入去'), html`<div class="t-pad">${rows(p.left.map((f) => ({ name: f.name, detail: why(f.why) })), 'block')}
       ${p.leftCount > p.left.length ? html`<p class="muted">${tp(`And ${p.leftCount - p.left.length} more.`, `仲有 ${p.leftCount - p.left.length} 個。`)}</p>` : nothing}</div>`) : nothing}
     ${p.count ? panel(tp('Goes in', '會放入去'), html`<div class="t-pad">${rows(p.files.map((f) => ({ name: f.name, detail: size(f.size) })), 'draft')}

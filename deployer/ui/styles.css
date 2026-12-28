@@ -1,26 +1,9 @@
-/* The window as drawn on design/deploy/canvas. Token names and values match the boards. */
-:root { --accent: #4d4fc5; --ease: cubic-bezier(.2, 0, 0, 1); --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
-  --sans: 'Roboto Flex Variable', system-ui, sans-serif; --mono: 'Roboto Mono Variable', ui-monospace, monospace;
-  color-scheme: light; font-family: var(--sans); font-size: 14px;
-  --md-sys-color-primary: var(--accent); --md-sys-color-on-primary: #fff;
-  --md-sys-color-primary-container: color-mix(in oklab, var(--accent) 18%, #fff); --md-sys-color-on-primary-container: color-mix(in oklab, var(--accent) 55%, #000);
-  --md-sys-color-secondary-container: color-mix(in oklab, var(--accent) 15%, #f4f2f8); --md-sys-color-on-secondary-container: color-mix(in oklab, var(--accent) 30%, #14141c);
-  --md-sys-color-tertiary-container: #ffd8e8; --md-sys-color-on-tertiary-container: #31111f;
-  --md-sys-color-surface: #fcf8ff; --md-sys-color-surface-container-lowest: #fff; --md-sys-color-surface-container-low: #f6f2fc; --md-sys-color-surface-container: #f0ecf6;
-  --md-sys-color-surface-container-high: #eae6f0; --md-sys-color-surface-container-highest: #e5e1eb;
-  --md-sys-color-on-surface: #1b1b21; --md-sys-color-on-surface-variant: #47464f; --md-sys-color-outline: #777680; --md-sys-color-outline-variant: #c8c5d0;
-  --md-sys-color-error: #ba1a1a; --md-sys-color-on-error: #fff;
+/* Layout of the window, for both looks. Colors come from ui/src/styles/material-tokens.css; the
+   modern look is material.css and the plain one is at the end of this file. */
+:root { --accent: var(--md-sys-color-primary); --ease: cubic-bezier(.2, 0, 0, 1); --ease-spring: var(--spring);
+  --sans: system-ui, sans-serif; --mono: ui-monospace, monospace; color-scheme: light; font-family: var(--sans); font-size: 14px;
   --ok: #1a5e2a; --ok-bg: #d9f0dc; --bad: #a3140f; --bad-bg: #ffe3e0; --warn: #6b4a00; --warn-bg: #ffe9b8; }
-:root[data-theme="dark"] { color-scheme: dark;
-  --md-sys-color-primary: color-mix(in oklab, var(--accent) 42%, #fff); --md-sys-color-on-primary: color-mix(in oklab, var(--accent) 45%, #000);
-  --md-sys-color-primary-container: color-mix(in oklab, var(--accent) 70%, #000); --md-sys-color-on-primary-container: color-mix(in oklab, var(--accent) 18%, #fff);
-  --md-sys-color-secondary-container: color-mix(in oklab, var(--accent) 34%, #2a2933); --md-sys-color-on-secondary-container: #e6e2f4;
-  --md-sys-color-tertiary-container: #633b48; --md-sys-color-on-tertiary-container: #ffd8e4;
-  --md-sys-color-surface: #131318; --md-sys-color-surface-container-lowest: #0e0e13; --md-sys-color-surface-container-low: #1b1b21; --md-sys-color-surface-container: #1f1f25;
-  --md-sys-color-surface-container-high: #2a292f; --md-sys-color-surface-container-highest: #35343a;
-  --md-sys-color-on-surface: #e5e1e9; --md-sys-color-on-surface-variant: #c8c5d0; --md-sys-color-outline: #928f9a; --md-sys-color-outline-variant: #47464f;
-  --md-sys-color-error: #ffb4ab; --md-sys-color-on-error: #690005;
-  --ok: #a5dcae; --ok-bg: #17351d; --bad: #ffb4ab; --bad-bg: #4a1512; --warn: #f5cf7a; --warn-bg: #4a3500; }
+:root[data-theme="dark"] { color-scheme: dark; --ok: #a5dcae; --ok-bg: #17351d; --bad: #ffb4ab; --bad-bg: #4a1512; --warn: #f5cf7a; --warn-bg: #4a3500; }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -320,9 +303,9 @@ tbody tr:nth-last-child(-n+2):not(:nth-child(-n+2)) .menu { top: auto; bottom: 4
 .space.short { color: var(--md-sys-color-error); font-weight: 600; }
 
 /* Plain look: a generic, flat look with no animation, glow, shadows or rounded shapes. */
-:root[data-look="plain"] { --sans: system-ui, sans-serif; --accent: #1f4e9c;
+:root[data-look="plain"] { --sans: system-ui, sans-serif; --accent: #1f4e9c; --md-sys-color-primary: #1f4e9c; --md-sys-color-on-primary: #fff;
   --md-sys-color-surface: #fff; --md-sys-color-surface-container: #eee; --md-sys-color-surface-container-low: #f6f6f6; --md-sys-color-surface-container-high: #f0f0f0; --md-sys-color-surface-container-highest: #e4e4e4; --md-sys-color-secondary-container: #ddd; --md-sys-color-on-surface: #111; --md-sys-color-on-surface-variant: #444; }
-:root[data-look="plain"][data-theme="dark"] { --accent: #6d9be8; --md-sys-color-surface: #111; --md-sys-color-surface-container: #1c1c1c; --md-sys-color-surface-container-low: #181818; --md-sys-color-surface-container-high: #222; --md-sys-color-surface-container-highest: #2c2c2c; --md-sys-color-secondary-container: #333; --md-sys-color-on-surface: #eee; --md-sys-color-on-surface-variant: #bbb; }
+:root[data-look="plain"][data-theme="dark"] { --accent: #6d9be8; --md-sys-color-primary: #9dbdf5; --md-sys-color-on-primary: #0b1a33; --md-sys-color-surface: #111; --md-sys-color-surface-container: #1c1c1c; --md-sys-color-surface-container-low: #181818; --md-sys-color-surface-container-high: #222; --md-sys-color-surface-container-highest: #2c2c2c; --md-sys-color-secondary-container: #333; --md-sys-color-on-surface: #eee; --md-sys-color-on-surface-variant: #bbb; }
 :root[data-look="plain"] *, :root[data-look="plain"] *::before, :root[data-look="plain"] *::after { animation: none !important; transition: none !important; box-shadow: none !important; border-radius: 2px !important; }
 :root[data-look="plain"] .btn.filled::after, :root[data-look="plain"] .ring, :root[data-look="plain"] .dim-sum .dish { display: none; }
 

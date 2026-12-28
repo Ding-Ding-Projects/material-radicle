@@ -55,7 +55,7 @@ function codeButton(repo: RepoSummary): TemplateResult {
   return html`<details class="hub-code-menu"><summary>${icon('code')} ${bi('Code', '程式碼')} ${icon('arrow_drop_down')}</summary>
     <div class="hub-menu">
       <strong>${bi('Clone', '複製到本機')}</strong>
-      ${btn(bi('Make a working copy', '整一個工作副本'), () => void cloneHere(repo.rid, repo.name, () => {}), { kind: 'filled', icon: 'download' })}
+      ${btn(bi('Make a working copy', '整一個工作副本'), () => void cloneHere(repo.rid, repo.name, () => {}), { important: true, kind: 'filled', icon: 'download' })}
       <code>${cloneCommand(repo.rid)}</code>
       ${btn(bi('Copy command', '複製指令'), () => copy(cloneCommand(repo.rid), 'Clone command'), { kind: 'text', icon: 'content_copy' })}
       <a href=${ridPath(repo.rid, 'git')}>${bi('Open local clone', '打開本機副本')}</a>

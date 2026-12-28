@@ -68,7 +68,7 @@ export function composer(key: string, label: string, send: (body: string) => Pro
       if (!body) { toast(bi('Write something first.', '寫啲嘢先。')); return; }
       // The draft stays when sending fails, so nothing typed is lost.
       if (await send(body)) { drafts.delete(key); update(); }
-    }, { icon: 'send', disabled: !canAct(), why: WHY_NO_BRIDGE })}
+    }, { important: true, icon: 'send', disabled: !canAct(), why: WHY_NO_BRIDGE })}
     ${o.onCancel ? btn(t('action.cancel'), () => { drafts.delete(key); o.onCancel!(); }, { kind: 'text' }) : nothing}</div></div>`;
 }
 

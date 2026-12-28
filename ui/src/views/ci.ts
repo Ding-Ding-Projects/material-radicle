@@ -231,7 +231,7 @@ export function ciView(update: () => void): TemplateResult {
       : s.running ? tp(`The broker is running. ${s.settings.adapters.length} adapters, ${s.settings.concurrent_adapters} runs at once, one per repository.`, `Broker 運行緊。${s.settings.adapters.length} 個 adapter，同時 ${s.settings.concurrent_adapters} 個運行，每個倉庫一個。`)
         : tp('The broker is off. Switch it on under the Settings chip below.', 'Broker 熄咗。喺下面設定分頁開佢。');
   return html`<div class="ci-page">${pageHeader(tp('Radicle CI', 'Radicle 自動測試'), state, html`
-      ${btn(tp('Run by hand', '手動運行'), () => { view = 'runs'; byHand = { rid: repos[0]?.rid ?? '', branch: repos[0]?.defaultBranch ?? 'main', commit: '' }; update(); api.repos('all').then((r) => { repos = r; if (byHand && !byHand.rid && r[0]) { byHand.rid = r[0].rid; byHand.branch = r[0].defaultBranch ?? 'main'; } update(); }, () => {}); }, { icon: 'play_arrow', disabled: !canAct(), why: WHY_NO_BRIDGE })}
+      ${btn(tp('Run by hand', '手動運行'), () => { view = 'runs'; byHand = { rid: repos[0]?.rid ?? '', branch: repos[0]?.defaultBranch ?? 'main', commit: '' }; update(); api.repos('all').then((r) => { repos = r; if (byHand && !byHand.rid && r[0]) { byHand.rid = r[0].rid; byHand.branch = r[0].defaultBranch ?? 'main'; } update(); }, () => {}); }, { important: true, icon: 'play_arrow', disabled: !canAct(), why: WHY_NO_BRIDGE })}
       ${btn(tp('Refresh', '重新整理'), () => refreshCi().then(update, update), { kind: 'text', icon: 'refresh' })}`)}
     <div class="row section-picker" role="group" aria-label=${tp('Radicle CI sections', 'Radicle CI 分頁')}>
       ${chip(tp('Runs', '運行'), view === 'runs', () => { view = 'runs'; update(); })}

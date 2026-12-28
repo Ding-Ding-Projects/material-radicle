@@ -217,7 +217,7 @@ export function githubSyncView(update: () => void): TemplateResult {
 
   return html`${header(html`${btn(tp('Accounts', '帳戶'), () => { accountsOpen = !accountsOpen; update(); }, { kind: 'text', icon: 'manage_accounts' })}
       ${btn(tp('Advanced selection', '進階揀選'), () => openRules(update), { kind: 'outlined', icon: 'tune', disabled: !s.repos.length, why: tp('Add a GitHub account first.', '要先加 GitHub 帳戶。') })}
-      ${btn(tp(`Sync ${picked.length} now`, `即刻同步 ${picked.length} 個`), () => void start(), { icon: 'sync', disabled: !ready || !picked.length || busy(s), why: !ready ? why : busy(s) ? tp('A sync is running. New repositories can be added once it ends, or press Pause.', '同步緊。完咗或者撳暫停之後先可以加。') : tp('Tick at least one repository.', '最少剔一個倉庫。') })}`)}
+      ${btn(tp(`Sync ${picked.length} now`, `即刻同步 ${picked.length} 個`), () => void start(), { important: true, icon: 'sync', disabled: !ready || !picked.length || busy(s), why: !ready ? why : busy(s) ? tp('A sync is running. New repositories can be added once it ends, or press Pause.', '同步緊。完咗或者撳暫停之後先可以加。') : tp('Tick at least one repository.', '最少剔一個倉庫。') })}`)}
     ${noticeBar(s)}
     ${accountsOpen || !s.accounts.length ? accountsCard(s, update) : nothing}
     ${queueCard(s, update)}

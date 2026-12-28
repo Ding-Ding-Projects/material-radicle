@@ -234,7 +234,7 @@ export function openLayouts(): void {
     return html`<div class="sheet-head"><h2>${t('dock.layouts')}</h2><button class="plain-btn sheet-close" aria-label=${t('action.close')} @click=${() => modal.close()}>×</button></div>
       <p class="help">${t('layouts.about')}</p>
       <div class="row"><label class="plain-field"><span>${t('layouts.name')}</span><input maxlength="60" data-no-draft .value=${name} @input=${(e: Event) => (name = (e.target as HTMLInputElement).value)}></label>
-        ${btn(t('layouts.save'), () => { saveLayout(name); name = ''; modal.redraw(); }, { icon: 'bookmark_add' })}</div>
+        ${btn(t('layouts.save'), () => { saveLayout(name); name = ''; modal.redraw(); }, { important: true, icon: 'bookmark_add' })}</div>
       ${p.saved.length ? html`<ul class="layout-list">${p.saved.map((s) => html`<li><span><strong>${s.name}</strong><small>${tf('layouts.saved', { when: formatTime(s.at) })}</small></span>
         ${btn(t('layouts.use'), () => { modal.close(); useLayout(s); }, { kind: 'tonal' })}
         ${btn(t('layouts.replace'), () => { saveLayout(s.name); modal.redraw(); }, { kind: 'text' })}

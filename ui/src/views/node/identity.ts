@@ -61,6 +61,6 @@ function account() {
       <form class="row" @submit=${(e: Event) => { e.preventDefault(); void createIdentity(); }}>
         ${textField(say('Alias'), create.alias, (v) => (create.alias = v.trim()), { placeholder: 'my-name' })}
         ${textField('Passphrase (optional)', create.pass, (v) => (create.pass = v), { type: 'password' })}
-        ${btn(say('Create identity'), () => createIdentity(), { icon: 'key', disabled: !canAct() })}</form>${whyNoHost()}`)}
+        ${btn(say('Create identity'), () => createIdentity(), { important: true, icon: 'key', disabled: !canAct() })}</form>${whyNoHost()}`)}
     ${panel(say('Who you follow and what you seed'), say('Following, blocking and seeding are on the Nodes page.'), html`<div class="row">${btn('Open policies', () => { showSection('policies'); go('nodes'); }, { kind: 'tonal', icon: 'policy' })}</div>`)}</div>`;
 }

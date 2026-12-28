@@ -28,7 +28,7 @@ function setUp(p: Plan, act: Act, busy: boolean): TemplateResult {
     ${textField(tp('Publisher (optional)', '出版者（可以唔填）'), form.publisher, set('publisher'))}
     ${select(tp('The Start menu opens', '開始功能表開邊個'), main, p.programs.map((n): [string, string] => [n, n]), set('main'), 'setup-main')}
     <p class="muted">${tp('Setup installs for one account without administrator rights, adds a Start menu entry and can be removed from installed apps. It is not signed, so Windows may warn whoever runs it. It is saved beside the folder and replaces nothing.', '安裝程式淨係裝俾一個帳戶，唔使管理員權限，會加入開始功能表，亦可以喺已安裝應用程式度移除。冇簽名，行嘅人可能會見到 Windows 警告。檔案放喺資料夾隔籬，唔會蓋過任何嘢。')}</p>
-    <div class="row">${btn(tp('Build the installer', '整安裝程式'), build, { kind: 'filled', icon: 'deployed_code', disabled: busy || !form.name.trim() || !form.version.trim() })}</div></div>`);
+    <div class="row">${btn(tp('Build the installer', '整安裝程式'), build, { important: true, kind: 'filled', icon: 'deployed_code', disabled: busy || !form.name.trim() || !form.version.trim() })}</div></div>`);
 }
 
 export function installerBuilder(ask: <T>(request: object) => Promise<T>, act: Act, busy: boolean): TemplateResult {

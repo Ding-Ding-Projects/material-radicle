@@ -6,9 +6,9 @@
   if (!config) return;
   const root = document.documentElement;
   const look = config.look ?? {};
-  root.dataset.look = look.plain ? 'plain' : 'glass';
+  root.dataset.look = look.plain ? 'plain' : 'modern';
   if (look.dark !== undefined) root.dataset.theme = look.dark ? 'dark' : 'light';
-  root.dataset.solid = String(!!look.solid);
+  root.dataset.still = String(!!look.still);
   if (look.primary && look.onPrimary) { root.style.setProperty('--primary', look.primary); root.style.setProperty('--on-primary', look.onPrimary); }
   const register = config.mode === 'register';
   const change = config.mode === 'password';

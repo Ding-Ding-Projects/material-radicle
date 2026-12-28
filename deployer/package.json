@@ -17,8 +17,8 @@
     "dist:linux": "npm run prepare-app && electron-builder --linux deb rpm AppImage tar.gz --publish never"
   },
   "devDependencies": {
-    "@fontsource-variable/roboto-flex": "^5.1.0",
-    "@fontsource-variable/roboto-mono": "^5.1.0",
+    "@fontsource-variable/google-sans-code": "^6.0.1",
+    "@fontsource-variable/google-sans-flex": "^6.0.1",
     "electron": "33.2.1",
     "electron-builder": "25.1.8",
     "electron-builder-squirrel-windows": "25.1.8",

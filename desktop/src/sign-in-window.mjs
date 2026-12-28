@@ -6,13 +6,13 @@ import { join } from 'node:path';
 let open = false; // the window's message channels can serve only one window
 
 const HEX = /^#[0-9a-f]{6}$/i;
-/** The look the app's own window has now, so this one matches it: plain or glass, light or dark, and the accent. */
+/** The look the app's own window has now, so this one matches it: plain or modern, light or dark, and the accent. */
 export async function lookOf(parent) {
   const seen = await parent?.webContents.executeJavaScript(`(() => { const r = document.documentElement, c = getComputedStyle(r); const v = (n) => c.getPropertyValue('--md-sys-color-' + n).trim();
-    return { plain: r.dataset.look === 'plain', dark: r.dataset.dark === 'true', solid: r.dataset.glass === 'solid', still: r.dataset.motion === 'reduced', primary: v('primary'), onPrimary: v('on-primary') }; })()`).catch(() => null);
+    return { plain: r.dataset.look === 'plain', dark: r.dataset.dark === 'true', still: r.dataset.motion === 'reduced', primary: v('primary'), onPrimary: v('on-primary') }; })()`).catch(() => null);
   if (!seen) return { plain: false };
   const colour = (v) => (typeof v === 'string' && HEX.test(v) ? v : undefined);
-  return { plain: seen.plain === true, dark: seen.dark === true, solid: seen.solid === true, still: seen.still === true, primary: colour(seen.primary), onPrimary: colour(seen.onPrimary) };
+  return { plain: seen.plain === true, dark: seen.dark === true, still: seen.still === true, primary: colour(seen.primary), onPrimary: colour(seen.onPrimary) };
 }
 
 /** Opens the window and resolves with the outcome. `submit` returns { ok, error }. */
@@ -21,7 +21,7 @@ export function openSignInWindow(parent, preload, config, submit) {
   open = true;
   return new Promise((done) => {
     const win = new BrowserWindow({
-      parent, modal: true, width: 440, height: 700, minWidth: 360, minHeight: 480, show: false,
+      parent, modal: true, width: 440, height: 760, minWidth: 360, minHeight: 480, show: false,
       title: 'Sign in', autoHideMenuBar: true, minimizable: false, maximizable: false,
       webPreferences: { preload: join(preload), contextIsolation: true, sandbox: true, nodeIntegration: false },
     });
