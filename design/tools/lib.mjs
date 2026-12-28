@@ -51,8 +51,8 @@ export function btn(label, o = {}) {
   const kind = o.kind ?? 'tonal';
   const st = buttonStyle(kind, o) + (o.style ?? '');
   const inner = `${o.icon ? ic(o.icon, o.big ? 24 : 20) : ''}${label}`;
-  if (o.href) return `<a class="b" href="${o.href}" style="${st}">${inner}</a>`;
-  return `<button type="button" class="b"${o.on ? ` onClick="{{ ${o.on} }}"` : ''}${o.off ? ' disabled="{{ true }}"' : ''}${o.offIf ? ` disabled="{{ ${o.offIf} }}"` : ''}${o.pressed ? ` aria-pressed="{{ ${o.pressed} }}"` : ''}${o.aria ? ` aria-label="${esc(o.aria)}"` : ''} style="${st}">${inner}</button>`;
+  if (o.href) return `<a class="b${kind === 'filled' ? ' shine' : ''}" href="${o.href}" style="${st}">${inner}</a>`;
+  return `<button type="button" class="b${kind === 'filled' && !o.off ? ' shine' : ''}"${o.on ? ` onClick="{{ ${o.on} }}"` : ''}${o.off ? ' disabled="{{ true }}"' : ''}${o.offIf ? ` disabled="{{ ${o.offIf} }}"` : ''}${o.pressed ? ` aria-pressed="{{ ${o.pressed} }}"` : ''}${o.aria ? ` aria-label="${esc(o.aria)}"` : ''} style="${st}">${inner}</button>`;
 }
 export const iconBtn = (icon, aria, o = {}) => `<button type="button" class="b" aria-label="${esc(aria)}"${o.on ? ` onClick="{{ ${o.on} }}"` : ''}${o.pressed ? ` aria-pressed="{{ ${o.pressed} }}"` : ''} style="width:${o.size ?? 40}px;height:${o.size ?? 40}px;border:0;border-radius:${(o.size ?? 40) / 2}px;background:transparent;color:${v('on-surface-variant')};display:inline-grid;place-items:center;flex:none;padding:0">${ic(icon, o.is ?? 20, o.fill ?? 0)}</button>`;
 /** A filter. pressed is a value name from renderVals, or true/false for a fixed state. */

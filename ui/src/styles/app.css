@@ -2,9 +2,9 @@
 :root {
   --r-xs: 8px; --r-s: 8px; --r-m: 12px; --r-l: 12px; --r-xl: 28px;
   --ease: cubic-bezier(.2, 0, 0, 1); --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
-  --md-ref-typeface-brand: 'Roboto Flex Variable', system-ui, sans-serif;
-  --md-ref-typeface-plain: 'Roboto Flex Variable', system-ui, sans-serif;
-  --mono: 'Roboto Mono Variable', ui-monospace, monospace;
+  --md-ref-typeface-brand: 'Google Sans Flex Variable', system-ui, sans-serif;
+  --md-ref-typeface-plain: 'Google Sans Flex Variable', system-ui, sans-serif;
+  --mono: 'Google Sans Code Variable', ui-monospace, monospace;
   --gap: 16px;
   --md-icon-font: 'Material Symbols Rounded';
   font-family: var(--md-ref-typeface-plain);

@@ -14,6 +14,7 @@ export const SHELL: Record<string, [string, string]> = {
   'hosts.keepOn': ['Other computers can fetch the repositories on this host only while it is running and this computer is on. Turning the computer off keeps everything saved.', '呢部主機行緊、而呢部電腦開住嘅時候，其他電腦先可以由呢度攞到倉庫。熄機唔會唔見嘢，全部照儲住。'],
   'shell.nav': ['Main', '主要導覽'],
   'shell.more': ['More', '更多'],
+  'shell.names': ['Page names beside the icons', '圖示旁邊顯示頁名'],
   'shell.skip': ['Skip to the page content', '跳到頁面內容'],
   'shell.demo': ['Demo data', '示範資料'],
   'shell.working': ['{count} working', '{count} 項進行緊'],

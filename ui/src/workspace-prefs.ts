@@ -8,9 +8,11 @@ export interface WorkspacePrefs {
   locked: string[];
   drawDock: 'top' | 'bottom' | 'left';
   drawMinimised: boolean;
+  /** Page names beside the icons of the navigation. auto opens them when the window is wide. */
+  rail: 'auto' | 'open' | 'closed';
 }
 
-export const workspaceDefaults: WorkspacePrefs = { layout: null, saved: [], start: 'restore', locked: [], drawDock: 'bottom', drawMinimised: false };
+export const workspaceDefaults: WorkspacePrefs = { layout: null, saved: [], start: 'restore', locked: [], drawDock: 'bottom', drawMinimised: false, rail: 'auto' };
 
 const obj = (v: unknown): object | null => (v && typeof v === 'object' && !Array.isArray(v) && JSON.stringify(v).length < 200_000 ? (v as object) : null);
 
@@ -25,5 +27,6 @@ export function sanitizeWorkspace(raw: unknown): WorkspacePrefs {
     locked: Array.isArray(r.locked) ? r.locked.filter((x): x is string => typeof x === 'string').slice(0, 100) : [],
     drawDock: r.drawDock === 'top' || r.drawDock === 'left' ? r.drawDock : 'bottom',
     drawMinimised: r.drawMinimised === true,
+    rail: r.rail === 'open' || r.rail === 'closed' ? r.rail : 'auto',
   };
 }

@@ -44,7 +44,7 @@ export const ic = (n, size = 20, extra = '') => `<span class="ms" aria-hidden="t
 export function btn(label, o = {}) {
   const kind = o.kind ?? 'tonal';
   const st = buttonStyle(kind, o) + (o.style ?? '');
-  const cls = ` class="b${kind === 'filled' && o.href ? ' fill' : ''}"`;
+  const cls = ` class="b${kind === 'filled' ? ` shine${o.href ? ' fill' : ''}` : ''}"`;
   const inner = `${o.icon ? ic(o.icon, o.big ? 24 : 20) : ''}<span>${label}</span>`;
   if (o.href && o.offIf) throw new Error(`${label}: a link cannot be locked, so give it no href`);
   if (o.href) return `<a${cls} href="${o.href}" style="${st}">${inner}</a>`;

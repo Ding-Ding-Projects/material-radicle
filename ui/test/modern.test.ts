@@ -252,3 +252,15 @@ describe('discarded text', () => {
     vi.useRealTimers();
   });
 });
+
+describe('the Material tokens', () => {
+  it('are the same in the stylesheet and in the scheme for the shipped blue', async () => {
+    const { schemeFor, GOOGLE_BLUE } = await import('../src/theme');
+    const { defaults } = await import('../src/settings');
+    expect(defaults.seedColor).toBe(GOOGLE_BLUE);
+    const css = (await import('node:fs')).readFileSync((await import('node:path')).join(__dirname, '..', 'src', 'styles', 'material-tokens.css'), 'utf8').split('/* Where the roles go. */')[0];
+    const [light, dark] = css.split(':root[data-dark="true"]').map((b) => Object.fromEntries([...b.matchAll(/--md-sys-color-([\w-]+): (#[0-9a-f]{6})/g)].map((m) => [m[1].replace(/-(\w)/g, (_, c) => c.toUpperCase()), m[2]])));
+    expect(schemeFor(GOOGLE_BLUE, false)).toEqual(light);
+    expect(schemeFor(GOOGLE_BLUE, true)).toEqual({ ...light, ...dark });
+  });
+});

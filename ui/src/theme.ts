@@ -4,6 +4,12 @@ import { argbFromHex, hexFromArgb, themeFromSourceColor, Scheme } from '@materia
 import { settings, Settings } from './settings';
 import { motionVars } from './motion-model';
 
+/** Google's own blue. Its two schemes are the ones Google's web apps use, not worked out from the seed.
+ * They are the same as in styles/material-tokens.css; a test keeps them equal. */
+export const GOOGLE_BLUE = '#0b57d0';
+export const GOOGLE_LIGHT: Record<string, string> = { primary: '#0b57d0', onPrimary: '#ffffff', primaryContainer: '#d3e3fd', onPrimaryContainer: '#0842a0', secondary: '#00639b', onSecondary: '#ffffff', secondaryContainer: '#c2e7ff', onSecondaryContainer: '#004a77', tertiary: '#146c2e', onTertiary: '#ffffff', tertiaryContainer: '#c4eed0', onTertiaryContainer: '#0f5223', error: '#b3261e', onError: '#ffffff', errorContainer: '#f9dedc', onErrorContainer: '#8c1d18', background: '#ffffff', onBackground: '#1f1f1f', surface: '#ffffff', onSurface: '#1f1f1f', surfaceVariant: '#e1e3e1', onSurfaceVariant: '#444746', outline: '#747775', outlineVariant: '#c4c7c5', surfaceDim: '#d3dbe5', surfaceBright: '#ffffff', surfaceContainerLowest: '#ffffff', surfaceContainerLow: '#f8fafd', surfaceContainer: '#f0f4f9', surfaceContainerHigh: '#e9eef6', surfaceContainerHighest: '#dde3ea', inverseSurface: '#303030', inverseOnSurface: '#f2f2f2', inversePrimary: '#a8c7fa', shadow: '#000000', scrim: '#000000' };
+export const GOOGLE_DARK: Record<string, string> = { primary: '#a8c7fa', onPrimary: '#062e6f', primaryContainer: '#0842a0', onPrimaryContainer: '#d3e3fd', secondary: '#7fcfff', onSecondary: '#003355', secondaryContainer: '#004a77', onSecondaryContainer: '#c2e7ff', tertiary: '#6dd58c', onTertiary: '#0a3818', tertiaryContainer: '#0f5223', onTertiaryContainer: '#c4eed0', error: '#f2b8b5', onError: '#601410', errorContainer: '#8c1d18', onErrorContainer: '#f9dedc', background: '#131314', onBackground: '#e3e3e3', surface: '#131314', onSurface: '#e3e3e3', surfaceVariant: '#444746', onSurfaceVariant: '#c4c7c5', outline: '#8e918f', outlineVariant: '#444746', surfaceDim: '#131314', surfaceBright: '#37393b', surfaceContainerLowest: '#0e0e0e', surfaceContainerLow: '#1b1b1b', surfaceContainer: '#1e1f20', surfaceContainerHigh: '#282a2c', surfaceContainerHighest: '#333537', inverseSurface: '#e3e3e3', inverseOnSurface: '#303030', inversePrimary: '#0b57d0' };
+
 const ROLES: (keyof ReturnType<Scheme['toJSON']>)[] = [
   'primary', 'onPrimary', 'primaryContainer', 'onPrimaryContainer', 'secondary', 'onSecondary', 'secondaryContainer', 'onSecondaryContainer',
   'tertiary', 'onTertiary', 'tertiaryContainer', 'onTertiaryContainer', 'error', 'onError', 'errorContainer', 'onErrorContainer',
@@ -11,12 +17,6 @@ const ROLES: (keyof ReturnType<Scheme['toJSON']>)[] = [
   'shadow', 'scrim', 'inverseSurface', 'inverseOnSurface', 'inversePrimary',
 ];
 
-/** What the glass look puts in place of the solid surface tones: see styles/glass-tokens.css. */
-const GLASS: Record<string, string> = {
-  surface: 'var(--well)', surfaceContainerLowest: 'var(--well)', surfaceContainerLow: 'var(--pane)', surfaceContainer: 'var(--tint-1)',
-  surfaceContainerHigh: 'var(--tint-2)', surfaceContainerHighest: 'var(--tint-3)', outlineVariant: 'var(--hair-line)',
-  primaryContainer: 'var(--lit-tint)',
-};
 const CONTAINERS = ['surfaceDim', 'surfaceBright', 'surfaceContainerLowest', 'surfaceContainerLow', 'surfaceContainer', 'surfaceContainerHigh', 'surfaceContainerHighest'];
 
 const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
@@ -33,12 +33,13 @@ export function reducedMotion(s: Settings): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-/** Solid panes instead of see-through ones: for More contrast, and when the system asks for it. */
+/** Solid menus and dialogs instead of slightly see-through ones: for More contrast, and when the system asks for it. */
 export function solidPanes(s: Settings): boolean {
   return s.contrast || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-transparency: reduce)').matches);
 }
 
 export function schemeFor(seed: string, dark: boolean): Record<string, string> {
+  if (seed.toLowerCase() === GOOGLE_BLUE) return dark ? { ...GOOGLE_LIGHT, ...GOOGLE_DARK } : { ...GOOGLE_LIGHT };
   const theme = themeFromSourceColor(argbFromHex(seed));
   const scheme = (dark ? theme.schemes.dark : theme.schemes.light).toJSON() as Record<string, number>;
   const out: Record<string, string> = {};
@@ -83,12 +84,10 @@ export function applyTheme(s: Settings = settings.effective()): void {
   const solid = solidPanes(s);
   root.dataset.glass = solid ? 'solid' : 'clear';
   root.dataset.calm = String(s.adhd.lowStimulation);
-  for (const [k, v] of Object.entries(scheme)) root.style.setProperty(`--md-sys-color-${kebab(k)}`, (!solid && GLASS[k]) || v);
-  // Large areas that have to stay solid use the tone itself.
-  root.style.setProperty('--tone-surface', scheme.surface);
+  for (const [k, v] of Object.entries(scheme)) root.style.setProperty(`--md-sys-color-${kebab(k)}`, v);
   root.style.colorScheme = prefersDark(s) ? 'dark' : 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', scheme.surface);
+  if (meta) meta.setAttribute('content', scheme.surfaceContainerLow);
 }
 
 export function watchSystem(): void {
