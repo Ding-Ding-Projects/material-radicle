@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] }
+      matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -21,6 +21,11 @@ jobs:
       - run: |
           P=${{ matrix.part }}; mkdir -p /tmp/b
           case $P in
+            10) mkdir -p /tmp/b/site; export DC_RUNTIME=$PWD/design/tools/preview-runtime.js
+                node design/site/tools/render-boards.mjs --measure > /tmp/b/site-10.txt 2>&1 || true
+                node design/site/tools/build-boards.mjs >> /tmp/b/site-10.txt 2>&1 || true
+                node design/site/tools/render-boards.mjs >> /tmp/b/site-10.txt 2>&1 || true
+                cat /tmp/b/site-10.txt; cp -r design/site /tmp/b/site/; exit 0 ;;
             8) T=design/deploy; N="" ;;
             9) T=design/github-mode; N="" ;;
             *) T=design; N=$(node -e "const o=JSON.parse(require('fs').readFileSync('design/canvas/canvas.json')).order.map(f=>f.replace('.dc.html',''));console.log(o.filter((_,i)=>i%8===$P).join(' '))") ;;
