@@ -131,9 +131,15 @@ const byId = (id: string) => PAGES.find((p) => p.id === id)!;
 /** More is marked when the page on screen has no place of its own in the bar. */
 const moreButton = (shown: string[]) => html`<button class="more-btn ${shown.some((id) => isActive(byId(id))) ? '' : 'active'}" aria-haspopup="dialog" @click=${openCatalog}>${icon('more_horiz')}<span class="nav-label">${t('shell.more')}</span></button>`;
 
+const wideQuery = typeof matchMedia === 'function' ? matchMedia('(min-width: 1200px)') : undefined;
+/** Page names stand beside the icons in a wide window, or as the person last chose with the menu button. */
+const railOpen = () => { const r = settings.get().workspace.rail; return r === 'auto' ? !!wideQuery?.matches : r === 'open'; };
+const flipRail = () => settings.set({ workspace: { ...settings.get().workspace, rail: railOpen() ? 'closed' : 'open' } });
+const menuButton = () => html`<button class="menu-btn" style="-webkit-app-region: no-drag" aria-expanded=${railOpen()} aria-label=${t('shell.names')} title=${t('shell.names')} @click=${flipRail}>${plain() ? '☰' : icon(railOpen() ? 'menu_open' : 'menu')}</button>`;
+
 function rail(): TemplateResult {
   const shown = [...RAIL, ...RAIL_FOOT];
-  return html`<nav class="rail" aria-label=${t('shell.nav')}>${RAIL.map((id) => navLink(byId(id)))}${moreButton(shown)}<span class="rail-gap"></span>${RAIL_FOOT.map((id) => navLink(byId(id)))}</nav>`;
+  return html`<nav class="rail ${railOpen() ? 'wide' : ''}" aria-label=${t('shell.nav')}><a class="rail-fab" href="#/git/new" title=${t('repos.new')}>${icon('add')}<span class="nav-label">${t('repos.new')}</span></a>${RAIL.map((id) => navLink(byId(id)))}${moreButton(shown)}<span class="rail-gap"></span>${RAIL_FOOT.map((id) => navLink(byId(id)))}</nav>`;
 }
 
 function bottomBar(): TemplateResult {
@@ -146,7 +152,8 @@ function titleBar(): TemplateResult {
   const s = settings.effective();
   const unread = notifications.unread();
   return html`<header class="title-bar" style="-webkit-app-region: drag">
-    <span class="brand">${plain() ? nothing : html`<img src=${logoSrc()} alt="" width="24" height="24">`}<strong>${s.displayName || SHIPPED_NAME}</strong></span>
+    ${narrowQuery?.matches ? nothing : menuButton()}
+    <span class="brand">${plain() ? nothing : html`<img src=${logoSrc()} alt="" width="32" height="32">`}<strong>${s.displayName || SHIPPED_NAME}</strong></span>
     ${isDemo() ? html`<span class="demo-pill" title=${t('demo.banner')}>${t('shell.demo')}</span>` : nothing}
     ${s.adhd.timeAwareness ? html`<span class="clock">${formatTime(Date.now(), { date: false })}</span>` : nothing}
     <button class="palette-btn" style="-webkit-app-region: no-drag" @click=${openPalette} title="${t('palette.placeholder')} (Ctrl+Shift+F)" aria-label=${t('palette.placeholder')}>${icon('search')}<span>${t('palette.placeholder')}</span><kbd>Ctrl+Shift+F</kbd></button>
@@ -227,6 +234,7 @@ export function startShell(el: HTMLElement): void {
   history.subscribe(() => { if (current.name === 'history') draw(); });
   settings.subscribe(() => draw());
   narrowQuery?.addEventListener('change', draw);
+  wideQuery?.addEventListener('change', draw);
   watchPresses();
   addEventListener('hashchange', () => {
     const left = current.raw;

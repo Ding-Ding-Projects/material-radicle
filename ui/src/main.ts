@@ -1,5 +1,5 @@
-import '@fontsource-variable/roboto-flex/wdth.css';
-import '@fontsource-variable/roboto-mono';
+import '@fontsource-variable/google-sans-flex/rond.css';
+import '@fontsource-variable/google-sans-code';
 import 'material-symbols/rounded.css';
 import './md';
 import modernCss from './styles/app.css?inline';
@@ -33,13 +33,13 @@ import syncCss from './styles/github-sync.css?inline';
 import storageCss from './styles/storage.css?inline';
 import stepsCss from './styles/steps.css?inline';
 import machinesCss from './styles/machines.css?inline';
-import glassTokens from './styles/glass-tokens.css?inline';
-import glassCss from './styles/glass.css?inline';
+import materialTokens from './styles/material-tokens.css?inline';
+import materialCss from './styles/material.css?inline';
 import { startTabOverflow } from './tab-overflow';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
-modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, recordsCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss, toolsCss, apiCss, syncCss, storageCss, machinesCss, stepsCss, glassTokens, glassCss].join('\n');
+modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, recordsCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss, toolsCss, apiCss, syncCss, storageCss, machinesCss, stepsCss, materialTokens, materialCss].join('\n');
 document.head.append(modern);
 applyTheme();
 watchSystem();

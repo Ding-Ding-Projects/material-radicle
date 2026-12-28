@@ -15,7 +15,7 @@ const ch = (id: string, en: string, yue: string, group: Property['group'], cssNa
 const flag = (id: string, en: string, yue: string, css: string): Property => ({ id, en, yue, group: 'type', kind: 'flag', css: () => css });
 
 export const PROPERTIES: Property[] = [
-  ch('family', 'Font', '字型', 'type', 'font-family', ['system-ui', 'serif', 'sans-serif', 'monospace', 'cursive', '"Roboto Flex Variable"', '"Roboto Mono Variable"']),
+  ch('family', 'Font', '字型', 'type', 'font-family', ['system-ui', 'serif', 'sans-serif', 'monospace', 'cursive', '"Google Sans Flex Variable"', '"Google Sans Code Variable"']),
   n('size', 'Size (px)', '字號 (px)', 'type', 'font-size', 'px', 8, 72),
   n('weight', 'Weight', '粗幼', 'type', 'font-weight', '', 100, 900, 100),
   flag('italic', 'Italic', '斜體', 'font-style: italic'),

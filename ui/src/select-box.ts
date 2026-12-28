@@ -11,43 +11,50 @@ export interface SelectOption { value: string; label: string; hint?: string; dis
 const CSS = `
 :host { display: inline-block; position: relative; min-width: 180px; max-width: 100%; font: inherit; color: var(--md-sys-color-on-surface, #1b1b1f); }
 :host([block]) { display: block; }
-.field { display: flex; flex-direction: column; gap: 4px; }
+:host(:not([hide-label], [plain])) { padding-top: var(--mr-select-lead, 8px); }
+.field { position: relative; display: flex; flex-direction: column; }
+/* Material's outlined field: the label sits in a gap in the outline. */
 :host([hide-label]) .lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.lab { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--md-sys-color-on-surface-variant, #46464f); }
-button.trigger { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px 8px 16px; cursor: pointer;
-  border-radius: var(--mr-select-radius, 14px); border: 1px solid var(--md-sys-color-outline, #777680); background: var(--md-sys-color-surface-container-lowest, #fff);
-  transition: border-color .2s, box-shadow .2s, background .2s; }
-button.trigger:hover { background: var(--md-sys-color-surface-container-low, #f5f2fa); }
-button.trigger:focus-visible, :host([open]) button.trigger { border-color: var(--md-sys-color-primary, #0b6e63); box-shadow: 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary, #0b6e63) 30%, transparent); outline: none; }
+.lab { position: absolute; z-index: 1; top: -8px; left: 16px; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; font-size: 12px; line-height: 16px; color: var(--md-sys-color-on-surface-variant, #444746); }
+fieldset { position: absolute; inset: -5px 0 0; margin: 0; padding: 0 12px; min-width: 0; border: 1px solid var(--md-sys-color-outline, #747775); border-radius: var(--mr-select-radius, 4px); pointer-events: none; }
+legend { height: 11px; max-width: 100%; padding: 0; font-size: 12px; visibility: hidden; white-space: nowrap; overflow: hidden; }
+legend span { padding: 0 4px; }
+:host([hide-label]) legend, .bare legend { padding: 0; width: 0; } :host([hide-label]) legend span, .bare legend span { display: none; }
+button.trigger { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--mr-select-height, 56px); padding: 8px 12px 8px 16px; cursor: pointer; font-size: 16px; line-height: 24px; border-radius: var(--mr-select-radius, 4px); }
+:host([hide-label]) button.trigger, .bare button.trigger { min-height: 48px; }
+button.trigger:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface, #1f1f1f) 5%, transparent); }
+button.trigger:hover ~ fieldset { border-color: var(--md-sys-color-on-surface, #1f1f1f); }
+button.trigger:focus-visible ~ fieldset, :host([open]) fieldset { border: 2px solid var(--md-sys-color-primary, #0b57d0); padding: 0 11px; }
+button.trigger:focus-visible ~ .lab, :host([open]) .lab { color: var(--md-sys-color-primary, #0b57d0); }
 .val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .placeholder { color: var(--md-sys-color-on-surface-variant, #46464f); }
-.chev { flex: none; width: 24px; height: 24px; transition: transform .25s cubic-bezier(.2,0,0,1); fill: currentColor; }
+.chev { flex: none; width: 24px; height: 24px; transition: transform .35s cubic-bezier(.42,1.67,.21,.9); fill: currentColor; }
 :host([open]) .chev { transform: rotate(180deg); }
 .pop { position: fixed; z-index: 1000; display: flex; flex-direction: column; min-width: 240px; max-width: min(520px, 94vw); overflow: hidden;
-  border-radius: 22px; background: var(--pane-float, var(--md-sys-color-surface-container, #efedf4)); -webkit-backdrop-filter: var(--frost-high, none); backdrop-filter: var(--frost-high, none); color: var(--md-sys-color-on-surface, #1b1b1f);
-  box-shadow: var(--edge, 0 0 0 0 transparent), var(--cast-high, 0 8px 28px rgb(0 0 0 / .22)); transform-origin: top center; animation: drop .22s cubic-bezier(.2,0,0,1) both; }
+  border-radius: 16px; background: var(--float, var(--md-sys-color-surface-container, #f0f4f9)); -webkit-backdrop-filter: var(--frost, none); backdrop-filter: var(--frost, none); color: var(--md-sys-color-on-surface, #1f1f1f);
+  box-shadow: var(--lift-2, 0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15)); transform-origin: top center; animation: drop .3s cubic-bezier(.38,1.21,.22,1) both; }
 .pop.up { transform-origin: bottom center; }
-.bar { display: flex; gap: 6px; align-items: center; padding: 8px; border-bottom: 1px solid var(--md-sys-color-outline-variant, #c7c5d0); }
-.bar input { flex: 1; min-width: 0; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--md-sys-color-outline-variant, #c7c5d0);
-  background: var(--md-sys-color-surface-container-lowest, #fff); color: inherit; font: inherit; font-size: 14px; }
-.bar input:focus { outline: 2px solid var(--md-sys-color-primary, #0b6e63); outline-offset: 0; }
-.rx { all: unset; cursor: pointer; min-width: 40px; height: 36px; display: grid; place-items: center; border-radius: 999px; font-family: ui-monospace, monospace; font-weight: 700; font-size: 13px;
-  border: 1px solid var(--md-sys-color-outline-variant, #c7c5d0); }
-.rx[aria-pressed="true"] { background: var(--md-sys-color-primary, #0b6e63); color: var(--md-sys-color-on-primary, #fff); border-color: transparent; }
-.rx:focus-visible { outline: 2px solid var(--md-sys-color-primary, #0b6e63); }
+.bar { display: flex; gap: 4px; align-items: center; margin: 4px 4px 0; padding: 0 4px 0 0; border-radius: 22px; background: var(--md-sys-color-surface-container-highest, #dde3ea); }
+.bar:focus-within { box-shadow: inset 0 0 0 2px var(--md-sys-color-primary, #0b57d0); }
+.bar input { flex: 1; min-width: 0; min-height: 44px; padding: 0 8px 0 16px; border: 0; border-radius: 22px; outline: none; background: transparent; color: inherit; font: inherit; font-size: 14px; }
+.rx { all: unset; cursor: pointer; min-width: 40px; height: 36px; display: grid; place-items: center; border-radius: 18px; font-family: ui-monospace, monospace; font-weight: 500; font-size: 13px; }
+.rx[aria-pressed="true"] { background: var(--md-sys-color-primary, #0b57d0); color: var(--md-sys-color-on-primary, #fff); border-color: transparent; }
+.rx:focus-visible { outline: 2px solid var(--md-sys-color-primary, #0b57d0); }
 .msg { padding: 6px 12px; font-size: 12px; color: var(--md-sys-color-on-surface-variant, #46464f); }
 .msg.bad { color: var(--md-sys-color-error, #b3261e); }
-[role="listbox"] { list-style: none; margin: 0; padding: 6px; overflow: auto; max-height: var(--mr-list-max, 320px); }
-[role="option"] { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; cursor: pointer; scroll-margin: 6px; }
+[role="listbox"] { list-style: none; margin: 0; padding: 4px; display: grid; gap: 2px; overflow: auto; max-height: var(--mr-list-max, 320px); }
+[role="option"] { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; box-sizing: border-box; padding: 8px 16px; border-radius: 4px; font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer; scroll-margin: 6px; }
+[role="option"]:first-child { border-radius: 12px 12px 4px 4px; } [role="option"]:last-child { border-radius: 4px 4px 12px 12px; }
 [role="option"] .hint { font-size: 12px; color: var(--md-sys-color-on-surface-variant, #46464f); }
-[role="option"][aria-selected="true"] { background: var(--md-sys-color-secondary-container, #e2e0f9); color: var(--md-sys-color-on-secondary-container, #191a2c); font-weight: 600; }
-[role="option"].active { outline: 2px solid var(--md-sys-color-primary, #0b6e63); outline-offset: -2px; }
+[role="option"].active { outline: 2px solid var(--md-sys-color-primary, #0b57d0); outline-offset: -2px; }
 [role="option"]:hover { background: color-mix(in srgb, var(--md-sys-color-on-surface, #1b1b1f) 8%, transparent); }
+[role="option"][aria-selected="true"] { background: var(--md-sys-color-tertiary-container, #c4eed0); color: var(--md-sys-color-on-tertiary-container, #0f5223); border-radius: 12px; }
 [role="option"][aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 mark { background: color-mix(in srgb, var(--md-sys-color-tertiary, #7b5367) 28%, transparent); color: inherit; border-radius: 3px; }
 .empty { padding: 14px 12px; color: var(--md-sys-color-on-surface-variant, #46464f); font-size: 14px; }
 .count { margin-left: auto; font-size: 12px; color: var(--md-sys-color-on-surface-variant, #46464f); font-variant-numeric: tabular-nums; }
 @keyframes drop { from { opacity: 0; transform: scaleY(.85) translateY(-6px); } }
+:host([plain]) .lab { position: static; } :host([plain]) button.trigger { border: 1px solid; min-height: 40px; }
 :host([plain]) button.trigger, :host([plain]) .pop, :host([plain]) .bar input, :host([plain]) .rx, :host([plain]) [role="option"] { border-radius: 2px; box-shadow: none; animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) { .pop, .chev, button.trigger { animation: none; transition: none; } }
 `;
@@ -136,10 +143,10 @@ export class MrSelect extends HTMLElement {
     const ph = this.getAttribute('placeholder') ?? this.text.choose;
     // Drawing replaces the button, so put the focus back if it was there.
     const held = !!this.root.activeElement;
-    this.root.innerHTML = `<style>${CSS}</style><div class="field">${this.label ? `<span class="lab" id="${this.uidKey}-l">${esc(this.label)}</span>` : ''}
+    this.root.innerHTML = `<style>${CSS}</style><div class="field${this.label ? '' : ' bare'}">${this.label && this.hasAttribute('plain') ? `<span class="lab" id="${this.uidKey}-l">${esc(this.label)}</span>` : ''}
       <button class="trigger" type="button" part="trigger" aria-haspopup="listbox" aria-expanded="${this.hasAttribute('open')}" ${this.label ? `aria-labelledby="${this.uidKey}-l ${this.uidKey}-v"` : `aria-label="${esc(this.naming ? `${this.naming}: ${sel?.label ?? ph}` : sel?.label ?? ph)}"`} ${this.hasAttribute('disabled') ? 'disabled' : ''}>
         <span class="val ${sel ? '' : 'placeholder'}" id="${this.uidKey}-v">${esc(sel?.label ?? ph)}</span>
-        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg></button></div>`;
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg></button>${this.hasAttribute('plain') ? '' : `${this.label ? `<span class="lab" id="${this.uidKey}-l">${esc(this.label)}</span>` : ''}<fieldset aria-hidden="true"><legend><span>${esc(this.label)}</span></legend></fieldset>`}</div>`;
     const b = this.root.querySelector('button')!;
     if (held) b.focus();
     b.addEventListener('click', () => (this.hasAttribute('open') ? this.close(true) : this.open()));

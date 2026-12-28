@@ -111,12 +111,12 @@ function seedFinder() {
 
 export function overviewSection() {
   return html`<div class="node-search">${searchBox(say('Search peers, seeds and repositories'), q, () => { routeLimit = 50; invLimit = 50; redraw(); })}</div>
-    ${stateCard()}
+    <div class="page-grid node-grid">${stateCard()}
     ${seedFinder()}
     ${panel(say('Connected peers'), say('Every session your node has open with another node.'), html`
       ${connectForm()}
       ${hostData('sessions', { op: 'node-sessions' }, sessions)}`, 'sessions')}
-    ${extraPanels()}`;
+    ${extraPanels()}</div>`;
 }
 
 /** The panels below the connections; "Your server" keeps them in one closed group. */
