@@ -241,11 +241,18 @@ md-outlined-text-field { --md-outlined-field-top-space: 16px; --md-outlined-fiel
 :is(.setting-row, .search-row, .page-tools, .palette, .settings-search) md-outlined-text-field { --md-outlined-field-top-space: 12px; --md-outlined-field-bottom-space: 12px; }
 /* A row of fields keeps room above for the labels that stand in their outlines. */
 .row:has(> mr-select:not([hide-label])) { row-gap: 16px; padding-top: 8px; }
+:is(.row, .t-row) > mr-select { --mr-select-lead: 0; }
+:is(h3, p, .help, .path-drop) + .row:has(> mr-select, > md-outlined-text-field) { margin-top: 10px; }
+:is(h2, h3, mr-select, md-outlined-text-field, .plain-field) + md-outlined-text-field, h2 + mr-select, h3 + mr-select { margin-top: 12px; }
+:is(mr-select, md-outlined-text-field) + .row, .row:has(> md-outlined-text-field, > mr-select) + .row { margin-top: 12px; }
 /* Search boxes: Material's search bar, filled and round. */
 .search-row md-outlined-text-field, .page-tools md-outlined-text-field { --md-outlined-text-field-container-shape: 24px; --md-outlined-text-field-outline-color: transparent; --md-outlined-text-field-hover-outline-color: transparent; --md-outlined-text-field-outline-width: 0; border-radius: 24px; background: var(--field); }
 .collapsible-toggle { background: transparent; font-weight: 500; }
 .collapsible-toggle > span { display: inline-block; width: 7px; height: 7px; margin: 0 8px 2px 0; border: solid currentColor; border-width: 0 2px 2px 0; border-radius: 1px; vertical-align: middle; transform: rotate(-45deg); font-size: 0; }
 .collapsible-toggle[aria-expanded="true"] > span { transform: rotate(45deg); }
+
+.markdown > :first-child { margin-top: 0; }
+.release-notes, a + .markdown, p + .markdown { margin-top: 16px; }
 
 /* Strips above the panels. */
 .demo-banner { margin: 0; border-radius: var(--r-l); }
@@ -341,7 +348,8 @@ md-outlined-text-field { --md-outlined-field-top-space: 16px; --md-outlined-fiel
 .page-grid > * { grid-column: 1 / -1; margin: 0; min-width: 0; }
 .node-grid > .card:first-child { grid-column: span 5; }
 .node-grid > .card:nth-child(2) { grid-column: span 7; }
-.node-grid > .card:nth-last-child(-n+4) { grid-column: span 6; }
+.node-grid > .card:nth-last-child(3) { grid-column: span 5; }
+.node-grid > .card:nth-last-child(2) { grid-column: span 7; }
 .identity-grid > .card:first-child { grid-column: span 7; }
 .identity-grid > .card:nth-child(2) { grid-column: span 5; }
 .identity-grid > .card:nth-last-child(2) { grid-column: span 7; }

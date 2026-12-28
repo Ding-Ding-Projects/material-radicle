@@ -11,6 +11,7 @@ export interface SelectOption { value: string; label: string; hint?: string; dis
 const CSS = `
 :host { display: inline-block; position: relative; min-width: 180px; max-width: 100%; font: inherit; color: var(--md-sys-color-on-surface, #1b1b1f); }
 :host([block]) { display: block; }
+:host(:not([hide-label], [plain])) { padding-top: var(--mr-select-lead, 8px); }
 .field { position: relative; display: flex; flex-direction: column; }
 /* Material's outlined field: the label sits in a gap in the outline. */
 :host([hide-label]) .lab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
