@@ -158,7 +158,7 @@
 .mr:not(.plain) .steps strong { font-size: 18px; font-weight: 500; } .mr:not(.plain) .steps i { width: 16px; height: 16px; border-radius: 0; border: 0; clip-path: var(--shape-cookie); background: var(--line-strong); }
 .mr:not(.plain) :is(.group, .cat) { border-top: 0; } .mr:not(.plain) .play { border-top: 0; }
 .mr:not(.plain) .feats li { padding: 14px 20px; border-radius: 12px; } .mr:not(.plain) .feats { gap: 4px; }
-.mr:not(.plain) :is(.marks i, .feats li > i) { border-radius: 0; clip-path: var(--shape-cookie); }
+.mr:not(.plain) :is(.marks i:not(.half), .feats li:not(.part) > i, .key i:not(.half)) { border-radius: 0; clip-path: var(--shape-cookie); }
 .mr:not(.plain) .words .row button { border-bottom: 0; padding: 0 .3em; border-radius: 999px; letter-spacing: -.01em; } .mr:not(.plain) .words .row [aria-pressed="true"] { background: var(--chosen); color: var(--on-chosen); }
 
 /* Forms, answers and notes */
