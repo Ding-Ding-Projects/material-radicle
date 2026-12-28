@@ -104,7 +104,7 @@ body{margin:0}
 <section class="pane" style="min-width:0;border-radius:28px;overflow:hidden;animation:rise .4s var(--fade) 120ms backwards;"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:56px;padding:8px 12px 8px 20px"><h2 style="margin:0;font-size:22px;line-height:28px;font-weight:500">Playing with friends far away</h2><span style="flex:1"></span></div><div style="padding:4px 20px 20px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px"><p style="margin:0;font-size:14px;line-height:1.5;color:var(--md-sys-color-on-surface-variant);font-size:14px;">Forward port 25565 on your router to 192.0.2.20, or use a private network such as Tailscale. Turn on the whitelist first.</p></div></section></aside></div></main></div></div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b57d0","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":902}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b57d0","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":980}}'>
 class Component extends DCLogic {
   state = { port: 25565, query: false, rcon: false, from: 0 };
   rootRef = (el) => { this.root = el; this.paint(); };

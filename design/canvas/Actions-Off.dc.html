@@ -106,7 +106,7 @@ body{margin:0}
 <sc-if value="{{ v_ok }}" hint-placeholder-val="{{ false }}"><div style="max-width:760px;display:grid;gap:12px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;font-size:14px;line-height:20px;background:var(--add-bg);color:var(--add)"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">check_circle</span><span style="flex:1 1 160px">Actions works again for demo-alice. The release started at 15:02.</span></div><p style="margin:0;font-size:14px;line-height:1.5;color:var(--md-sys-color-on-surface-variant);font-size:14px;">If it is turned off once more, that is new, and the drum plays again.</p></div></sc-if></main></div></div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b57d0","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":889}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b57d0","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":947}}'>
 class Component extends DCLogic {
   state = { v: 'user', busy: false, tries: 0, copied: false, more: false };
   rootRef = (el) => { this.root = el; this.paint(); };

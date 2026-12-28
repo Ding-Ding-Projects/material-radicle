@@ -100,7 +100,7 @@ body{margin:0}
 <div style="padding:4px 18px 10px;border-top:1px solid var(--md-sys-color-outline-variant)"><button type="button" role="switch" aria-checked="{{ quiet }}" onClick="{{ flipQuiet }}" style="width:100%;min-height:48px;padding:6px 0;border:0;background:transparent;color:inherit;font:inherit;font-size:14px;text-align:left;display:flex;align-items:center;gap:12px"><span style="flex:1;min-width:0"><span style="font-weight:500">Quiet</span><span style="display:block;font-size:12px;line-height:1.4;color:var(--md-sys-color-on-surface-variant)">Collects everything here. Nothing pops up and nothing makes a sound.</span></span><span class="sw" aria-hidden="true"></span></button><a href="Settings.dc.html" style="display:inline-flex;align-items:center;min-height:44px">Choose what may interrupt you</a></div></section></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b57d0","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":907}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b57d0","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":981}}'>
 class Component extends DCLogic {
   state = { quiet: false, gone: {} };
   rootRef = (el) => { this.root = el; this.paint(); };

@@ -107,7 +107,7 @@ body{margin:0}
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end"><button type="button" class="b" style="min-height:40px;padding:0 12px;border-radius:20px;background:transparent;color:var(--md-sys-color-primary);border:0;font:inherit;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;">Cancel</button><button type="button" class="b shine" disabled="{{ blocked }}" style="min-height:40px;padding:0 16px;border-radius:20px;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary);border:0;font:inherit;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;"><span class="ms" aria-hidden="true" style="font-size:20px;font-variation-settings:'FILL' 0;">lock</span>Create the disk</button></div></aside></div></main></div></div></div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b57d0","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":860}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b57d0","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":983}}'>
 class Component extends DCLogic {
   state = { pw: '', pw2: '', vis: 'private', auto: true };
   rootRef = (el) => { this.root = el; this.paint(); };

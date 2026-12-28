@@ -116,7 +116,7 @@ body{margin:0}
 <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end"><button type="button" class="b" onClick="{{ to_plan }}" style="min-height:40px;padding:0 16px;border-radius:20px;background:transparent;color:var(--md-sys-color-on-surface-variant);border:1px solid var(--md-sys-color-outline-variant);font:inherit;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;">Stop and go back</button><button type="button" class="b" onClick="{{ to_run }}" disabled="{{ unready }}" style="min-height:40px;padding:0 16px;border-radius:20px;background:var(--md-sys-color-error);color:var(--md-sys-color-on-error);border:0;font:inherit;font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-decoration:none;">Lock and send</button></div></div></div></div></sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b57d0","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":893}}'>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0b57d0","section":"Look"},"motion":{"editor":"boolean","default":true,"section":"Look"},"dark":{"editor":"boolean","default":false,"section":"Look"},"$preview":{"width":1440,"height":860}}'>
 class Component extends DCLogic {
   state = { st: 'run', k1: false, k2: false, slide: 0 };
   rootRef = (el) => { this.root = el; this.paint(); };
