@@ -190,7 +190,7 @@ describe('important button shine', () => {
     const lit = (c: number[], a: number) => c.map((v) => v * (1 - a) + 255 * a);
     expect(alpha.length).toBe(2);
     expect(ratio(lit([11, 87, 208], alpha[0]), [255, 255, 255])).toBeGreaterThan(4.5);
-    expect(ratio(lit([168, 199, 250], alpha[1]), [6, 46, 111])).toBeGreaterThan(4.5);
+    expect(ratio(lit([168, 199, 250], alpha[1]), lit([6, 46, 111], alpha[1]))).toBeGreaterThan(4.5);
     expect(source('styles/material.css')).toContain('var(--sheen-rim)');
   });
   it('breathes, sheens and stops for reduced motion and on a disabled button', () => {

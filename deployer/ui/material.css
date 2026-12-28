@@ -83,8 +83,8 @@
   input[type=radio], input[type=checkbox] { width: 20px; height: 20px; }
   .switch { padding-right: 2px; }
   .sw { width: 52px; height: 32px; }
-  .sw::after { left: 6px; top: 6px; width: 16px; height: 16px; transition: transform calc(var(--m-switches-dur) * 1.7) var(--spring), scale calc(var(--m-switches-dur) * 1.7) var(--spring); }
-  [aria-checked="true"] > .sw::after { transform: translateX(20px); scale: 1.5; }
+  .sw::after { left: 6px; top: 6px; width: 16px; height: 16px; transition: translate calc(var(--m-switches-dur) * 1.7) var(--spring), scale calc(var(--m-switches-dur) * 1.7) var(--spring); }
+  [aria-checked="true"] > .sw::after { transform: none; translate: 20px 0; scale: 1.5; }
 
   /* Buttons. A pressed one squares its corners for a moment. The main one is lit: see .btn.filled. */
   .btn { min-height: 40px; padding: 8px 16px; border-radius: 20px; font-weight: 500; line-height: 20px; transition: border-radius calc(var(--m-hover-dur) * 2) var(--spring), background var(--m-hover-dur) var(--m-hover-ease), box-shadow var(--m-hover-dur) var(--m-hover-ease); }

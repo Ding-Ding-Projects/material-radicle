@@ -60,7 +60,7 @@ function footer(link, base) {
 }
 
 /** The first script of every page: applies the saved choices before anything is drawn. */
-export const BOOT = `(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('material-radicle-site')||'{}')||{}}catch(e){}
+export const BOOT = `(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem('material-radicle-site')||'{}')||{};if(s.look!==3&&s.accent==='#0b6e63')delete s.accent}catch(e){}
 var dark=s.theme==='dark'||(s.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
 d.dataset.theme=dark?'dark':'light';d.dataset.lang=['en','yue','both'].indexOf(s.lang)>=0?s.lang:'en';
 d.lang=d.dataset.lang==='yue'?'yue-Hant-HK':'en';
@@ -85,7 +85,7 @@ export function shell({ title, description, current, depth, link, body, scripts 
 <meta property="og:image" content="https://ding-ding-projects.github.io/material-radicle/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}icon.svg" type="image/svg+xml">
-<link rel="preload" href="${base}fonts/roboto-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${base}fonts/google-sans-flex-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}site.css">
 <script>${BOOT}</script>
 </head>

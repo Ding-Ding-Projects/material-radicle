@@ -1,0 +1,184 @@
+/* Made by design/site/tools/build-boards.mjs from ui/src/styles/material-tokens.css and source/material.css. */
+.mr {
+  --md-sys-color-primary: #0b57d0; --md-sys-color-on-primary: #ffffff; --md-sys-color-primary-container: #d3e3fd; --md-sys-color-on-primary-container: #0842a0;
+  --md-sys-color-secondary: #00639b; --md-sys-color-on-secondary: #ffffff; --md-sys-color-secondary-container: #c2e7ff; --md-sys-color-on-secondary-container: #004a77;
+  --md-sys-color-tertiary: #146c2e; --md-sys-color-on-tertiary: #ffffff; --md-sys-color-tertiary-container: #c4eed0; --md-sys-color-on-tertiary-container: #0f5223;
+  --md-sys-color-error: #b3261e; --md-sys-color-on-error: #ffffff; --md-sys-color-error-container: #f9dedc; --md-sys-color-on-error-container: #8c1d18;
+  --md-sys-color-background: #ffffff; --md-sys-color-on-background: #1f1f1f; --md-sys-color-surface: #ffffff; --md-sys-color-on-surface: #1f1f1f;
+  --md-sys-color-surface-variant: #e1e3e1; --md-sys-color-on-surface-variant: #444746; --md-sys-color-outline: #747775; --md-sys-color-outline-variant: #c4c7c5;
+  --md-sys-color-surface-dim: #d3dbe5; --md-sys-color-surface-bright: #ffffff; --md-sys-color-surface-container-lowest: #ffffff; --md-sys-color-surface-container-low: #f8fafd;
+  --md-sys-color-surface-container: #f0f4f9; --md-sys-color-surface-container-high: #e9eef6; --md-sys-color-surface-container-highest: #dde3ea;
+  --md-sys-color-inverse-surface: #303030; --md-sys-color-inverse-on-surface: #f2f2f2; --md-sys-color-inverse-primary: #a8c7fa; --md-sys-color-shadow: #000000; --md-sys-color-scrim: #000000;
+}
+.mr.dark {
+  --md-sys-color-primary: #a8c7fa; --md-sys-color-on-primary: #062e6f; --md-sys-color-primary-container: #0842a0; --md-sys-color-on-primary-container: #d3e3fd;
+  --md-sys-color-secondary: #7fcfff; --md-sys-color-on-secondary: #003355; --md-sys-color-secondary-container: #004a77; --md-sys-color-on-secondary-container: #c2e7ff;
+  --md-sys-color-tertiary: #6dd58c; --md-sys-color-on-tertiary: #0a3818; --md-sys-color-tertiary-container: #0f5223; --md-sys-color-on-tertiary-container: #c4eed0;
+  --md-sys-color-error: #f2b8b5; --md-sys-color-on-error: #601410; --md-sys-color-error-container: #8c1d18; --md-sys-color-on-error-container: #f9dedc;
+  --md-sys-color-background: #131314; --md-sys-color-on-background: #e3e3e3; --md-sys-color-surface: #131314; --md-sys-color-on-surface: #e3e3e3;
+  --md-sys-color-surface-variant: #444746; --md-sys-color-on-surface-variant: #c4c7c5; --md-sys-color-outline: #8e918f; --md-sys-color-outline-variant: #444746;
+  --md-sys-color-surface-dim: #131314; --md-sys-color-surface-bright: #37393b; --md-sys-color-surface-container-lowest: #0e0e0e; --md-sys-color-surface-container-low: #1b1b1b;
+  --md-sys-color-surface-container: #1e1f20; --md-sys-color-surface-container-high: #282a2c; --md-sys-color-surface-container-highest: #333537;
+  --md-sys-color-inverse-surface: #e3e3e3; --md-sys-color-inverse-on-surface: #303030; --md-sys-color-inverse-primary: #0b57d0;
+}
+
+.mr {
+  --window: var(--md-sys-color-surface-container-low);
+  --card: var(--md-sys-color-surface-container);
+  --row: var(--md-sys-color-surface);
+  --field: var(--md-sys-color-surface-container-high);
+  --chosen: var(--md-sys-color-secondary-container); --on-chosen: var(--md-sys-color-on-secondary-container);
+  --float: color-mix(in srgb, var(--md-sys-color-surface-container) 86%, transparent);
+  --frost: blur(24px) saturate(1.6);
+  --hover: color-mix(in srgb, currentColor 8%, transparent); --press: color-mix(in srgb, currentColor 12%, transparent);
+  --corner-xs: 4px; --corner-s: 8px; --corner-m: 12px; --corner-l: 16px; --corner-l-plus: 20px; --corner-xl: 28px; --corner-xxl: 48px; --corner-full: 999px;
+  --lift-1: 0 1px 2px rgb(0 0 0 / .3), 0 1px 3px 1px rgb(0 0 0 / .15);
+  --lift-2: 0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15);
+  --lift-3: 0 1px 3px rgb(0 0 0 / .3), 0 4px 8px 3px rgb(0 0 0 / .15);
+  
+  --spring-fast: cubic-bezier(.42, 1.67, .21, .9); --spring: cubic-bezier(.38, 1.21, .22, 1); --fade: cubic-bezier(.31, .94, .34, 1);
+  --warn: #7a4300; --warn-bg: #ffe0b8; --add: #0f5223; --add-bg: #c4eed0; --del: #8c1d18; --del-bg: #f9dedc;
+  --type-emphasis: 'ROND' 100;
+  
+  --sheen: rgb(255 255 255 / .16); --sheen-rim: rgb(255 255 255 / .95); --glow: color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent);
+  
+  --shape-cookie: polygon(50.0% 0.0%,53.5% 0.6%,56.7% 2.4%,59.6% 4.6%,62.4% 6.7%,65.2% 8.2%,68.3% 8.9%,71.8% 9.0%,75.5% 9.2%,79.1% 10.0%,82.1% 11.7%,84.4% 14.4%,85.7% 17.8%,86.6% 21.4%,87.3% 24.8%,88.5% 27.8%,90.5% 30.3%,93.0% 32.6%,95.7% 35.1%,98.0% 38.0%,99.2% 41.3%,99.2% 44.8%,98.1% 48.3%,96.4% 51.6%,94.8% 54.7%,93.8% 57.7%,93.7% 60.9%,94.1% 64.3%,94.6% 68.0%,94.5% 71.7%,93.3% 75.0%,91.0% 77.7%,87.9% 79.6%,84.5% 81.0%,81.3% 82.4%,78.6% 84.1%,76.5% 86.4%,74.6% 89.3%,72.6% 92.5%,70.1% 95.2%,67.1% 97.0%,63.6% 97.6%,60.0% 97.0%,56.5% 95.9%,53.1% 94.9%,50.0% 94.5%,46.9% 94.9%,43.5% 95.9%,40.0% 97.0%,36.4% 97.6%,32.9% 97.0%,29.9% 95.2%,27.4% 92.5%,25.4% 89.3%,23.5% 86.4%,21.4% 84.1%,18.7% 82.4%,15.5% 81.0%,12.1% 79.6%,9.0% 77.7%,6.7% 75.0%,5.5% 71.7%,5.4% 68.0%,5.9% 64.3%,6.3% 60.9%,6.2% 57.7%,5.2% 54.7%,3.6% 51.6%,1.9% 48.3%,0.8% 44.8%,0.8% 41.3%,2.0% 38.0%,4.3% 35.1%,7.0% 32.6%,9.5% 30.3%,11.5% 27.8%,12.7% 24.8%,13.4% 21.4%,14.3% 17.8%,15.6% 14.4%,17.9% 11.7%,20.9% 10.0%,24.5% 9.2%,28.2% 9.0%,31.7% 8.9%,34.8% 8.2%,37.6% 6.7%,40.4% 4.6%,43.3% 2.4%,46.5% 0.6%);
+  --shape-clover: polygon(50.0% 0.0%,57.6% 1.7%,64.2% 6.4%,69.1% 12.4%,73.0% 18.3%,76.9% 23.1%,81.7% 27.0%,87.6% 30.9%,93.6% 35.8%,98.3% 42.4%,100.0% 50.0%,98.3% 57.6%,93.6% 64.2%,87.6% 69.1%,81.7% 73.0%,76.9% 76.9%,73.0% 81.7%,69.1% 87.6%,64.2% 93.6%,57.6% 98.3%,50.0% 100.0%,42.4% 98.3%,35.8% 93.6%,30.9% 87.6%,27.0% 81.7%,23.1% 76.9%,18.3% 73.0%,12.4% 69.1%,6.4% 64.2%,1.7% 57.6%,0.0% 50.0%,1.7% 42.4%,6.4% 35.8%,12.4% 30.9%,18.3% 27.0%,23.1% 23.1%,27.0% 18.3%,30.9% 12.4%,35.8% 6.4%,42.4% 1.7%);
+  --shape-sunny: polygon(50.0% 0.0%,53.9% 0.8%,57.4% 3.0%,60.6% 5.8%,63.5% 8.5%,66.5% 10.3%,69.8% 11.1%,73.7% 11.3%,78.0% 11.5%,82.0% 12.5%,85.4% 14.6%,87.5% 18.0%,88.5% 22.0%,88.7% 26.3%,88.9% 30.2%,89.7% 33.5%,91.5% 36.5%,94.2% 39.4%,97.0% 42.6%,99.2% 46.1%,100.0% 50.0%,99.2% 53.9%,97.0% 57.4%,94.2% 60.6%,91.5% 63.5%,89.7% 66.5%,88.9% 69.8%,88.7% 73.7%,88.5% 78.0%,87.5% 82.0%,85.4% 85.4%,82.0% 87.5%,78.0% 88.5%,73.7% 88.7%,69.8% 88.9%,66.5% 89.7%,63.5% 91.5%,60.6% 94.2%,57.4% 97.0%,53.9% 99.2%,50.0% 100.0%,46.1% 99.2%,42.6% 97.0%,39.4% 94.2%,36.5% 91.5%,33.5% 89.7%,30.2% 88.9%,26.3% 88.7%,22.0% 88.5%,18.0% 87.5%,14.6% 85.4%,12.5% 82.0%,11.5% 78.0%,11.3% 73.7%,11.1% 69.8%,10.3% 66.5%,8.5% 63.5%,5.8% 60.6%,3.0% 57.4%,0.8% 53.9%,0.0% 50.0%,0.8% 46.1%,3.0% 42.6%,5.8% 39.4%,8.5% 36.5%,10.3% 33.5%,11.1% 30.2%,11.3% 26.3%,11.5% 22.0%,12.5% 18.0%,14.6% 14.6%,18.0% 12.5%,22.0% 11.5%,26.3% 11.3%,30.2% 11.1%,33.5% 10.3%,36.5% 8.5%,39.4% 5.8%,42.6% 3.0%,46.1% 0.8%);
+  --shape-soft: polygon(50.0% 0.0%,55.2% 0.8%,60.0% 3.1%,64.2% 6.2%,68.1% 9.3%,72.0% 11.9%,76.2% 13.9%,80.8% 15.8%,85.6% 17.9%,90.0% 20.9%,93.3% 25.0%,95.2% 29.9%,95.6% 35.2%,95.1% 40.4%,94.3% 45.3%,94.0% 50.0%,94.3% 54.7%,95.1% 59.6%,95.6% 64.8%,95.2% 70.1%,93.3% 75.0%,90.0% 79.1%,85.6% 82.1%,80.8% 84.2%,76.2% 86.1%,72.0% 88.1%,68.1% 90.7%,64.2% 93.8%,60.0% 96.9%,55.2% 99.2%,50.0% 100.0%,44.8% 99.2%,40.0% 96.9%,35.8% 93.8%,31.9% 90.7%,28.0% 88.1%,23.8% 86.1%,19.2% 84.2%,14.4% 82.1%,10.0% 79.1%,6.7% 75.0%,4.8% 70.1%,4.4% 64.8%,4.9% 59.6%,5.7% 54.7%,6.0% 50.0%,5.7% 45.3%,4.9% 40.4%,4.4% 35.2%,4.8% 29.9%,6.7% 25.0%,10.0% 20.9%,14.4% 17.9%,19.2% 15.8%,23.8% 13.9%,28.0% 11.9%,31.9% 9.3%,35.8% 6.2%,40.0% 3.1%,44.8% 0.8%);
+}
+.mr.dark {
+  --row: var(--md-sys-color-surface-container-high); --field: var(--md-sys-color-surface-container-high);
+  --float: color-mix(in srgb, var(--md-sys-color-surface-container-high) 84%, transparent);
+  --sheen: rgb(255 255 255 / .18); --sheen-rim: #fff; --glow: color-mix(in srgb, var(--md-sys-color-primary) 50%, transparent);
+  --warn: #ffd8a8; --warn-bg: #5c3600; --add: #a6e8b8; --add-bg: #0f5223; --del: #f9c9c5; --del-bg: #7a1b16;
+}
+/* Google's Material Design 3 for the website, on top of site.css. Colors, corners and springs are the
+   app's own (ui/src/styles/material-tokens.css); tools/build-boards.mjs puts both into
+   canvas/material.css. Everything on the page is solid; the header, the menus and the search results,
+   which lie over the page, are a little see-through. The plain look leaves all of this out. */
+.mr:not(.plain) {
+  --md-sys-color-primary: var(--accent); --md-sys-color-primary-container: color-mix(in oklab, var(--accent) 19%, #fff); --md-sys-color-on-primary-container: color-mix(in oklab, var(--accent) 72%, #000);
+  --md-sys-color-secondary-container: color-mix(in oklab, var(--accent) 17%, #dff3ff); --md-sys-color-on-secondary-container: color-mix(in oklab, var(--accent) 60%, #00263c);
+  --primary: var(--md-sys-color-primary); --primary-soft: var(--md-sys-color-primary-container);
+  --ground: var(--md-sys-color-surface); --panel: var(--md-sys-color-surface-container); --raised: var(--md-sys-color-surface-container-low); --ink: var(--md-sys-color-on-surface); --muted: var(--md-sys-color-on-surface-variant);
+  --line: var(--md-sys-color-outline-variant); --line-strong: var(--md-sys-color-outline);
+  --night: var(--md-sys-color-primary-container); --on-night: var(--md-sys-color-on-primary-container); --night-muted: color-mix(in srgb, var(--on-night) 86%, var(--night)); --night-line: color-mix(in srgb, var(--on-night) 20%, transparent);
+  --alice: var(--accent); --bo: #a65b00; --chen: #146c2e; --good: #146c2e; --partial: #9a4a00; --shadow: var(--lift-2);
+  --slab: clamp(8px, 1.4cqi, 24px); --bend: clamp(28px, 3.4cqi, 56px);
+  --sans: 'Google Sans Flex', 'Google Sans', system-ui, 'Segoe UI', sans-serif; --mono: 'Google Sans Code', 'Cascadia Mono', Consolas, monospace;
+}
+.mr.dark:not(.plain) {
+  --primary: color-mix(in oklab, var(--accent) 38%, #fff); --on-primary: color-mix(in oklab, var(--accent) 48%, #000); --md-sys-color-primary: var(--primary);
+  --md-sys-color-primary-container: color-mix(in oklab, var(--accent) 76%, #000); --md-sys-color-on-primary-container: color-mix(in oklab, var(--accent) 19%, #fff);
+  --md-sys-color-secondary-container: color-mix(in oklab, var(--accent) 36%, #06283a); --md-sys-color-on-secondary-container: color-mix(in oklab, var(--accent) 17%, #dff3ff);
+  --alice: var(--primary); --bo: #ffb870; --chen: #6dd58c; --good: #6dd58c; --partial: #ffbf80;
+}
+.mr:not(.plain).still *::after { animation: none !important; }
+
+/* Type: Google Sans, medium weight, rounded a little in headings. */
+.mr:not(.plain) :is(.display, h1.page, h2, h3, .logo, .prose h1, .prose h2) { font-stretch: 100%; font-weight: 500; font-variation-settings: var(--type-emphasis); }
+.mr:not(.plain) :is(.display, h1.page) { letter-spacing: -.02em; line-height: 1.06; }
+.mr:not(.plain) h2 { letter-spacing: -.01em; line-height: 1.14; } .mr:not(.plain) h3 { letter-spacing: 0; }
+.mr:not(.plain) :is(.btn, .go, .chip, .switch button, .tag, .logo, .tasks strong, .note button, .opts button, .feats strong, .crumb, .tick, .words .row button) { font-weight: 500; font-stretch: 100%; }
+
+/* Buttons, chips and joined buttons. The page's main button is lit, like the app's. */
+.mr:not(.plain) .btn { min-height: 56px; padding: 0 24px; border-radius: 28px; font-size: 16px; line-height: 24px; transition: border-radius .35s var(--spring), background .2s var(--fade), box-shadow .2s var(--fade); }
+.mr:not(.plain) .btn.slim { min-height: 40px; padding: 0 16px; border-radius: 20px; font-size: 14px; line-height: 20px; }
+.mr:not(.plain) :is(.btn, .btn.slim, .chip):active { border-radius: 12px; }
+.mr:not(.plain) .btn.fill:hover { background: color-mix(in srgb, var(--on-primary) 8%, var(--primary)); border-radius: 28px; }
+.mr:not(.plain) .btn.line { border-color: var(--line); color: var(--muted); }
+.mr:not(.plain) .btn.line:hover { background: color-mix(in srgb, var(--muted) 8%, transparent); border-radius: 28px; }
+.mr:not(.plain) .btn.fill:not(.slim):not(:disabled) { position: relative; animation: lit 2.6s ease-in-out infinite; }
+.mr:not(.plain) .btn.fill:not(.slim):not(:disabled)::before, .mr:not(.plain) .btn.fill:not(.slim):not(:disabled)::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(110deg, transparent 34%, var(--sheen) 50%, transparent 66%) no-repeat 160% 0 / 260% 100%; animation: sheen 3.6s cubic-bezier(.45, .05, .55, .95) infinite; }
+.mr:not(.plain) .btn.fill:not(.slim):not(:disabled)::before { padding: 2px; background-image: linear-gradient(110deg, transparent 34%, var(--sheen-rim) 50%, transparent 66%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@keyframes lit { 0%, 100% { box-shadow: 0 1px 4px 0 var(--glow); } 50% { box-shadow: 0 2px 22px 3px var(--glow); } }
+@keyframes sheen { 0% { background-position: 160% 0; } 55%, 100% { background-position: -60% 0; } }
+.mr:not(.plain) .chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; color: var(--muted); transition: border-radius .25s var(--spring); }
+.mr:not(.plain) .chip:hover { background: color-mix(in srgb, var(--muted) 8%, transparent); }
+.mr:not(.plain) .chip[aria-pressed="true"], .mr:not(.plain) .builder .chip[aria-pressed="true"] { border-color: transparent; background: var(--chosen); color: var(--on-chosen); }
+.mr:not(.plain) .switch { width: fit-content; max-width: 100%; gap: 2px; padding: 0; border-radius: 0; background: none; }
+.mr:not(.plain) .switch button { min-height: 44px; border-radius: 8px; background: var(--md-sys-color-surface-container-highest); color: var(--muted); font-size: 14px; transition: border-radius .35s var(--spring), background .2s var(--fade); }
+.mr:not(.plain) .switch button:first-child { border-start-start-radius: 22px; border-end-start-radius: 22px; } .mr:not(.plain) .switch button:last-child { border-start-end-radius: 22px; border-end-end-radius: 22px; }
+.mr:not(.plain) .switch button[aria-pressed="true"] { border-radius: 22px; background: var(--primary); color: var(--on-primary); box-shadow: none; }
+.mr:not(.plain) .icon:hover { background: color-mix(in srgb, var(--muted) 8%, transparent); }
+
+/* The app bar stays in view; the page shows through it a little as it moves under. */
+.mr:not(.plain) .top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--ground) 82%, transparent); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); }
+.mr:not(.plain) .top .wrap { height: 64px; }
+.mr:not(.plain) .top nav:not(.sheet) a { min-height: 40px; border-radius: 20px; font-size: 14px; color: var(--muted); }
+.mr:not(.plain) .top nav:not(.sheet) a:hover { background: color-mix(in srgb, var(--muted) 8%, transparent); }
+.mr:not(.plain) .top nav:not(.sheet) a[aria-current] { background: var(--chosen); color: var(--on-chosen); font-weight: 500; }
+.mr:not(.plain) .logo { color: var(--muted); font-size: 20px; letter-spacing: 0; }
+.mr:not(.plain) .top .sheet { inset: 64px 8px auto; padding: 8px; border: 0; border-radius: 28px; background: var(--md-sys-color-surface-container-high); box-shadow: var(--lift-3); }
+.mr:not(.plain) .top .sheet a:not(.btn) { min-height: 56px; padding: 0 16px; border: 0; border-radius: 4px; font-size: 16px; font-weight: 500; }
+.mr:not(.plain) .top .sheet a:not(.btn):first-child { border-radius: 20px 20px 4px 4px; }
+.mr:not(.plain) .top .sheet a:not(.btn):hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+
+/* Pictures of the app, and the wire between the three computers. */
+.mr:not(.plain) .win { border-radius: 24px; border: 1px solid var(--line); box-shadow: none; }
+.mr:not(.plain) .peer .win { outline: 0; border: 3px solid var(--c); box-shadow: var(--lift-3); }
+.mr:not(.plain) :is(.wire, .net .line) { height: 4px; margin-top: -1px; border-radius: 2px; background: linear-gradient(90deg, var(--bo), var(--alice) 45%, var(--chen)); }
+.mr:not(.plain) .tag { border: 0; border-radius: 22px; background: color-mix(in oklab, var(--c) 17%, var(--ground)); color: var(--ink); }
+.mr:not(.plain) .tag i { width: 18px; height: 18px; border-radius: 0; clip-path: var(--shape-cookie); }
+.mr:not(.plain) .copy.off .tag { background: var(--panel); }
+.mr:not(.plain) .stem { width: 4px; margin-left: -1px; background: var(--c) !important; }
+.mr:not(.plain) .copy ul { border-left: 4px solid color-mix(in srgb, var(--c) 40%, transparent); }
+.mr:not(.plain) .note { border-top: 0; }
+
+/* Sections with a tone of their own are big rounded blocks on the white page. */
+.mr:not(.plain) :is(.tally, .words, .next, .after, .git, .check) { margin-inline: var(--slab); border-radius: var(--bend); }
+.mr:not(.plain) :is(.tally, .words, .next, .after) { background: var(--panel); }
+.mr:not(.plain) .git .win { border-color: transparent; border-radius: 24px 24px 0 0; box-shadow: var(--lift-2); }
+.mr:not(.plain) .check { --night: var(--md-sys-color-tertiary-container); --on-night: var(--md-sys-color-on-tertiary-container); }
+.mr:not(.plain) .check a { color: inherit; }
+.mr:not(.plain) :is(.cmd, .paper pre) { color: var(--ink); }
+.mr:not(.plain) .cmd { border-radius: 16px; background: var(--field); color: var(--ink); }
+.mr:not(.plain) .cmd .icon:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.mr:not(.plain) .check .cmd { background: var(--ground); }
+.mr:not(.plain) .paper { border-radius: var(--bend); } .mr:not(.plain) .paper pre { color: inherit; }
+.mr:not(.plain) .paper .btn { background: var(--primary); color: var(--on-primary); }
+.mr:not(.plain) .chip.pale { border-color: color-mix(in srgb, currentColor 40%, transparent); color: inherit; } .mr:not(.plain) .chip.pale:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+.mr:not(.plain) .chip.pale[aria-pressed="true"] { border-color: transparent; background: var(--on-night); color: var(--night); }
+.mr:not(.plain) .foot { margin: clamp(40px, 5cqi, 72px) var(--slab) var(--slab); border: 0; border-radius: var(--bend); background: var(--panel); }
+
+/* Lists of things to open: Material's segmented rows. */
+.mr:not(.plain) :is(.tasks, .ledger, .opts, .steps, .feats, .set) { gap: 2px; border-top: 0; } .mr:not(.plain) :is(.tasks, .ledger, .opts, .steps) { display: grid; }
+.mr:not(.plain) :is(.tasks a, .ledger li, .opts button, .steps button, .feats li, .set li) { border: 0; border-radius: 4px; background: var(--panel); transition: border-radius .3s var(--spring), background .2s var(--fade); }
+.mr:not(.plain) :is(.words, .next, .tally, .after, .check) :is(.tasks a, .steps button) { background: var(--ground); }
+.mr:not(.plain) :is(.tasks li:first-child a, .ledger li:first-child, .opts button:first-child, .steps button:first-child, .set li:first-child, .steps li:first-child button) { border-start-start-radius: 24px; border-start-end-radius: 24px; }
+.mr:not(.plain) :is(.tasks li:last-child a, .ledger li:last-child, .opts button:last-child, .steps button:last-child, .set li:last-child, .steps li:last-child button) { border-end-start-radius: 24px; border-end-end-radius: 24px; }
+.mr:not(.plain) .tasks a { padding: 20px 24px; } .mr:not(.plain) .group .tasks li:first-child a { padding-top: 20px; } .mr:not(.plain) .group .tasks a { padding: 18px 24px; }
+.mr:not(.plain) .tasks strong { letter-spacing: 0; }
+.mr:not(.plain) .ledger li { padding: 24px; } .mr:not(.plain) .set li, .mr:not(.plain) .set li:first-child { padding: 20px 24px; }
+.mr:not(.plain) :is(.tasks a, .opts button, .steps button):hover { border-radius: 24px; background: color-mix(in srgb, var(--ink) 8%, var(--panel)); }
+.mr:not(.plain) :is(.opts button, .steps button) { padding: 18px 24px; } .mr:not(.plain) .opts button { font-size: clamp(18px, 1.6cqi, 24px); letter-spacing: 0; color: var(--ink); }
+.mr:not(.plain) :is(.opts, .steps) [aria-pressed="true"] { border-radius: 24px; background: var(--chosen); color: var(--on-chosen); }
+.mr:not(.plain) .steps [aria-pressed="true"] :is(strong, span) { color: inherit; }
+.mr:not(.plain) .steps strong { font-size: 18px; font-weight: 500; } .mr:not(.plain) .steps i { width: 16px; height: 16px; border-radius: 0; border: 0; clip-path: var(--shape-cookie); background: var(--line-strong); }
+.mr:not(.plain) :is(.group, .cat) { border-top: 0; } .mr:not(.plain) .play { border-top: 0; }
+.mr:not(.plain) .feats li { padding: 14px 20px; border-radius: 12px; } .mr:not(.plain) .feats { gap: 4px; }
+.mr:not(.plain) :is(.marks i, .feats li > i) { border-radius: 0; clip-path: var(--shape-cookie); }
+.mr:not(.plain) .words .row button { border-bottom: 0; padding: 0 .3em; border-radius: 999px; letter-spacing: -.01em; } .mr:not(.plain) .words .row [aria-pressed="true"] { background: var(--chosen); color: var(--on-chosen); }
+
+/* Forms, answers and notes */
+.mr:not(.plain) .find .bar { min-height: 56px; border: 0; border-radius: 28px; background: var(--field); }
+.mr:not(.plain) .find .bar:focus-within { box-shadow: inset 0 0 0 2px var(--primary); }
+.mr:not(.plain) .find input { height: 56px; font-size: 16px; }
+.mr:not(.plain) .field input { border: 1px solid var(--line-strong); border-radius: 4px; background: transparent; }
+.mr:not(.plain) .field input:focus-visible { outline: 2px solid var(--primary); outline-offset: -1px; }
+.mr:not(.plain) .answer { border-radius: var(--bend); } .mr:not(.plain) .builder { border-radius: 24px; } .mr:not(.plain) .builder .chip { background: transparent; }
+.mr:not(.plain) .hits { gap: 2px; padding: 4px; border-radius: 16px; background: var(--float); -webkit-backdrop-filter: var(--frost); backdrop-filter: var(--frost); box-shadow: var(--lift-2); }
+.mr:not(.plain) .hits a { border-radius: 4px; } .mr:not(.plain) .hits a:first-child { border-radius: 12px 12px 4px 4px; } .mr:not(.plain) .hits a:last-child { border-radius: 4px 4px 12px 12px; }
+.mr:not(.plain) .hits a:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.mr:not(.plain) .warn { border: 0; border-radius: 24px; background: var(--warn-bg); color: var(--warn); } .mr:not(.plain) .warn :is(p, .muted) { color: inherit; }
+.mr:not(.plain) .files :is(thead th) { border-bottom-width: 1px; }
+.mr:not(.plain) .toc ol::before { background: var(--line); }
+.mr:not(.plain) .toc a i { border-color: var(--line-strong); background: var(--ground); }
+.mr:not(.plain) .prose p code { background: var(--field); }
+.mr:not(.plain) :is(.wall, .boards) .sheetimg { border: 0; border-radius: 24px; }
+
+@media (prefers-reduced-motion: reduce) { .mr:not(.plain) *::after { animation: none !important; } }
+@media (prefers-reduced-transparency: reduce) { .mr:not(.plain) { --float: var(--md-sys-color-surface-container-high); --frost: none; } .mr:not(.plain) .top { background: var(--ground); } }
+@media (forced-colors: active) { .mr:not(.plain) :is(.top .wrap, .tasks a, .ledger li, .opts button, .steps button, .answer, .chip) { border: 1px solid CanvasText; } }
+@media print { .mr:not(.plain) .top { position: static; } }

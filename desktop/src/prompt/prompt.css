@@ -27,7 +27,7 @@ button:disabled { opacity: .6; }
 }
 :root[data-look="modern"][data-theme="dark"] {
   --primary: #a8c7fa; --on-primary: #062e6f; --text: #e3e3e3; --soft: #c4c7c5; --outline: #8e918f; --window: #1b1b1b; --sheet: #131314; --card: #1e1f20; --tonal: #004a77; --on-tonal: #c2e7ff;
-  --bad: #f9c9c5; --bad-bg: #7a1b16; --warn: #ffd8a8; --warn-bg: #5c3600; --sheen: rgb(255 255 255 / .55); --sheen-rim: #fff;
+  --bad: #f9c9c5; --bad-bg: #7a1b16; --warn: #ffd8a8; --warn-bg: #5c3600; --sheen: rgb(255 255 255 / .18); --sheen-rim: #fff;
 }
 [data-look="modern"] body { min-height: 100vh; box-sizing: border-box; padding: 12px; display: grid; place-items: safe center stretch; color: var(--text); font: 14px/1.4286 'Google Sans Flex', 'Google Sans', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif; background: var(--window); }
 [data-look="modern"] main { padding: 24px; border-radius: 28px; background: var(--sheet); }

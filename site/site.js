@@ -3,12 +3,17 @@
 (function () {
   const root = document.documentElement;
   const KEY = 'material-radicle-site';
-  const DEFAULTS = { lang: 'en', theme: 'auto', accent: '#0b6e63', size: 100, plain: false, motion: true };
+  const DEFAULTS = { lang: 'en', theme: 'auto', accent: '#0b57d0', size: 100, plain: false, motion: true, look: 3 };
   const quiet = matchMedia('(prefers-reduced-motion: reduce)');
   const night = matchMedia('(prefers-color-scheme: dark)');
 
   function read() {
-    try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEFAULTS }; }
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+      // Teal was the shipped colour before look 3. A visitor who never picked a colour gets the new one.
+      if (saved.look !== 3 && saved.accent === '#0b6e63') delete saved.accent;
+      return { ...DEFAULTS, ...saved, look: 3 };
+    } catch { return { ...DEFAULTS }; }
   }
   let state = read();
 

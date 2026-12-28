@@ -30,7 +30,7 @@ body { margin: 0; overflow-wrap: anywhere; }
 h1 { font-size: 17pt; line-height: 1.2; margin: 0 0 3mm; } h2 { font-size: 13pt; margin: 6mm 0 2mm; } h3 { font-size: 11pt; margin: 4mm 0 1mm; }
 h1, h2, h3 { break-after: avoid; }
 section { break-before: page; }
-a { color: #0b6e63; }
+a { color: #0b57d0; }
 pre { background: #f2f2f7; padding: 2mm; border-radius: 2mm; white-space: pre-wrap; font-size: 8pt; }
 code { font-size: 8.5pt; }
 table { border-collapse: collapse; width: 100%; font-size: 8pt; } th, td { border-bottom: 1px solid #d8d7e2; padding: 1mm; text-align: left; vertical-align: top; }

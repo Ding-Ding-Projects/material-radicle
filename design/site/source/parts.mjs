@@ -8,7 +8,7 @@ export const icon = {
   pause: I('<path d="M9 6v12M15 6v12"></path>'), play: I('<path d="M8 5.5v13l10-6.5z"></path>'), gear: I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle>'),
   check: I('<path d="M5 12.5l4.5 4.5L19 7.5"></path>'), down: I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path>'), regex: I('<path d="M15 4v8M11.6 6l6.8 4M18.4 6l-6.8 4"></path><circle cx="7" cy="18" r="1.4" fill="currentColor"></circle>'),
 };
-export const FONTS = 'https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,75..125,400..720&amp;family=Roboto+Mono:wght@400..600&amp;display=swap';
+export const FONTS = 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ROND,wght@0..100,400..700&amp;family=Google+Sans+Code:wght@400..600&amp;display=swap';
 export const REPO = 'https://github.com/Ding-Ding-Projects/material-radicle';
 export const DOCKER = 'docker run -d --name material-radicle -p 127.0.0.1:8080:8080 -p 8776:8776 -v radicle-home:/radicle ghcr.io/ding-ding-projects/material-radicle:latest';
 
@@ -39,7 +39,7 @@ export const footer = `<footer class="foot"><div class="wrap">
 
 /** One whole board. `state`, `vals` and `methods` are source text added to the shared class. */
 export function board({ title, current, body, w, h, dark = false, state = '', vals = '', methods = '', mount = '' }) {
-  const props = { accent: { editor: 'color', default: '#0b6e63', options: ['#0b6e63', '#4b45c6', '#b0460a', '#1f5fae'], section: 'Look' }, motion: { editor: 'boolean', default: true, section: 'Look' }, dark: { editor: 'boolean', default: dark, section: 'Look' }, $preview: { width: w, height: h } };
+  const props = { accent: { editor: 'color', default: '#0b57d0', options: ['#0b57d0', '#0b6e63', '#4b45c6', '#b0460a'], section: 'Look' }, motion: { editor: 'boolean', default: true, section: 'Look' }, dark: { editor: 'boolean', default: dark, section: 'Look' }, $preview: { width: w, height: h } };
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -47,7 +47,7 @@ export function board({ title, current, body, w, h, dark = false, state = '', va
 <title>${title}</title>
 <script src="./support.js"></script>
 <link rel="stylesheet" href="./site.css">
-<link rel="stylesheet" href="./glass.css">
+<link rel="stylesheet" href="./material.css">
 </head>
 <body>
 <x-dc>
@@ -79,7 +79,7 @@ renderVals() {
 const s = this.state, p = this.props;
 const moving = (p.motion ?? true) && !s.reduced;
 return {
-accent: p.accent ?? '#0b6e63',
+accent: p.accent ?? '#0b57d0',
 rootClass: 'mr' + ((p.dark ?? ${dark}) ? ' dark' : '') + (moving ? '' : ' still'),
 menuOpen: s.menu, menuShut: !s.menu, menuLabel: s.menu ? 'Close the menu' : 'Open the menu',
 toggleMenu: () => this.setState({ menu: !this.state.menu }),

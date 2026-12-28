@@ -1,68 +1,11 @@
 {
- "deploy": true,
- "site": false,
+ "deploy": false,
+ "site": true,
  "shots": [
   {
-   "name": "git",
-   "at": "git",
-   "tall": true
-  },
-  {
-   "name": "connect",
-   "at": "connect",
-   "tall": true
-  },
-  {
-   "name": "tool-base64",
-   "at": "tools/base64",
-   "tall": true
-  },
-  {
-   "name": "settings-appearance",
-   "at": "settings/appearance",
-   "tall": true
-  },
-  {
-   "name": "lit-home",
+   "name": "home",
    "at": "home",
-   "tall": true,
-   "motion": true
-  },
-  {
-   "name": "lit-dark-home",
-   "at": "home",
-   "tall": true,
-   "motion": true,
-   "dark": true
-  },
-  {
-   "name": "lit-git-changes",
-   "at": "git/demo-garden/changes",
-   "tall": true,
-   "host": true,
-   "motion": true
-  },
-  {
-   "name": "lit-storage",
-   "at": "storage",
-   "tall": true,
-   "motion": true
-  },
-  {
-   "name": "lit-repo-issue",
-   "at": "repo/rad%3Az3demoGardenWq8mLrT1p3PpL9Zr4L/issue/a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
-   "tall": true,
-   "motion": true
-  },
-  {
-   "name": "lit-pop-access",
-   "at": "home",
-   "do": [
-    {
-     "click": ".access-btn"
-    }
-   ],
-   "motion": true
+   "tall": true
   }
  ]
 }

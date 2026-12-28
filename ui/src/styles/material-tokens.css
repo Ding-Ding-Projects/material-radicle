@@ -43,7 +43,7 @@
   --warn: #7a4300; --warn-bg: #ffe0b8; --add: #0f5223; --add-bg: #c4eed0; --del: #8c1d18; --del-bg: #f9dedc;
   --type-emphasis: 'ROND' 100;
   /* The main button's light: how bright its sheen may get and still leave the label easy to read
-     (white on the light theme's blue needs the lower one), and the glow round it. */
+     (it crosses over the label too), and the glow round it. */
   --sheen: rgb(255 255 255 / .16); --sheen-rim: rgb(255 255 255 / .95); --glow: color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent);
   /* Material's own shapes for icons and avatars: a cookie, a clover, a sun and a soft hexagon. */
   --shape-cookie: polygon(50.0% 0.0%,53.5% 0.6%,56.7% 2.4%,59.6% 4.6%,62.4% 6.7%,65.2% 8.2%,68.3% 8.9%,71.8% 9.0%,75.5% 9.2%,79.1% 10.0%,82.1% 11.7%,84.4% 14.4%,85.7% 17.8%,86.6% 21.4%,87.3% 24.8%,88.5% 27.8%,90.5% 30.3%,93.0% 32.6%,95.7% 35.1%,98.0% 38.0%,99.2% 41.3%,99.2% 44.8%,98.1% 48.3%,96.4% 51.6%,94.8% 54.7%,93.8% 57.7%,93.7% 60.9%,94.1% 64.3%,94.6% 68.0%,94.5% 71.7%,93.3% 75.0%,91.0% 77.7%,87.9% 79.6%,84.5% 81.0%,81.3% 82.4%,78.6% 84.1%,76.5% 86.4%,74.6% 89.3%,72.6% 92.5%,70.1% 95.2%,67.1% 97.0%,63.6% 97.6%,60.0% 97.0%,56.5% 95.9%,53.1% 94.9%,50.0% 94.5%,46.9% 94.9%,43.5% 95.9%,40.0% 97.0%,36.4% 97.6%,32.9% 97.0%,29.9% 95.2%,27.4% 92.5%,25.4% 89.3%,23.5% 86.4%,21.4% 84.1%,18.7% 82.4%,15.5% 81.0%,12.1% 79.6%,9.0% 77.7%,6.7% 75.0%,5.5% 71.7%,5.4% 68.0%,5.9% 64.3%,6.3% 60.9%,6.2% 57.7%,5.2% 54.7%,3.6% 51.6%,1.9% 48.3%,0.8% 44.8%,0.8% 41.3%,2.0% 38.0%,4.3% 35.1%,7.0% 32.6%,9.5% 30.3%,11.5% 27.8%,12.7% 24.8%,13.4% 21.4%,14.3% 17.8%,15.6% 14.4%,17.9% 11.7%,20.9% 10.0%,24.5% 9.2%,28.2% 9.0%,31.7% 8.9%,34.8% 8.2%,37.6% 6.7%,40.4% 4.6%,43.3% 2.4%,46.5% 0.6%);
@@ -54,6 +54,6 @@
 :root[data-dark="true"] {
   --row: var(--md-sys-color-surface-container-high); --field: var(--md-sys-color-surface-container-high);
   --float: color-mix(in srgb, var(--md-sys-color-surface-container-high) 84%, transparent);
-  --sheen: rgb(255 255 255 / .55); --sheen-rim: #fff; --glow: color-mix(in srgb, var(--md-sys-color-primary) 50%, transparent);
+  --sheen: rgb(255 255 255 / .18); --sheen-rim: #fff; --glow: color-mix(in srgb, var(--md-sys-color-primary) 50%, transparent);
   --warn: #ffd8a8; --warn-bg: #5c3600; --add: #a6e8b8; --add-bg: #0f5223; --del: #f9c9c5; --del-bg: #7a1b16;
 }
