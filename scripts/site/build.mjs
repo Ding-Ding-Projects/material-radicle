@@ -32,19 +32,20 @@ mkdirSync(join(OUT, 'assets', 'fonts'), { recursive: true });
 // Fonts, with their licences and unicode ranges. Chinese uses the fonts already on the reader's
 // device, limited to the Chinese ranges, so no large font file is shipped.
 let fonts = '';
-for (const [pkg, family, axis, extra] of [['roboto-flex', 'Roboto Flex', 'standard', 'font-stretch: 25% 151%; font-weight: 100 1000;'], ['roboto-mono', 'Roboto Mono', 'wght', 'font-weight: 100 700;']]) {
+for (const [pkg, family, axis, extra] of [['google-sans-flex', 'Google Sans Flex', 'rond', 'font-weight: 1 1000;'], ['google-sans-code', 'Google Sans Code', 'wght', 'font-weight: 300 800;']]) {
   const dir = at('node_modules', '@fontsource-variable', pkg);
-  const ranges = JSON.parse(readFileSync(join(dir, 'unicode.json'), 'utf8'));
+  const css = readFileSync(join(dir, axis === 'wght' ? 'index.css' : `${axis}.css`), 'utf8');
+  const rangeOf = (subset) => css.split('@font-face').find((b) => b.includes(`-${subset}-${axis}-normal.woff2`)).match(/unicode-range: ([^;]+)/)[1];
   for (const subset of ['latin', 'latin-ext']) {
     cpSync(join(dir, 'files', `${pkg}-${subset}-${axis}-normal.woff2`), join(OUT, 'assets', 'fonts', `${pkg}-${subset}.woff2`));
-    fonts += `@font-face { font-family: '${family}'; src: url(fonts/${pkg}-${subset}.woff2) format('woff2'); ${extra} font-style: normal; font-display: swap; unicode-range: ${ranges[subset]}; }\n`;
+    fonts += `@font-face { font-family: '${family}'; src: url(fonts/${pkg}-${subset}.woff2) format('woff2'); ${extra} font-style: normal; font-display: swap; unicode-range: ${rangeOf(subset)}; }\n`;
   }
   cpSync(join(dir, 'LICENSE'), join(OUT, 'assets', 'fonts', `${pkg}-LICENSE.txt`));
 }
 fonts += `@font-face { font-family: 'TC Fallback'; src: local('Noto Sans HK'), local('Noto Sans CJK HK'), local('PingFang HK'), local('Microsoft JhengHei'), local('Noto Sans CJK TC'); unicode-range: U+2E80-2FFF, U+3000-303F, U+31C0-31EF, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF, U+20000-2FA1F; }\n`;
 
 // The stylesheet of the design, with its state classes turned into attributes on <html>.
-const design = (readFileSync(at('design', 'site', 'canvas', 'site.css'), 'utf8') + readFileSync(at('design', 'site', 'canvas', 'glass.css'), 'utf8'))
+const design = (readFileSync(at('design', 'site', 'canvas', 'site.css'), 'utf8') + readFileSync(at('design', 'site', 'canvas', 'material.css'), 'utf8'))
   .replace(/\.mr\.dark:not\(\.plain\)/g, ':root[data-theme="dark"]:not([data-plain]) .mr')
   .replace(/\.mr:not\(\.plain\)/g, ':root:not([data-plain]) .mr')
   .replace(/\.mr\.dark/g, ':root[data-theme="dark"] .mr')
