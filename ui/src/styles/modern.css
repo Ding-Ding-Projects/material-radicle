@@ -162,7 +162,7 @@ md-outlined-text-field, md-outlined-select, md-filled-text-field { max-width: 48
 
 /* The main button: a breathing glow and a sheen. Never on a disabled button. */
 .shine { position: relative; border-radius: 999px; animation: glow calc(var(--m-shine-dur) * .72 * var(--motion-scale, 1)) ease-in-out var(--m-shine-delay, 0ms) infinite; }
-.shine::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .16) 50%, transparent 70%) no-repeat; background-size: 220% 100%; background-position: 160% 0; animation: sheen calc(var(--m-shine-dur, 3600ms) * var(--motion-scale, 1)) var(--m-shine-ease, var(--ease)) var(--m-shine-delay, 0ms) infinite; }
+.shine::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .16) 50%, transparent 70%) no-repeat; background-size: 220% 100%; background-position: 160% 0; animation: sheen calc(var(--m-shine-dur, 3600ms) * var(--motion-scale, 1)) var(--m-shine-ease, var(--ease)) var(--m-shine-delay, 0ms) infinite; }
 .shine[disabled] { animation: none; }
 .shine[disabled]::after { display: none; }
 @keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 calc(14px * var(--m-shine-amount, 1)) calc(2px * var(--m-shine-amount, 1)) color-mix(in srgb, var(--md-sys-color-primary) 60%, transparent); } }

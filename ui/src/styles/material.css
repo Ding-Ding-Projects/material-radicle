@@ -196,8 +196,17 @@ header + .setting-item { margin-top: 0; border-start-start-radius: var(--r-l); b
 .pill.danger { border-color: var(--md-sys-color-error); color: var(--md-sys-color-error); box-shadow: none; }
 .plain-btn.primary-btn, .sheet > .plain-btn { min-height: 40px; border: 0; background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); font-weight: 500; }
 .file-btn { min-height: 40px; padding: 0 16px; border-radius: 20px; font-weight: 500; }
+/* The main button of a page is lit: a glow breathes round it, and a sheen crosses it with a bright
+   glint along its edge. No other button has this. The kind "shine" in the motion editor moves it. */
 .shine { border-radius: 20px; }
-.shine::after { box-shadow: none; }
+.shine::before, .shine::after { content: ''; position: absolute; inset: 0; width: auto; transform: none; border-radius: inherit; box-shadow: none; pointer-events: none; }
+.shine::after { background: linear-gradient(110deg, transparent 34%, var(--sheen) 50%, transparent 66%) no-repeat 160% 0 / 260% 100%; animation: sheen calc(var(--m-shine-dur, 3600ms) * var(--motion-scale, 1)) var(--m-shine-ease, var(--ease)) var(--m-shine-delay, 0ms) infinite; }
+.shine::before { padding: 2px; background: linear-gradient(110deg, transparent 34%, var(--sheen-rim) 50%, transparent 66%) no-repeat 160% 0 / 260% 100%; -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: sheen calc(var(--m-shine-dur, 3600ms) * var(--motion-scale, 1)) var(--m-shine-ease, var(--ease)) var(--m-shine-delay, 0ms) infinite; }
+.shine[disabled]::before, .shine[disabled]::after { display: none; }
+@keyframes glow { 0%, 100% { box-shadow: 0 1px 4px 0 var(--glow); } 50% { box-shadow: 0 2px calc(20px * var(--m-shine-amount, 1)) calc(3px * var(--m-shine-amount, 1)) var(--glow); } }
+:root:is([data-m-off~="shine"], [data-motion="reduced"]) .shine:not([disabled]) { box-shadow: var(--lift-1); }
+:root[data-m-off~="shine"] .shine::before, :root[data-m-off~="shine"] .shine::after, :root[data-motion="reduced"] .shine::before { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion="full"]) .shine::before { animation: none !important; } }
 
 .choice, .storage-radio, .words-choice { border: 0; border-radius: var(--r-l); background: var(--seg); box-shadow: none; }
 .choice:has(:checked), .storage-radio:has(:checked), .words-choice:has(:checked) { background: var(--chosen); color: var(--on-chosen); box-shadow: none; }

@@ -96,7 +96,7 @@ export function registerScheme() {
 export function windowOptions() {
   return {
     width: 1180, height: 800, minWidth: 450, minHeight: 320, backgroundColor: '#eef8f5', show: false, title: 'Material Radicle Deploy', autoHideMenuBar: true,
-    titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#14201d', height: 43 },
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#00000000', symbolColor: '#1f1f1f', height: 46 },
     webPreferences: { preload: join(here, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   };
 }
