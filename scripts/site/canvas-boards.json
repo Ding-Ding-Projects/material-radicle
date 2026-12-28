@@ -33,6 +33,7 @@
   ["Inbox","Inbox"],
   ["Notification-Centre","Notification centre"],
   ["Repositories","Repositories"],
+  ["Repositories-list-open","Repositories, sort list open"],
   ["Source","Source"],
   ["Repository-Network","Repository network"],
   ["Issues","Issues"],

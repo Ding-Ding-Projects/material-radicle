@@ -34,7 +34,7 @@ if (!exe) { console.error('No Edge or Chrome found. Set BROWSER to one.'); proce
 const profile = mkdtempSync(join(tmpdir(), 'mr-boards-'));
 const child = spawn(exe, ['--headless=new', '--disable-sync', '--disable-features=msImplicitSignin', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const portFile = join(profile, 'DevToolsActivePort');
-for (let i = 0; i < 100 && !existsSync(portFile); i++) await wait(100);
+for (let i = 0; i < 400 && !existsSync(portFile); i++) await wait(100);
 await wait(200);
 const port = readFileSync(portFile, 'utf8').split('\n')[0];
 const target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page');
@@ -52,7 +52,7 @@ const run = async (expression) => { const r = await send('Runtime.evaluate', { e
 const size = (width, height, mobile = false) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
 const open = async (name, q = '') => { errors = []; const l = new Promise((r) => { loaded = r; }); await send('Page.navigate', { url: `${base}/${name}.dc.html${q}` }); await l; await run('document.fonts.ready.then(() => 1)'); };
 const settle = () => run('(async () => { document.getAnimations().forEach((a) => { if (a.effect.getComputedTiming().iterations !== Infinity) a.cancel(); }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()');
-const shot = async (file, width, height) => { await settle(); const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } }); writeFileSync(file, Buffer.from(data, 'base64')); };
+const shot = async (file, width, height) => { await settle(); const kind = file.endsWith('.webp') ? { format: 'webp', quality: 88 } : { format: 'png' }; const { data } = await send('Page.captureScreenshot', { ...kind, captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } }); writeFileSync(file, Buffer.from(data, 'base64')); };
 await send('Page.enable'); await send('Runtime.enable');
 
 /** Runs in the page. Returns the faults a picture can hide. */
@@ -106,11 +106,11 @@ for (const name of names) {
   if (!phone) heights[name] = h;
   await size(b.w, h, phone);
   mkdirSync(frames, { recursive: true });
-  await shot(join(frames, `${name}.png`), b.w, h);
+  await shot(join(frames, `${name}.webp`), b.w, h);
   for (const [extra, q] of Object.entries(views[name] ?? {})) {
     await size(b.w, 860, phone); await open(name, q); await wait(900);
     const tall = phone ? b.h : await run('Math.ceil(document.querySelector(".mr").getBoundingClientRect().height)');
-    await size(b.w, tall, phone); await shot(join(frames, `${name}-${extra}.png`), b.w, tall);
+    await size(b.w, tall, phone); await shot(join(frames, `${name}-${extra}.webp`), b.w, tall);
     add(extra, await run(`(${inspect})(${phone ? 44 : 0})`));
   }
   if (views[name]) { await size(b.w, h, phone); await open(name); }

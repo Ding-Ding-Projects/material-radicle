@@ -40,7 +40,7 @@ if (!exe) { console.error('No Edge or Chrome found. Set BROWSER to one.'); proce
 const profile = mkdtempSync(join(tmpdir(), 'mr-boards-'));
 const child = spawn(exe, [...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), '--headless=new', '--disable-sync', '--disable-features=msImplicitSignin', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--hide-scrollbars', 'about:blank'], { stdio: 'ignore' });
 const portFile = join(profile, 'DevToolsActivePort');
-for (let i = 0; i < 100 && !existsSync(portFile); i++) await wait(100);
+for (let i = 0; i < 400 && !existsSync(portFile); i++) await wait(100);
 process.on('exit', () => { if (child.exitCode == null) child.kill(); });
 await wait(200);
 const port = readFileSync(portFile, 'utf8').split('\n')[0];
@@ -60,7 +60,7 @@ const size = (width, height, mobile = false) => send('Emulation.setDeviceMetrics
 const open = async (name, q = '') => { errors = []; const l = new Promise((r) => { loaded = r; }); await send('Page.navigate', { url: `${base}/${name}.dc.html${q}` }); await l; await run('document.fonts.ready.then(() => 1)'); };
 // Frames show the finished state: motion is switched off just before the picture.
 const settle = () => run('(async () => { document.querySelector(".mr").dataset.motion = "off"; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); })()');
-const shot = async (file, width, height) => { await settle(); await wait(250); const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } }); writeFileSync(file, Buffer.from(data, 'base64')); };
+const shot = async (file, width, height) => { await settle(); await wait(250); const kind = file.endsWith('.webp') ? { format: 'webp', quality: 88 } : { format: 'png' }; const { data } = await send('Page.captureScreenshot', { ...kind, captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } }); writeFileSync(file, Buffer.from(data, 'base64')); };
 await send('Page.enable'); await send('Runtime.enable');
 
 /** Runs in the page. Returns the faults a picture can hide. */
@@ -96,7 +96,7 @@ const inspect = (targetSize) => {
 const clickAll = async () => { for (const b of [...document.querySelectorAll('.mr button:not(:disabled)')]) if (b.isConnected) { b.click(); await 0; } return window.__problems.slice(0, 5); };
 const heading = () => { const out = []; if (document.querySelectorAll('h1').length !== 1) out.push(`${document.querySelectorAll('h1').length} h1 headings`); const n = document.querySelectorAll('.shine').length; if (n > 1) out.push(`${n} filled actions`); return out; };
 
-/** More pictures of one board: views/*.json maps a board to { picture name: board state }. */
+/** More pictures of one board: views/*.json maps a board to { picture name: board state }. _click presses one part after that. */
 const viewDir = join(here, 'views');
 const views = Object.assign({}, ...(existsSync(viewDir) ? readdirSync(viewDir).map((f) => JSON.parse(readFileSync(join(viewDir, f), 'utf8'))) : []));
 /** One row of moments for every step of Replay. The board runs slowly so each moment can be caught; times are the real ones. */
@@ -146,7 +146,7 @@ for (const name of names) {
   if (!phone) heights[name] = h;
   await size(b.w, h, phone); await wait(600);
   mkdirSync(frames, { recursive: true });
-  await shot(join(frames, `${name}.png`), b.w, h);
+  await shot(join(frames, `${name}.webp`), b.w, h);
   add(`${b.w}px`, await run(`(${inspect})(${phone ? 44 : 0})`));
   add('page', await run(`(${heading})()`));
   if (phone) add('phone', await run('(() => { const r = document.querySelector(".mr"); return r.scrollHeight > r.clientHeight + 1 ? [`content is ${r.scrollHeight}px in a ${r.clientHeight}px frame`] : []; })()'));
@@ -162,12 +162,12 @@ for (const name of names) {
   }
   add('clicking', await run(`(${clickAll})()`));
   for (const [view, state] of Object.entries(views[name] ?? {})) {
-    const show = async (q, w, tall, touch) => { await size(w, tall, touch); await open(name, q); await run(`window.__board.setState(${JSON.stringify(state)})`); await wait(60); };
+    const show = async (q, w, tall, touch) => { await size(w, tall, touch); await open(name, q); const { _click, ...rest } = state; await run(`window.__board.setState(${JSON.stringify(rest)})`); await wait(60); if (_click) { await run(`document.querySelector(${JSON.stringify(_click)}).click()`); await wait(260); } };
     const check = async (where, target) => add(where, await run(`(${inspect})(${target})`));
     await show('', b.w, phone ? b.h : 860, phone);
     const tall = phone ? b.h : await run('Math.ceil(document.querySelector(".mr").getBoundingClientRect().height)');
     await size(b.w, tall, phone); await wait(700);
-    await shot(join(frames, `${name}-${view}.png`), b.w, tall);
+    await shot(join(frames, `${name}-${view}.webp`), b.w, tall);
     await check(view, phone ? 44 : 0); add(view, await run(`(${heading})()`));
     if (phone) add(view, await run('(() => { const r = document.querySelector(".mr"); return r.scrollHeight > r.clientHeight + 1 ? [`content is ${r.scrollHeight}px in a ${r.clientHeight}px frame`] : []; })()'));
     await show('?dark=true&motion=false', b.w, phone ? b.h : 860, phone); await check(`${view} dark`, 0);

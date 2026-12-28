@@ -2,7 +2,7 @@
 import { app, badge, btn, chip, code, esc, head, ic, iff, mut, PAGES, panel, row, subTabs, v } from './lib.mjs';
 
 const LINE = `1px solid ${v('outline-variant')}`;
-const MONO = `font-family:'Roboto Mono',ui-monospace,monospace`;
+const MONO = `font-family:'Google Sans Code',ui-monospace,monospace`;
 
 /** A variable as people write it: two braces, a name, two braces. The braces are split so the canvas does not read them as a hole. */
 export const hv = (n, bad) => `<span style="${MONO};font-size:.95em;padding:1px 4px;border-radius:5px;white-space:nowrap;background:${bad ? 'var(--del-bg)' : v('primary-container')};color:${bad ? 'var(--del)' : v('on-primary-container')}">{<span>{</span>${n}}<span>}</span></span>`;
@@ -23,13 +23,13 @@ export function codeView(text, o = {}) {
     let out = '', at = 0;
     for (const m of line.matchAll(words)) {
       out += esc(line.slice(at, m.index)); at = m.index + m[0].length;
-      const c = o.lang === 'js' ? (m[1] ? v('on-surface-variant') : m[2] ? 'var(--add)' : m[3] ? v('primary') : 'var(--warn)') : (m[2] ? v('primary') : m[1] ? 'var(--add)' : 'var(--warn)');
+      const c = o.lang === 'js' ? (m[1] ? v('on-surface-variant') : m[2] ? 'var(--add)' : m[3] ? v('primary') : 'var(--warn)') : (m[2] ? v('primary') : m[1] ? 'var(--add)' : 'color-mix(in srgb,var(--warn) 86%,var(--md-sys-color-on-surface))');
       out += `<span style="color:${c}">${esc(m[0])}</span>`;
     }
     out += esc(line.slice(at));
     return out.replace(/\{\{(\w+)\}\}/g, (_, n) => bv(n)).replace(/\{\{/g, '{<span>{</span>');
   };
-  return `<div tabindex="0" role="region" aria-label="${esc(o.label ?? 'Text')}" style="overflow:auto;${o.max ? `max-height:${o.max}px;` : ''}background:${v('surface-container-high')};border-radius:${o.square ? 0 : 8}px;padding:8px 0;${MONO};font-size:12.5px;line-height:20px">${text.split('\n').map((l, i) => `<div style="display:flex;min-width:max-content;${o.mark?.includes(i + 1) ? `background:${v('primary-container')}` : ''}"><span aria-hidden="true" style="width:40px;flex:none;padding-right:12px;text-align:right;color:${v('on-surface-variant')};user-select:none">${i + 1}</span><span style="white-space:pre;padding-right:16px">${paint(l) || ' '}</span></div>`).join('')}</div>`;
+  return `<div tabindex="0" role="region" aria-label="${esc(o.label ?? 'Text')}" style="overflow:auto;${o.max ? `max-height:${o.max}px;` : ''}background:var(--row);border-radius:${o.square ? 0 : 14}px;padding:8px 0;${MONO};font-size:12.5px;line-height:20px">${text.split('\n').map((l, i) => `<div style="display:flex;min-width:max-content;${o.mark?.includes(i + 1) ? `background:color-mix(in srgb,var(--md-sys-color-primary) 10%,transparent)` : ''}"><span aria-hidden="true" style="width:40px;flex:none;padding-right:12px;text-align:right;color:${v('on-surface-variant')};user-select:none">${i + 1}</span><span style="white-space:pre;padding-right:16px">${paint(l) || ' '}</span></div>`).join('')}</div>`;
 }
 
 /** A line of a search box and its filters, all on one middle line. */
@@ -45,13 +45,13 @@ export const headRow = (xs) => `<div style="display:flex;align-items:center;gap:
 
 const treeRow = (o) => {
   const on = o.on;
-  return `<${o.href ? `a href="${o.href}.dc.html"` : 'button type="button"'} class="row"${on ? ' aria-current="true"' : ''}${o.open != null ? ` aria-expanded="${o.open}"` : ''} style="width:100%;min-height:34px;padding:0 8px 0 ${8 + (o.depth ?? 0) * 14}px;border:0;border-radius:8px;background:${on ? v('secondary-container') : 'transparent'};color:${on ? v('on-secondary-container') : v('on-surface')};font:inherit;font-size:13.5px;font-weight:${o.bold ? 600 : 400};text-align:left;text-decoration:none;display:flex;align-items:center;gap:6px">${o.open != null ? ic(o.open ? 'expand_more' : 'chevron_right', 18) : ''}${o.verb ? verb(o.verb, 36) : ''}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.t}</span>${o.end ?? ''}</${o.href ? 'a' : 'button'}>`;
+  return `<${o.href ? `a href="${o.href}.dc.html"` : 'button type="button"'} class="row"${on ? ' aria-current="true"' : ''}${o.open != null ? ` aria-expanded="${o.open}"` : ''} style="width:100%;min-height:34px;padding:0 8px 0 ${8 + (o.depth ?? 0) * 14}px;border:0;border-radius:12px;background:${on ? v('secondary-container') : 'transparent'};color:${on ? v('on-secondary-container') : v('on-surface')};font:inherit;font-size:13.5px;font-weight:${o.bold ? 600 : 400};text-align:left;text-decoration:none;display:flex;align-items:center;gap:6px">${o.open != null ? ic(o.open ? 'expand_more' : 'chevron_right', 18) : ''}${o.verb ? verb(o.verb, 36) : ''}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.t}</span>${o.end ?? ''}</${o.href ? 'a' : 'button'}>`;
 };
 const lock = ic('lock', 15, 0, `color:${v('on-surface-variant')}`);
 /** The collection list at the left of the request pages. */
 export function tree(active, o = {}) {
-  const r = (verbName, t, depth = 2, href) => treeRow({ verb: verbName, t, depth, on: t === active, href, end: t === active && o.unsaved ? `<span aria-label="Not saved" style="width:8px;height:8px;border-radius:9px;background:${v('primary')}"></span>` : '' });
-  return `<aside class="api-tree" aria-label="Collections" style="flex:1 1 248px;max-width:100%;min-width:0">${panel('Collections', `<div style="padding:0 0 2px"><input aria-label="Find a request" placeholder="Find a request" style="width:100%;min-height:36px;padding:0 12px;border:1px solid ${v('outline')};border-radius:8px;background:${v('surface')};color:${v('on-surface')};font:inherit;font-size:13.5px"></div><div style="display:grid;grid-template-columns:minmax(0,1fr);gap:1px;margin:0 -8px">
+  const r = (verbName, t, depth = 2, href) => treeRow({ verb: verbName, t, depth, on: t === active, href, end: t === active && o.unsaved ? `<span aria-label="Not saved" style="width:8px;height:8px;border-radius:12px;background:${v('primary')}"></span>` : '' });
+  return `<aside class="api-tree" aria-label="Collections" style="flex:1 1 248px;max-width:100%;min-width:0">${panel('Collections', `<div style="padding:0 0 2px"><input aria-label="Find a request" placeholder="Find a request" style="width:100%;min-height:36px;padding:0 12px;border:1px solid ${v('outline')};border-radius:12px;background:${v('surface')};color:${v('on-surface')};font:inherit;font-size:13.5px"></div><div style="display:grid;grid-template-columns:minmax(0,1fr);gap:1px;margin:0 -8px">
 ${treeRow({ t: 'Material Radicle', open: true, bold: true, end: lock })}
 ${treeRow({ t: 'This host', open: false, depth: 1, end: mut('4') })}
 ${treeRow({ t: 'Repositories', open: true, depth: 1, end: mut('9') })}
@@ -60,7 +60,7 @@ ${treeRow({ t: 'Issues and patches', open: false, depth: 1, end: mut('4') })}
 ${treeRow({ t: 'People and nodes', open: false, depth: 1, end: mut('3') })}
 ${treeRow({ t: 'Sign in', open: false, depth: 1, end: mut('6') })}
 ${treeRow({ t: 'Actions', open: true, depth: 1, end: mut('2') })}
-${r('GET', 'What the host can do')}${r('POST', 'Run an action', 2, 'Api-Body')}
+${r('GET', 'Host abilities')}${r('POST', 'Run an action', 2, 'Api-Body')}
 ${o.own === false ? '' : `${treeRow({ t: 'My checks', open: true, bold: true, on: active === 'My checks', href: active === 'My checks' ? undefined : 'Api-Collections' })}${r('GET', 'Node is healthy', 1)}${r('GET', 'Open patches', 1)}${r('POST', 'Tell the team', 1)}${o.extra ? r('POST', o.extra, 1) : ''}`}
 </div>`, { actions: btn('New', { kind: 'text', icon: 'add' }), gap: 8 })}</aside>`;
 }
@@ -93,7 +93,7 @@ ${subTabs('Local model sections', [['Runtime', 'memory', 0, 'Ollama-Runtime'], [
 ${body}`);
 }
 /** The address line: method, address, Send. */
-export const urlBar = (m, url, action) => `<section aria-label="Request address" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><button type="button" aria-label="Method, ${m}" style="min-height:44px;padding:0 8px 0 14px;border:1px solid ${v('outline')};border-radius:8px;background:${v('surface')};color:${VERB[m] ?? v('primary')};${MONO};font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px">${m}${ic('expand_more', 18)}</button><div role="textbox" tabindex="0" aria-label="Address" style="flex:1 1 300px;min-width:0;min-height:44px;padding:10px 12px;border:1px solid ${v('outline')};border-radius:8px;background:${v('surface')};${MONO};font-size:13.5px;line-height:22px;overflow-wrap:anywhere">${url}</div>${action}</section>`;
+export const urlBar = (m, url, action) => `<section aria-label="Request address" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><button type="button" aria-label="Method, ${m}" style="min-height:44px;padding:0 8px 0 14px;border:1px solid ${v('outline')};border-radius:12px;background:${v('surface')};color:${VERB[m] ?? v('primary')};${MONO};font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px">${m}${ic('expand_more', 18)}</button><div role="textbox" tabindex="0" aria-label="Address" style="flex:1 1 300px;min-width:0;min-height:44px;padding:10px 12px;border:1px solid ${v('outline')};border-radius:12px;background:${v('surface')};${MONO};font-size:13.5px;line-height:22px;overflow-wrap:anywhere">${url}</div>${action}</section>`;
 export const reqTabs = (o) => `<div style="padding:8px 12px;border-bottom:${LINE}">${o}</div>`;
 export const kv = (rows, o = {}) => wrapWide(headRow([['', 'width:18px'], ['Name', 'flex:1 1 0;min-width:0'], ['Value', 'flex:1.4 1 0;min-width:0'], [o.third ?? 'About', 'flex:1.2 1 0;min-width:0']]) + `<ul style="list-style:none;margin:-1px 0 0;padding:0">${rows.map(([on, a, b, c]) => cells([[`<input type="checkbox" aria-label="Send ${esc(a)}"${on ? ' checked="{{ true }}"' : ''} style="width:18px;height:18px;margin:0;accent-color:${v('primary')}">`, 'width:18px;display:flex'], [code(a), 'flex:1 1 0;min-width:0'], [b, `flex:1.4 1 0;min-width:0;${MONO};font-size:13px;overflow-wrap:anywhere`], [mut(c), 'flex:1.2 1 0;min-width:0']])).join('')}</ul>`, o.min ?? 440);
 export { row, iff };

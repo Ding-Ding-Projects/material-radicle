@@ -21,7 +21,7 @@ export const EAT_CSS = `
 .eat{display:flex;gap:4px;height:44px}
 .eat.all[data-full="yes"]{animation:settle .5s cubic-bezier(.2,0,0,1)}
 .es{flex:1 1 0;min-width:0;position:relative;overflow:hidden;border-radius:5px;display:flex;align-items:center;gap:10px;padding:0 10px 0 14px;font-size:14px;font-weight:600;background-color:var(--md-sys-color-surface-container-highest);color:var(--md-sys-color-on-surface)}
-.eat>.es:first-child{border-radius:14px 5px 5px 14px}.eat>.es:last-child{border-radius:5px 14px 14px 5px}.eat>.es:only-child{border-radius:14px}
+.eat>.es:first-child{border-radius:14px 5px 5px 14px}.eat>.es:last-child{border-radius:5px 14px 14px 5px}.eat>.es:only-child{border-radius:18px}
 .es>*{position:relative}
 .es::before{content:'';position:absolute;inset:0;background:var(--md-sys-color-primary);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.3,0,.1,1)}
 .es[data-s="done"]{color:var(--md-sys-color-on-primary)}.es[data-s="done"]::before{transform:none}
@@ -49,9 +49,9 @@ export const EAT_CSS = `
 .wire::before{content:'';position:absolute;left:0;right:0;top:14px;border-top:2px dashed var(--md-sys-color-outline-variant)}
 .lane[data-s="eating"] .wire::before,.lane[data-s="done"] .wire::before{border-top:2px solid var(--md-sys-color-primary)}
 .lane[data-s="stalled"] .wire::before{border-color:var(--warn)}
-.wire .pk{display:none;position:absolute;top:0;left:calc(50% - 15px);width:30px;height:30px;border-radius:9px;place-items:center;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
+.wire .pk{display:none;position:absolute;top:0;left:calc(50% - 15px);width:30px;height:30px;border-radius:12px;place-items:center;background:var(--md-sys-color-primary);color:var(--md-sys-color-on-primary)}
 .lane[data-s="eating"] .pk{display:grid;animation:carry 1.9s cubic-bezier(.4,0,.4,1) infinite}
-.nodecard{flex:0 1 480px;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:12px;background:var(--md-sys-color-surface)}
+.nodecard{flex:0 1 480px;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--md-sys-color-outline-variant);border-radius:20px;background:var(--md-sys-color-surface)}
 .lane[data-s="done"] .nodecard{border-color:var(--md-sys-color-primary)}
 .ans[data-new="yes"]{animation:fresh 1.6s ease-out}
 @media (max-width:700px){.eat:not(.sm) .es{padding:0 8px;justify-content:flex-end}.eat:not(.sm) .es .nm{display:none}.el{grid-auto-flow:row;gap:10px}.el>div{padding:0}.el .nm2{display:inline}.lanes{flex-direction:column!important;align-items:stretch!important}.lanes>.host{width:auto!important}.lane{gap:0}.cp-toast{bottom:92px!important}.cact{justify-content:flex-start!important;margin-left:-10px}.wire{flex:0 0 48px}.nodecard{flex:1}}
@@ -80,6 +80,6 @@ export const live = (t = 'Live, checked 21:04:31') => `<span style="display:inli
 export const ver = (x) => code(x, 'font-size:12.5px');
 export const onlineDot = (on) => `<span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">${dot(on ? 'ok' : 'off')}${on ? 'Online' : 'Offline'}</span>`;
 /** The switch-off answer. tone: ok, wait, private, unknown. The words are the state; the icon and colour only repeat it. */
-export const answer = (tone, title, text, o = {}) => { const [i, bg, fg] = { ok: ['check_circle', 'var(--add-bg)', 'var(--add)'], wait: ['hourglass_top', 'var(--warn-bg)', 'var(--warn)'], private: ['lock', v('surface-container-highest'), v('on-surface-variant')], unknown: ['help', v('surface-container-highest'), v('on-surface-variant')] }[tone]; return `<div style="display:flex;align-items:flex-start;gap:14px"><span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;background:${bg};color:${fg}">${ic(i, 26, 1)}</span><div style="flex:1;min-width:0"><p style="margin:0;font-size:20px;line-height:26px;font-weight:600">${title}</p><p style="margin:3px 0 0;font-size:14px;line-height:1.5;max-width:76ch">${text}</p>${o.more ?? ''}</div></div>`; };
+export const answer = (tone, title, text, o = {}) => { const [i, bg, fg] = { ok: ['check_circle', 'var(--add-bg)', 'var(--add)'], wait: ['hourglass_top', 'var(--warn-bg)', 'var(--warn)'], private: ['lock', v('surface-container-highest'), v('on-surface-variant')], unknown: ['help', v('surface-container-highest'), v('on-surface-variant')] }[tone]; return `<div style="display:flex;align-items:flex-start;gap:14px"><span aria-hidden="true" style="width:44px;height:44px;border-radius:20px;flex:none;display:grid;place-items:center;background:${bg};color:${fg}">${ic(i, 26, 1)}</span><div style="flex:1;min-width:0"><p style="margin:0;font-size:20px;line-height:26px;font-weight:600">${title}</p><p style="margin:3px 0 0;font-size:14px;line-height:1.5;max-width:76ch">${text}</p>${o.more ?? ''}</div></div>`; };
 export const whileOff = `<div style="border-top:${LINE};padding-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px 24px">${[['outbox', 'New pushes from here wait', 'They go out when this computer is on again.'], ['web_asset_off', 'This page cannot be opened', 'The app runs on the same computer.'], ['handshake', 'Other nodes make no promise', 'They can stop keeping a copy at any time.']].map(([i, t, d]) => `<div style="display:flex;gap:10px">${ic(i, 20, 0, `color:${v('on-surface-variant')};margin-top:1px`)}<div style="font-size:13px;line-height:18px"><strong style="font-weight:600">${t}</strong><br>${mut(d)}</div></div>`).join('')}</div>`;
 export { badge };
