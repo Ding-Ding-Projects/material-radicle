@@ -65,7 +65,7 @@ function newCard(dir: string, list: Branch[], update: () => void) {
   return card(html`<h2 class="md-typescale-title-large">New branch</h2>
     ${textField('Name', newBranch, (v) => { newBranch = v.trim(); update(); }, { placeholder: 'feature/my-change' })}
     ${select('Start from', from, options, (v) => { from = v; update(); })}
-    <div class="row">${btn('Create and switch', () => make(false), { icon: 'add', disabled: !newBranch, why: 'Type a branch name first.' })}
+    <div class="row">${btn('Create and switch', () => make(false), { kind: 'tonal', icon: 'add', disabled: !newBranch, why: 'Type a branch name first.' })}
       ${btn('Create only', () => make(true), { kind: 'text', disabled: !newBranch })}</div>`);
 }
 

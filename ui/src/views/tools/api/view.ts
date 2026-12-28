@@ -284,7 +284,7 @@ function requestsPage(d: Data): TemplateResult {
     <form class="api-url" @submit=${(e: Event) => { e.preventDefault(); void send(); }}>
       ${select(t('api.method'), spec.method, METHODS.map((m) => [m, m]), (v) => edit((s) => { s.method = v; }))}
       <input class="api-address" aria-label=${t('api.address')} placeholder="https://" spellcheck="false" .value=${live(spec.url)} @input=${(e: Event) => edit((s) => { s.url = (e.target as HTMLInputElement).value; })}>
-      ${btn(t('api.send'), () => void send(), { icon: 'send', disabled: open.busy })}
+      ${btn(t('api.send'), () => void send(), { important: true, icon: 'send', disabled: open.busy })}
     </form>
     <p class="muted">${t(hasHost() ? 'api.viaHost' : 'api.viaBrowser')}
       <label class="api-mock"><input type="checkbox" .checked=${mockMode} @change=${(e: Event) => { mockMode = (e.target as HTMLInputElement).checked; draw(); }}> ${t('api.mock.use')} ${examplesOf(item).length ? html`<span class="count-pill">${examplesOf(item).length}</span>` : nothing}</label></p>

@@ -61,7 +61,7 @@ function textPage(): TemplateResult {
       ${panel(enc ? 'Base64' : tp('Text', '文字'), html`<div class="t-pad">
         ${r.error ? html`${note('bad', r.error)}${r.at !== undefined ? html`<pre class="t-spot">${input.slice(Math.max(0, r.at - 24), r.at)}<mark>${String.fromCodePoint(input.codePointAt(r.at) ?? 32)}</mark>${input.slice(r.at + 1, r.at + 24)}</pre>` : nothing}` : area(tp('Result', '結果'), r.out, () => {}, { readonly: true, id: 'b64-out' })}
         <p class="muted" role="status">${r.out ? `${r.out.length.toLocaleString('en')} ${tp('characters', '個字')}, ${size(r.bytes)}` : input ? nothing : tp('The result shows here as you type.', '你一路打，結果一路出。')}</p></div>`,
-        html`${btn(tp('Copy', '複製'), () => { note1(); void copy(r.out, 'Result'); }, { kind: 'tonal', icon: 'content_copy', disabled: !r.out })}${btn(tp('Save', '儲存'), () => { note1(); saveBytes(enc ? 'text.base64.txt' : 'decoded.txt', r.out, 'text/plain'); }, { kind: 'text', icon: 'download', disabled: !r.out })}`)}
+        html`${btn(tp('Copy', '複製'), () => { note1(); void copy(r.out, 'Result'); }, { important: true, icon: 'content_copy', disabled: !r.out })}${btn(tp('Save', '儲存'), () => { note1(); saveBytes(enc ? 'text.base64.txt' : 'decoded.txt', r.out, 'text/plain'); }, { kind: 'text', icon: 'download', disabled: !r.out })}`)}
     </div>
     ${panel(tp('How', '點做'), html`<div class="t-pad">${options()}</div>`)}`;
 }

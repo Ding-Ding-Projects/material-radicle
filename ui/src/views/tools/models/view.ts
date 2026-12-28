@@ -154,7 +154,7 @@ function chat(s: Status): TemplateResult {
     ${turns.length ? nothing : html`<p class="muted">${t('models.chat.none')}</p>`}
     <form class="api-add" @submit=${(e: Event) => { e.preventDefault(); void say_(); }}>
       <input class="api-address" aria-label=${t('models.message')} placeholder=${t('models.message')} .value=${live(message)} @input=${(e: Event) => { message = (e.target as HTMLInputElement).value; }}>
-      ${writing !== null ? btn(t('models.stop'), stopChat, { kind: 'outlined', icon: 'stop' }) : btn(t('models.ask'), () => void say_(), { icon: 'send' })}</form></section>`;
+      ${writing !== null ? btn(t('models.stop'), stopChat, { kind: 'outlined', icon: 'stop' }) : btn(t('models.ask'), () => void say_(), { important: true, icon: 'send' })}</form></section>`;
 }
 
 export function view(params: string[], redraw: () => void): TemplateResult {

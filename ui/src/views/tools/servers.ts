@@ -142,7 +142,7 @@ function consolePage(s: Live): TemplateResult {
     ${s.log.length ? html`<pre class="t-pre tall mc-log" tabindex="0" aria-label=${tp('Server log', '伺服器記錄')}>${s.log.join('\n')}</pre>` : html`<p class="muted">${tp('Nothing yet. Lines appear when the server runs.', '仲未有嘢，伺服器行起上嚟就有。')}</p>`}
     <form class="mc-command" @submit=${(e: Event) => { e.preventDefault(); if (command.trim()) send(); }}>
       ${textField(tp('One command', '一句指令'), command, (v) => { command = v; redraw(); }, { placeholder: 'say hello' })}
-      ${btn(tp('Send', '送出'), () => send(), { icon: 'send', disabled: !!busy || !command.trim() || !(s.state === 'running' || s.state === 'starting') })}
+      ${btn(tp('Send', '送出'), () => send(), { important: true, icon: 'send', disabled: !!busy || !command.trim() || !(s.state === 'running' || s.state === 'starting') })}
     </form>
     ${s.state === 'stopped' ? html`<p class="muted">${tp('Start the server to send commands.', '開咗伺服器先送到指令。')}</p>` : nothing}</div>`);
 }

@@ -292,7 +292,7 @@ function overview(update: () => void): TemplateResult {
   return html`${pageHeader(tp('Encrypted storage', '加密儲存'), tp('Disks that keep files encrypted with a password you choose, synced to Radicle in parts under the size one fetch takes.', '用你揀嘅密碼加密檔案嘅磁碟，一部分一部分咁同步去 Radicle，每部分都細過一次攞嘅上限。'),
     html`${btn(tp('Get from another computer', '由另一部機攞'), () => { location.hash = '#/storage/fetch'; }, { kind: 'text', icon: 'download' })}
       ${btn(tp('Big files on this host', '主機上嘅大檔案'), () => { location.hash = '#/storage/upload'; }, { kind: 'tonal', icon: 'call_split' })}
-      ${btn(tp('New disk', '新磁碟'), () => { location.hash = '#/storage/new'; }, { icon: 'add', disabled: !!why, why: why || undefined, id: 'storage-new' })}`)}
+      ${btn(tp('New disk', '新磁碟'), () => { location.hash = '#/storage/new'; }, { important: true, icon: 'add', disabled: !!why, why: why || undefined, id: 'storage-new' })}`)}
     ${storageError() && !list ? html`<p class="storage-note" data-tone="bad">${storageError()}</p>` : nothing}
     ${big.length ? html`<p class="storage-note" data-tone="open">${icon('call_split')}${tp(`${big.length} big ${big.length === 1 ? 'file is' : 'files are'} being split in the background.`, `有 ${big.length} 個大檔案喺背後拆緊。`)} <a href="#/storage/upload">${tp('See progress', '睇進度')}</a></p>` : nothing}
     ${card(list?.length ? html`<ul class="storage-disks">${list.map(diskRow)}</ul>` : empty(list ? tp('No disks yet. Make one with New disk.', '仲未有磁碟。撳「新磁碟」整一個。') : tp('Asking the host…', '問緊主機…'), 'enhanced_encryption'), 'storage-card')}`;

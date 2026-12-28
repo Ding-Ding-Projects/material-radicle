@@ -23,7 +23,7 @@ button:disabled { opacity: .6; }
    few values it needs from ui/src/styles/material-tokens.css are repeated here. */
 :root[data-look="modern"] {
   --primary: #0b57d0; --on-primary: #fff; --text: #1f1f1f; --soft: #444746; --outline: #747775; --window: #f8fafd; --sheet: #fff; --card: #f0f4f9; --tonal: #c2e7ff; --on-tonal: #004a77;
-  --bad: #8c1d18; --bad-bg: #f9dedc; --warn: #7a4300; --warn-bg: #ffe0b8; --sheen: rgb(255 255 255 / .2); --sheen-rim: rgb(255 255 255 / .95); --glow: color-mix(in srgb, var(--primary) 55%, transparent);
+  --bad: #8c1d18; --bad-bg: #f9dedc; --warn: #7a4300; --warn-bg: #ffe0b8; --sheen: rgb(255 255 255 / .16); --sheen-rim: rgb(255 255 255 / .95); --glow: color-mix(in srgb, var(--primary) 55%, transparent);
 }
 :root[data-look="modern"][data-theme="dark"] {
   --primary: #a8c7fa; --on-primary: #062e6f; --text: #e3e3e3; --soft: #c4c7c5; --outline: #8e918f; --window: #1b1b1b; --sheet: #131314; --card: #1e1f20; --tonal: #004a77; --on-tonal: #c2e7ff;

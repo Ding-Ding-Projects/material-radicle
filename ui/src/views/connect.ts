@@ -95,7 +95,7 @@ function hostCard(hosts: Hosts, list: HostList, h: SavedHost, update: () => void
     <p>${h.signedIn ? html`Signed in as <strong>${h.user}</strong>.` : say('Not signed in.')}${h.savedSignIn ? html` ${say('Stays signed in on this computer.')}` : nothing}</p>
     ${h.insecure ? html`<p class="host-warning">This address uses plain http, so your password and data cross the network unprotected. Use https outside a network you trust.</p>` : nothing}
     <div class="row">
-      ${active ? nothing : btn('Use this host', () => run(h.id, () => hosts.select(h.id), `Using ${h.name}`, update), { icon: 'lan', disabled: off })}
+      ${active ? nothing : btn('Use this host', () => run(h.id, () => hosts.select(h.id), `Using ${h.name}`, update), { kind: 'tonal', icon: 'lan', disabled: off })}
       ${btn('Test', () => run(h.id, () => hosts.test(h.id), '', update, false), { kind: 'tonal', icon: 'network_check', disabled: off })}
       ${h.signedIn
         ? btn('Sign out', () => run(h.id, () => hosts.signOut(h.id), 'Signed out', update), { kind: 'text', icon: 'logout', disabled: off })
@@ -116,6 +116,6 @@ function addCard(hosts: Hosts, update: () => void): TemplateResult {
     }}>
       ${textField('Name', name, (v) => { name = v; }, { placeholder: 'Office server' })}
       ${textField('Address', url, (v) => { url = v; }, { placeholder: 'https://radicle.example.org:8080' })}
-      <div class="row">${btn('Add host', () => {}, { icon: 'add', disabled: Boolean(busy) })}</div>
+      <div class="row">${btn('Add host', () => {}, { kind: 'tonal', icon: 'add', disabled: Boolean(busy) })}</div>
     </form>${outcome('add')}`);
 }

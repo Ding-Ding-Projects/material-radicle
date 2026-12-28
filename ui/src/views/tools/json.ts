@@ -162,7 +162,7 @@ function checkPage(): TemplateResult {
         <div class="row">${btn(tp('Tidy up', '執靚佢'), () => { state.text = null; redraw(); }, { kind: 'outlined', icon: 'format_align_left', disabled: broken })}
           ${btn(tp('Put on one line', '縮做一行'), () => { state.text = JSON.stringify(doc()); redraw(); }, { kind: 'text', disabled: broken })}
           ${act(tp('Sort names', '名按次序排'), sortNames)}${act(tp('Remove empty values', '清走空值'), dropEmpty)}</div></div>`,
-        html`${btn(tp('Undo', '復原'), () => jump(state.at - 1), { kind: 'text', icon: 'undo', disabled: !state.at })}${btn(tp('Save', '儲存'), save, { icon: 'save', disabled: broken })}`)}
+        html`${btn(tp('Undo', '復原'), () => jump(state.at - 1), { kind: 'text', icon: 'undo', disabled: !state.at })}${btn(tp('Save', '儲存'), save, { important: true, icon: 'save', disabled: broken })}`)}
     </div>
     <div class="t-col">
       ${panel(tp('Shape', '形狀'), html`<div class="t-pad t-stack">

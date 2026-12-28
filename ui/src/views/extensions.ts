@@ -97,7 +97,7 @@ export function extensionsView(update: () => void): TemplateResult {
       <p class="muted" role="status">${found.pending ? t('regex.running') : found.items.length ? '' : t('command.none')}</p>
       <h2 class="md-typescale-title-large">${t('ext.addTitle')}</h2>
       <div class="row">${pathField({ id: 'ext-folder', label: t('ext.folder'), value: folder, kind: 'folder', within: '', onChange: (v) => { folder = v.trim(); update(); }, update })}
-        ${btn(t('ext.add'), () => void add(a, update), { icon: 'add', disabled: !folder, title: t('ext.folder.help') })}
+        ${btn(t('ext.add'), () => void add(a, update), { important: true, icon: 'add', disabled: !folder, title: t('ext.folder.help') })}
         ${btn(t('ext.reload'), () => refresh('ext:'), { kind: 'text', icon: 'refresh' })}</div>
       <p class="help">${t('ext.folder.help')} ${tf('ext.lives', { folder: a.folder })}</p>
       <p><a href="https://github.com/Ding-Ding-Projects/material-radicle/blob/main/docs/extensions.md" target="_blank" rel="noreferrer">${t('ext.guide')}</a></p>

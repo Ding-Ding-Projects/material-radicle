@@ -199,7 +199,7 @@ header + .setting-item { margin-top: 0; border-start-start-radius: var(--r-l); b
 /* The main button of a page is lit: a glow breathes round it, and a sheen crosses it with a bright
    glint along its edge. No other button has this. The kind "shine" in the motion editor moves it. */
 .shine { border-radius: 20px; }
-.shine::before, .shine::after { content: ''; position: absolute; inset: 0; width: auto; transform: none; border-radius: inherit; box-shadow: none; pointer-events: none; }
+.shine::before, .shine::after { content: ''; position: absolute; z-index: 1; inset: 0; width: auto; transform: none; border-radius: inherit; box-shadow: none; pointer-events: none; }
 .shine::after { background: linear-gradient(110deg, transparent 34%, var(--sheen) 50%, transparent 66%) no-repeat 160% 0 / 260% 100%; animation: sheen calc(var(--m-shine-dur, 3600ms) * var(--motion-scale, 1)) var(--m-shine-ease, var(--ease)) var(--m-shine-delay, 0ms) infinite; }
 .shine::before { padding: 2px; background: linear-gradient(110deg, transparent 34%, var(--sheen-rim) 50%, transparent 66%) no-repeat 160% 0 / 260% 100%; -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: sheen calc(var(--m-shine-dur, 3600ms) * var(--motion-scale, 1)) var(--m-shine-ease, var(--ease)) var(--m-shine-delay, 0ms) infinite; }
 .shine[disabled]::before, .shine[disabled]::after { display: none; }
