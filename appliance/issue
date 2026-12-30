@@ -1,9 +1,9 @@
 
-  Material Radicle appliance
+  \e{bold}\e{lightblue}Material Radicle appliance\e{reset}
 
   Open this address on any device on your network:
 
-      http://\4:8080
+      \e{bold}http://\4:8080\e{reset}
 
   The Radicle node listens for peers on port 8776.
 

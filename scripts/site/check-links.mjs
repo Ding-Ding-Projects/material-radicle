@@ -9,6 +9,8 @@ const files = [];
 const walk = (dir) => { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) { const r = relative(out, p).replace(/\\/g, '/'); if (r !== 'app' && r !== 'assets/live') walk(p); } else files.push(p); } };
 walk(out);
 
+// Pages that site/personal.mjs draws on the settings page.
+const SHARED = new Set(['settings', 'appearance', 'locks', 'tickets', 'changelog', 'questions', 'meter', 'history']);
 const ids = new Map();
 const idsOf = (file) => {
   if (!ids.has(file)) ids.set(file, new Set([...readFileSync(file, 'utf8').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
@@ -30,6 +32,7 @@ for (const file of files.filter((f) => /\.(html|css)$/.test(f))) {
     const inApp = relative(out, target).split(sep)[0] === 'app';
     if (inApp && !existsSync(join(out, 'app'))) continue;
     if (!existsSync(target)) bad.push(`${relative(out, file)}: missing ${raw}`);
+    else if (hash?.startsWith('/')) { if (!SHARED.has(hash.split('/')[1]) || !target.endsWith('settings.html')) bad.push(`${relative(out, file)}: no such page ${raw}`); }
     else if (hash && target.endsWith('.html') && !inApp && !idsOf(target).has(hash)) bad.push(`${relative(out, file)}: no anchor ${raw}`);
   }
 }

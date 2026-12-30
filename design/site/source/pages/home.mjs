@@ -74,6 +74,9 @@ copyLabel: s.copied ? 'Copied' : 'Copy',`,
 <p class="key small muted"><span class="marks"><i></i> Works</span><span class="marks"><i class="half"></i> Works in part</span></p></div>
 </div></section>
 
+<section class="meter-home"><div class="wrap"><h2 style="margin-bottom:20px">Codex reset meter</h2>
+<div style="max-width:640px;padding:20px 24px;border-radius:28px;background:var(--panel)"><p style="display:flex;justify-content:space-between;margin:14px 0 6px"><span>Last global reset</span><strong>4 h 53 min ago</strong></p><span style="display:block;height:8px;border-radius:4px;background:var(--chosen);overflow:hidden"><span style="display:block;width:100%;height:100%;border-radius:4px;background:var(--primary)"></span></span><p style="display:flex;justify-content:space-between;margin:14px 0 6px"><span>Your 5 hours</span><strong>1 h 40 min left</strong></p><span style="display:block;height:8px;border-radius:4px;background:var(--chosen);overflow:hidden"><span style="display:block;width:67%;height:100%;border-radius:4px;background:var(--primary)"></span></span><p style="display:flex;justify-content:space-between;margin:14px 0 6px"><span>Your week</span><strong>2 d 6 h left</strong></p><span style="display:block;height:8px;border-radius:4px;background:var(--chosen);overflow:hidden"><span style="display:block;width:68%;height:100%;border-radius:4px;background:var(--primary)"></span></span><p class="small muted" style="margin:14px 0">Sample numbers. An estimate: 12% within 24 hours, 25% within 48 hours. A community guess, not a word from OpenAI.</p><p class="small">Data: <a href="#">codex-reset.com</a></p></div></div></section>
+
 <section class="ask"><div class="wrap">
 <h2>What do you want to do?</h2>
 <div class="tasks">

@@ -14,6 +14,7 @@ export const logoStore = createStore<{ src: string }>('material-radicle.logo.v1'
 
 let shipped = './icon.svg';
 /** Where the program's own mark is, when that is not beside the page. */
+export const shippedLogo = (): string => shipped;
 export const setShippedLogo = (src: string): void => { shipped = src; };
 export const logoSrc = () => logoStore.get().src || shipped;
 

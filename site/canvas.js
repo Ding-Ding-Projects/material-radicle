@@ -52,6 +52,37 @@
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.frame.using')) release(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') release(); });
 
+  // One design as a single file: its script, fonts and pictures are put inside it, so it opens anywhere.
+  const dataOf = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url); const b = await r.blob(); return new Promise((done, fail) => { const f = new FileReader(); f.onload = () => done(f.result); f.onerror = fail; f.readAsDataURL(b); }); };
+  const textOf = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.text(); };
+  async function inside(css, from) {
+    for (const [all, path] of [...css.matchAll(/url\((\.\/[^)]+)\)/g)]) css = css.replace(all, `url(${await dataOf(new URL(path, from))})`);
+    return css;
+  }
+  async function single(address) {
+    const from = new URL(address, location.href);
+    let page = await textOf(from);
+    for (const [all, path] of [...page.matchAll(/<link rel="stylesheet" href="(\.\/[^"]+)">/g)]) { const css = await inside(await textOf(new URL(path, from)), new URL(path, from)); page = page.replace(all, () => `<style>${css}</style>`); }
+    for (const path of new Set([...page.matchAll(/src="(\.\/(?!support\.js)[^"{]+)"/g)].map((m) => m[1]))) { const data = await dataOf(new URL(path, from)); page = page.split(`src="${path}"`).join(`src="${data}"`); }
+    const code = (await textOf(new URL('./support.js', from))).replace(/<\/script/gi, '<\\/script');
+    return page.replace('<script src="./support.js"></script>', () => `<script>${code}</script>`);
+  }
+  const said = document.querySelector('[data-saved]');
+  const tell = (en, yue) => { const l = document.documentElement.dataset.lang; said.textContent = l === 'yue' ? yue : l === 'both' ? `${en} ${yue}` : en; };
+  for (const b of $$('[data-save-board]')) b.addEventListener('click', async () => {
+    if (b.getAttribute('aria-busy') === 'true') return;
+    b.setAttribute('aria-busy', 'true');
+    const name = b.dataset.saveBoard.split('/').pop().replace('.dc.html', '.html');
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([await single(b.dataset.saveBoard)], { type: 'text/html' }));
+      a.download = name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      tell(`${name} went to your downloads.`, `${name} 去咗你嘅下載。`);
+    } catch { tell(`${name} could not be read. Try again.`, `讀唔到 ${name}。再試下。`); }
+    b.removeAttribute('aria-busy');
+  });
+
   // Pages of a set: one page shows at a time, like the canvas.
   for (const b of $$('[data-page]')) b.addEventListener('click', () => {
     const set = b.closest('.livepages');

@@ -107,3 +107,7 @@ Run `node scripts/features.mjs` for the counts.
 | `landing` | Hosts | done | done | Landing page with plain look |
 | `deploy-app` | Hosts | partial | done | Separate deploy app with installer and portable exe. Docker on this computer and over ssh pass real tests in CI (real-tests: the published host deployed, health, update, stop, start, restart, remove). VMware, VirtualBox, USB, Raspberry Pi and both AWS targets are tested with stand-in tools only: they need real hardware, a desktop hypervisor or a paid account |
 | `deploy-premade-account` | Hosts | done | done | Deploy app option to pre make the host sign-in account; tested on a real host start with the option on and off |
+| `codex-meter` | Tools | done | done | Codex reset meter in the app, the deploy app and on the website: the last global reset, a community estimate and the person's own two windows, with coloured updates |
+| `curious` | Tools | done | done | "For the curious" files below the progress of each job: JSON and CSV, and for image work a Dockerfile and a Compose record that run nothing |
+| `site-personal` | Hosts | done | done | The website and the deploy app have the app's search, right-click menu, accessibility tools, colours, locks, narrator, schedules, tour, questions and changelog |
+| `design-downloads` | Hosts | done | done | Every design board can be downloaded from the website, one by one as a file that works with no network, or all together |

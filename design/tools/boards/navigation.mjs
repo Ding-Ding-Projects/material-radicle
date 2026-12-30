@@ -85,10 +85,10 @@ panel('Pieces', [['Start of line', '^'], ['End of line', '$'], ['Any character',
       })(),`,
   },
   {
-    name: 'Confusion', title: 'Confusion', page: 'navigation',
+    name: 'Confusion', title: '🐤: what is going on', page: 'navigation',
     note: { shows: 'One page for "what is it doing and why did that not work": jobs running now, jobs waiting, recent problems with the next step, and short answers.', try: 'Open the output of the failed push. Cancel the running fetch.', unbuilt: 'The page and its five sections exist. Putting the fix on the problem itself, and cancelling a job on the host, are new.' },
     state: '{ out: false, run: true }',
-    body: app({ nav: 'Confusion' }, `${head('Confusion', 'What is running, what went wrong, and what to do about it.')}
+    body: app({ nav: 'Confusion' }, `${head('🐤', 'What is running, what went wrong, and what to do about it.')}
 ${split(panel('Recent problems', list([
   li(`${dot('bad')}<span style="flex:1 1 300px"><strong style="font-weight:600">Push to Radicle failed in demo-garden</strong><br>${mut('Someone else pushed first. Pull, then push again. 14:12')}</span>${btn('Pull now', { kind: 'filled' })}${btn('{{ outText }}', { kind: 'text', on: 'flipOut' })}`) ,
   iff('out', `<li style="padding:0 16px 14px;background:${v('surface-container-low')}">${pre('$ git push rad main\n ! [rejected]        main -> main (fetch first)\nerror: failed to push some refs\nExit code 1')}</li>`, false),

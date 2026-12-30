@@ -7,6 +7,19 @@ export const REPOSITORY = 'https://github.com/Ding-Ding-Projects/material-radicl
 
 export const CHANGELOG: Release[] = [
   // Entries for the work after 0.1.0 are added here as each commit lands.
+  { version: '0.1.186', date: '2026-12-30', items: [
+    { kind: 'added', text: 'For the curious: small files below the progress of a job that say how far it is. They hold counts and times only.', sha: '1f5830935685e3e457840cd840e5dc1ced7a2b88' },
+    { kind: 'fixed', text: 'The deploy app draws its right-click menu, tour and explanations in the same look as the rest.', sha: '1f5830935685e3e457840cd840e5dc1ced7a2b88' },
+  ] },
+  { version: '0.1.185', date: '2026-12-30', items: [
+    { kind: 'added', text: 'Codex reset meter: the last global reset, a community estimate and your own two windows. The times you type stay on this device.', sha: 'd8948e5d361ac78db200b704f64aa678847f3064' },
+    { kind: 'added', text: 'The deploy app has the search, right-click menu, accessibility tools, colours, locks, narrator, schedules, tour and first setup of the main app.', sha: 'd8948e5d361ac78db200b704f64aa678847f3064' },
+    { kind: 'changed', text: 'A button that is off can be reached in the deploy app and says why.', sha: 'd8948e5d361ac78db200b704f64aa678847f3064' },
+  ] },
+  { version: '0.1.181', date: '2026-12-28', items: [
+    { kind: 'changed', text: "Google's Material 3 look in the app: its colours, shapes, type, icons and motion.", sha: '91e9ea9d07e64a01a8c7675e22b535d72c194f36' },
+    { kind: 'changed', text: 'The same look in the deploy app and the sign-in window, and a light on every main button.', sha: '7d20ae4568d5cf713b60c5befd7922be12bff689' },
+  ] },
   { version: '0.1.1', date: '2026-12-23', items: [
     { kind: 'added', text: 'New repository button: makes the folder, a README and a first commit, and shares it with Radicle.', sha: 'd904a7f0ab61234e3a43ff625e696901fd0e77af' },
     { kind: 'added', text: 'Set up now: one click installs what is missing, starts a Radicle host and signs you in.', sha: 'd904a7f0ab61234e3a43ff625e696901fd0e77af' },

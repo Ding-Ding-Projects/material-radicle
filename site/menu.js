@@ -16,9 +16,9 @@
     const sel = String(getSelection() ?? '').trim();
     const link = target.closest('a[href]');
     const img = target.closest('img');
-    if (sel) out.push({ label: t('Copy', '複製'), key: 'Ctrl+C', icon: 'content_copy', run: () => copy(sel) });
+    if (sel) out.push({ shared: true, label: t('Copy', '複製'), key: 'Ctrl+C', icon: 'content_copy', run: () => copy(sel) });
     if (link) {
-      out.push({ label: t('Open link', '打開連結'), icon: 'open_in_browser', run: () => link.click() });
+      out.push({ shared: true, label: t('Open link', '打開連結'), icon: 'open_in_browser', run: () => link.click() });
       out.push({ label: t('Open in a new tab', '喺新分頁打開'), icon: 'open_in_new', run: () => open(link.href, '_blank', 'noopener') });
       out.push({ label: t('Copy link', '複製連結'), icon: 'link', run: () => copy(link.href) });
     }
@@ -26,9 +26,9 @@
     if (out.length) out.push('-');
     out.push({ label: t('Back', '返回'), key: 'Alt+←', icon: 'arrow_back', run: () => history.back(), off: history.length < 2 });
     out.push({ label: t('Forward', '前進'), key: 'Alt+→', icon: 'arrow_forward', run: () => history.forward() });
-    out.push({ label: t('Reload', '重新載入'), key: 'F5', icon: 'refresh', run: () => location.reload() });
+    out.push({ shared: true, label: t('Reload', '重新載入'), key: 'F5', icon: 'refresh', run: () => location.reload() });
     out.push('-');
-    out.push({ label: t('Search the site', '搜尋網站'), key: 'Ctrl+Shift+F', icon: 'search', run: () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'F', code: 'KeyF', ctrlKey: true, shiftKey: true, bubbles: true })) });
+    out.push({ shared: true, label: t('Search the site', '搜尋網站'), key: 'Ctrl+Shift+F', icon: 'search', run: () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'F', code: 'KeyF', ctrlKey: true, shiftKey: true, bubbles: true })) });
     out.push({ label: t('Copy page address', '複製頁面網址'), icon: 'share', run: () => copy(location.href) });
     const plain = document.documentElement.hasAttribute('data-plain');
     out.push({ label: plain ? t('Modern look', '現代外觀') : t('Plain look', '樸素外觀'), icon: 'contrast', run: () => { const box = document.querySelector('[data-set="plain"]'); if (box) { box.checked = !plain; box.dispatchEvent(new Event('change')); } } });
@@ -36,6 +36,8 @@
     out.push({ label: t('Print', '列印'), key: 'Ctrl+P', icon: 'print', run: () => print() });
     return out;
   }
+
+  window.siteMenu = (target) => items(target).filter((i) => i !== '-' && !i.off && !i.shared).map((i) => ({ label: i.label, shortcut: i.key, run: i.run }));
 
   function show(x, y, list) {
     close();
@@ -65,6 +67,7 @@
 
   addEventListener('contextmenu', (e) => {
     const target = e.target;
+    if (document.documentElement.hasAttribute('data-personal')) return; // the shared menu shows these entries too
     if (!(target instanceof Element) || target.closest('input, textarea, [contenteditable="true"], iframe, .no-site-menu')) return;
     e.preventDefault();
     back = document.activeElement;

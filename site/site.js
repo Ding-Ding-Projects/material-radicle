@@ -24,7 +24,7 @@
     root.toggleAttribute('data-plain', !!state.plain);
     root.toggleAttribute('data-still', state.motion === false);
     if (/^#[0-9a-f]{6}$/i.test(state.accent)) root.style.setProperty('--accent-choice', state.accent);
-    if ([115, 130].includes(state.size)) root.style.setProperty('--scale', state.size / 100); else root.style.removeProperty('--scale');
+    if (state.size !== 100 && state.size >= 80 && state.size <= 160) root.style.setProperty('--scale', state.size / 100); else root.style.removeProperty('--scale');
     for (const el of document.querySelectorAll('[data-set="lang"]')) {
       el.options = [{ value: 'en', label: 'English' }, { value: 'yue', label: '廣東話' }, { value: 'both', label: '雙語 Both' }];
       el.value = root.dataset.lang;
@@ -51,6 +51,22 @@
   for (const el of document.querySelectorAll('[data-set="plain"]')) el.addEventListener('change', () => set({ plain: el.checked }));
   night.addEventListener('change', apply);
   addEventListener('storage', (e) => { if (e.key === KEY) { state = read(); apply(); } });
+
+  // The personal features are large, so they load once the page has settled, or at once when wanted.
+  let personal = null;
+  const base = document.body.dataset.root || '';
+  const style = () => { if (document.getElementById('personal-css')) return; const l = document.createElement('link'); l.id = 'personal-css'; l.rel = 'stylesheet'; l.href = `${base}assets/personal/personal.css`; document.head.append(l); };
+  const wanted = (what, e) => (personal ??= style() ?? import(new URL(`${base}assets/personal/personal.js`, location.href).href)).then((m) => (what ? m.open[what](e) : m)).catch(() => { personal = null; });
+  window.sitePersonal = wanted;
+  document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-open]'); if (b) { e.preventDefault(); wanted(b.dataset.open, e); } });
+  addEventListener('keydown', (e) => {
+    if (root.hasAttribute('data-personal') || !e.ctrlKey || !e.shiftKey || e.code !== 'KeyF') return;
+    e.preventDefault(); wanted('search', e);
+  });
+  addEventListener('load', () => {
+    if (/^#\/./.test(location.hash)) wanted();
+    else if (!navigator.connection?.saveData) (window.requestIdleCallback ?? ((f) => setTimeout(f, 1500)))(() => wanted(), { timeout: 6000 });
+  });
 
   // Menu
   const menu = document.querySelector('.menu'), sheet = document.getElementById('sheet');

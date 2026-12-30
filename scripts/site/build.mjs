@@ -12,13 +12,14 @@ import { readReleases } from './lib/releases.mjs';
 import { searchIndex } from './lib/search-index.mjs';
 import { pdfPage, printPdf } from './lib/pdf.mjs';
 import { buildSync } from 'esbuild';
+import { build as bundle } from 'vite';
 import { home } from './pages/home.mjs';
 import { guide } from './pages/guide.mjs';
 import { docsHome, article, wikiPage } from './pages/docs.mjs';
 import { featuresPage } from './pages/features.mjs';
 import { download } from './pages/download.mjs';
 import { host } from './pages/host.mjs';
-import { canvasPage, copyBoards, readBoards } from './pages/canvas.mjs';
+import { canvasPage, copyBoards, putZips, readBoards } from './pages/canvas.mjs';
 import { settingsPage } from './pages/settings.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -39,6 +40,8 @@ for (const [pkg, family, axis, extra] of [['google-sans-flex', 'Google Sans Flex
   for (const subset of ['latin', 'latin-ext']) {
     cpSync(join(dir, 'files', `${pkg}-${subset}-${axis}-normal.woff2`), join(OUT, 'assets', 'fonts', `${pkg}-${subset}.woff2`));
     fonts += `@font-face { font-family: '${family}'; src: url(fonts/${pkg}-${subset}.woff2) format('woff2'); ${extra} font-style: normal; font-display: swap; unicode-range: ${rangeOf(subset)}; }\n`;
+    // The shared features know the same file by the name the app uses.
+    fonts += `@font-face { font-family: '${family} Variable'; src: url(fonts/${pkg}-${subset}.woff2) format('woff2'); ${extra} font-style: normal; font-display: swap; unicode-range: ${rangeOf(subset)}; }\n`;
   }
   cpSync(join(dir, 'LICENSE'), join(OUT, 'assets', 'fonts', `${pkg}-LICENSE.txt`));
 }
@@ -50,12 +53,21 @@ const design = (readFileSync(at('design', 'site', 'canvas', 'site.css'), 'utf8')
   .replace(/\.mr:not\(\.plain\)/g, ':root:not([data-plain]) .mr')
   .replace(/\.mr\.dark/g, ':root[data-theme="dark"] .mr')
   .replace(/\.mr\.plain/g, ':root[data-plain] .mr')
-  .replace(/\.mr\.still/g, ':root[data-still] .mr');
+  .replace(/\.mr\.still/g, ':root[data-still] .mr')
+  // Class names the shared features use too: the site's rules for them stop at those parts.
+  .replace(/\.(group|field|marks|sheet|steps|row|qa|why|count|fill|line|big|dot|bad|on)(?![\w-])/g, '$&:not(:where(.companion, .modal-host, .context-menu, .float-panel, .tour-card, .explainer, .toast-host) *)');
 put('assets/site.css', fonts + design + readFileSync(at('site', 'extra.css'), 'utf8'));
 for (const f of ['site.js', 'menu.js', 'search.js', 'search-worker.js', 'guide.js', 'host.js', 'choose.js', 'settings.js', 'canvas.js', 'icon.svg']) cpSync(at('site', f), join(OUT, 'assets', f));
 cpSync(at('site', 'social-preview.png'), join(OUT, 'social-preview.png'));
 // The dropdown shared with the app, as a plain script.
 buildSync({ entryPoints: [at('ui', 'src', 'select-box.ts')], bundle: true, format: 'iife', target: 'es2020', outfile: join(OUT, 'assets', 'select-box.js'), logLevel: 'warning' });
+// The personal features shared with the app: one entry, its parts loaded only when used.
+await bundle({ configFile: false, root: at('site'), base: './', logLevel: 'warn', publicDir: false, build: { target: 'es2022', outDir: join(OUT, 'assets', 'personal'), emptyOutDir: true, chunkSizeWarningLimit: 2000, modulePreload: false, rollupOptions: { input: at('site', 'personal.mjs'), preserveEntrySignatures: 'strict', output: { entryFileNames: 'personal.js', chunkFileNames: '[name]-[hash].js', assetFileNames: (a) => ((a.names?.[0] ?? a.name ?? '').endsWith('.css') ? 'personal.css' : '[name]-[hash][extname]') } } } });
+const cut = new Set(readFileSync(at('site', 'fonts', 'icons.txt'), 'utf8').trim().split('\n'));
+const symbols = new Set([...readFileSync(at('node_modules', 'material-symbols', 'index.d.ts'), 'utf8').matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]).concat(readFileSync(at('site', 'fonts', 'older-names.txt'), 'utf8').trim().split('\n')));
+const missing = [...new Set([...readFileSync(join(OUT, 'assets', 'personal', 'personal.js'), 'utf8').matchAll(/(?<=["'`>])[a-z0-9_]+(?=["'`<])/g)].map((m) => m[0]))].filter((n) => symbols.has(n) && !cut.has(n));
+if (missing.length) throw new Error(`The website's icon font lacks: ${missing.join(', ')}. Run python3 scripts/site/cut-icons.py.`);
+cpSync(at('site', 'fonts', 'icons-LICENSE.txt'), join(OUT, 'assets', 'fonts', 'material-symbols-LICENSE.txt'));
 // The pictures of the real app, taken by scripts/site/capture-app.mjs.
 cpSync(at('site', 'shots'), join(OUT, 'assets', 'shots'), { recursive: true });
 const size = (name) => imageSize(at('site', 'shots', `${name}.webp`));
@@ -67,6 +79,7 @@ const wiki = readWiki(root);
 const releases = await readReleases();
 const boards = readBoards(root);
 copyBoards(boards, join(OUT, 'assets'), root);
+putZips(boards, join(OUT, 'assets'));
 put('assets/search-index.json', JSON.stringify(searchIndex(articles, wiki, data)));
 const built = new Set(Object.keys(PAGE_PATHS));
 const pages = [];

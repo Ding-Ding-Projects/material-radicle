@@ -1,5 +1,4 @@
-[
- {"id": "website", "en": "The website", "yue": "網站", "dir": "design/site", "boards": [
+[{"id": "website", "en": "The website", "yue": "網站", "dir": "design/site", "boards": [
   ["Main","Home"],
   ["HomePhone","Home, phone"],
   ["HomeDark","Home, dark theme"],
@@ -29,7 +28,15 @@
   ["Short-Navigation","Short rail and one tab row"],
   ["Command-Palette","Search"],
   ["Regex-Builder","Regex builder"],
-  ["Confusion","Confusion"],
+  ["Confusion","🐤: what is going on"],
+  ["Reset-Meter","Codex reset meter"],
+  ["Reset-Meter-New","Codex reset meter: a reset just came"],
+  ["Reset-Meter-First","Codex reset meter: first use"],
+  ["Reset-Meter-Away","Codex reset meter: the source does not answer"],
+  ["Reset-Meter-Home","Home with the small meter"],
+  ["Reset-Meter-Plain","Codex reset meter in the plain look"],
+  ["Phone-Reset-Meter","Codex reset meter on a phone"],
+  ["Curious-Files","For the curious: files below a running job"],
   ["Inbox","Inbox"],
   ["Notification-Centre","Notification centre"],
   ["Repositories","Repositories"],

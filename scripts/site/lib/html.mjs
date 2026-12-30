@@ -16,6 +16,7 @@ export const icon = {
   arrow: I('<path d="M5 12h14M13 6l6 6-6 6"/>'), back: I('<path d="M19 12H5M11 6l-6 6 6 6"/>'), menu: I('<path d="M4 7h16M4 12h16M4 17h16"/>'), close: I('<path d="M6 6l12 12M18 6L6 18"/>'),
   search: I('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'), copy: I('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/>'),
   pause: I('<path d="M9 6v12M15 6v12"/>'), play: I('<path d="M8 5.5v13l10-6.5z"/>'), gear: I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>'),
+  person: I('<circle cx="12" cy="4.8" r="1.8"/><path d="M4.5 9.2c5 1.2 10 1.2 15 0M12 10.2v4.3M12 14.5L8.8 21M12 14.5l3.2 6.5"/>'),
   check: I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), down: I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'), regex: I('<path d="M15 4v8M11.6 6l6.8 4M18.4 6l-6.8 4"/><circle cx="7" cy="18" r="1.4" fill="currentColor"/>'),
 };
 
@@ -39,10 +40,12 @@ function header(current, link, base) {
 <a class="logo" href="${link('home')}"><img src="${base}icon.svg" alt="" width="34" height="34"><span>Material Radicle</span></a>
 <nav aria-label="Main">${links}</nav>
 ${lang('lang-top')}
-${settings ? `<a class="icon" href="${settings}" aria-label="Site settings 網站設定">${icon.gear}</a>` : ''}
+<button class="icon tool" type="button" data-open="search" aria-label="Search everything" data-yue-aria-label="搜尋全部" aria-keyshortcuts="Control+Shift+F">${icon.search}</button>
+<button class="icon tool access-btn" type="button" data-open="access" aria-label="Accessibility tools" data-yue-aria-label="無障礙工具">${icon.person}</button>
+${settings ? `<a class="icon gear" href="${settings}" aria-label="Site settings 網站設定">${icon.gear}</a>` : ''}
 <a class="btn fill slim" href="${DEMO}">${t('Try the app', '試用')}</a>
 <button class="icon menu" type="button" aria-label="Menu 選單" aria-expanded="false" aria-controls="sheet"><span class="shut">${icon.menu}</span><span class="open">${icon.close}</span></button>
-</div><nav class="sheet" id="sheet" aria-label="Menu" hidden>${links}${lang('lang-sheet')}<a class="btn fill" href="${DEMO}">${t('Try the app', '試用')}</a></nav></header>`;
+</div><nav class="sheet" id="sheet" aria-label="Menu" hidden>${links}${settings ? `<a href="${settings}">${t('Site settings', '網站設定')}</a>` : ''}${lang('lang-sheet')}<a class="btn fill" href="${DEMO}">${t('Try the app', '試用')}</a></nav></header>`;
 }
 
 function footer(link, base) {
@@ -66,7 +69,7 @@ d.dataset.theme=dark?'dark':'light';d.dataset.lang=['en','yue','both'].indexOf(s
 d.lang=d.dataset.lang==='yue'?'yue-Hant-HK':'en';
 if(s.plain)d.dataset.plain='';if(s.motion===false)d.dataset.still='';
 if(/^#[0-9a-f]{6}$/i.test(s.accent||''))d.style.setProperty('--accent-choice',s.accent);
-if([115,130].indexOf(s.size)>=0)d.style.setProperty('--scale',s.size/100);})();`;
+if(s.size>=80&&s.size<=160&&s.size!==100)d.style.setProperty('--scale',s.size/100);})();`;
 
 /** A whole page. `depth` is how many folders down the page is; `link` comes from linker(). */
 export function shell({ title, description, current, depth, link, body, scripts = [] }) {

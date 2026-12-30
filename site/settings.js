@@ -34,7 +34,7 @@
       const changes = {};
       for (const [key, allowed] of Object.entries(CHOICES)) {
         if (!(key in data.settings)) continue;
-        if (!allowed.includes(data.settings[key])) throw new Error('bad value');
+        if (!allowed.includes(data.settings[key]) && !(key === 'accent' && /^#[0-9a-f]{6}$/i.test(data.settings[key])) && !(key === 'size' && data.settings[key] >= 80 && data.settings[key] <= 160)) throw new Error('bad value');
         changes[key] = data.settings[key];
       }
       window.site.set(changes);

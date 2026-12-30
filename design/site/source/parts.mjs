@@ -5,7 +5,7 @@ const I = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 export const icon = {
   arrow: I('<path d="M5 12h14M13 6l6 6-6 6"></path>'), back: I('<path d="M19 12H5M11 6l-6 6 6 6"></path>'), menu: I('<path d="M4 7h16M4 12h16M4 17h16"></path>'), close: I('<path d="M6 6l12 12M18 6L6 18"></path>'),
   search: I('<circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path>'), copy: I('<rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"></path>'),
-  pause: I('<path d="M9 6v12M15 6v12"></path>'), play: I('<path d="M8 5.5v13l10-6.5z"></path>'), gear: I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle>'),
+  pause: I('<path d="M9 6v12M15 6v12"></path>'), play: I('<path d="M8 5.5v13l10-6.5z"></path>'), person: I('<circle cx="12" cy="4.8" r="1.8"></circle><path d="M4.5 9.2c5 1.2 10 1.2 15 0M12 10.2v4.3M12 14.5L8.8 21M12 14.5l3.2 6.5"></path>'), gear: I('<path d="M4 7h9M19 7h1M4 17h1M11 17h9"></path><circle cx="16" cy="7" r="2.6"></circle><circle cx="8" cy="17" r="2.6"></circle>'),
   check: I('<path d="M5 12.5l4.5 4.5L19 7.5"></path>'), down: I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"></path>'), regex: I('<path d="M15 4v8M11.6 6l6.8 4M18.4 6l-6.8 4"></path><circle cx="7" cy="18" r="1.4" fill="currentColor"></circle>'),
 };
 export const FONTS = 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ROND,wght@0..100,400..700&amp;family=Google+Sans+Code:wght@400..600&amp;display=swap';
@@ -22,7 +22,9 @@ export function header(current) {
   return `<header class="top"><div class="wrap">
 <a class="logo" href="Main.dc.html"><img src="./icon.svg" alt="" width="34" height="34">Material Radicle</a>
 <nav aria-label="Main">${links}</nav>
-<a class="icon" href="Settings.dc.html" aria-label="Settings">${icon.gear}</a>
+<button class="icon tool" type="button" aria-label="Search everything">${icon.search}</button>
+<button class="icon tool" type="button" aria-label="Accessibility tools">${icon.person}</button>
+<a class="icon gear" href="Settings.dc.html" aria-label="Settings">${icon.gear}</a>
 <a class="btn fill slim" href="https://ding-ding-projects.github.io/material-radicle/app/">Try the app</a>
 <button class="icon menu" type="button" aria-label="{{menuLabel}}" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}"><sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}">${icon.close}</sc-if><sc-if value="{{menuShut}}" hint-placeholder-val="{{ true }}">${icon.menu}</sc-if></button>
 </div><sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="sheet" aria-label="Menu">${links}<a class="btn fill" href="https://ding-ding-projects.github.io/material-radicle/app/">Try the app</a></nav></sc-if></header>`;
