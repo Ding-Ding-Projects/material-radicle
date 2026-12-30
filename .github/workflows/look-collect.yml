@@ -1,0 +1,21 @@
+name: Look collect
+# Temporary: gathers the board pictures of a run onto the look-frames branch.
+on:
+  push:
+    branches: [look-check]
+    paths: ['.look/collect.txt']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  collect:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "RUN=$(head -1 .look/collect.txt)" >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/all, merge-multiple: true, run-id: '${{ env.RUN }}', github-token: '${{ github.token }}' }
+      - run: |
+          cd /tmp/all && ls && git init -q . && git checkout -q --orphan look-boards && echo "$RUN" > RUN && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Boards of $RUN"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" look-boards
