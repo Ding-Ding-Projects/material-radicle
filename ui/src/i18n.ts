@@ -15,6 +15,7 @@ import { COPIES_COPY, COPIES_HUB } from './i18n-copies';
 import { API_COPY } from './i18n-api';
 import { SYNC_COPY } from './i18n-sync';
 import { STORAGE_COPY } from './i18n-storage';
+import { phone, phoneWords } from './phone';
 
 type Variants = string | string[];
 interface Entry { en: Variants; yue: Variants }
@@ -139,7 +140,8 @@ export function tr(key: string, lang: 'en' | 'yue'): string {
 }
 
 /** A renamed School mode is only ever called by the chosen name. */
-function renamed(text: string): string {
+function renamed(said: string): string {
+  const text = phoneWords(said);
   const name = settings.effective().schoolModeName;
   return name === 'School mode' ? text : text.replace(/School mode|學校模式/g, () => name);
 }
@@ -183,4 +185,5 @@ export function hasKey(key: string): boolean {
   return key in S;
 }
 
+Object.assign(S, phone()?.copy);
 export const allKeys = Object.keys(S);

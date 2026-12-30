@@ -9,7 +9,7 @@ import { t, tf, tp } from '../i18n';
 import { drumStore } from '../personal/drumroll';
 import { say, voiceStatus } from '../personal/narrator';
 import { choose, copies } from '../copies';
-import { change as syncChange, refreshSync, syncState } from './github-sync/state';
+import { change as syncChange, refreshSync, syncError, syncState } from './github-sync/state';
 import { ci, refreshCi, ciAction } from '../ci';
 import { showCi } from './ci';
 import { storageAction, storageDisks, refreshStorage } from './storage/state';
@@ -30,6 +30,7 @@ import { startTour } from '../records/tour';
 import { wordsSetting } from './words-setting';
 import { html } from '../words';
 import { setAccessButton } from '../a11y';
+import { phone } from '../phone';
 
 export const SECTIONS = ['connection', 'appearance', 'language', 'wording', 'access', 'sound', 'time', 'schedules', 'school', 'name', 'surprise', 'help', 'data'] as const;
 export type SectionId = (typeof SECTIONS)[number];
@@ -168,7 +169,7 @@ export async function importSettingsFile(file: File, update: () => void): Promis
   update();
 }
 
-export const ITEMS: SettingItem[] = [
+const EVERY: SettingItem[] = [
   onOff('tidy', 'help', 'tidy'),
   {
     id: 'tidyHours', section: 'help', label: 'set.tidyHours', help: 'set.tidyHours.help', keys: ['tidyHours'], show: (v) => tf('set.tidyHours.value', { hours: Number(v) }),
@@ -201,7 +202,7 @@ export const ITEMS: SettingItem[] = [
   {
     id: 'gh-sync-private', section: 'connection', label: 'set.gh-sync-private', help: 'set.gh-sync-private.help',
     from: () => t('nav.githubSync'),
-    control: () => { const st = syncState(); if (!st) void refreshSync(); return sw(t('set.gh-sync-private'), st?.settings.syncPrivate ?? true, (on) => { void syncChange({ op: 'gh-sync-settings', syncPrivate: on }); }); },
+    control: () => { const st = syncState(); if (!st && !syncError()) void refreshSync(); return sw(t('set.gh-sync-private'), st?.settings.syncPrivate ?? true, (on) => { void syncChange({ op: 'gh-sync-settings', syncPrivate: on }); }); },
   },
   {
     id: 'gh-sync-ask', section: 'connection', label: 'set.gh-sync-ask', help: 'set.gh-sync-ask.help',
@@ -375,8 +376,10 @@ export const ITEMS: SettingItem[] = [
   },
 ];
 
+export const ITEMS: SettingItem[] = EVERY.filter((i) => !phone()?.leftOut.settings.includes(i.id));
+
 let scope: ReadonlySet<string> | null = null;
 /** The website and the deploy app show only the settings that do something there. */
 export const limitItems = (ids: string[] | null): void => { scope = ids && new Set(ids); };
 export const activeItems = (): SettingItem[] => (scope ? ITEMS.filter((i) => scope!.has(i.id)) : ITEMS);
-export const activeSections = (): SectionId[] => (scope ? SECTIONS.filter((id) => activeItems().some((i) => i.section === id)) : [...SECTIONS]);
+export const activeSections = (): SectionId[] => (scope || phone() ? SECTIONS.filter((id) => activeItems().some((i) => i.section === id)) : [...SECTIONS]);

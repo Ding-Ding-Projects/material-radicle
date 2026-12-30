@@ -11,6 +11,7 @@ import { confirm, toast } from '../ui';
 import { card, pageHeader } from './parts';
 import { dockerCard } from './connect-docker';
 import { html, say } from '../words';
+import { phone } from '../phone';
 
 let name = '';
 let url = '';
@@ -23,7 +24,7 @@ export function connectView(update: () => void): TemplateResult {
   return html`${pageHeader(t('nav.hosts'), say('Where your node actions run: this computer, or another Material Radicle host.'))}
     ${hosts ? load('hosts:list', async () => ({ list: await hosts.list(), can: await bridgeCapabilities() }), ({ list }) => html`
         ${isDemo() ? html`<p class="help">Sample hosts shown because demo data is on.</p>` : nothing}
-        ${localCard(hosts, list, update)}
+        ${phone() ? nothing : localCard(hosts, list, update)}
         ${list.hosts.map((h) => hostCard(hosts, list, h, update))}
         ${addCard(hosts, update)}`)
       : webCard()}

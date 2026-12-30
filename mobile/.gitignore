@@ -1,0 +1,11 @@
+node_modules/
+www/
+www-check/
+www-app/
+out/
+pack/
+*.apk
+result.txt
+publish/
+s.png
+s.jpg

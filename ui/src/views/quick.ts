@@ -8,6 +8,7 @@ import { toast, record, sound } from '../ui';
 import { refresh } from '../load';
 import { resetBridgeCache } from '../bridge';
 import { validAddress } from './settings-items';
+import { phone } from '../phone';
 
 let draft: string | null = null;
 let problem = '';
@@ -29,6 +30,7 @@ function reload(): void {
 }
 
 export function quickAddress(o: { retry?: boolean; sample?: boolean } = {}) {
+  if (phone()) return html`<div class="row">${btn(t('nav.hosts'), () => { location.hash = '#/connect'; }, { kind: 'tonal', icon: 'lan' })}</div>`;
   return html`<form class="quick-add" data-quick="apiBase" @submit=${(e: Event) => {
       e.preventDefault();
       const input = (e.currentTarget as HTMLFormElement).querySelector('input')!;

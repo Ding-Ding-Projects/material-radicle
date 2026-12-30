@@ -5,6 +5,7 @@ import { html as litHtml, TemplateResult } from 'lit';
 import { settings } from './settings';
 import data from './words.json';
 import { cantonese, inCantonese, zh } from './cantonese';
+import { phone, phoneWords } from './phone';
 
 export type WordsMode = 'radicle' | 'github';
 export interface Phrase { source?: string; key?: string; en: string | string[]; zh: string | string[] }
@@ -74,7 +75,7 @@ const caches = new Map<string, WeakMap<TemplateStringsArray, TemplateStringsArra
 /** The app's text in the words and the language chosen, before any value is put in. */
 function worded(text: string): string {
   const out = wordsMode() === 'github' ? github.text(text) : text;
-  return cantonese() ? inCantonese(out) : out;
+  return phoneWords(cantonese() ? inCantonese(out) : out);
 }
 
 /** Lit keeps a page's elements while the same strings come back, so keep one copy per template. */
@@ -92,7 +93,7 @@ function templateFor(strings: TemplateStringsArray, key: string): TemplateString
 
 export function html(strings: TemplateStringsArray, ...values: unknown[]): TemplateResult {
   const key = `${wordsMode()} ${cantonese()}`;
-  return litHtml(key === 'radicle false' ? strings : templateFor(strings, key), ...values);
+  return litHtml(key === 'radicle false' && !phone() ? strings : templateFor(strings, key), ...values);
 }
 
 /** Text passed to a helper (`say('Stop seeding')`) or holding values (say`Revision ${n}`). */

@@ -1,6 +1,7 @@
 // Actions that change things (open an issue, comment, seed a repository, review a patch) need a
 // Radicle identity on the machine. The desktop app and the Docker host run the `rad` command line
 // tool for these. In a plain browser with no host, the controls say why they are unavailable.
+import { phone } from './phone';
 import { reported } from './motion/events';
 import { hostMessage } from './words';
 import { reportAnswer } from './personal/drumroll';
@@ -87,6 +88,7 @@ const WHY_RAD_DEFAULT = 'This needs a Radicle identity on the machine. Use the d
 const WHY_RAD_DESKTOP = 'Radicle is not set up on this computer yet.';
 const WHY_GIT_DEFAULT = 'This needs Git on the machine that runs the actions. Use the desktop app with Git installed, or the Docker host.';
 export const WHY_OUTDATED = 'Your Radicle host needs an update before it can make new repositories.';
+const WHY_NO_HOST = 'This phone has not reached your host. Open the Hosts page.';
 const WHY_SIGNED_OUT = 'Sign in to this host to use this. Open the Account page.';
 
 /** Why rad actions are unavailable. A live binding: importers always see the current reason. */
@@ -97,8 +99,8 @@ export let WHY_NO_GIT = WHY_GIT_DEFAULT;
 function apply(next: Capabilities): void {
   const changed = next.git !== current.git || next.rad !== current.rad || next.docker !== current.docker || next.state !== current.state || next.outdated !== current.outdated;
   current = next;
-  WHY_NO_BRIDGE = next.state === 'signed-out' ? WHY_SIGNED_OUT : desktop() ? WHY_RAD_DESKTOP : WHY_RAD_DEFAULT;
-  WHY_NO_GIT = next.state === 'signed-out' ? WHY_SIGNED_OUT : WHY_GIT_DEFAULT;
+  WHY_NO_BRIDGE = next.state === 'signed-out' ? WHY_SIGNED_OUT : phone() && next.state === 'no-host' ? WHY_NO_HOST : desktop() ? WHY_RAD_DESKTOP : WHY_RAD_DEFAULT;
+  WHY_NO_GIT = next.state === 'signed-out' ? WHY_SIGNED_OUT : phone() && next.state === 'no-host' ? WHY_NO_HOST : WHY_GIT_DEFAULT;
   if (changed) for (const w of watchers) w();
 }
 

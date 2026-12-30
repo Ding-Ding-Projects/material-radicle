@@ -1,0 +1,49 @@
+apply plugin: 'com.android.application'
+
+// CI gives the number and the signing key. Without them a build is a test build with a throwaway key.
+def number = (System.getenv('PHONE_BUILD') ?: '1').toInteger()
+def keptKey = System.getenv('PHONE_KEYSTORE')
+
+android {
+    namespace = "dev.dingding.materialradicle.phone"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "dev.dingding.materialradicle.phone"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode number
+        versionName "0.1.${number}"
+        buildConfigField 'boolean', 'KEPT_KEY', keptKey ? 'true' : 'false'
+        aaptOptions {
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildFeatures { buildConfig = true }
+    signingConfigs {
+        if (keptKey) {
+            kept {
+                storeFile file(keptKey)
+                storePassword System.getenv('PHONE_KEYSTORE_PASSWORD')
+                keyAlias 'phone'
+                keyPassword System.getenv('PHONE_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keptKey ? signingConfigs.kept : signingConfigs.debug
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$rootProject.ext.androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation "androidx.biometric:biometric:1.1.0"
+    implementation "com.squareup.okhttp3:okhttp:4.12.0"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'
