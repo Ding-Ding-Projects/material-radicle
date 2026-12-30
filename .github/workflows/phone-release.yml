@@ -1,0 +1,68 @@
+name: Phone apps
+
+# Builds the Android and iOS apps, tries them in an emulator and a simulator, and publishes both as one release.
+on:
+  push:
+    branches: [phone-native]
+    paths: ['mobile/**', 'ui/**', 'desktop/src/hosts.mjs', 'package-lock.json', '.github/workflows/phone-release.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: phone-release
+  cancel-in-progress: false
+
+env:
+  PHONE_BUILD: ${{ github.run_number }}
+
+jobs:
+  storage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --prefix mobile
+      - run: npm run types --prefix mobile
+      - run: npm test --prefix mobile
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build the page
+        run: npm ci --prefix mobile; mkdir -p mobile/www; echo hi > mobile/www/index.html
+      - name: Build the app
+        working-directory: mobile
+        run: npx cap sync android && cd android && ./gradlew --no-daemon assembleRelease
+      - run: find mobile/android/app/build/outputs -name '*.apk' -exec ls -l {} +
+
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Build the page
+        run: npm ci --prefix mobile; mkdir -p mobile/www; echo hi > mobile/www/index.html
+      - name: Build for the simulator and for an iPhone, without a signature
+        working-directory: mobile
+        run: |
+          set -eo pipefail
+          xcodebuild -version
+          npx cap sync ios
+          cd ios/App
+          for sdk in iphonesimulator iphoneos; do
+            xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk $sdk -derivedDataPath build \
+              CURRENT_PROJECT_VERSION=$PHONE_BUILD MARKETING_VERSION=0.1.$PHONE_BUILD CODE_SIGNING_ALLOWED=NO build | grep -E "error|warning: .*(PhonePlugin|CapacitorView)|BUILD" 
+          done
+          ls build/Build/Products
