@@ -151,7 +151,9 @@ describe('School mode PIN', () => {
   it('stores a salted hash, not the PIN', async () => {
     await storePin('2468');
     const first = localStorage.getItem(PIN_KEY)!;
-    expect(first).not.toContain('2468');
+    // Whole values, since the random digits of a hash can hold the PIN's four by chance.
+    expect(first.split(/[^0-9A-Za-z+/=]+/)).not.toContain('2468');
+    expect(first.length).toBeGreaterThan(60);
     expect(await checkPin('2468')).toBe(true);
     expect(await checkPin('1357')).toBe(false);
     await storePin('2468');

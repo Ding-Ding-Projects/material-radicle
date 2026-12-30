@@ -137,7 +137,7 @@ async function main() {
   await js(`document.querySelector('.ctab.on').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 420, clientY: 90 }))`);
   await wait(300);
   await shot('42-tab-menu', { sizes: [[1440, 900]] });
-  await js(`document.querySelector('.context-menu input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await js(`document.querySelector('.context-menu').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
   await wait(300);
   if (await js(`!!document.querySelector('.context-menu')`)) problems.push('Escape did not close the tab menu');
   await js(`dispatchEvent(new KeyboardEvent('keydown', { key: 'T', code: 'KeyT', altKey: true, shiftKey: true }))`);
