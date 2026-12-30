@@ -103,7 +103,7 @@ export function estimate(now = Date.now()): TemplateResult | typeof nothing {
   if (!prefs.get().on || !f || (f.day === undefined && f.twoDays === undefined) || now - r.forecastAt > DAY) return nothing;
   const row = (label: string, v: number | undefined) => (v === undefined ? nothing : html`<div class="meter-chance"><span>${label}</span><strong>${v}%</strong>${bar(v, label)}</div>`);
   return html`<div class="meter-chances">${row(tp('Chance within 24 hours', '24 個鐘內嘅機會'), f.day)}${row(tp('Chance within 48 hours', '48 個鐘內嘅機會'), f.twoDays)}</div>
-    <p class="help">${tp('This is an estimate: a community guess, not a word from OpenAI.', '呢個係估計：社群估嘅，唔係 OpenAI 講嘅。')} ${f.confidence ? tp(`Confidence: ${f.confidence}.`, `把握：${f.confidence}。`) : ''} ${f.made ? html`${tp('Made at', '估計時間')} ${formatTime(f.made)}.` : nothing} ${tp('Read at', '讀取時間')} ${formatTime(r.forecastAt)}.</p>`;
+    <p class="help">${tp('This is an estimate: a community guess, not a word from OpenAI.', '呢個係估計：社群估嘅，唔係 OpenAI 講嘅。')} ${f.confidence ? tp(`Confidence: ${f.confidence}.`, `把握：${f.confidence}。`) : ''} ${f.made ? html`${tp('Made at', '估計時間')} ${formatTime(f.made)}.` : nothing} ${formatTime(r.forecastAt) === formatTime(r.ok) ? nothing : html`${tp('Read at', '讀取時間')} ${formatTime(r.forecastAt)}.`}</p>`;
 }
 
 const search = newSearch();

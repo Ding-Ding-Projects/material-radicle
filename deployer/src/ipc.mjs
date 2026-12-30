@@ -1,4 +1,7 @@
 // The only doors between the page and the main process. Every argument is checked here.
+import { stat } from 'node:fs/promises';
+import { basename, isAbsolute } from 'node:path';
+
 const fail = (text) => { throw new Error(text); };
 const id = (v) => (typeof v === 'string' && /^[a-z0-9-]{1,40}$/.test(v) ? v : fail('Invalid identifier.'));
 const word = (v) => (typeof v === 'string' && /^[A-Za-z][A-Za-z0-9]{0,40}$/.test(v) ? v : fail('Invalid name.'));
@@ -42,6 +45,12 @@ export function createHandlers({ engine, settings, source, info, shell }) {
     settingsGet: () => ({ ...settings.get(), fromFile: settings.fromFile?.() ?? [], defaults: settings.defaults?.() ?? {} }),
     settingsSet: (patch) => settings.set(plain(patch)),
     pick: (kind) => shell.pick(kind === 'folder' ? 'folder' : 'file'),
+    // What was dropped on a path box: whether it is there, and whether it is a folder. Nothing of it is read.
+    pathInfo: async (path) => {
+      const at = text(path, 4000);
+      if (!isAbsolute(at)) return { exists: false };
+      try { return { exists: true, directory: (await stat(at)).isDirectory(), name: basename(at) }; } catch { return { exists: false }; }
+    },
     open: (url) => shell.openExternal(webUrl(url)),
     copy: (value) => shell.copy(text(value, 100_000)),
     chrome: (colors) => {

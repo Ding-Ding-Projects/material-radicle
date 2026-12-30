@@ -224,7 +224,18 @@ function navigate(event, to) {
   if (w && w.jobId && !jobOf(w.jobId).end) { event.preventDefault(); location.hash = `#/wizard/${w.id}`; }
 }
 
+// The tabs: every page of the navigation, and one for each instance that was opened.
+const tabOf = () => { const [name, id] = route(); if (sharedPath()) return ['questions', 'meter'].includes(name) ? name : 'personal'; return ['instance', 'remove'].includes(name) ? `instance/${id}` : NAV.some(([p]) => p === name) ? name : 'home'; };
+const tabs = {
+  pages: () => NAV.map(([p]) => p),
+  title: (key) => (key === 'confusion' ? '🐤' : key.startsWith('instance/') ? state.instances.find((i) => i.id === key.slice(9))?.name ?? tr('instances') : tr(NAV.find(([p]) => p === key)[2])),
+  exists: (key) => (key.startsWith('instance/') ? !state.instancesRead || state.instances.some((i) => i.id === key.slice(9)) : NAV.some(([p]) => p === key)),
+  current: tabOf,
+  open: (key) => { const w = state.wizard; location.hash = key === 'personal' ? '#/settings/appearance' : key === 'home' && w?.jobId && !jobOf(w.jobId).end ? `#/wizard/${w.id}` : `#/${key}`; },
+};
+
 function draw() {
+  shared.keepTabs(tabs);
   const [name] = route();
   const current = sharedPath() ? (['questions', 'meter'].includes(name) ? name : 'personal') : NAV.some(([p]) => p === name) ? name : PAGE_OF[name] ?? 'home';
   const modal = !!(state.moment || state.ask || state.sheet || state.find || state.stop);
@@ -242,7 +253,7 @@ function draw() {
       <header class="titlebar">${shared.ownMark() ?? icon('rocket_launch', 19)}<span class="brand">${appName()}</span>${shared.clock()}${shared.topButtons()}</header>
       <div class="shell"><nav aria-label=${tr('mainNav')}>${NAV.map(([p, i, key]) => html`<a href="#/${p === 'personal' ? 'settings/appearance' : p}" aria-current=${current === p ? 'page' : 'false'} aria-label=${p === 'confusion' ? tr(key) : nothing} @click=${(e) => navigate(e, p)}>${p === 'confusion' ? html`<span aria-hidden="true" class="emoji">🐤</span>` : html`${icon(i)}<span>${tr(key)}</span>`}</a>`)}
         <div class="about wide"><p>${provenance()}</p>${commit && commit !== 'unknown' ? html`<p>${tr('source')} <code>${commit.slice(0, 12)}</code></p>` : nothing}</div></nav>
-      <main id="main" tabindex="-1">${shared.aids(draw)}${page()}</main></div>
+      <main id="main" tabindex="-1">${shared.tabRow()}${shared.aids(draw)}${page()}</main></div>
     </div>
     ${overlays()}${cleanCard()}`, document.querySelector('#root')));
   document.title = appName();
@@ -336,6 +347,9 @@ for (const query of ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: r
 
 state.settings = await api.settingsGet();
 startShared({ draw, go: app.go, targets: () => state.targets ?? [], start: startWizard, detect });
+// A file dropped beside a path box would otherwise be opened in place of this page. This comes after
+// the shared features, which take a wording file that is dropped anywhere.
+for (const type of ['dragover', 'drop']) addEventListener(type, (e) => e.preventDefault());
 api.chrome?.(applyTheme(state.settings));
 dimSumSurprise();
 checkCleanReminder();

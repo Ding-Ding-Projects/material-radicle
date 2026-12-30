@@ -42,8 +42,11 @@ import { SHORTCUTS, pressed, shortcut } from '../records/shortcuts';
 import { saveVocabulary } from '../vocab';
 import { celebrate } from '../celebrate';
 import { scopeCss } from './scope-css';
+import { tabItems, tabKeys } from './tabs';
 
 export { curious, meterCard, settings, applyTheme, toast, narrate, sound, contextMenu, startTour, openAccess, mark, tp, readAloud };
+export { bulkBar, rowCheck, Selection } from '../records/selection';
+export { keepTabs, tabRow, tabItems } from './tabs';
 export type { Settings, Command, MenuItem, TourStep };
 
 export interface CompanionHost {
@@ -124,6 +127,8 @@ export const mark32 = (): TemplateResult => html`<img class="companion-mark" alt
 function menuFor(target: Element): MenuItem[] {
   const link = target.closest('a[href]') as HTMLAnchorElement | null;
   const selected = getSelection()?.toString();
+  const tab = target.closest<HTMLElement>('[data-tab]');
+  if (tab) return tabItems(tab.dataset.tab!);
   return [
     ...(host.menu?.(target) ?? []),
     ...(selected ? [{ label: t('menu.copySelection'), shortcut: 'Ctrl+C', run: () => void copy(selected, 'Selection') }] : []),
@@ -162,7 +167,7 @@ export function startCompanion(h: CompanionHost): void {
   addEventListener('vocabulary-changed', () => h.redraw());
   addEventListener('keydown', (e) => {
     const run = { palette: openSearch, access: openAccess }[pressed(e) ?? ''];
-    if (run) { e.preventDefault(); run(); }
+    if (run) { e.preventDefault(); run(); } else if (tabKeys(e)) e.preventDefault();
   });
   addEventListener('contextmenu', (e) => {
     const target = e.target as Element;
