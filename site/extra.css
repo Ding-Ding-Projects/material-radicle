@@ -169,8 +169,6 @@
 :root:not([data-plain]) .mr .noscript { margin: 12px var(--slab); border-radius: 16px; background: var(--panel); }
 
 /* The personal features shared with the app */
-.mr .top .tool { flex: none; }
-@container (max-width: 599px) { .mr .top .wrap { gap: 0; } .mr .top .wrap > .btn.slim, .mr .top .gear { display: none; } .mr .top .logo { margin-inline-end: auto; } }
 .mr .shared-nav { padding-top: 20px; } .mr .shared-nav a[aria-current] { background: var(--chosen); color: var(--on-chosen); }
 .mr.on-shared main { zoom: 1; } .mr .shared-page { background: none; } .mr .shared-page .companion-page { padding-inline: 0; max-width: none; }
 .mr .meter-home h2 { margin-bottom: 20px; } .mr .meter-home .companion { max-width: 640px; }

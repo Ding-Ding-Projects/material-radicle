@@ -299,3 +299,7 @@
 .mr .inks { display: flex; gap: 8px; } .mr .inks button { width: 48px; height: 48px; padding: 0; border: 3px solid transparent; border-radius: 50%; background: none; cursor: pointer; display: grid; place-items: center; } .mr .inks i { width: 32px; height: 32px; border-radius: 50%; } .mr .inks [aria-pressed="true"] { border-color: var(--ink); }
 .mr .switch { flex-wrap: wrap; }
 .mr.plain { --sans: system-ui, 'Segoe UI', sans-serif; --shadow: none; } .mr.plain :is(.btn, .chip, .bar, .switch, .switch button, .cmd, .win, .builder) { border-radius: 4px !important; } .mr.plain h1.page, .mr.plain h2, .mr.plain h3 { font-stretch: 100%; letter-spacing: -.01em; }
+
+/* Search and accessibility tools beside the settings; on a phone the settings are in the menu */
+.mr .top .tool { flex: none; }
+@container (max-width: 599px) { .mr .top .wrap { gap: 0; } .mr .top .wrap > .btn.slim, .mr .top .gear { display: none; } .mr .top .logo { margin-inline-end: auto; } }
