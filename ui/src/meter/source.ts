@@ -110,7 +110,8 @@ export function startMeter(): void {
   timer = setInterval(beat, 30_000);
   setTimeout(beat, 3000);
 }
-export function watchMeter(): () => void { watchers++; beat(); return () => { watchers--; }; }
+// A turn later: this runs while the page is being drawn, and asking at once would draw it again inside itself.
+export function watchMeter(): () => void { watchers++; queueMicrotask(beat); return () => { watchers--; }; }
 
 /** The person's own two windows: how full they are again, and whether a typed time has passed or is in doubt. */
 export function mine(which: 'five' | 'week', now = Date.now()): { at: number; full: number; state: 'none' | 'running' | 'passed'; doubt: boolean } {

@@ -354,4 +354,4 @@ tbody tr:nth-last-child(-n+2):not(:nth-child(-n+2)) .menu { top: auto; bottom: 4
 .focus-mode .side, .focus-mode .about { opacity: .35; transition: opacity calc(var(--m-open-dur)); }
 .focus-mode :is(.side, .about):is(:hover, :focus-within) { opacity: 1; }
 @media (max-width: 620px) { :root:root .brand { font-size: 16px; line-height: 20px; white-space: nowrap; flex: 0 1 auto; min-width: 0; } .titlebar { padding-right: 140px; } }
-@media (max-width: 680px) { nav a:not([aria-current="page"]) > span:nth-child(2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+@media (max-width: 680px) { nav { overflow: hidden; } nav a { flex: 1 1 0; min-width: 0; } nav a:not([aria-current="page"]) > span:nth-child(2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

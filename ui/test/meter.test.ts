@@ -112,4 +112,17 @@ describe('what is shown', () => {
     expect(page.textContent).toContain('Nothing was read yet');
     expect(page.textContent).not.toContain('0%');
   });
+  it('shows the first reading by itself when the page draws at once on every change', async () => {
+    answers(forecast, { events: [event('a', 2 * DAY)] });
+    const el = document.createElement('div'); document.body.append(el);
+    const again = () => render(meterView(() => {}), el);
+    const off = reading.subscribe(again);
+    again();
+    await new Promise((r) => setTimeout(r, 30));
+    off();
+    expect(el.querySelectorAll('mr-meter-watch')).toHaveLength(1);
+    expect(el.textContent).toMatch(/12%[\s\S]*25%/);
+    expect(el.textContent).not.toContain('Nothing was read yet');
+    el.remove();
+  });
 });
