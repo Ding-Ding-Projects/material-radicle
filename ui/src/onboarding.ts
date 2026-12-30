@@ -1,4 +1,5 @@
 // First-run setup: choose where the data comes from, a look and a language, then start.
+import { phone } from './phone';
 import { nothing } from 'lit';
 import { settings } from './settings';
 import { btn, select, textField, toggle } from './c';
@@ -45,7 +46,7 @@ export function startOnboarding(): void {
         ${select(t('set.language'), s.language, [['en', 'English'], ['yue', '廣東話'], ['both', 'Both · 雙語']], (v) => { settings.set({ language: v as any }); update(); })}` },
       { title: t('words.ob.title'), body: wordsStep(s.words, update), next: t(`words.ob.continue.${s.words}`) },
       { title: t('ob.done'), body: html`<p>${t('ob.done.body')}</p>` },
-    ];
+    ].filter((x) => !phone() || x.title !== t('ob.data')); // a phone gets its data from the Hosts page
     step = Math.min(Math.max(step, 0), steps.length - 1);
     const cur = steps[step];
     const last = step === steps.length - 1;

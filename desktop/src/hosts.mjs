@@ -141,6 +141,8 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
 
   return {
     activeHost: () => find(state.active) ?? null,
+    /** For the phone apps, which save a file from the host themselves. The desktop app never hands this to its page. */
+    sessionHeaders: () => { const s = sessions.get(state.active); return s ? { cookie: s.cookie, 'x-csrf-token': s.csrf } : {}; },
     addressOf: (id) => need(id).url,
     isLocal: (id) => LOOPBACK.test(new URL(need(id).url).hostname),
     /** Also true when the host is reached by this computer's own network address. */
@@ -340,7 +342,7 @@ export async function createHosts({ file, fetchImpl = fetch, credentials = NOTHI
     if (piece) {
       try {
         const session = sessions.get(host.id);
-        const response = await fetchImpl(`${host.url}${piece}`, { method: 'PUT', redirect: 'error', signal: AbortSignal.timeout(LONG), headers: { accept: 'application/json', 'content-type': 'application/octet-stream', origin: host.url, cookie: session.cookie, 'x-csrf-token': session.csrf }, body: Buffer.from(op.data) });
+        const response = await fetchImpl(`${host.url}${piece}`, { method: 'PUT', redirect: 'error', signal: AbortSignal.timeout(LONG), headers: { accept: 'application/json', 'content-type': 'application/octet-stream', origin: host.url, cookie: session.cookie, 'x-csrf-token': session.csrf }, body: op.data });
         const body = await response.json().catch(() => ({}));
         if (response.status === 401) sessions.delete(host.id);
         return { ok: response.ok && body.ok !== false, output: JSON.stringify(body), error: response.ok ? undefined : body.error ?? `The host answered ${response.status}.` };

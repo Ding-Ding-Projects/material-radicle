@@ -14,6 +14,7 @@ import { toast } from '../ui';
 import { card, pageHeader } from './parts';
 import { signInForm, passwordForm, ownerForm } from './account-forms';
 import { html, say } from '../words';
+import { phone } from '../phone';
 
 let problem = '';
 let busy = false;
@@ -59,6 +60,7 @@ export function accountView(update: () => void): TemplateResult {
 function desktopAccount(hosts: Hosts, update: () => void): TemplateResult {
   return load('auth:desktop', () => hosts.list(), (list) => {
     const host = list.hosts.find((h) => h.id === list.active);
+    if (phone() && !host) return card(html`<h2 class="md-typescale-title-large">${say('No host yet')}</h2><p>${say('An account belongs to a host. Add yours first.')}</p><div class="row">${btn(t('nav.hosts'), () => { location.hash = '#/connect'; }, { icon: 'lan' })}</div>`);
     if (list.active === LOCAL || !host) return card(html`<h2 class="md-typescale-title-large">This computer</h2>
       <p>Actions run on this computer, which needs no account.</p>
       <p>To use another host and sign in to it, open <a href="#/connect">Hosts</a>.</p>`);

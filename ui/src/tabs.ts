@@ -9,6 +9,7 @@ import { toast, MenuItem } from './ui';
 import { PAGES } from './pages';
 import { drafts } from './drafts';
 import { html } from './words';
+import { phone } from './phone';
 
 export interface TabState { openTabs: string[]; pinnedTabs: string[]; closedTabs: string[] }
 
@@ -84,6 +85,8 @@ const apply = (next: TabState) => settings.set(next);
 
 /** Opens every page tab on first run; on update, only pages the strip has never offered. */
 export function initTabs(): void {
+  // A phone shows one page at a time, so nothing is opened beforehand.
+  if (phone()) { settings.set({ openTabs: ['home'], pinnedTabs: [], closedTabs: [] }); return; }
   const s = settings.get();
   const all = PAGES.map((p) => p.id);
   const fresh = all.filter((id) => !s.everOffered.includes(id) && !s.closedTabs.includes(id));

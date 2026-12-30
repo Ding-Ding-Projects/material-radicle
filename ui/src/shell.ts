@@ -66,6 +66,7 @@ import { authenticatorView, stopCamera, onScreen as authenticatorOnScreen } from
 import { installPersonal, elementMenu } from './personal/install';
 import { aidStrip } from './personal/aids';
 import { logoSrc } from './personal/logo';
+import { phone } from './phone';
 
 export { PAGES, type Page } from './pages';
 export { initTabs, closeTab, openEveryTab } from './tabs';
@@ -76,6 +77,8 @@ let current: Location = parse();
 const narrowQuery = typeof matchMedia === 'function' ? matchMedia('(max-width: 700px)') : undefined;
 
 function content(l: Location): TemplateResult {
+  const own = phone()?.view(l, draw);
+  if (own) return own;
   switch (l.name) {
     case 'home': return homeView(draw);
     case 'repos': return reposView(draw);
@@ -154,7 +157,7 @@ function titleBar(): TemplateResult {
   const s = settings.effective();
   const unread = notifications.unread();
   return html`<header class="title-bar" style="-webkit-app-region: drag">
-    ${narrowQuery?.matches ? nothing : menuButton()}
+    ${narrowQuery?.matches ? phone()?.lead(current) ?? nothing : menuButton()}
     <span class="brand">${plain() ? nothing : html`<img src=${logoSrc()} alt="" width="32" height="32">`}<strong>${s.displayName || SHIPPED_NAME}</strong></span>
     ${isDemo() ? html`<span class="demo-pill" title=${t('demo.banner')}>${t('shell.demo')}</span>` : nothing}
     ${s.adhd.timeAwareness ? html`<span class="clock">${formatTime(Date.now(), { date: false })}</span>` : nothing}

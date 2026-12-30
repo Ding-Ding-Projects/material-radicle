@@ -5,6 +5,7 @@ import { LOCAL_TOOLS } from './feat-tools';
 import { FEAT_API } from './feat-api';
 import { FEAT_MACHINES } from './feat-machines';
 import { FEAT_SERVERS } from './feat-servers';
+import { phone } from '../../phone';
 
 export interface Tool {
   id: string;
@@ -17,4 +18,4 @@ export interface Tool {
   load: () => Promise<{ view: (params: string[]) => TemplateResult }>;
 }
 
-export const TOOLS: Tool[] = [...LOCAL_TOOLS, ...FEAT_API, ...FEAT_MACHINES, ...FEAT_SERVERS];
+export const TOOLS: Tool[] = [...LOCAL_TOOLS, ...FEAT_API, ...FEAT_MACHINES, ...FEAT_SERVERS].filter((x) => !phone()?.leftOut.tools.includes(x.id));

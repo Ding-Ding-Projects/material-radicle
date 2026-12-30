@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Material Radicle</string>
+    <string name="title_activity_main">Material Radicle</string>
+    <string name="package_name">dev.dingding.materialradicle.phone</string>
+    <string name="custom_url_scheme">dev.dingding.materialradicle.phone</string>
+</resources>

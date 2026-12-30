@@ -1,0 +1,9 @@
+{
+  "appId": "dev.dingding.materialradicle.phone",
+  "appName": "Material Radicle",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "path": "android" },
+  "ios": { "path": "ios", "contentInset": "never", "scheme": "App" },
+  "plugins": { "SystemBars": { "insetsHandling": "css" } }
+}
