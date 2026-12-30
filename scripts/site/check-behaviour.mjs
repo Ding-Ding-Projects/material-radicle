@@ -118,6 +118,41 @@ try {
   check('settings: controls have names', (await p.eval(unnamed)).length === 0);
   await p.close();
 
+  // The features shared with the app
+  const personal = async (p, what) => { await p.eval(`window.sitePersonal(${what ? JSON.stringify(what) : ''}).then(() => 1)`); await sleep(400); };
+  const keys = (p, o) => p.eval(`(() => { (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...${JSON.stringify(o)} })); return 1; })()`);
+  p = await open('index.html', { reduced: true });
+  await personal(p, 'search');
+  check('shared: the search opens with pages, documents and settings', await p.eval(`(async () => { await new Promise((r) => setTimeout(r, 600)); return document.querySelectorAll('.palette li').length > 40; })()`));
+  await keys(p, { key: 'Escape' }); await sleep(300);
+  check('shared: Escape closes the search', !(await visible(p, '.palette')));
+  await p.eval(`(() => { document.querySelector('h1').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 200 })); return 1; })()`); await sleep(300);
+  check('shared: right-click opens one menu with a filter, and it is solid enough to read', await p.eval(`document.querySelectorAll('.context-menu').length === 1 && !document.querySelector('.site-menu') && !!document.querySelector('.context-menu input, .context-menu md-outlined-text-field') && getComputedStyle(document.querySelector('.context-menu')).position === 'fixed'`));
+  await keys(p, { key: 'Escape' });
+  await personal(p, 'access');
+  check('shared: accessibility tools open', await p.eval(`/Accessibility tools/.test(document.body.innerText)`));
+  await p.eval(`(() => { window.site.set({ size: 130 }); return 1; })()`); await sleep(200);
+  check('shared: text size follows the site setting', await p.eval(`document.documentElement.style.fontSize === '20.8px' && document.documentElement.style.getPropertyValue('--scale') === '1.3'`));
+  check('shared: the small meter names its source', await p.eval(`!!document.querySelector('[data-meter-card] a[href="https://codex-reset.com/"]')`));
+  await p.close();
+
+  p = await open('settings.html', { reduced: true });
+  for (const [route, words] of [['settings/access', 'Focus and accessibility'], ['appearance', 'App mark'], ['locks', 'Locks'], ['meter', 'Since the last global reset'], ['questions', 'How do I start'], ['changelog', 'Changelog'], ['tickets', 'Support'], ['history', 'History']]) {
+    await p.eval(`(() => { location.hash = '#/${route}'; return 1; })()`); await personal(p); await sleep(300);
+    check(`shared: the page ${route} opens`, await p.eval(`!document.querySelector('[data-personal]').hidden && document.querySelector('[data-site-settings]').hidden && document.querySelector('.shared-page').innerText.includes(${JSON.stringify(words)})`));
+    check(`shared: the page ${route} does not scroll sideways`, await p.eval('document.documentElement.scrollWidth <= innerWidth'));
+  }
+  await p.eval(`(() => { location.hash = '#main'; return 1; })()`); await sleep(300);
+  check('shared: the site settings come back', await visible(p, '[data-site-settings]'));
+  check('shared: what is kept does not mix with the app', await p.eval(`Object.keys(localStorage).every((k) => k.startsWith('site.') || k === 'material-radicle-site')`));
+  await p.close();
+
+  p = await open('canvas.html');
+  const one = await p.eval(`(async () => { let made; const make = URL.createObjectURL; URL.createObjectURL = (b) => { made = b; return make(b); }; HTMLAnchorElement.prototype.click = () => {}; document.querySelector('[data-save-board]').click(); for (let i = 0; i < 80 && !made; i++) await new Promise((r) => setTimeout(r, 100)); const text = made ? await made.text() : ''; return { size: text.length, outside: [...text.matchAll(/(?:src|href)="(?:https?:|\\.\\/)[^"]*"/g)].map((m) => m[0]).filter((x) => /support|fonts|\\.css|\\.webp|\\.svg/.test(x)), fonts: (text.match(/data:font/g) ?? []).length }; })()`);
+  check('canvas: one design is saved as a file that needs nothing else', one.size > 100000 && !one.outside.length && one.fonts >= 3);
+  check('canvas: the archives exist', (await p.eval(`Promise.all([...document.querySelectorAll('.take a[download]')].map((a) => fetch(a.href, { method: 'HEAD' }).then((r) => r.ok))).then((all) => all.length > 2 && all.every(Boolean))`)) === true);
+  await p.close();
+
   p = await open('canvas.html');
   await click(p, '[data-whole="true"]');
   check('canvas: whole boards can be shown', await p.eval(`document.querySelector('.boards').classList.contains('whole')`));

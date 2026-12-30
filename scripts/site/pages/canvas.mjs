@@ -1,9 +1,10 @@
 // The design canvas: a rendered picture of every board in design/**/frames, from the hand-written
 // list in ../canvas-boards.json. The build stops when a board has no picture or a picture is not listed.
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { REPO, esc, icon, t } from '../lib/html.mjs';
 import { imageSize } from '../lib/images.mjs';
+import { zip } from '../lib/zip.mjs';
 
 export function readBoards(root) {
   const sets = JSON.parse(readFileSync(join(root, 'scripts', 'site', 'canvas-boards.json'), 'utf8'));
@@ -27,6 +28,20 @@ export function readBoards(root) {
   return sets;
 }
 
+const FONT_CSS = [['Google Sans Flex', 'google-sans-flex', '1 1000'], ['Google Sans', 'google-sans-flex', '1 1000'], ['Google Sans Code', 'google-sans-code', '300 800'], ['Material Symbols Rounded', 'icons', '100 700']]
+  .map(([family, file, weight]) => `@font-face { font-family: '${family}'; src: url(./fonts/${file}.woff2) format('woff2'); font-weight: ${weight}; font-display: block; }\n`).join('');
+
+/** One archive for each set: the designs as they run, their canvas index, and a picture of each. */
+export function putZips(sets, assets) {
+  for (const set of sets) {
+    const live = join(assets, 'live', set.id);
+    if (!existsSync(live)) continue;
+    const files = readdirSync(live, { recursive: true }).map((f) => f.replace(/\\/g, '/')).filter((f) => statSync(join(live, f)).isFile()).sort().map((f) => ({ name: `designs/${f}`, data: readFileSync(join(live, f)) }));
+    for (const b of set.boards) files.push({ name: `pictures/${b.to.split('/').pop()}`, data: readFileSync(join(assets, b.to)) });
+    files.push({ name: 'READ-ME.txt', data: Buffer.from(`${set.en}: ${set.boards.length} designs of Material Radicle.\n\nOpen any .dc.html file in the designs folder in a browser. It works with no network.\ncanvas.json lists the pages, sizes and notes. The pictures folder has one picture of each design.\nLicence: see ${REPO}\n`) });
+    writeFileSync(join(assets, 'live', `${set.id}.zip`), zip(files));
+  }
+}
 export function copyBoards(sets, assets, root) {
   for (const set of sets) {
     mkdirSync(join(assets, 'boards', set.id), { recursive: true });
@@ -40,6 +55,21 @@ export function copyBoards(sets, assets, root) {
     cpSync(canvas, live, { recursive: true });
     const runtime = [join(root, set.dir, 'tools', 'preview-runtime.js'), join(root, 'design', 'tools', 'preview-runtime.js')].find((f) => existsSync(f));
     cpSync(runtime, join(live, 'support.js'));
+    // The boards name their fonts at Google. Here the same fonts come from this site, so opening a
+    // design tells nobody, and a downloaded one works with no network.
+    const fonts = join(live, 'fonts');
+    mkdirSync(fonts, { recursive: true });
+    cpSync(join(root, 'node_modules', '@fontsource-variable', 'google-sans-flex', 'files', 'google-sans-flex-latin-rond-normal.woff2'), join(fonts, 'google-sans-flex.woff2'));
+    cpSync(join(root, 'node_modules', '@fontsource-variable', 'google-sans-code', 'files', 'google-sans-code-latin-wght-normal.woff2'), join(fonts, 'google-sans-code.woff2'));
+    cpSync(join(root, 'site', 'fonts', 'board-icons.woff2'), join(fonts, 'icons.woff2'));
+    writeFileSync(join(live, 'fonts.css'), FONT_CSS);
+    const icons = new Set(readFileSync(join(root, 'site', 'fonts', 'board-icons.txt'), 'utf8').trim().split('\n')), lacking = new Set();
+    for (const f of readdirSync(live).filter((n) => n.endsWith('.html'))) {
+      const text = readFileSync(join(live, f), 'utf8');
+      for (const m of text.matchAll(/class="ms"[^>]*>\s*([a-z0-9_]+)\s*</g)) if (!icons.has(m[1])) lacking.add(m[1]);
+      writeFileSync(join(live, f), text.replace(/https:\/\/fonts\.googleapis\.com\/[^"]+/g, './fonts.css'));
+    }
+    if (lacking.size) throw new Error(`The boards' icon font lacks: ${[...lacking].join(', ')}. Run python3 scripts/site/cut-icons.py.`);
   }
 }
 
@@ -60,10 +90,11 @@ export function liveSet(root, set) {
   }).filter((p) => p.boards.length);
 }
 
+const picture = (set, b) => set.boards.find((x) => `${x.name}.dc.html` === b.file)?.to;
 function liveWall(base, set, pages) {
   return `<div class="livepages" role="group" aria-label="Pages of ${esc(set.en)}">${pages.map((p, i) => `<button type="button" class="btn line slim" data-page="${set.id}-${esc(p.key)}" aria-pressed="${i === 0}">${esc(p.name)} <span class="count">${p.boards.length}</span></button>`).join('')}</div>
 ${pages.map((p, i) => `<div class="livepage" id="page-${set.id}-${esc(p.key)}" data-page-body="${set.id}-${esc(p.key)}"${i ? ' hidden' : ''}>${p.boards.map((b) => `<figure class="liveboard">
-<figcaption><span class="t">${esc(b.title ?? b.file.replace('.dc.html', ''))}</span><span class="size">${b.w} × ${b.h}</span><a class="btn line slim" href="${base}live/${set.id}/${b.file}" target="_blank" rel="noopener">${t('Open alone', '單獨開')}</a></figcaption>
+<figcaption><span class="t">${esc(b.title ?? b.file.replace('.dc.html', ''))}</span><span class="size">${b.w} × ${b.h}</span><a class="btn line slim" href="${base}live/${set.id}/${b.file}" target="_blank" rel="noopener">${t('Open alone', '單獨開')}</a><button class="btn line slim" type="button" data-save-board="${base}live/${set.id}/${b.file}" aria-label="Download ${esc(b.title ?? b.file)}">${t('Download', '下載')}</button>${picture(set, b) ? `<a class="btn line slim" href="${base}${picture(set, b)}" download aria-label="Download a picture of ${esc(b.title ?? b.file)}">${t('Picture', '圖片')}</a>` : ''}</figcaption>
 <div class="frame" style="--w:${b.w};--h:${b.h}"><iframe title="${esc(b.title ?? b.file)}" data-src="${base}live/${set.id}/${b.file}" width="${b.w}" height="${b.h}" loading="lazy" tabindex="-1"></iframe><button type="button" class="use" aria-label="Use this board: ${esc(b.title ?? b.file)}">${t('Click to use the board', '撳一下就可以用')}</button></div>
 ${b.notes.map((n) => `<div class="sticky">${esc(n).replace(/\n/g, '<br>')}</div>`).join('')}</figure>`).join('')}</div>`).join('\n')}`;
 }
@@ -77,7 +108,8 @@ export function canvasPage(sets, root) {
 <p class="lead">${t(`${total} design boards, live: the real designs run right here on this site, nothing is sent anywhere else. There are pictures too, for the website, the app, the deploy app and the GitHub-style mode. A board is a design, not the shipped program: the app may differ.`, `${total} 張設計板圖，包括網站、程式、部署程式同 GitHub 風格模式。設計板係設計，唔係出咗街嘅程式，實物可能唔同。`)}</p>
 <div class="switch" role="group" aria-label="Live designs or pictures"><button type="button" data-view="live" aria-pressed="true">${t('Live designs', '真設計')}</button><button type="button" data-view="pictures" aria-pressed="false">${t('Pictures', '圖片')}</button></div>
 <div class="switch pics-only" role="group" aria-label="How much of each board to show" hidden><button type="button" data-whole="false" aria-pressed="true">${t('Top of each board', '每張嘅頂部')}</button><button type="button" data-whole="true" aria-pressed="false">${t('Whole board', '成張')}</button></div>
-<p class="jump">${sets.map((s) => `<a class="btn line slim" href="#${s.id}">${t(s.en, s.yue)}</a>`).join('')}</p></div>
+<p class="jump">${sets.map((s) => `<a class="btn line slim" href="#${s.id}">${t(s.en, s.yue)}</a>`).join('')}</p>
+<div class="take"><h2>${t('Take the designs with you', '拎走啲設計')}</h2><p>${t('Each archive holds the running designs, their notes and a picture of each. They open in any browser with no network. One design alone: press Download beside it.', '每個壓縮檔有行得嘅設計、筆記同每張圖。唔使網絡，任何瀏覽器都開到。淨係要一張：撳佢隔籬嘅「下載」。')}</p><p class="jump">${sets.map((s) => `<a class="btn line slim" href="${base}live/${s.id}.zip" download="material-radicle-designs-${s.id}.zip">${t(`${s.en}: all ${s.boards.length}`, `${s.yue}：全部 ${s.boards.length} 張`)}</a>`).join('')}</p><p class="small muted" role="status" data-saved></p></div></div>
 <div class="view-live">${live.map(({ set, pages }) => `<section class="cat"><h2 id="live-${set.id}">${t(set.en, set.yue)}</h2>${liveWall(base, set, pages)}</section>`).join('\n')}</div>
 <div class="view-pictures" hidden>${sets.map((s) => `<section class="cat"><h2 id="${s.id}">${t(s.en, s.yue)}</h2><div class="boards">${s.boards.map((b) => { const { width, height } = imageSize(b.from); return `<figure><a class="sheetimg" href="${base}${b.to}" tabindex="-1" aria-hidden="true"><img src="${base}${b.to}" alt="" width="${width}" height="${height}" loading="lazy"></a><figcaption><a href="${base}${b.to}">${esc(b.title)}</a></figcaption></figure>`; }).join('')}</div></section>`).join('\n')}</div>
 <section class="cat" style="padding-bottom: var(--section)"><h2>${t('The source of the boards', '設計板嘅原始檔')}</h2><p><a class="go" href="${REPO}/tree/main/design">${t('Open the design folder', '開設計資料夾')} ${icon.arrow}</a></p></section></div>`,

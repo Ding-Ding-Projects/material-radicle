@@ -19,7 +19,7 @@ import { docsHome, article, wikiPage } from './pages/docs.mjs';
 import { featuresPage } from './pages/features.mjs';
 import { download } from './pages/download.mjs';
 import { host } from './pages/host.mjs';
-import { canvasPage, copyBoards, readBoards } from './pages/canvas.mjs';
+import { canvasPage, copyBoards, putZips, readBoards } from './pages/canvas.mjs';
 import { settingsPage } from './pages/settings.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -64,7 +64,7 @@ buildSync({ entryPoints: [at('ui', 'src', 'select-box.ts')], bundle: true, forma
 // The personal features shared with the app: one entry, its parts loaded only when used.
 await bundle({ configFile: false, root: at('site'), base: './', logLevel: 'warn', publicDir: false, build: { target: 'es2022', outDir: join(OUT, 'assets', 'personal'), emptyOutDir: true, chunkSizeWarningLimit: 2000, modulePreload: false, rollupOptions: { input: at('site', 'personal.mjs'), preserveEntrySignatures: 'strict', output: { entryFileNames: 'personal.js', chunkFileNames: '[name]-[hash].js', assetFileNames: (a) => ((a.names?.[0] ?? a.name ?? '').endsWith('.css') ? 'personal.css' : '[name]-[hash][extname]') } } } });
 const cut = new Set(readFileSync(at('site', 'fonts', 'icons.txt'), 'utf8').trim().split('\n'));
-const symbols = new Set([...readFileSync(at('node_modules', 'material-symbols', 'index.d.ts'), 'utf8').matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]));
+const symbols = new Set([...readFileSync(at('node_modules', 'material-symbols', 'index.d.ts'), 'utf8').matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]).concat(readFileSync(at('site', 'fonts', 'older-names.txt'), 'utf8').trim().split('\n')));
 const missing = [...new Set([...readFileSync(join(OUT, 'assets', 'personal', 'personal.js'), 'utf8').matchAll(/(?<=["'`>])[a-z0-9_]+(?=["'`<])/g)].map((m) => m[0]))].filter((n) => symbols.has(n) && !cut.has(n));
 if (missing.length) throw new Error(`The website's icon font lacks: ${missing.join(', ')}. Run python3 scripts/site/cut-icons.py.`);
 cpSync(at('site', 'fonts', 'icons-LICENSE.txt'), join(OUT, 'assets', 'fonts', 'material-symbols-LICENSE.txt'));
@@ -79,6 +79,7 @@ const wiki = readWiki(root);
 const releases = await readReleases();
 const boards = readBoards(root);
 copyBoards(boards, join(OUT, 'assets'), root);
+putZips(boards, join(OUT, 'assets'));
 put('assets/search-index.json', JSON.stringify(searchIndex(articles, wiki, data)));
 const built = new Set(Object.keys(PAGE_PATHS));
 const pages = [];
