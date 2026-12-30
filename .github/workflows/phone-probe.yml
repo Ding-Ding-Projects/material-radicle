@@ -1,0 +1,39 @@
+name: Phone node probe
+# One-off question: can Radicle's own node run on a phone? Builds it for Android and iOS and starts it in an emulator.
+on: { push: { branches: [phone-probe] } }
+permissions: { contents: read }
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Build for Android (x86_64 and arm64)
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          rustup target add x86_64-linux-android aarch64-linux-android
+          export ANDROID_NDK_HOME=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}; echo "NDK $ANDROID_NDK_HOME"
+          cargo install cargo-ndk --locked >/dev/null 2>&1; cargo ndk --version
+          mkdir w && cd w && cargo init --name probe -q
+          for c in radicle-cli:0.25.0 radicle-node:0.23.0; do curl -sL https://static.crates.io/crates/${c%:*}/${c%:*}-${c#*:}.crate | tar xz; done
+          for t in x86_64 arm64-v8a; do for d in radicle-cli-0.25.0 radicle-node-0.23.0; do
+            (cd $d && cargo ndk -t $t -P 28 build --release --bins > ../$t-$d.log 2>&1 && echo "OK $t $d" || { echo "FAILED $t $d"; grep -E "^(error|warning: unused)" -A12 ../$t-$d.log | head -60; })
+          done; done
+          find . -path '*release/rad' -o -path '*release/radicle-node' | grep android | xargs ls -l || true
+      - name: Enable KVM
+        run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: sh -c 'cd w; for f in $(find . -path "*x86_64-linux-android/release/rad" -o -path "*x86_64-linux-android/release/radicle-node"); do adb push $f /data/local/tmp/; done; adb shell "cd /data/local/tmp; chmod 755 rad radicle-node; export RAD_HOME=/data/local/tmp/h HOME=/data/local/tmp RAD_PASSPHRASE=x; which git ssh ssh-agent; ./rad --version; ./rad auth --alias probe; echo exit \$?; ./radicle-node --version; ./radicle-node; echo exit \$?"'
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          rustup target add aarch64-apple-ios
+          mkdir w && cd w
+          for c in radicle-cli:0.25.0 radicle-node:0.23.0; do curl -sL https://static.crates.io/crates/${c%:*}/${c%:*}-${c#*:}.crate | tar xz; done
+          for d in radicle-cli-0.25.0 radicle-node-0.23.0; do (cd $d && cargo build --release --bins --target aarch64-apple-ios > ../$d.log 2>&1 && echo "OK $d" || { echo "FAILED $d"; grep -E "^error" -A12 ../$d.log | head -60; }); done
+          xcodebuild -version; xcrun simctl list devices available | head -60
