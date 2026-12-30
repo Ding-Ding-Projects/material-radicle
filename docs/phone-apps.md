@@ -13,6 +13,7 @@ A Radicle node does not run on a phone, so the app talks to a Material Radicle h
   neither program.
 - Tried on an Android emulator: `rad` and `radicle-node` compile for Android, and both stop with
   "A Git installation is required for Radicle to run."
+- Tried for iOS: `radicle-node` 0.23 does not compile, because it needs semaphore functions iOS lacks.
 
 Without a host the app can still look around public Radicle servers, use Storage, and use the tools
 that work on the device.
