@@ -46,12 +46,12 @@ export function drivePanel(element, api) {
     const looking = t(L('Looking for drives…', '搵緊磁碟…'));
     render(html`
       <section class="panel-block">
-        <div class="row"><h2 class="grow">${t(L('Drives plugged in now', '而家插住嘅磁碟'))}</h2>${button(t(L('Look again', '再搵一次')), { kind: 'text', icon: 'refresh', off: disks === null, on: load })}</div>
+        <div class="row"><h2 class="grow">${t(L('Drives plugged in now', '而家插住嘅磁碟'))}</h2>${button(t(L('Look again', '再搵一次')), { kind: 'text', icon: 'refresh', off: disks === null && ['Looking for drives now.', '而家搵緊磁碟。'], on: load })}</div>
         ${disks === null ? html`<p role="status">${looking}</p><div class="progress busy" role="progressbar" aria-label=${looking}><i></i></div>` : nothing}
         ${error ? html`<div class="note bad" role="alert"><span class="grow">${error}</span></div>` : nothing}
         ${disks && !disks.length && !error ? html`<p role="status">${t(L('No removable drive was found. Plug one in, then press Look again.', '搵唔到可移除磁碟。插入一個，再按「再搵一次」。'))}</p>` : nothing}
         ${disks?.length ? html`<div class="list drives" role="radiogroup" aria-label=${t(L('Drives plugged in now', '而家插住嘅磁碟'))}>${disks.map((d) => html`
-          <label class="opt ${d === chosen ? 'on' : ''} ${d.refusal ? 'off' : ''}">
+          <label class="opt ${d === chosen ? 'on' : ''} ${d.refusal ? 'off' : ''}" tabindex=${d.refusal ? '0' : '-1'} aria-disabled=${d.refusal ? 'true' : 'false'} data-why=${d.refusal ? t(REFUSED[d.refusal] ?? d.refusal) : ''}>
             <input type="radio" name="drive" .checked=${d === chosen} ?disabled=${!!d.refusal} @change=${() => pick(d.key)}>
             <span class="ticon">${icon('usb')}</span>
             <span class="opt-text"><span class="opt-title">${d.model}</span><span class="muted">${t(L(`Disk ${d.number}, serial ending ${d.tail}`, `磁碟 ${d.number}，序號尾 ${d.tail}`))}${d.volumes.filter((v) => v.letter).map((v) => ` · ${v.label || ''} (${v.letter}:)`)}</span></span>
@@ -171,7 +171,7 @@ export function findPanel(element, api, pi) {
             <div class="field narrow"><label for="found-address">${t(L('Know the address? Type it', '知道地址？打入嚟'))}</label>
               <div class="row nowrap"><input id="found-address" placeholder="192.168.1.40" spellcheck="false" autocomplete="off" .value=${typed}
                 @input=${(e) => { typed = e.target.value; draw(); }} @keydown=${(e) => e.key === 'Enter' && check()}>
-              ${button(t(L('Check', '檢查')), { kind: 'outlined', off: busy || !typed.trim(), on: check })}</div></div>
+              ${button(t(L('Check', '檢查')), { kind: 'outlined', off: busy ? ['Checking that address now.', '而家檢查緊個地址。'] : !typed.trim() && ['Type the address of the device first.', '先打部機嘅地址。'], on: check })}</div></div>
             ${problem ? html`<div class="note bad" role="alert"><span class="grow">${problem}</span></div>` : nothing}
             <p class="muted">${pi
               ? t(L(`Other ways: your router's list of connected devices (look for ${name}), or a screen on the Pi.`, `其他方法：睇路由器嘅裝置清單（搵 ${name}），或者幫 Pi 接個螢幕。`))

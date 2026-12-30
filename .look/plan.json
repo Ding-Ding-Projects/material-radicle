@@ -1,5 +1,5 @@
 {
- "deploy": false,
+ "deploy": true,
  "site": false,
  "shots": []
 }

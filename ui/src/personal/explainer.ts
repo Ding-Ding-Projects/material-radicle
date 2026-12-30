@@ -17,7 +17,13 @@ export function reasonFor(el: Element): string {
   return tp('This cannot be changed from here right now.', '而家喺呢度改唔到。');
 }
 
-export function stepsFor(reason: string): { label: string; href: string }[] {
+type Way = { label: string; href: string };
+let ways: ((reason: string) => Way[]) | null = null;
+/** Another program names its own places to go. */
+export const setWays = (fn: typeof ways): void => { ways = fn; };
+
+export function stepsFor(reason: string): Way[] {
+  if (ways) return ways(reason);
   const steps: { label: string; href: string }[] = [];
   if (/sign in/i.test(reason)) steps.push({ label: tp('Open the sign-in page', '去登入頁'), href: '#/signin' });
   if (/desktop app|docker|host|git installed|\brad\b/i.test(reason)) steps.push({ label: tp('Choose a host', '揀主機'), href: '#/connect' });

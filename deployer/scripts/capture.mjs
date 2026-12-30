@@ -78,6 +78,11 @@ async function main() {
 
   await win.loadURL('app://ui/index.html');
   await wait(800);
+  await shot('00-setup');
+  await js(`document.querySelector('.modal-host .shine').click()`);
+  await wait();
+  await shot('00-setup-look', { sizes: [[1440, 900]] });
+  await js(`document.querySelector('.modal-host [role=dialog]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
   await settings({ dimSum: false, cleanReminder: false, language: 'en' });
   await shot('01-target');
   await nav('#/instances');
@@ -170,9 +175,36 @@ async function main() {
   await click('.foot .btn.filled');
   await wait(600);
   await shot('23-options-zh');
+  await settings({ language: 'en', look: 'modern' });
+  // The parts shared with the main app.
+  const keys = (init) => js(`dispatchEvent(new KeyboardEvent('keydown', ${JSON.stringify(init)}))`);
+  const leave = () => js(`(document.querySelector('.modal-host [role=dialog], .context-menu') ?? window).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await nav('#/home');
+  await keys({ key: 'F', ctrlKey: true, shiftKey: true });
+  await wait();
+  await shot('28-search');
+  await leave();
+  await keys({ key: 'A', code: 'KeyA', altKey: true, shiftKey: true });
+  await wait();
+  await shot('29-access');
+  await leave();
+  await js(`(() => { const el = document.querySelector('.box .line, .opt'); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: r.left + 80, clientY: r.top + 20 })); })()`);
+  await wait();
+  await shot('30-menu', { sizes: [[1440, 900]] });
+  await leave();
+  for (const [name, hash] of [['31-personal', '#/settings/appearance'], ['32-language', '#/settings/language'], ['33-appearance', '#/appearance'], ['34-locks', '#/locks'], ['35-questions', '#/questions'], ['36-changelog', '#/changelog'], ['37-history', '#/history'], ['38-schedules', '#/settings/schedules']]) {
+    await nav(hash);
+    await shot(name);
+  }
+  await nav('#/settings');
+  await js(`document.querySelector('.btn[aria-disabled=true]').scrollIntoView({ block: 'center' }), document.querySelector('.btn[aria-disabled=true]').focus()`);
+  await wait();
+  await shot('39-why-off', { sizes: [[1440, 900]] });
   await settings({ language: 'en', look: 'plain' });
   await nav('#/home');
   await shot('24-target-plain');
+  await nav('#/settings/appearance');
+  await shot('40-personal-plain', { sizes: [[1440, 900]] });
   await settings({ look: 'modern' });
   await nav('#/home');
   await shot('25-small', { sizes: [[900, 640]] });

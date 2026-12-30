@@ -4,6 +4,7 @@ import { PAGES } from './pages';
 import { TOOLS } from './views/tools/registry';
 import { openAccess } from './a11y';
 import { settings } from './settings';
+import type { Command } from './command-list';
 import { t, tf, tr } from './i18n';
 import { openEveryTab, closeTab, closeOtherTabs, reopenTab, pinTab, tabKey } from './tabs';
 import { ITEMS, SECTIONS, sectionTitle } from './views/settings-items';
@@ -18,7 +19,8 @@ import type { RepoSummary } from './api';
 import { inWords, otherMode } from './words';
 import { switchWords } from './views/words-setting';
 
-export interface Command { id: string; group: 'pages' | 'settings' | 'actions' | 'repos'; label: string; detail?: string; words?: string; other?: string; run: () => void }
+export { remember, withRecents } from './command-list';
+export type { Command } from './command-list';
 
 const go = (hash: string) => () => { location.hash = hash; };
 const both = (key: string) => `${tr(key, 'en')} ${tr(key, 'yue')}`;
@@ -39,7 +41,7 @@ function commandsNow(repos: RepoSummary[], extra: { newTab?: () => void }): Comm
   const here = () => tabKey(parse());
   const action = (id: string, key: string, run: () => void): Command => ({ id: `action:${id}`, group: 'actions', label: t(key), words: both(key), run });
   return [
-    ...PAGES.map((p): Command => ({ id: `page:${p.id}`, group: 'pages', label: p.emojiOnly ? `${p.emojiOnly} ${t(p.key)}` : t(p.key), words: both(p.key), run: go(`#/${p.id}`) })),
+    ...PAGES.map((p): Command => ({ id: `page:${p.id}`, group: 'pages', label: p.emojiOnly ?? t(p.key), words: both(p.key), run: go(`#/${p.id}`) })),
     ...TOOLS.map((x): Command => ({ id: `tool:${x.id}`, group: 'pages', label: t(x.titleKey), detail: t('nav.tools'), words: `${both(x.titleKey)} ${x.about.join(' ')} ${x.words}`, run: go(`#/tools/${x.id}`) })),
     ...SECTIONS.map((id): Command => ({ id: `section:${id}`, group: 'settings', label: sectionTitle(id), words: both(`settings.section.${id}`), run: go(`#/settings/${id}`) })),
     ...ITEMS.map((i): Command => ({ id: `setting:${i.id}`, group: 'settings', label: t(i.label), detail: sectionTitle(i.section), words: `${both(i.label)} ${i.help ? both(i.help) : ''}`, run: go(`#/settings/${i.section}/${i.id}`) })),
@@ -72,14 +74,4 @@ function commandsNow(repos: RepoSummary[], extra: { newTab?: () => void }): Comm
     action('reload-page', 'command.reload', () => location.reload()),
     ...repos.map((r): Command => ({ id: `repo:${r.rid}`, group: 'repos', label: r.name, detail: r.rid, run: go(`#/repo/${encodeURIComponent(r.rid)}/source`) })),
   ];
-}
-
-export function remember(id: string): void {
-  settings.set({ recentCommands: [id, ...settings.get().recentCommands.filter((x) => x !== id)].slice(0, 8) });
-}
-
-/** With nothing typed, the recently used commands come first, newest first. */
-export function withRecents(list: Command[], recent: string[]): { command: Command; recent: boolean }[] {
-  const first = recent.map((id) => list.find((c) => c.id === id)).filter((c): c is Command => !!c);
-  return [...first.map((command) => ({ command, recent: true })), ...list.filter((c) => !first.includes(c)).map((command) => ({ command, recent: false }))];
 }

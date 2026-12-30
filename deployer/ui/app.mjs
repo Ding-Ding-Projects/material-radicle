@@ -7,6 +7,7 @@ import '../../ui/src/styles/material-tokens.css';
 import './styles.css';
 import './material.css';
 import '../../ui/src/select-box.ts';
+import { shared, startShared, sharedPath, SHARED_PAGES } from './shared.mjs';
 import { applyTheme } from './theme.mjs';
 import { movingScreen } from './motion.mjs';
 import { api, state, app, tr, tx, icon, button, toast, safely, focusHeading, titleOf, open, errorText, copy } from './common.mjs';
@@ -199,11 +200,12 @@ function overlays() {
 }
 
 /* ---------- frame ---------- */
-const NAV = [['instances', 'dns', 'instances'], ['home', 'add_circle', 'newDeployment'], ['settings', 'settings', 'settings'], ['source', 'folder_zip', 'source'], ['confusion', 'help', 'confusionName']];
+const NAV = [['instances', 'dns', 'instances'], ['home', 'add_circle', 'newDeployment'], ['settings', 'settings', 'settings'], ['source', 'folder_zip', 'source'], ['personal', 'tune', 'personal'], ['questions', 'quiz', 'questions'], ['confusion', 'help', 'confusionName']];
 const PAGE_OF = { instance: 'instances', remove: 'instances', missing: 'home', wizard: 'home' };
 
 function page() {
   const [name, id] = route();
+  if (sharedPath()) return html`<div class="companion shared-page" data-shared=${sharedPath()}></div>`;
   if (name === 'wizard' && state.wizard) return wizardScreen();
   if (name === 'missing') return missingScreen(state.targets?.find((t) => t.id === id));
   if (name === 'instances') return instancesScreen();
@@ -224,7 +226,7 @@ function navigate(event, to) {
 
 function draw() {
   const [name] = route();
-  const current = NAV.some(([p]) => p === name) ? name : PAGE_OF[name] ?? 'home';
+  const current = sharedPath() ? (name === 'questions' ? 'questions' : 'personal') : NAV.some(([p]) => p === name) ? name : PAGE_OF[name] ?? 'home';
   const modal = !!(state.moment || state.ask || state.sheet || state.find || state.stop);
   const log = document.querySelector('pre.log');
   const follow = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 40;
@@ -236,14 +238,17 @@ function draw() {
   const place = [`${location.hash}|${stage}`, at + (PAGE_OF[name] ? 0.5 : 0) + (stage + 1) / 10];
   movingScreen(document.querySelector('#root'), place, () => render(html`
     <a class="skip" href="#main" @click=${(e) => { e.preventDefault(); document.querySelector('#main').focus(); }}>${tr('skip')}</a>
-    <div class="frame" ?inert=${modal}>
-      <header class="titlebar">${icon('rocket_launch', 19)}<span class="brand">${appName()}</span></header>
-      <div class="shell"><nav aria-label=${tr('mainNav')}>${NAV.map(([p, i, key]) => html`<a href="#/${p}" aria-current=${current === p ? 'page' : 'false'} aria-label=${p === 'confusion' ? tr(key) : nothing} @click=${(e) => navigate(e, p)}>${p === 'confusion' ? html`<span aria-hidden="true" class="emoji">🐤</span>` : icon(i)}<span>${tr(key)}</span></a>`)}
+    <div class="frame ${shared.settings.effective().adhd.focus ? 'focus-mode' : ''}" data-behind ?inert=${modal}>
+      <header class="titlebar">${shared.ownMark() ?? icon('rocket_launch', 19)}<span class="brand">${appName()}</span>${shared.clock()}${shared.topButtons()}</header>
+      <div class="shell"><nav aria-label=${tr('mainNav')}>${NAV.map(([p, i, key]) => html`<a href="#/${p === 'personal' ? 'settings/appearance' : p}" aria-current=${current === p ? 'page' : 'false'} aria-label=${p === 'confusion' ? tr(key) : nothing} @click=${(e) => navigate(e, p)}>${p === 'confusion' ? html`<span aria-hidden="true" class="emoji">🐤</span>` : html`${icon(i)}<span>${tr(key)}</span>`}</a>`)}
         <div class="about wide"><p>${provenance()}</p>${commit && commit !== 'unknown' ? html`<p>${tr('source')} <code>${commit.slice(0, 12)}</code></p>` : nothing}</div></nav>
-      <main id="main" tabindex="-1">${page()}</main></div>
+      <main id="main" tabindex="-1">${shared.aids(draw)}${page()}</main></div>
     </div>
     ${overlays()}${cleanCard()}`, document.querySelector('#root')));
   document.title = appName();
+  const slot = document.querySelector('[data-shared]');
+  if (slot) shared.showPage(slot, slot.dataset.shared);
+  shared.mark();
   const after = document.querySelector('pre.log');
   if (after && follow) after.scrollTop = after.scrollHeight;
   mountPanel();
@@ -299,7 +304,7 @@ function mountPanel() {
 }
 
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
+  if (e.key !== 'Escape' || document.querySelector('.modal-host, .context-menu, .tour-card')) return;
   if (state.ask) return answer(false);
   if (state.moment) return closeMoment();
   if (state.stop) { state.stop = null; return draw(); }
@@ -325,6 +330,7 @@ addEventListener('hashchange', async () => {
 for (const query of ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: reduce)']) matchMedia(query).addEventListener('change', () => api.chrome?.(applyTheme(state.settings)));
 
 state.settings = await api.settingsGet();
+startShared({ draw, go: app.go, targets: () => state.targets ?? [], start: startWizard, detect });
 api.chrome?.(applyTheme(state.settings));
 dimSumSurprise();
 checkCleanReminder();

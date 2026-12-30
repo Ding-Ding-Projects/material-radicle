@@ -8,7 +8,7 @@ import { btn, icon, plain } from '../c';
 import { toast, record } from '../ui';
 import { pageHeader } from './parts';
 import { newSearch, searchBox, filterBy } from '../regex/search-box';
-import { ITEMS, SECTIONS, SECTION_ICONS, SectionId, SettingItem, sectionTitle, isChanged, resetItem } from './settings-items';
+import { activeItems, activeSections, SECTION_ICONS, SectionId, SettingItem, sectionTitle, isChanged, resetItem } from './settings-items';
 import { motionView } from './motion';
 
 const search = newSearch();
@@ -91,11 +91,13 @@ function panel(id: SectionId, items: SettingItem[], s: Settings, update: () => v
 export function settingsView(params: string[], update: () => void) {
   if (params[0] === 'motion') return motionView(update);
   const s = settings.get();
+  const items = activeItems(), sections = activeSections();
   const want = params.slice(0, 2).join('/');
   const [asked, item] = params;
+  if (!sections.includes(section)) section = sections[0];
   if (want !== scrolledTo) {
     scrolledTo = want;
-    section = (SECTIONS as readonly string[]).includes(asked) ? (asked as SectionId) : 'connection';
+    section = (sections as readonly string[]).includes(asked) ? (asked as SectionId) : sections[0];
     search.text = '';
     if (item) requestAnimationFrame(() => {
       const el = document.getElementById(`setting-${item}`);
@@ -103,23 +105,23 @@ export function settingsView(params: string[], update: () => void) {
       el?.querySelector<HTMLElement>('.setting-control :is(input, select, button, mr-select, md-switch, md-filled-tonal-button, md-outlined-button)')?.focus({ preventScroll: true });
     });
   }
-  const found = filterBy(search, ITEMS, searchText, update);
+  const found = filterBy(search, items, searchText, update);
   const searching = !!search.text;
   direct = searching ? new Set(filterBy(search, found.items, shownText, update).items) : null;
   const count = (id: SectionId) => found.items.filter((i) => i.section === id).length;
-  const shown = searching ? SECTIONS.filter((id) => count(id)) : [section];
+  const shown = searching ? sections.filter((id) => count(id)) : [section];
   const link = (id: SectionId) => {
     const current = !searching && id === section;
     const n = searching ? count(id) : 0;
-    const dirty = ITEMS.some((i) => i.section === id && isChanged(i, s));
+    const dirty = items.some((i) => i.section === id && isChanged(i, s));
     return html`<a href="#/settings/${id}" class=${current ? 'current' : ''} aria-current=${current ? 'page' : 'false'} @click=${() => { section = id; search.text = ''; scrolledTo = id; update(); }}>
       ${icon(SECTION_ICONS[id])}<span>${sectionTitle(id)}</span>${searching ? html`<span class="count-pill" aria-label=${tf('settings.matches', { count: n })}>${n}</span>` : dirty ? html`<span class="changed-dot" title=${t('settings.changed')}><span class="sr-only">${t('settings.changed')}</span></span>` : nothing}</a>`;
   };
   return html`<div class="settings-page">${pageHeader(t('nav.settings'), t('settings.about'), html`<div class="settings-search">${searchBox({ label: t('settings.search'), state: search, onChange: update })}</div>`)}
     <div class="settings-layout">
-      ${searching ? nothing : html`<details class="spick"><summary aria-label=${t('settings.pick')}>${icon(SECTION_ICONS[section])}<span>${sectionTitle(section)}</span><span class="muted">${tf('settings.of', { at: SECTIONS.indexOf(section) + 1, count: SECTIONS.length })}</span></summary>
-        <nav aria-label=${t('settings.sections')} @click=${(e: Event) => (e.currentTarget as HTMLElement).closest('details')?.removeAttribute('open')}>${SECTIONS.map(link)}</nav></details>`}
-      <nav class="settings-nav" aria-label=${t('settings.sections')}>${SECTIONS.map(link)}</nav>
+      ${searching ? nothing : html`<details class="spick"><summary aria-label=${t('settings.pick')}>${icon(SECTION_ICONS[section])}<span>${sectionTitle(section)}</span><span class="muted">${tf('settings.of', { at: sections.indexOf(section) + 1, count: sections.length })}</span></summary>
+        <nav aria-label=${t('settings.sections')} @click=${(e: Event) => (e.currentTarget as HTMLElement).closest('details')?.removeAttribute('open')}>${sections.map(link)}</nav></details>`}
+      <nav class="settings-nav" aria-label=${t('settings.sections')}>${sections.map(link)}</nav>
       <div class="settings-body">${searching && !found.pending && shown.length ? html`<p class="settings-count" role="status">${tf('settings.matches', { count: found.items.length })}</p>` : nothing}${found.pending ? html`<p aria-busy="true">${t('regex.running')}</p>`
         : shown.length ? shown.map((id) => panel(id, found.items.filter((i) => i.section === id), s, update))
         : html`<div class="settings-none"><p role="status">${t('settings.noMatch')}</p>${btn(t('settings.clearSearch'), () => { search.text = ''; update(); }, { kind: 'text', icon: 'close' })}</div>`}</div>
