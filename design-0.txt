@@ -1,0 +1,4 @@
+ok    Settings 1440x972
+ok    Base64-History 1440x873
+ok    Phone-Settings 360x780
+No faults found.
