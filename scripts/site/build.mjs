@@ -53,7 +53,9 @@ const design = (readFileSync(at('design', 'site', 'canvas', 'site.css'), 'utf8')
   .replace(/\.mr:not\(\.plain\)/g, ':root:not([data-plain]) .mr')
   .replace(/\.mr\.dark/g, ':root[data-theme="dark"] .mr')
   .replace(/\.mr\.plain/g, ':root[data-plain] .mr')
-  .replace(/\.mr\.still/g, ':root[data-still] .mr');
+  .replace(/\.mr\.still/g, ':root[data-still] .mr')
+  // Class names the shared features use too: the site's rules for them stop at those parts.
+  .replace(/\.(group|field|marks|sheet|steps|row|qa|why|count|fill|line|big|dot|bad|on)(?![\w-])/g, '$&:not(:where(.companion, .modal-host, .context-menu, .float-panel, .tour-card, .explainer, .toast-host) *)');
 put('assets/site.css', fonts + design + readFileSync(at('site', 'extra.css'), 'utf8'));
 for (const f of ['site.js', 'menu.js', 'search.js', 'search-worker.js', 'guide.js', 'host.js', 'choose.js', 'settings.js', 'canvas.js', 'icon.svg']) cpSync(at('site', f), join(OUT, 'assets', f));
 cpSync(at('site', 'social-preview.png'), join(OUT, 'social-preview.png'));

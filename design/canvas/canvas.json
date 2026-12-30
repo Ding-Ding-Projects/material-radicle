@@ -199,6 +199,10 @@
    "name": "Accounts, servers, live folder, backups"
   },
   {
+   "id": "meter",
+   "name": "Codex reset meter"
+  },
+  {
    "id": "appearance",
    "name": "Appearance"
   },
@@ -439,7 +443,7 @@
    "y": 2631,
    "w": 1440,
    "h": 1030,
-   "title": "Confusion",
+   "title": "🐤: what is going on",
    "page": "navigation",
    "expand": "fill",
    "is_interactive": true
@@ -812,8 +816,18 @@
    "expand": "fill",
    "is_interactive": true
   },
-  "Work-Queue.dc.html": {
+  "Curious-Files.dc.html": {
    "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "For the curious: files below a running job",
+   "page": "work",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Work-Queue.dc.html": {
+   "x": 1940,
    "y": 0,
    "w": 1440,
    "h": 860,
@@ -823,8 +837,8 @@
    "is_interactive": true
   },
   "Progress-Recovery.dc.html": {
-   "x": 1940,
-   "y": 0,
+   "x": 0,
+   "y": 1060,
    "w": 1440,
    "h": 878,
    "title": "Push",
@@ -833,8 +847,8 @@
    "is_interactive": true
   },
   "Live-Chart.dc.html": {
-   "x": 0,
-   "y": 1038,
+   "x": 1940,
+   "y": 1060,
    "w": 1440,
    "h": 936,
    "title": "Live chart",
@@ -2114,6 +2128,75 @@
    "expand": "fill",
    "is_interactive": true
   },
+  "Reset-Meter.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Codex reset meter",
+   "page": "meter",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Reset-Meter-New.dc.html": {
+   "x": 1940,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Codex reset meter: a reset just came",
+   "page": "meter",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Reset-Meter-First.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "Codex reset meter: first use",
+   "page": "meter",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Reset-Meter-Away.dc.html": {
+   "x": 1940,
+   "y": 1060,
+   "w": 1440,
+   "h": 900,
+   "title": "Codex reset meter: the source does not answer",
+   "page": "meter",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Reset-Meter-Home.dc.html": {
+   "x": 0,
+   "y": 2120,
+   "w": 1440,
+   "h": 900,
+   "title": "Home with the small meter",
+   "page": "meter",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Reset-Meter-Plain.dc.html": {
+   "x": 1940,
+   "y": 2120,
+   "w": 1440,
+   "h": 900,
+   "title": "Codex reset meter in the plain look",
+   "page": "meter",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Phone-Reset-Meter.dc.html": {
+   "x": 0,
+   "y": 3180,
+   "w": 360,
+   "h": 780,
+   "title": "Phone: Codex reset meter",
+   "page": "meter",
+   "is_interactive": true
+  },
   "Appearance-Editor.dc.html": {
    "x": 0,
    "y": 0,
@@ -2769,6 +2852,7 @@
   "Bulk-Actions.dc.html",
   "Data-Folder.dc.html",
   "Problem-Log.dc.html",
+  "Curious-Files.dc.html",
   "Work-Queue.dc.html",
   "Progress-Recovery.dc.html",
   "Live-Chart.dc.html",
@@ -2900,6 +2984,13 @@
   "Live-Folder.dc.html",
   "Backup-Schedule.dc.html",
   "Look-Around.dc.html",
+  "Reset-Meter.dc.html",
+  "Reset-Meter-New.dc.html",
+  "Reset-Meter-First.dc.html",
+  "Reset-Meter-Away.dc.html",
+  "Reset-Meter-Home.dc.html",
+  "Reset-Meter-Plain.dc.html",
+  "Phone-Reset-Meter.dc.html",
   "Appearance-Editor.dc.html",
   "Colour-Picker.dc.html",
   "App-Logo.dc.html",
@@ -3089,7 +3180,7 @@
    "w": 340,
    "page": "navigation",
    "fill": "blue",
-   "text": "Confusion\n\nShows: One page for \"what is it doing and why did that not work\": jobs running now, jobs waiting, recent problems with the next step, and short answers.\n\nTry: Open the output of the failed push. Cancel the running fetch.\n\nStill unbuilt: The page and its five sections exist. Putting the fix on the problem itself, and cancelling a job on the host, are new."
+   "text": "🐤: what is going on\n\nShows: One page for \"what is it doing and why did that not work\": jobs running now, jobs waiting, recent problems with the next step, and short answers.\n\nTry: Open the output of the failed push. Cancel the running fetch.\n\nStill unbuilt: The page and its five sections exist. Putting the fix on the problem itself, and cancelling a job on the host, are new."
   },
   "note-inbox": {
    "x": 1480,
@@ -3387,8 +3478,16 @@
    "fill": "blue",
    "text": "Private problem log\n\nShows: An optional, private record of what goes wrong, sent at most once an hour to a repository only you can read. You see the exact text first.\n\nTry: Walk through Off, Sign in and On. Then Paused: the repository became public, so sending stopped by itself.\n\nStill unbuilt: All of it. Problems are only kept in memory today and are gone after a restart."
   },
-  "note-work-queue": {
+  "note-curious-files": {
    "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "work",
+   "fill": "blue",
+   "text": "For the curious: files below a running job\n\nShows: Below the progress of a job, small files that say how far it is. Image work also gets a Dockerfile and a Compose record that run nothing.\n\nTry: Save the JSON. The job is not touched.\n\nStill unbuilt: Nothing."
+  },
+  "note-work-queue": {
+   "x": 3420,
    "y": 0,
    "w": 340,
    "page": "work",
@@ -3396,16 +3495,16 @@
    "text": "Waiting work\n\nShows: Pressing a busy action puts it in line at once, and the same button takes it out again. Every waiting job says what it waits for.\n\nTry: Press Push: it becomes \"Take out of line\" and joins the list. Move it up, cancel it, or switch to A job failed and choose what the waiting ones do. The last state is the calm page when nothing is happening.\n\nStill unbuilt: The app can store a waiting job but nothing ever makes one. The buttons, the order, starting by itself and the choices after a failure are new. The Confusion page has the first three lists already, without a bar, a cancel or a link to the log."
   },
   "note-progress-recovery": {
-   "x": 3420,
-   "y": 0,
+   "x": 1480,
+   "y": 1060,
    "w": 340,
    "page": "work",
    "fill": "blue",
    "text": "Push\n\nShows: A push that shows its own progress in its own dialog, names the slow optional part, and offers the way out right where it failed.\n\nTry: Step through the strip. \"Someone was faster\" offers to bring their commits in first. It never offers a force push.\n\nStill unbuilt: A push shows only a spinner and a message at the bottom. The bar, the phases, stopping after sending, and the recovery choices beside the error are new. Git recovery has a page of its own already."
   },
   "note-live-chart": {
-   "x": 1480,
-   "y": 1038,
+   "x": 3420,
+   "y": 1060,
    "w": 340,
    "page": "work",
    "fill": "blue",
@@ -4434,6 +4533,62 @@
    "page": "folders",
    "fill": "blue",
    "text": "Look around the public network\n\nShows: Reading public repositories on a public server without a host, and opening Radicle links in the app.\n\nTry: Nothing to press on this board.\n\nStill unbuilt: See the page."
+  },
+  "note-reset-meter": {
+   "x": 1480,
+   "y": 0,
+   "w": 340,
+   "page": "meter",
+   "fill": "blue",
+   "text": "Codex reset meter\n\nShows: Three readings: the time since the last global reset with an estimate, and the person's own two windows with times they typed. Below, every kind of event with its own colour, icon and name.\n\nTry: Look at the credit beside the numbers. Read the line that says it is an estimate.\n\nStill unbuilt: Nothing. The numbers on this board are samples; the app reads the real ones."
+  },
+  "note-reset-meter-new": {
+   "x": 3420,
+   "y": 0,
+   "w": 340,
+   "page": "meter",
+   "fill": "blue",
+   "text": "Codex reset meter: a reset just came\n\nShows: A new global reset: its line slides in with its colour, the meter starts again, a message says what happened, and a time typed before it asks to be checked.\n\nTry: Find the question about the typed time. Nothing is moved without asking.\n\nStill unbuilt: Nothing. The numbers on this board are samples; the app reads the real ones."
+  },
+  "note-reset-meter-first": {
+   "x": 1480,
+   "y": 1060,
+   "w": 340,
+   "page": "meter",
+   "fill": "blue",
+   "text": "Codex reset meter: first use\n\nShows: Before anything was typed or read. It says so instead of showing 0%.\n\nTry: Type \"3h 20m\", or press My 5 hours start now.\n\nStill unbuilt: Nothing. The numbers on this board are samples; the app reads the real ones."
+  },
+  "note-reset-meter-away": {
+   "x": 3420,
+   "y": 1060,
+   "w": 340,
+   "page": "meter",
+   "fill": "blue",
+   "text": "Codex reset meter: the source does not answer\n\nShows: The source is away. The last reading stays with its time and a \"last known\" mark, an old chance is gone, and the person's own windows go on.\n\nTry: Press Try again.\n\nStill unbuilt: Nothing. The numbers on this board are samples; the app reads the real ones."
+  },
+  "note-reset-meter-home": {
+   "x": 1480,
+   "y": 2120,
+   "w": 340,
+   "page": "meter",
+   "fill": "blue",
+   "text": "Home with the small meter\n\nShows: The small meter on Home: the three readings in short, the estimate label and the credit. Pressing it opens the page.\n\nTry: Press the card. Press the credit: it opens the source instead.\n\nStill unbuilt: Nothing. The numbers on this board are samples; the app reads the real ones."
+  },
+  "note-reset-meter-plain": {
+   "x": 3420,
+   "y": 2120,
+   "w": 340,
+   "page": "meter",
+   "fill": "blue",
+   "text": "Codex reset meter in the plain look\n\nShows: The same page with the system's own controls and fonts. Every reading, list, filter, form and link is still there.\n\nTry: Compare it with the first board of this page.\n\nStill unbuilt: Nothing. The numbers on this board are samples; the app reads the real ones."
+  },
+  "note-phone-reset-meter": {
+   "x": 400,
+   "y": 3180,
+   "w": 340,
+   "page": "meter",
+   "fill": "blue",
+   "text": "Phone: Codex reset meter\n\nShows: The meter on a phone: one reading below the other.\n\nTry: Scroll down to the events.\n\nStill unbuilt: Nothing. The numbers on this board are samples; the app reads the real ones."
   },
   "note-appearance-editor": {
    "x": 1480,
