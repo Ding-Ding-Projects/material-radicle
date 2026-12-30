@@ -28,7 +28,7 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera reads the code of a sign-in for the Authenticator page. No picture is kept.</string>
+	<string>The camera takes photos for Storage and reads sign-in codes for the Authenticator page. Nothing is sent anywhere.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Face ID opens Storage when you turn that on.</string>
 	<key>NSLocalNetworkUsageDescription</key>

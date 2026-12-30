@@ -18,18 +18,27 @@ env:
   PHONE_BUILD: ${{ github.run_number }}
 
 jobs:
-  storage:
+  # One page for both phones, and the same page with the check in it.
+  page:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - run: npm ci --prefix mobile
+        with: { node-version: 24, cache: npm, cache-dependency-path: '**/package-lock.json' }
+      - run: npm ci && npm ci --prefix mobile
       - run: npm run types --prefix mobile
       - run: npm test --prefix mobile
+      - name: Build the page and the page with the check
+        run: |
+          npm run web:check --prefix mobile && mv mobile/www mobile/www-check
+          npm run web --prefix mobile
+          ! grep -rl "Secret paper" mobile/www
+      - uses: actions/upload-artifact@v4
+        with: { name: page, path: 'mobile/www*', retention-days: 3 }
 
   android:
+    needs: page
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -37,32 +46,97 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - name: Build the page
-        run: npm ci && npm ci --prefix mobile && npm run web --prefix mobile
-      - name: Build the app
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - uses: actions/download-artifact@v4
+        with: { name: page, path: mobile }
+      - run: npm ci --prefix mobile
+      # With the secret PHONE_SIGNING_SEED every build has the same key, so each version installs over
+      # the one before. Without it this is a test build with a key that is thrown away.
+      - name: Make the signing key
+        env: { PHONE_SIGNING_SEED: '${{ secrets.PHONE_SIGNING_SEED }}' }
+        run: |
+          set -eu
+          if [ -n "$PHONE_SIGNING_SEED" ]; then
+            python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install cryptography==51.0.1
+            export PHONE_KEYSTORE_PASSWORD=$(openssl rand -hex 24)
+            echo "::add-mask::$PHONE_KEYSTORE_PASSWORD"
+            "$RUNNER_TEMP/v/bin/python" mobile/release/key.py "$RUNNER_TEMP/phone.p12"
+            { echo "PHONE_KEYSTORE=$RUNNER_TEMP/phone.p12"; echo "PHONE_KEYSTORE_PASSWORD=$PHONE_KEYSTORE_PASSWORD"; echo PHONE_KEPT_KEY=true; } >> "$GITHUB_ENV"
+          else
+            echo "::notice::No PHONE_SIGNING_SEED: this is a test build."
+          fi
+      - name: Build the app, and the two builds that are tried here
         working-directory: mobile
-        run: npx cap sync android && cd android && ./gradlew --no-daemon assembleRelease
-      - run: find mobile/android/app/build/outputs -name '*.apk' -exec ls -l {} +
+        run: |
+          set -eu
+          mkdir -p out
+          npx cap sync android
+          (cd android && ./gradlew --no-daemon -q assembleRelease assembleDebug)
+          cp android/app/build/outputs/apk/release/app-release.apk "out/Material-Radicle-0.1.$PHONE_BUILD-android.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk ui.apk
+          mv www www-app && cp -r www-check www && npx cap sync android
+          (cd android && ./gradlew --no-daemon -q assembleDebug)
+          cp android/app/build/outputs/apk/debug/app-debug.apk check.apk
+          ls -l out ./*.apk
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Try it in an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disk-size: 4096M
+          disable-animations: true
+          working-directory: mobile
+          script: sh check/android.sh check.apk
+      - name: Publish it
+        if: github.ref == 'refs/heads/main'
+        working-directory: mobile
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: node release/publish.mjs android out/*.apk
 
   ios:
+    needs: page
     runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - name: Build the page
-        run: npm ci && npm ci --prefix mobile && npm run web --prefix mobile
-      - name: Build for the simulator and for an iPhone, without a signature
+      - uses: actions/download-artifact@v4
+        with: { name: page, path: mobile }
+      - run: npm ci --prefix mobile
+      - name: Build for an iPhone without a signature, and for the simulator
         working-directory: mobile
         run: |
           set -eo pipefail
           xcodebuild -version
+          mkdir -p out
+          build() { # sdk, folder, the rest of the settings
+            local sdk=$1 to=$2; shift 2
+            (cd ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk "$sdk" -derivedDataPath "$to" \
+              CURRENT_PROJECT_VERSION=$PHONE_BUILD MARKETING_VERSION=0.1.$PHONE_BUILD "$@" build > "$to.log" 2>&1) || { grep -E "error:|error " "ios/App/$to.log" | sort -u | head -40; tail -20 "ios/App/$to.log"; exit 1; }
+          }
           npx cap sync ios
-          cd ios/App
-          for sdk in iphonesimulator iphoneos; do
-            xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk $sdk -derivedDataPath build \
-              CURRENT_PROJECT_VERSION=$PHONE_BUILD MARKETING_VERSION=0.1.$PHONE_BUILD CODE_SIGNING_ALLOWED=NO build | grep -E "error|warning: .*(PhonePlugin|CapacitorView)|BUILD" 
-          done
-          ls build/Build/Products
+          build iphoneos device CODE_SIGNING_ALLOWED=NO
+          mkdir -p pack/Payload && cp -R ios/App/device/Build/Products/Release-iphoneos/App.app pack/Payload/
+          (cd pack && zip -qry "../out/Material-Radicle-0.1.$PHONE_BUILD-ios-unsigned.ipa" Payload)
+          mv www www-app && cp -r www-check www && npx cap sync ios
+          build iphonesimulator check CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
+          ls -l out
+      - name: Try it in a simulator
+        working-directory: mobile
+        run: |
+          set -eu
+          ID=$(xcrun simctl list devices available -j | node -e 'const d=Object.entries(JSON.parse(require("fs").readFileSync(0)).devices).filter(([k])=>/iOS/.test(k)).sort(([a],[b])=>a.localeCompare(b,"en",{numeric:true})).at(-1);const p=d[1].find(x=>/^iPhone/.test(x.name));console.error(d[0],p.name);console.log(p.udid)')
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          bash check/ios.sh ios/App/check/Build/Products/Release-iphonesimulator/App.app
+      - name: Publish it
+        if: github.ref == 'refs/heads/main'
+        working-directory: mobile
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: node release/publish.mjs ios out/*.ipa

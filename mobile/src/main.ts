@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import type { Phone } from '../../ui/src/phone';
 import { phoneWording } from './words.ts';
 
+declare const __CHECK__: boolean;
 const late: Pick<Phone, 'view' | 'lead'> = { view: () => undefined, lead: () => { throw new Error('Too early.'); } };
 const phone: Phone = {
   kind: Capacitor.getPlatform() as Phone['kind'],
@@ -16,4 +17,5 @@ const phone: Phone = {
   lead: (l) => late.lead(l),
 };
 (globalThis as { materialRadicle?: unknown }).materialRadicle = { phone };
-void import('./app.ts').then((m) => m.start(phone, late));
+if (__CHECK__) void import('./check.ts').then((m) => m.runCheck());
+else void import('./app.ts').then((m) => m.start(phone, late));
