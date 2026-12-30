@@ -7,6 +7,17 @@ export const REPOSITORY = 'https://github.com/Ding-Ding-Projects/material-radicl
 
 export const CHANGELOG: Release[] = [
   // Entries for the work after 0.1.0 are added here as each commit lands.
+  { version: '0.1.191', date: '2026-12-30', items: [
+    { kind: 'added', text: 'Deploy app: a tab for every page and opened instance. Close, pin, move and reopen them from the menu or the keyboard.', sha: 'e235df0555219885c56831672a859068870bc827' },
+    { kind: 'added', text: 'Deploy app: choose several instances and check, start, stop, restart, update or remove them together.', sha: 'e235df0555219885c56831672a859068870bc827' },
+    { kind: 'added', text: 'Deploy app: drop a file or folder on a path box to fill it in.', sha: 'e235df0555219885c56831672a859068870bc827' },
+    { kind: 'changed', text: 'Deploy app: deleting data and writing a drive need a two-second hold on the button.', sha: 'e235df0555219885c56831672a859068870bc827' },
+    { kind: 'fixed', text: 'Website: the pictures of the designs are separate downloads, so every file is small enough to go online.', sha: '33710fdb644ee29fdd44520214a3e31ce1376e83' },
+  ] },
+  { version: '0.1.187', date: '2026-12-30', items: [
+    { kind: 'added', text: 'Website: search, accessibility tools, colours, locks, tour, questions, changelog and the reset meter. Every design can be downloaded.', sha: '644d2a813360b4cd89037d0626c548bb0bac0fed' },
+    { kind: 'fixed', text: 'The Codex reset meter shows its first reading by itself.', sha: '5310b3b3a3ffc241459fb90d4a21a1d42825726f' },
+  ] },
   { version: '0.1.186', date: '2026-12-30', items: [
     { kind: 'added', text: 'For the curious: small files below the progress of a job that say how far it is. They hold counts and times only.', sha: '1f5830935685e3e457840cd840e5dc1ced7a2b88' },
     { kind: 'fixed', text: 'The deploy app draws its right-click menu, tour and explanations in the same look as the rest.', sha: '1f5830935685e3e457840cd840e5dc1ced7a2b88' },
