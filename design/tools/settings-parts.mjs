@@ -1,7 +1,7 @@
 // The settings row and its data, shared by the wide, phone and quick add boards.
 // Section and row names match SECTIONS and ITEMS in ui/src/views/settings-items.ts.
 import { GROUP_CSS } from './material.mjs';
-import { btn, esc, help, ic, iconBtn, iff, mut, v } from './lib.mjs';
+import { btn, esc, help, ic, iconBtn, iff, mut, twoKeyVals, v } from './lib.mjs';
 
 const LINE = `1px solid ${v('outline-variant')}`;
 const seg = (...o) => ({ k: 'seg', o });
@@ -76,7 +76,7 @@ export const SECTIONS = [
     r('export', 'Save settings to a file', 'To move them or keep a copy', 'A JSON file without passwords and without your personal wording.', { k: 'act', t: 'Export', on: 'toastExport' }, null),
     r('import', 'Load settings from a file', 'Checked before anything changes', 'You see how many settings would change and which values are refused, then decide.', { k: 'act', t: 'Import', on: 'openImport' }, null),
     r('history', 'Save the history', 'What you did in this app', 'A JSON file of the actions on the History page.', { k: 'act', t: 'Export', on: 'toastExport' }, null),
-    r('resetAll', 'Reset every setting', 'Tabs, favourites and School mode stay', 'Asks you to type a word and hold the button. Repositories and your account on the host are not touched.', { k: 'act', t: 'Reset…', on: 'openReset' }, null),
+    r('resetAll', 'Reset every setting', 'Tabs, favourites and School mode stay', 'Asks for two keys and a slider. Repositories and your account on the host are not touched.', { k: 'act', t: 'Reset…', on: 'openReset' }, null),
   ]],
 ].map(([id, t, icon, rows]) => ({ id, t, icon, rows }));
 export const ROWS = SECTIONS.flatMap((s) => s.rows.map((x) => ({ ...x, sec: s.id })));
@@ -137,7 +137,7 @@ ${iff('notAdding', `<div style="padding:8px 16px;border-top:${LINE};display:flex
 export const sectionPanel = (s) => iff(`sec_${s.id}`, `<section aria-labelledby="h-${s.id}" style="border:${LINE};border-radius:20px;background:${v('surface-container-low')};overflow:hidden;animation:rise .24s cubic-bezier(.2,0,0,1) backwards"><div style="display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 6px 4px 16px;border-bottom:${LINE}"><h2 id="h-${s.id}" style="margin:0;font-size:16px;line-height:22px;font-weight:600">${s.t}</h2><span style="flex:1"></span>${iff(`n_${s.id}`, btn(`Undo {{ c_${s.id} }}`, { kind: 'text', icon: 'undo', on: `u_${s.id}`, aria: `Undo every change in ${s.t}` }), false)}</div><div>${s.rows.map(row).join('')}</div></section>`, s.id === 'appearance');
 
 /** State and values behind the rows. `at` is the open section. */
-export const setState = (at) => `{ at: '${at}', q: '', re: false, flags: 'i', open: '', val: ${JSON.stringify(Object.fromEntries(ROWS.filter((x) => x.c && x.d != null).map((x) => [x.id, x.now])))}, test: '', silent: false, word: 0, wordBad: false, tint: '', adding: false, nk: 'Theme', nv: 'Dark', nf: '19:00', nt: '07:00', days: [], rules: [{ k: 'Theme', v: 'Dark', f: '19:00', t: '07:00', d: [], on: true }, { k: 'Density', v: 'Compact', f: '09:00', t: '17:00', d: [1, 2, 3, 4, 5], on: false }], dlg: '', typed: '', hold: false, pin: '', pick: false, toast: '' }`;
+export const setState = (at) => `{ at: '${at}', q: '', re: false, flags: 'i', open: '', val: ${JSON.stringify(Object.fromEntries(ROWS.filter((x) => x.c && x.d != null).map((x) => [x.id, x.now])))}, test: '', silent: false, word: 0, wordBad: false, tint: '', adding: false, nk: 'Theme', nv: 'Dark', nf: '19:00', nt: '07:00', days: [], rules: [{ k: 'Theme', v: 'Dark', f: '19:00', t: '07:00', d: [], on: true }, { k: 'Density', v: 'Compact', f: '09:00', t: '17:00', d: [1, 2, 3, 4, 5], on: false }], dlg: '', typed: '', turned: false, at: 0, pin: '', pick: false, toast: '' }`;
 export const setVals = () => `...(() => {
 const D = ${JSON.stringify(ROWS.filter((x) => !x.full).map((x) => ({ id: x.id, s: x.sec, k: x.c.k, o: x.c.k === 'colour' ? COLOURS : x.c.o, u: x.c.unit ?? '', d: x.d, w: [x.l, /\{\{/.test(x.h) ? '' : x.h, x.x].join('\n') })))};
 const N = ${JSON.stringify(SECTIONS.map((x) => ({ id: x.id, t: x.t })))};
@@ -178,8 +178,8 @@ rules: s.rules.map((x, j) => ({ what: x.k + ' becomes ' + x.v, when: x.f + ' to 
 newKey: s.nk, setNewKey: (e) => this.setState({ nk: e.target.value, nv: V[e.target.value][0] }), newVal: s.nv, newVals: V[s.nk], setNewVal: (e) => this.setState({ nv: e.target.value }), newFrom: s.nf, setNewFrom: (e) => this.setState({ nf: e.target.value }), newTo: s.nt, setNewTo: (e) => this.setState({ nt: e.target.value }), ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6].flatMap((d) => [['day' + d, s.days.includes(d)], ['dayp' + d, () => this.setState({ days: s.days.includes(d) ? s.days.filter((y) => y !== d) : [...s.days, d].sort() })]])),
 saveRule: () => { this.setState({ rules: [...s.rules, { k: s.nk, v: s.nv, f: s.nf, t: s.nt, d: s.days, on: true }], adding: false, days: [] }); say('Schedule added'); },
 toastExport: () => say('Saved material-radicle-settings.json'), toastOn: !!s.toast, toastText: s.toast,
-openImport: () => this.setState({ dlg: 'import' }), openReset: () => this.setState({ dlg: 'reset', typed: '' }), closeDlg: () => { clearTimeout(this.h); this.setState({ dlg: '', hold: false }); }, dImport: s.dlg === 'import', dReset: s.dlg === 'reset', dPin: s.dlg === 'pin', doImport: () => { this.setState({ dlg: '' }); say('6 settings loaded'); },
-typed: s.typed, setTyped: (e) => this.setState({ typed: e.target.value }), notTyped: s.typed !== 'reset', holding: s.hold ? '100%' : '0%', holdOn: () => { if (this.state.typed !== 'reset') return; this.setState({ hold: true }); this.h = setTimeout(() => { this.setState({ val: Object.fromEntries(D.filter((r) => r.d != null).map((r) => [r.id, r.id.startsWith('school') ? this.state.val[r.id] : r.d])), tint: '', rules: [], dlg: '', hold: false }); say('Every setting is back to its shipped value'); }, 2000); }, holdOff: () => { clearTimeout(this.h); if (this.state.hold) this.setState({ hold: false }); },
+openImport: () => this.setState({ dlg: 'import' }), openReset: () => this.setState({ dlg: 'reset', typed: '', turned: false, at: 0 }), closeDlg: () => { this.setState({ dlg: '', turned: false, at: 0 }); }, dImport: s.dlg === 'import', dReset: s.dlg === 'reset', dPin: s.dlg === 'pin', doImport: () => { this.setState({ dlg: '' }); say('6 settings loaded'); },
+${twoKeyVals('reset', `this.setState({ val: Object.fromEntries(D.filter((r) => r.d != null).map((r) => [r.id, r.id.startsWith('school') ? this.state.val[r.id] : r.d])), tint: '', rules: [], dlg: '', typed: '', turned: false, at: 0 }); say('Every setting is back to its shipped value');`)}
 pin: s.pin, setPin: (e) => this.setState({ pin: e.target.value.replace(/[^0-9]/g, '').slice(0, 8) }), pinShort: s.pin.length < 4, pinGo: () => { put('school', this.state.val.school === 'On' ? 'Off' : 'On'); this.setState({ dlg: '' }); }, pinTitle: val.school === 'On' ? 'Turn School mode off' : 'Turn School mode on',
 ...(theme && theme !== 'System' ? { darkState: theme === 'Dark' ? 'on' : 'off' } : {}), ...(still ? { motionState: 'off' } : {}), zoom: String((+val.textSize || 100) / 100) };
 })(),`.replace(/\\\\\\\\/g, '\\\\').replace(/\\\\\//g, '\\/').replace(/\\\\s/g, '\\s');

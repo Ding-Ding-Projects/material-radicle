@@ -52,10 +52,13 @@ export const SHELL: Record<string, [string, string]> = {
   'catalog.search': ['Search every destination', '搜尋所有目的地'],
 
   'draft.kept': ['Your unsent text is kept. It will be there when you come back to that page.', '未送出嘅文字留住咗，返去嗰頁就見到。'],
-  'confirm.lost': ['This cannot be undone from the app, and what it removes is lost here. To continue, type this name and then press and hold the button for two seconds:', '呢個動作喺程式入面復原唔到，移除咗嘅嘢就冇。要繼續，請打呢個名，然後撳住個掣兩秒：'],
-  'confirm.name': ['Name', '名稱'],
-  'confirm.hold': ['Hold to {action}', '撳住嚟{action}'],
-  'confirm.why': ['Type the exact name first to make the button usable.', '先打啱個名，個掣先用得。'],
+  'confirm.lost': ['This cannot be undone from the app, and what it removes is lost here. To continue, use both keys, then move the slider all the way. The name to type:', '呢個動作喺程式入面復原唔到，刪咗嘅嘢就冇咗。要繼續，先用兩條鎖匙，再將滑桿推到盡頭。要打嘅名：'],
+  'confirm.key1': ['First key: type the name', '第一條鎖匙：打個名'],
+  'confirm.key2': ['Second key: turn it on', '第二條鎖匙：扭開佢'],
+  'confirm.slide': ['Slide all the way to {action}', '推到盡頭嚟{action}'],
+  'confirm.done': ['Confirmed', '已確認'],
+  'confirm.exit': ['Emergency exit', '緊急出口'],
+  'confirm.why': ['The slider is free once both keys are used.', '用齊兩條鎖匙，滑桿先郁得。'],
 
   'regex.switch': ['Regex', '正規表示式'],
   'regex.builder': ['Regex builder', '正規表示式工具'],

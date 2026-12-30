@@ -1,8 +1,9 @@
 // Options, plan review, progress and the two endings of a deployment.
+import { shared } from '../shared.mjs';
 import { html, nothing } from 'lit';
 import { duration, submitted, routeStates } from '../format.mjs';
 import { form, defaults } from '../form.mjs';
-import { api, state, draw, go, tr, tx, icon, badge, button, holdButton, facts, head, stepBar, screen, spacer, safely, copy, open, routeList, clock, titleOf, nameOf, focusHeading, visible, linked } from '../common.mjs';
+import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, stepBar, screen, spacer, safely, copy, open, routeList, clock, titleOf, nameOf, focusHeading, visible, linked } from '../common.mjs';
 import { curious } from '../../../ui/src/companion/ui.ts';
 import { billTable } from '../bill.mjs';
 
@@ -151,6 +152,9 @@ function options(w) {
 }
 
 function review(w) {
+  const label = w.plan.deployLabel ? tx(w.plan.deployLabel) : tr('deploy');
+  // Writing over a drive cannot be undone, so it takes the two keys and the slider first.
+  const sure = async () => { if (await shared.superConfirm(w.plan.creates.map((c) => tx(c.name)).join(', '), 'erase', label)) deploy(); };
   const commands = w.plan.steps.flatMap((s) => s.commands ?? []);
   return screen({
     top: html`${stepBar(2)}${head(tr('checkPlan'), tr('nothingCreated'))}`,
@@ -163,7 +167,7 @@ function review(w) {
         <p class="muted">${tr('noShell')}</p>${w.show ? html`<pre tabindex="0" aria-label=${tr('commands')}>${commands.join('\n')}</pre>` : nothing}</section>` : nothing}
       <section><h2>${tr('changeMind')}</h2>${w.plan.changeMind ? html`<p>${tx(w.plan.changeMind)}</p>` : html`<p>${tr('cancelAnyTime')}</p><p class="muted">${tr('onlyOurs')}</p>`}</section>`,
     side: stops(w).length ? routeList(stops(w), tr('willMake')) : nothing,
-    foot: html`${button(tr('back'), { kind: 'text', icon: 'arrow_back', on: () => { w.stage = 'options'; draw(); focusHeading(); } })}${spacer()}${w.plan.danger ? holdButton(tr('holdTo', w.plan.deployLabel ? tx(w.plan.deployLabel) : tr('deploy')), { icon: 'play_arrow', on: deploy }) : button(w.plan.deployLabel ? tx(w.plan.deployLabel) : tr('deploy'), { kind: 'filled', icon: 'play_arrow', on: deploy })}`,
+    foot: html`${button(tr('back'), { kind: 'text', icon: 'arrow_back', on: () => { w.stage = 'options'; draw(); focusHeading(); } })}${spacer()}${button(label, { kind: w.plan.danger ? 'danger' : 'filled', icon: 'play_arrow', on: w.plan.danger ? sure : deploy })}`,
   });
 }
 

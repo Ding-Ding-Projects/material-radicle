@@ -2,7 +2,7 @@
 import { html, nothing } from 'lit';
 import { shared } from '../shared.mjs';
 import { statusOf, STATUS_LOOK, filterInstances } from '../format.mjs';
-import { api, state, draw, go, tr, tx, icon, badge, button, holdButton, whyOff, facts, head, screen, spacer, safely, copy, open, clock, stamp, titleOf, busy, radio, focusHeading, errorText } from '../common.mjs';
+import { api, state, draw, go, tr, tx, icon, badge, button, whyOff, facts, head, screen, spacer, safely, copy, open, clock, stamp, titleOf, busy, radio, focusHeading, errorText } from '../common.mjs';
 
 const BUSY = ['Another action on this instance is still running. It turns on when that ends.', '呢個部署仲有另一個動作做緊，做完就用得。'];
 
@@ -175,7 +175,7 @@ export async function openRemoval(id) {
     state.removal = { item, failed: errorText(error) };
     return draw();
   }
-  state.removal = { item, preview, deleteData: !preview.removes.length, typed: '' };
+  state.removal = { item, preview, deleteData: !preview.removes.length };
   draw();
 }
 
@@ -186,10 +186,12 @@ export function removeScreen(id) {
   if (r.failed) return screen({ top: head(tr('removeName', item.name), where(item)), body: html`<div class="note bad" role="alert">${icon('error')}<span class="grow">${r.failed}</span></div>`,
     foot: html`${button(tr('cancel'), { kind: 'text', on: () => go('instances') })}${spacer()}${button(tr('checkAgain'), { kind: 'filled', icon: 'refresh', on: () => openRemoval(id) })}` });
   const hasData = preview.data.length > 0;
-  const locked = r.deleteData ? r.typed !== item.name : !preview.removes.length;
+  const locked = !r.deleteData && !preview.removes.length;
   const list = (rows) => facts(rows.map((x) => [tx(x.kind), tx(x.name)]));
   const confirm = () => safely(async () => {
-    await api.action(item.id, 'remove', { deleteData: r.deleteData, confirmName: r.typed });
+    // Data that is deleted is gone, so it takes the two keys and the slider first.
+    if (r.deleteData && !(await shared.superConfirm(tr('instanceAndData', item.name), item.name, tr('deleteVerb')))) return;
+    await api.action(item.id, 'remove', { deleteData: r.deleteData, confirmName: r.deleteData ? item.name : '' });
     state.removal = null;
     go('instances');
   });
@@ -198,11 +200,10 @@ export function removeScreen(id) {
     body: html`<p>${tr(preview.removes.length ? 'stopsWorking' : 'onlyData')}</p>
       ${hasData ? html`<fieldset class="group"><legend>${tr('whatData')}</legend>
         ${radio({ name: 'data', title: tr('keepData'), detail: tr('keepDataHelp'), checked: !r.deleteData, off: !preview.removes.length && ['Only the data is left of this instance, so there is nothing else to remove.', '呢個部署淨返資料，冇其他嘢可以移除。'], pick: () => { r.deleteData = false; draw(); } })}
-        ${radio({ name: 'data', title: tr('deleteAlso'), detail: tr('deleteAlsoHelp'), checked: r.deleteData, pick: () => { r.deleteData = true; draw(); } })}</fieldset>` : nothing}
-      ${r.deleteData ? html`<div class="field narrow"><label for="confirm-name">${tr('typeName', item.name)}</label><input id="confirm-name" autocomplete="off" spellcheck="false" .value=${r.typed} @input=${(e) => { r.typed = e.target.value; draw(); }}></div>` : nothing}`,
+        ${radio({ name: 'data', title: tr('deleteAlso'), detail: tr('deleteAlsoHelp'), checked: r.deleteData, pick: () => { r.deleteData = true; draw(); } })}</fieldset>` : nothing}`,
     side: html`${preview.removes.length ? html`<section><h2>${tr('whatGoes')}</h2>${list(preview.removes)}${r.deleteData && hasData ? list(preview.data) : nothing}</section>` : r.deleteData ? html`<section><h2>${tr('whatGoes')}</h2>${list(preview.data)}</section>` : nothing}
       ${!r.deleteData && hasData ? html`<section><h2>${tr('whatStays')}</h2>${list(preview.data)}</section>` : nothing}`,
     foot: html`${button(tr('cancel'), { kind: 'text', id: 'remove-no', on: () => { state.removal = null; go('instances'); } })}${spacer()}
-      ${(r.deleteData ? holdButton : button)(r.deleteData ? tr('holdTo', tr('removeAndDelete')) : tr('removeKeep'), { kind: 'danger', off: locked && (r.deleteData ? ['Type the exact name of the instance above. That is the check before data is deleted.', '喺上面打番個部署嘅名，先可以刪除資料。'] : ['There is nothing to remove but the data. Choose to delete the data as well.', '淨返資料可以移除。揀埋「刪除資料」。']), on: confirm })}`,
+      ${button(tr(r.deleteData ? 'removeAndDelete' : 'removeKeep'), { kind: 'danger', off: locked && ['There is nothing to remove but the data. Choose to delete the data as well.', '淨返資料可以移除。揀埋「刪除資料」。'], on: confirm })}`,
   });
 }

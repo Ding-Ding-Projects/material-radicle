@@ -20,7 +20,7 @@ import { btn, icon, plain } from '../c';
 import { openModal, Modal } from '../modal';
 import { aidStrip } from '../personal/aids';
 import { accessButton, openAccess, readAloud } from '../a11y';
-import { contextMenu, copy, formatTime, MenuItem, sound, toast, narrate } from '../ui';
+import { contextMenu, copy, formatTime, MenuItem, sound, superConfirm, toast, narrate } from '../ui';
 import { installPersonal, elementMenu } from '../personal/install';
 import { appearanceView, locksView } from '../personal/pages';
 import { ticketsView } from '../personal/tickets';
@@ -44,7 +44,7 @@ import { celebrate } from '../celebrate';
 import { scopeCss } from './scope-css';
 import { tabItems, tabKeys } from './tabs';
 
-export { curious, meterCard, settings, applyTheme, toast, narrate, sound, contextMenu, startTour, openAccess, mark, tp, readAloud };
+export { curious, meterCard, settings, applyTheme, toast, narrate, sound, contextMenu, startTour, openAccess, mark, tp, readAloud, superConfirm };
 export { bulkBar, rowCheck, Selection } from '../records/selection';
 export { keepTabs, tabRow, tabItems } from './tabs';
 export type { Settings, Command, MenuItem, TourStep };

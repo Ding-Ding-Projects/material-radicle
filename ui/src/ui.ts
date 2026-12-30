@@ -87,29 +87,44 @@ export async function promptText(title: string, initial = ''): Promise<string | 
 }
 
 /**
- * Two-key confirmation for destructive actions: the person types the exact name of the thing,
- * then holds the button. Either step alone does nothing.
+ * Two-key confirmation for destructive actions. Two keys that work apart from each other, typing the
+ * exact name and turning a switch, free a slider, and only the slider moved all the way does it.
+ * A press at the far end of the track is no slide, and letting go halfway puts it back.
  */
 export function superConfirm(what: string, name: string, action: string): Promise<boolean> {
   return new Promise((resolve) => {
     let typed = '';
+    let turned = false;
+    let at = 0;
+    let pressed: 'no' | 'first' | 'drag' | 'jumped' = 'no';
     let result = false;
-    let timer: number | undefined;
     const title = `${action} ${what}?`;
-    const arm = (e: Event) => { (e.currentTarget as HTMLElement).classList.add('holding'); timer = window.setTimeout(() => { result = true; modal.close(); }, 2000); };
-    const release = (e: Event) => { (e.currentTarget as HTMLElement).classList.remove('holding'); clearTimeout(timer); };
+    const free = () => typed === name && turned;
+    const letGo = () => { pressed = 'no'; if (!result && at) { at = 0; modal.redraw(); } };
+    const slide = (e: Event) => {
+      const range = e.target as HTMLInputElement;
+      const to = Number(range.value);
+      if (result) return;
+      if (pressed === 'first') pressed = to - at > 40 ? 'jumped' : 'drag';
+      at = !free() || pressed === 'jumped' ? 0 : to;
+      if (at !== to) range.value = String(at);
+      if (at === 100) { result = true; sound('success'); setTimeout(() => modal.close(), 260); }
+      modal.redraw();
+    };
+    const turn = () => { turned = !turned; if (!free()) at = 0; modal.redraw(); };
+    const key = (n: number, done: boolean, label: string, control: TemplateResult) => html`<div class="sc-key" data-on=${done}><span class="sc-mark" aria-hidden="true">${done ? '✓' : n}</span><div><span id="sc-key-${n}">${label}</span>${control}</div></div>`;
     const modal = openModal(() => html`
         <h2>${settings.effective().dialogEmoji ? '⚠️ ' : ''}${title}</h2>
         <p>${t('confirm.lost')} <strong>${name}</strong></p>
-        <label class="plain-field"><span>${t('confirm.name')}</span><input autocomplete="off" autofocus data-no-draft .value=${typed} @input=${(e: Event) => { typed = (e.target as HTMLInputElement).value; modal.redraw(); }}></label>
-        <div class="actions row">
-          <button class="plain-btn" @click=${() => modal.close()}>${t('action.cancel')}</button>
-          <button class="hold-btn" ?disabled=${typed !== name}
-            @pointerdown=${arm} @pointerup=${release} @pointerleave=${release} @pointercancel=${release}
-            @keydown=${(e: KeyboardEvent) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && typed === name) arm(e); }}
-            @keyup=${release}>${tf('confirm.hold', { action: action.toLowerCase() })}</button>
-          ${typed !== name ? html`<span class="why">${t('confirm.why')}</span>` : nothing}
-        </div>`, { label: title, className: 'super-confirm', alert: true, onClose: () => { clearTimeout(timer); resolve(result); } });
+        ${key(1, typed === name, t('confirm.key1'), html`<input autocomplete="off" spellcheck="false" autofocus data-no-draft aria-labelledby="sc-key-1" .value=${typed} @input=${(e: Event) => { typed = (e.target as HTMLInputElement).value; if (!free()) at = 0; modal.redraw(); }}>`)}
+        ${key(2, turned, t('confirm.key2'), plain() ? html`<input type="checkbox" aria-labelledby="sc-key-2" .checked=${turned} @change=${turn}>` : html`<button type="button" class="sc-turn" role="switch" aria-checked=${turned} aria-labelledby="sc-key-2" @click=${turn}><span></span></button>`)}
+        <div class="sc-slide" data-free=${free()} data-done=${result} style="--at:${at / 100}">
+          <span aria-hidden="true">${result ? t('confirm.done') : tf('confirm.slide', { action: action.toLowerCase() })}</span>
+          <input type="range" min="0" max="100" step="1" .value=${String(at)} ?disabled=${!free()} aria-label=${tf('confirm.slide', { action: action.toLowerCase() })} aria-valuetext="${at}%"
+            @pointerdown=${() => { pressed = 'first'; }} @pointerup=${letGo} @pointercancel=${letGo} @input=${slide}>
+        </div>
+        ${free() ? nothing : html`<p class="why">${t('confirm.why')}</p>`}
+        <div class="actions row"><button type="button" class="plain-btn sc-exit" @click=${() => modal.close()}>${t('confirm.exit')}</button></div>`, { label: title, className: 'super-confirm', alert: true, onClose: () => resolve(result) });
   });
 }
 

@@ -1,5 +1,11 @@
 {
  "deploy": true,
  "site": false,
- "shots": []
+ "shots": [
+  {
+   "name": "home",
+   "at": "home",
+   "tall": true
+  }
+ ]
 }

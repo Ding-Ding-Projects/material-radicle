@@ -54,23 +54,6 @@ export const radio = ({ name, title, detail, checked, pick, off = false, extra }
   <input type="radio" name=${name} .checked=${checked} ?disabled=${!!off} @change=${pick}>
   <span class="opt-text"><span class="opt-title">${title}${extra ?? nothing}</span>${detail ? html`<span class="muted">${detail}</span>` : nothing}</span></label>`;
 
-/**
- * For what cannot be undone: the second key after a typed name. It acts only when it is held for two
- * seconds, with the pointer, Enter or Space; letting go before that does nothing.
- */
-let holding;
-const letGo = (e) => { clearTimeout(holding); holding = undefined; e.currentTarget.classList.remove('holding'); };
-const press = (on) => (e) => {
-  if (holding || (e.type === 'keydown' && !['Enter', ' '].includes(e.key))) return;
-  if (e.type === 'keydown') e.preventDefault();
-  const el = e.currentTarget;
-  el.classList.add('holding');
-  holding = setTimeout(() => { holding = undefined; el.classList.remove('holding'); on(); }, 2000);
-};
-export const holdButton = (label, { icon: name, on, off = false } = {}) => html`<button type="button" class="btn danger hold" aria-disabled=${off ? 'true' : nothing} data-why=${whyOff(off)} aria-describedby="hold-help"
-    @pointerdown=${off ? nothing : press(on)} @pointerup=${letGo} @pointerleave=${letGo} @pointercancel=${letGo} @keydown=${off ? nothing : press(on)} @keyup=${letGo} @blur=${letGo}>${name ? icon(name, 18) : nothing}<span>${label}</span></button>
-  <span class="sr" id="hold-help">${tr('holdHelp')}</span>`;
-
 /** The target beside a path box: one dropped file or folder of the right kind fills the box, anything else says why not. */
 const drops = new Map();
 export function dropBox(id, kind, onPath) {
