@@ -189,10 +189,11 @@ async function main() {
   await wait();
   await shot('29-access');
   await leave();
-  await js(`(() => { const el = document.querySelector('.box .line, .opt'); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: r.left + 80, clientY: r.top + 20 })); })()`);
+  const menuAt = () => js(`(() => { const el = document.querySelector('.box .line, .opt'); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: r.left + 80, clientY: r.top + 20 })); })()`);
+  await menuAt();
   await wait();
   await must('.context-menu');
-  await shot('30-menu', { sizes: [[1440, 900]] });
+  writeFileSync(join(out, '30-menu-1440.png'), (await win.webContents.capturePage()).toPNG());
   await leave();
   for (const [name, hash] of [['31-personal', '#/settings/appearance'], ['32-language', '#/settings/language'], ['33-appearance', '#/appearance'], ['34-locks', '#/locks'], ['35-questions', '#/questions'], ['36-changelog', '#/changelog'], ['37-history', '#/history'], ['38-schedules', '#/settings/schedules'], ['41-meter', '#/meter']]) {
     await nav(hash);

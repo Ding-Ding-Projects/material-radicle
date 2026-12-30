@@ -312,6 +312,11 @@ addEventListener('keydown', (e) => {
   if (state.sheet) return closeSheet();
   if (state.menu) { const id = state.menu; state.menu = null; draw(); document.querySelector(`.menu-wrap > button[aria-label$=": ${state.instances.find((i) => i.id === id)?.name}"]`)?.focus(); }
 });
+// Web addresses open in the browser, never in this window.
+addEventListener('click', (e) => {
+  const link = e.composedPath().find((n) => n instanceof HTMLAnchorElement && /^https?:/.test(n.getAttribute('href') ?? ''));
+  if (link && !e.defaultPrevented) { e.preventDefault(); open(link.href); }
+});
 addEventListener('pointerdown', (e) => { if (state.menu && !e.target.closest('.menu-wrap')) { state.menu = null; draw(); } });
 for (const type of ['online', 'offline']) addEventListener(type, () => { state.online = navigator.onLine; draw(); });
 addEventListener('hashchange', async () => {

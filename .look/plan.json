@@ -1,20 +1,5 @@
 {
- "deploy": true,
- "site": false,
- "shots": [
-  {
-   "name": "home",
-   "at": "home",
-   "tall": true
-  },
-  {
-   "name": "phone-home",
-   "at": "home",
-   "tall": true,
-   "size": [
-    390,
-    800
-   ]
-  }
- ]
+ "deploy": false,
+ "site": true,
+ "shots": []
 }

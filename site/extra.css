@@ -167,3 +167,15 @@
 :root:not([data-plain]) .mr .pager a { padding: 14px 24px; border-radius: 24px; background: var(--panel); font-weight: 500; }
 :root:not([data-plain]) .mr .pager a:hover { background: color-mix(in srgb, var(--ink) 8%, var(--panel)); color: var(--ink); }
 :root:not([data-plain]) .mr .noscript { margin: 12px var(--slab); border-radius: 16px; background: var(--panel); }
+
+/* The personal features shared with the app */
+.mr .top .tool { flex: none; }
+@container (max-width: 599px) { .mr .top .wrap { gap: 0; } .mr .top .wrap > .btn.slim { display: none; } }
+.mr .shared-nav { padding-top: 20px; } .mr .shared-nav a[aria-current] { background: var(--chosen); color: var(--on-chosen); }
+.mr.on-shared main { zoom: 1; } .mr .shared-page .companion-page { padding-inline: 0; max-width: none; }
+.mr .meter-home h2 { margin-bottom: 20px; } .mr .meter-home .companion { max-width: 640px; }
+.site-aids { padding: 8px var(--gutter, 24px); }
+.mr.focus-mode :is(.foot, .shared-nav) { opacity: .35; } .mr.focus-mode :is(.foot, .shared-nav):is(:hover, :focus-within) { opacity: 1; }
+:root[data-contrast="more"] .mr { --muted: var(--ink); --md-sys-color-on-surface-variant: var(--md-sys-color-on-surface); --md-sys-color-outline-variant: var(--md-sys-color-outline); }
+:root[data-ring="strong"] .mr :focus-visible { outline: 4px solid var(--md-sys-color-primary); outline-offset: 3px; }
+:root[data-targets="large"] .mr :is(.btn, .icon, .switch button) { min-height: 52px; min-width: 52px; }

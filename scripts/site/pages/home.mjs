@@ -76,6 +76,10 @@ ${go('features', t('Search the whole list', '搜尋成張清單'))}</div>
 <p class="key small muted"><span class="marks"><i></i> ${t('Works', '用得')}</span><span class="marks"><i class="half"></i> ${t('Works in part', '部分用得')}</span></p></div>
 </div></section>
 
+<section class="meter-home"><div class="wrap"><h2>${t('Codex reset meter', 'Codex 重置計')}</h2>
+<div class="companion" data-meter-card><p class="lead">${t('When the usage limits of Codex start again: the last global reset, an estimate, and your own two windows.', 'Codex 嘅用量上限幾時重新開始：上次全體重置、估計，同你自己嘅兩個時段。')}</p>
+<p><a class="go" href="${link('settings')}#/meter">${t('Open the meter', '打開重置計')}</a> <span class="small muted">${t('Data', '資料')}: <a href="https://codex-reset.com/">codex-reset.com</a></span></p></div></div></section>
+
 <section class="ask"><div class="wrap">
 <h2>${t('What do you want to do?', '你想做乜？')}</h2>
 <div class="tasks">

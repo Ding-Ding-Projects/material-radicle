@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 const R = 'repo/' + encodeURIComponent('rad:z3demoGardenWq8mLrT1p3PpL9Zr4L');
-const pages = ['home','repos','inbox','notifications','git','github-sync','storage','backup','tools','draw','extensions','nodes','ci','identity','signin','connect','accounts','explore','appearance','locks','tickets','authenticator','activity','history','changelog','updates','questions','problems','data','help','settings'];
+const pages = ['home','repos','inbox','notifications','git','github-sync','storage','backup','tools','draw','extensions','nodes','ci','identity','signin','connect','accounts','explore','appearance','locks','tickets','authenticator','activity','meter','history','changelog','updates','questions','problems','data','help','settings'];
 const S = pages.map((p) => ({ name: p, at: p, tall: true }));
 const add = (name, at, o = {}) => S.push({ name, at, tall: true, ...o });
 for (const s of ['source','commits','issues','patches','peers','activity','network','git','settings']) add(`repo-${s}`, `${R}/${s}`);

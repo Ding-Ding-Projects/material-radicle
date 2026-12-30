@@ -49,6 +49,8 @@ export interface CompanionHost {
   items: string[];
   /** The program's own entries in the search. */
   commands(): Command[];
+  /** Entries that arrive later; told to draw again when they do. */
+  more?(redraw: () => void): void;
   /** Its own right-click entries for what was clicked, before the shared ones. */
   menu?(target: Element): MenuItem[];
   tour: TourStep[];
@@ -106,7 +108,7 @@ function commands(): Command[] {
     act('reload', t('command.reload'), () => location.reload()),
   ];
 }
-export const openSearch = (): void => openPaletteWith({ commands });
+export const openSearch = (): void => openPaletteWith({ commands, more: (redraw) => host.more?.(redraw) });
 
 /** The two buttons every page shows: search and accessibility tools. */
 export const topButtons = (): TemplateResult => html`<span class="companion companion-buttons">

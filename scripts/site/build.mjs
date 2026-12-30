@@ -12,6 +12,7 @@ import { readReleases } from './lib/releases.mjs';
 import { searchIndex } from './lib/search-index.mjs';
 import { pdfPage, printPdf } from './lib/pdf.mjs';
 import { buildSync } from 'esbuild';
+import { build as bundle } from 'vite';
 import { home } from './pages/home.mjs';
 import { guide } from './pages/guide.mjs';
 import { docsHome, article, wikiPage } from './pages/docs.mjs';
@@ -56,6 +57,13 @@ for (const f of ['site.js', 'menu.js', 'search.js', 'search-worker.js', 'guide.j
 cpSync(at('site', 'social-preview.png'), join(OUT, 'social-preview.png'));
 // The dropdown shared with the app, as a plain script.
 buildSync({ entryPoints: [at('ui', 'src', 'select-box.ts')], bundle: true, format: 'iife', target: 'es2020', outfile: join(OUT, 'assets', 'select-box.js'), logLevel: 'warning' });
+// The personal features shared with the app: one entry, its parts loaded only when used.
+await bundle({ configFile: false, root: at('site'), base: './', logLevel: 'warn', publicDir: false, build: { target: 'es2022', outDir: join(OUT, 'assets', 'personal'), emptyOutDir: true, chunkSizeWarningLimit: 2000, modulePreload: false, rollupOptions: { input: at('site', 'personal.mjs'), preserveEntrySignatures: 'strict', output: { entryFileNames: 'personal.js', chunkFileNames: '[name]-[hash].js', assetFileNames: (a) => ((a.names?.[0] ?? a.name ?? '').endsWith('.css') ? 'personal.css' : '[name]-[hash][extname]') } } } });
+const cut = new Set(readFileSync(at('site', 'fonts', 'icons.txt'), 'utf8').trim().split('\n'));
+const symbols = new Set([...readFileSync(at('node_modules', 'material-symbols', 'index.d.ts'), 'utf8').matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]));
+const missing = [...new Set([...readFileSync(join(OUT, 'assets', 'personal', 'personal.js'), 'utf8').matchAll(/(?<=["'`>])[a-z0-9_]+(?=["'`<])/g)].map((m) => m[0]))].filter((n) => symbols.has(n) && !cut.has(n));
+if (missing.length) throw new Error(`The website's icon font lacks: ${missing.join(', ')}. Run python3 scripts/site/cut-icons.py.`);
+cpSync(at('site', 'fonts', 'icons-LICENSE.txt'), join(OUT, 'assets', 'fonts', 'material-symbols-LICENSE.txt'));
 // The pictures of the real app, taken by scripts/site/capture-app.mjs.
 cpSync(at('site', 'shots'), join(OUT, 'assets', 'shots'), { recursive: true });
 const size = (name) => imageSize(at('site', 'shots', `${name}.webp`));
