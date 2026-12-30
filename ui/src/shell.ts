@@ -157,7 +157,7 @@ function titleBar(): TemplateResult {
   const s = settings.effective();
   const unread = notifications.unread();
   return html`<header class="title-bar" style="-webkit-app-region: drag">
-    ${narrowQuery?.matches ? phone()?.lead(current) ?? nothing : menuButton()}
+    ${narrowQuery?.matches ? nothing : menuButton()}${phone()?.lead(current) ?? nothing}
     <span class="brand">${plain() ? nothing : html`<img src=${logoSrc()} alt="" width="32" height="32">`}<strong>${s.displayName || SHIPPED_NAME}</strong></span>
     ${isDemo() ? html`<span class="demo-pill" title=${t('demo.banner')}>${t('shell.demo')}</span>` : nothing}
     ${s.adhd.timeAwareness ? html`<span class="clock">${formatTime(Date.now(), { date: false })}</span>` : nothing}

@@ -11,7 +11,7 @@ const phone: Phone = {
   pages: [{ id: 'my-storage', key: 'nav.phoneStorage', icon: 'lock', group: 'mine' }],
   bar: ['home', 'repos', 'my-storage', 'notifications'],
   leftOut: { pages: ['data', 'problems'], tools: ['machines'], settings: ['api', 'test', 'editor', 'layoutStart'] },
-  copy: { 'nav.phoneStorage': { en: 'Storage', yue: '儲存' }, 'nav.storage': { en: 'Encrypted disks on the host', yue: '主機上嘅加密磁碟' } },
+  copy: { 'nav.phoneStorage': { en: 'Storage', yue: '儲存' }, 'nav.storage': { en: 'Host disks', yue: '主機磁碟' } },
   words: phoneWording,
   view: (l, draw) => late.view(l, draw),
   lead: (l) => late.lead(l),

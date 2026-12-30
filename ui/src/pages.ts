@@ -47,7 +47,7 @@ export const PAGES: Page[] = [...EVERY.filter((p) => !phone()?.leftOut.pages.inc
 
 /** The rail stays short: the everyday pages, then More, with the page of what is going on, the account and Settings at the foot.
  * Every other page is in More, in Search and, once opened, in the tabs. */
-export const RAIL = ['home', 'repos', 'inbox', 'notifications', 'git', 'storage', 'tools', 'nodes'];
+export const RAIL = ['home', 'repos', ...(phone()?.pages.map((p) => p.id) ?? []), 'inbox', 'notifications', 'git', 'storage', 'tools', 'nodes'];
 export const RAIL_FOOT = ['activity', 'signin', 'settings'];
 
 /** The destinations kept in the bottom bar on a narrow window; the rest are behind More. */
