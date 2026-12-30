@@ -1,12 +1,12 @@
 // The row of tabs in the deploy app: every page is open at first, a closed tab stays closed, pinned
-// ones come first, and the order is kept. The rules are the main app's (tabs.ts); only the pages differ.
+// ones come first, and the order is kept. The rules are the main app's (tab-state.ts); only the pages differ.
 import { nothing, TemplateResult } from 'lit';
 import { html } from '../words';
 import { t, tf } from '../i18n';
 import { icon, plain } from '../c';
 import { settings } from '../settings';
 import { contextMenu, MenuItem, toast } from '../ui';
-import { closeKeys, moveBy, moveTo, normalise, reopenLast, TabState, togglePin } from '../tabs';
+import { closeKeys, moveBy, moveTo, normalise, reopenLast, TabState, togglePin } from '../tab-state';
 import { shortcut } from '../records/shortcuts';
 
 export interface TabHost {
