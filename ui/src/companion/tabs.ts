@@ -23,10 +23,23 @@ let host: TabHost;
 const state = (): TabState => { const { openTabs, pinnedTabs, closedTabs } = settings.get(); return { openTabs, pinnedTabs, closedTabs }; };
 const apply = (next: TabState) => settings.set(next);
 
+let shown = '';
+/** The tab of the page on screen is always whole, however many there are. */
+function showCurrent(): void {
+  const tab = document.querySelector<HTMLElement>('.ctab.on'), row = tab?.parentElement;
+  if (!tab || !row) { shown = ''; return; }
+  const a = tab.getBoundingClientRect(), b = row.getBoundingClientRect();
+  if (a.left < b.left + 4) row.scrollLeft -= b.left + 4 - a.left;
+  else if (a.right > b.right - 4) row.scrollLeft += a.right - b.right + 4;
+}
+
 /** Opens the pages this row has never offered, and shows the tab of the page on screen. */
 export function keepTabs(h: TabHost): void {
+  if (!host) addEventListener('resize', showCurrent);
   host = h;
   const s = settings.get(), here = h.current(), all = h.pages();
+  // After the page is drawn, and only when another tab came on screen: the row stays where the person scrolled it.
+  if (`${here} ${s.openTabs}` !== shown) { shown = `${here} ${s.openTabs}`; setTimeout(showCurrent); }
   const fresh = all.filter((k) => !s.everOffered.includes(k) && !s.closedTabs.includes(k));
   const open = [...s.openTabs, ...fresh].filter((k) => h.exists(k));
   const next = open.includes(here) || !h.exists(here) ? open : [...open, here];
@@ -96,7 +109,7 @@ export function tabKeys(e: KeyboardEvent): boolean {
 let dragged = '';
 export function tabRow(): TemplateResult {
   const s = state(), here = host.current();
-  return html`<div class="companion ctabs"><div class="ctab-row" role="group" aria-label=${t('tabs.actions')}>${s.openTabs.map((k) => {
+  return html`<div class="companion ctabs"><div class="ctab-row" role="group" aria-label=${t('tabs.actions')} @wheel=${(e: WheelEvent) => { const r = e.currentTarget as HTMLElement; if (e.deltaY && r.scrollWidth > r.clientWidth) r.scrollLeft += e.deltaY; }}>${s.openTabs.map((k) => {
     const pinned = s.pinnedTabs.includes(k);
     return html`<span class="ctab ${k === here ? 'on' : ''}" data-tab=${k} draggable="true"
       @dragstart=${(e: DragEvent) => { dragged = k; e.dataTransfer?.setData('text/plain', host.title(k)); }}

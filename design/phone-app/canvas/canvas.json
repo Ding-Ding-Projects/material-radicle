@@ -1,0 +1,375 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-30T23:30:00Z"
+ },
+ "title": "Material Radicle for phones",
+ "launch": {
+  "view": "canvas",
+  "page": "start"
+ },
+ "pages": [
+  {
+   "id": "start",
+   "name": "Start and hosts"
+  },
+  {
+   "id": "daily",
+   "name": "Every day"
+  },
+  {
+   "id": "storage",
+   "name": "Storage"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "First start",
+   "page": "start",
+   "is_interactive": true
+  },
+  "Home.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Home",
+   "page": "daily",
+   "is_interactive": true
+  },
+  "More.dc.html": {
+   "x": 890,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "More",
+   "page": "daily",
+   "is_interactive": true
+  },
+  "Repositories.dc.html": {
+   "x": 1780,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Repositories",
+   "page": "daily",
+   "is_interactive": true
+  },
+  "Repository.dc.html": {
+   "x": 0,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "A repository",
+   "page": "daily",
+   "is_interactive": true
+  },
+  "Patch.dc.html": {
+   "x": 890,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "A patch",
+   "page": "daily",
+   "is_interactive": true
+  },
+  "Look-Around.dc.html": {
+   "x": 890,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Look around",
+   "page": "start",
+   "is_interactive": true
+  },
+  "Hosts.dc.html": {
+   "x": 1780,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Hosts",
+   "page": "start",
+   "is_interactive": true
+  },
+  "Add-Host.dc.html": {
+   "x": 0,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "Add a host",
+   "page": "start",
+   "is_interactive": true
+  },
+  "Updates.dc.html": {
+   "x": 1780,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "Updates",
+   "page": "daily",
+   "is_interactive": true
+  },
+  "Storage-Start.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Storage, the first time",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "Storage-Password.dc.html": {
+   "x": 890,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Storage: choose the password",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "Storage-Files.dc.html": {
+   "x": 1780,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Storage: your files",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "Storage-Adding.dc.html": {
+   "x": 0,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "Storage: adding files",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "Storage-Photo.dc.html": {
+   "x": 890,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "Storage: an open file",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "Storage-Locked.dc.html": {
+   "x": 1780,
+   "y": 1004,
+   "w": 390,
+   "h": 844,
+   "title": "Storage: locked",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "Storage-Settings.dc.html": {
+   "x": 0,
+   "y": 2008,
+   "w": 390,
+   "h": 844,
+   "title": "Storage: settings",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "Storage-Backup.dc.html": {
+   "x": 890,
+   "y": 2008,
+   "w": 390,
+   "h": 844,
+   "title": "Storage: a backup copy",
+   "page": "storage",
+   "is_interactive": true
+  },
+  "Storage-Restore.dc.html": {
+   "x": 1780,
+   "y": 2008,
+   "w": 390,
+   "h": 844,
+   "title": "Storage: bring back a copy",
+   "page": "storage",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Home.dc.html",
+  "More.dc.html",
+  "Repositories.dc.html",
+  "Repository.dc.html",
+  "Patch.dc.html",
+  "Look-Around.dc.html",
+  "Hosts.dc.html",
+  "Add-Host.dc.html",
+  "Updates.dc.html",
+  "Storage-Start.dc.html",
+  "Storage-Password.dc.html",
+  "Storage-Files.dc.html",
+  "Storage-Adding.dc.html",
+  "Storage-Photo.dc.html",
+  "Storage-Locked.dc.html",
+  "Storage-Settings.dc.html",
+  "Storage-Backup.dc.html",
+  "Storage-Restore.dc.html"
+ ],
+ "notes": {
+  "note-main": {
+   "x": 430,
+   "y": 0,
+   "w": 340,
+   "page": "start",
+   "fill": "blue",
+   "text": "First start\n\nShows: The first screen after installing. Three ways in: your own host, looking around, or only Storage.\n\nTry: Press any of the three.\n\nStill unbuilt: Nothing here is built yet."
+  },
+  "note-home": {
+   "x": 430,
+   "y": 0,
+   "w": 340,
+   "page": "daily",
+   "fill": "blue",
+   "text": "Home\n\nShows: Home on a phone: what needs you, what is running, and your repositories. Four places at the bottom, everything else under More.\n\nTry: Press Storage or More.\n\nStill unbuilt: Home works at this width today. The row for Storage is new."
+  },
+  "note-more": {
+   "x": 1320,
+   "y": 0,
+   "w": 340,
+   "page": "daily",
+   "fill": "blue",
+   "text": "More\n\nShows: Every page that has no place in the bar, with a search. Pages that need a Windows computer are not here.\n\nTry: Scroll the list.\n\nStill unbuilt: The app has this list today. The order for phones is new."
+  },
+  "note-repositories": {
+   "x": 2210,
+   "y": 0,
+   "w": 340,
+   "page": "daily",
+   "fill": "blue",
+   "text": "Repositories\n\nShows: The repositories on the host, one row each, with a search that also takes regular expressions.\n\nTry: Press Regex, then a repository.\n\nStill unbuilt: Works at this width today with taller cards."
+  },
+  "note-repository": {
+   "x": 430,
+   "y": 1004,
+   "w": 340,
+   "page": "daily",
+   "fill": "blue",
+   "text": "A repository\n\nShows: One repository: its words, the four parts as tabs, and the README below.\n\nTry: Press Copy the id or a tab.\n\nStill unbuilt: Works at this width today."
+  },
+  "note-patch": {
+   "x": 1320,
+   "y": 1004,
+   "w": 340,
+   "page": "daily",
+   "fill": "blue",
+   "text": "A patch\n\nShows: A patch with its talk, and the verdict as a sheet from the bottom.\n\nTry: Press Review.\n\nStill unbuilt: Patches and reviews work at this width today. The sheet is new."
+  },
+  "note-look-around": {
+   "x": 1320,
+   "y": 0,
+   "w": 340,
+   "page": "start",
+   "fill": "blue",
+   "text": "Look around\n\nShows: Public repositories without a host of your own. Reading only, and the page says so.\n\nTry: Press Connect.\n\nStill unbuilt: The app can look around today. This shorter page is new."
+  },
+  "note-hosts": {
+   "x": 2210,
+   "y": 0,
+   "w": 340,
+   "page": "start",
+   "fill": "blue",
+   "text": "Hosts\n\nShows: The hosts this phone knows. One is in use. Each says whether you are signed in and whether the link is protected.\n\nTry: Press Add a host.\n\nStill unbuilt: The desktop app has this page. Its \"This computer\" card is left out on phones."
+  },
+  "note-add-host": {
+   "x": 430,
+   "y": 1004,
+   "w": 340,
+   "page": "start",
+   "fill": "blue",
+   "text": "Add a host\n\nShows: The address of your host, tested before it is saved, then the sign-in as a sheet.\n\nTry: Press Test and add.\n\nStill unbuilt: Adding and signing in exist on the desktop. Scanning a code is new."
+  },
+  "note-updates": {
+   "x": 2210,
+   "y": 1004,
+   "w": 340,
+   "page": "daily",
+   "fill": "blue",
+   "text": "Updates\n\nShows: The phone cannot replace itself. The page says which version is newest and where to get it.\n\nTry: Press Get the new version.\n\nStill unbuilt: Not built for phones yet."
+  },
+  "note-storage-start": {
+   "x": 430,
+   "y": 0,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Storage, the first time\n\nShows: What Storage is, before anything is made. Files stay on this phone, encrypted.\n\nTry: Press Choose a password.\n\nStill unbuilt: All of Storage is new."
+  },
+  "note-storage-password": {
+   "x": 1320,
+   "y": 0,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Storage: choose the password\n\nShows: The password typed twice, how strong it is, and plain words about forgetting it. The button waits for the tick.\n\nTry: Tick the box.\n\nStill unbuilt: All of Storage is new."
+  },
+  "note-storage-files": {
+   "x": 2210,
+   "y": 0,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Storage: your files\n\nShows: The files, with folders, search and one lock button always in the same place. Adding is the main thing to do.\n\nTry: Press the three dots of a file, or the lock.\n\nStill unbuilt: All of Storage is new."
+  },
+  "note-storage-adding": {
+   "x": 430,
+   "y": 1004,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Storage: adding files\n\nShows: Files being encrypted one after another. The rest of the app can be used meanwhile, and a finished file can be opened at once.\n\nTry: Press Stop.\n\nStill unbuilt: All of Storage is new."
+  },
+  "note-storage-photo": {
+   "x": 1320,
+   "y": 1004,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Storage: an open file\n\nShows: A photo opened inside the app. It is decrypted in memory only; no plain copy is written to the phone.\n\nTry: Press Save a copy.\n\nStill unbuilt: All of Storage is new."
+  },
+  "note-storage-locked": {
+   "x": 2210,
+   "y": 1004,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Storage: locked\n\nShows: After Lock, or on a new phone. The password again, or the face or fingerprint if that was switched on.\n\nTry: Press Open with a wrong password.\n\nStill unbuilt: All of Storage is new."
+  },
+  "note-storage-settings": {
+   "x": 430,
+   "y": 2008,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Storage: settings\n\nShows: How it stays open, the face or fingerprint lock (off until you turn it on), the password, and the backup copy.\n\nTry: Flip the face or fingerprint switch.\n\nStill unbuilt: All of Storage is new."
+  },
+  "note-storage-backup": {
+   "x": 1320,
+   "y": 2008,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Storage: a backup copy\n\nShows: Everything in one encrypted file, saved where you choose. It opens with the password Storage has today.\n\nTry: Press Make the backup copy.\n\nStill unbuilt: All of Storage is new."
+  },
+  "note-storage-restore": {
+   "x": 2210,
+   "y": 2008,
+   "w": 340,
+   "page": "storage",
+   "fill": "blue",
+   "text": "Storage: bring back a copy\n\nShows: A backup copy on a new phone: choose the file, type the password it was made with, and see it checked.\n\nTry: Press Bring back.\n\nStill unbuilt: All of Storage is new."
+  }
+ },
+ "designSystems": []
+}

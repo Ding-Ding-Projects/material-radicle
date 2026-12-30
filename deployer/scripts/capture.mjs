@@ -137,12 +137,15 @@ async function main() {
   await js(`document.querySelector('.ctab.on').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 420, clientY: 90 }))`);
   await wait(300);
   await shot('42-tab-menu', { sizes: [[1440, 900]] });
-  await escape();
+  await js(`document.querySelector('.context-menu input').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`);
+  await wait(300);
+  if (await js(`!!document.querySelector('.context-menu')`)) problems.push('Escape did not close the tab menu');
   await js(`dispatchEvent(new KeyboardEvent('keydown', { key: 'T', code: 'KeyT', altKey: true, shiftKey: true }))`);
   await wait(300);
   if (!(await js(`location.hash`)).startsWith('#/source')) problems.push('the closed tab did not reopen');
   await js(`document.querySelector('.ctab[data-tab^="instance/"] .ctab-name').click()`);
   await wait(800);
+  if (!(await js(`(() => { const t = document.querySelector('.ctab.on').getBoundingClientRect(), r = document.querySelector('.ctab-row').getBoundingClientRect(); return t.left >= r.left - 1 && t.right <= r.right + 1; })()`))) problems.push('the open tab is cut off');
   await press('Remove instance');
   await wait();
   await shot('12-remove');

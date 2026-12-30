@@ -1,6 +1,6 @@
 {
  "deploy": true,
- "site": true,
+ "site": false,
  "shots": [
   {
    "name": "home",
