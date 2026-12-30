@@ -7,6 +7,10 @@ export const REPOSITORY = 'https://github.com/Ding-Ding-Projects/material-radicl
 
 export const CHANGELOG: Release[] = [
   // Entries for the work after 0.1.0 are added here as each commit lands.
+  { version: '0.1.192', date: '2026-12-30', items: [
+    { kind: 'added', text: 'Phone apps for Android and iOS that connect to your host, with Storage: personal files encrypted on the phone with one password. In progress.', sha: '3f09ee27b9b32e1e756b852f05491b13691f7dba' },
+    { kind: 'fixed', text: 'Settings no longer asks the host about GitHub sync again and again when the host does not answer.', sha: '3f09ee27b9b32e1e756b852f05491b13691f7dba' },
+  ] },
   { version: '0.1.191', date: '2026-12-30', items: [
     { kind: 'added', text: 'Deploy app: a tab for every page and opened instance. Close, pin, move and reopen them from the menu or the keyboard.', sha: 'e235df0555219885c56831672a859068870bc827' },
     { kind: 'added', text: 'Deploy app: choose several instances and check, start, stop, restart, update or remove them together.', sha: 'e235df0555219885c56831672a859068870bc827' },

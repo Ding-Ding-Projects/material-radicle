@@ -4,7 +4,7 @@ import { SystemBars, SystemBarsStyle } from '@capacitor/core';
 import type { Phone } from '../../ui/src/phone';
 import { html } from '../../ui/src/words';
 import { tp } from '../../ui/src/i18n';
-import { icon } from '../../ui/src/c';
+import { icon, plain } from '../../ui/src/c';
 import { isDemo, publicView } from '../../ui/src/api';
 import { settings } from '../../ui/src/settings';
 import { catchDownloads } from './downloads.ts';
@@ -61,7 +61,7 @@ export async function start(phone: Phone, late: Pick<Phone, 'view' | 'lead'>): P
     if (l.name === 'home' && !hosts.active() && !isDemo() && !publicView()) return startPage(draw);
     return undefined;
   };
-  late.lead = (l) => (phone.bar.includes(l.name) && !l.params.length ? html`` : html`<button type="button" class="phone-back" aria-label=${tp('Back', '返')} title=${tp('Back', '返')} @click=${back}>${icon('arrow_back')}</button>`);
+  late.lead = (l) => (phone.bar.includes(l.name) && !l.params.length ? html`` : html`<button type="button" class="phone-back" aria-label=${tp('Back', '返')} title=${tp('Back', '返')} @click=${back}>${plain() ? tp('Back', '返') : icon('arrow_back')}</button>`);
   if (!settings.get().onboarded) settings.set({ onboarded: true });
   document.documentElement.dataset.phone = phone.kind;
   seen.push(here());

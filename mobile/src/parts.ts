@@ -2,7 +2,7 @@
 import { nothing, type TemplateResult } from 'lit';
 import { html } from '../../ui/src/words';
 import { tp } from '../../ui/src/i18n';
-import { icon } from '../../ui/src/c';
+import { icon, plain } from '../../ui/src/c';
 import { openModal } from '../../ui/src/modal';
 
 export function passField(label: string, value: string, on: (v: string) => void, auto: string, help?: string): TemplateResult {
@@ -12,7 +12,7 @@ export function passField(label: string, value: string, on: (v: string) => void,
     b.setAttribute('aria-pressed', String(i.type === 'text'));
   };
   return html`<label class="phone-field"><span>${label}</span><span class="phone-pass"><input type="password" name=${auto} autocomplete=${auto} autocapitalize="off" autocorrect="off" spellcheck="false" data-no-draft required maxlength="1024" .value=${value} @input=${(e: Event) => on((e.target as HTMLInputElement).value)}>
-    <button type="button" class="phone-eye" aria-pressed="false" aria-label=${tp('Show what is typed', '顯示打咗乜')} @click=${flip}>${icon('visibility')}</button></span>${help ? html`<small>${help}</small>` : nothing}</label>`;
+    <button type="button" class="phone-eye" aria-pressed="false" aria-label=${tp('Show what is typed', '顯示打咗乜')} @click=${flip}>${plain() ? tp('Show', '顯示') : icon('visibility')}</button></span>${help ? html`<small>${help}</small>` : nothing}</label>`;
 }
 
 export const note = (name: string, text: TemplateResult | string, tone: 'plain' | 'warn' | 'bad' | 'ok' = 'plain', action?: TemplateResult): TemplateResult =>

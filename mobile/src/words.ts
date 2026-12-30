@@ -6,6 +6,7 @@ const PHONE: RegExp[] = [
 ];
 const FIXED: [string, string][] = [
   ['Where your node actions run: this computer, or another Material Radicle host.', 'The Material Radicle hosts this phone can use. Your node actions run on the one in use.'],
+  ['你啲節點動作喺邊度行：呢部電腦，定另一部 Material Radicle 主機。', '呢部電話用得嘅 Material Radicle 主機。節點動作喺用緊嗰部度行。'],
   ['so the name you typed stays on this computer', 'so the name you typed stays on your host'],
   ['由呢部電腦加檔', '由呢部電話加檔'], ['呢部電腦', '你部主機'], ['喺呢部機加密', '喺你部主機加密'], ['只會留喺呢部機', '只會留喺你部主機'], ['喺呢部機嘅名', '喺主機嘅名'], ['呢部機冇呢個名', '主機冇呢個名'], ['由呢部機移除', '由主機移除'], ['呢部機讀唔到', '主機讀唔到'],
 ];
