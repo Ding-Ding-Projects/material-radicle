@@ -31,15 +31,35 @@ export function readBoards(root) {
 const FONT_CSS = [['Google Sans Flex', 'google-sans-flex', '1 1000'], ['Google Sans', 'google-sans-flex', '1 1000'], ['Google Sans Code', 'google-sans-code', '300 800'], ['Material Symbols Rounded', 'icons', '100 700']]
   .map(([family, file, weight]) => `@font-face { font-family: '${family}'; src: url(./fonts/${file}.woff2) format('woff2'); font-weight: ${weight}; font-display: block; }\n`).join('');
 
-/** One archive for each set: the designs as they run, their canvas index, and a picture of each. */
+/** The host of the site refuses any file above this size, and then puts nothing online at all. */
+const LARGEST = 25 * 1024 * 1024;
+
+/** The pictures of a set, in as many archives as it takes to stay under that size. */
+function pictureParts(set) {
+  const parts = [[]];
+  let size = 0;
+  for (const b of set.boards) {
+    const bytes = statSync(b.from).size + 400;
+    if (size + bytes > LARGEST * 0.9) { parts.push([]); size = 0; }
+    parts.at(-1).push(b);
+    size += bytes;
+  }
+  return parts.map((boards, n) => ({ boards, name: `${set.id}-pictures${parts.length > 1 ? `-${n + 1}` : ''}`, part: parts.length > 1 ? ` ${n + 1}` : '' }));
+}
+
+/** Archives for each set: the designs as they run with their canvas index, and a picture of each. */
 export function putZips(sets, assets) {
   for (const set of sets) {
     const live = join(assets, 'live', set.id);
     if (!existsSync(live)) continue;
     const files = readdirSync(live, { recursive: true }).map((f) => f.replace(/\\/g, '/')).filter((f) => statSync(join(live, f)).isFile()).sort().map((f) => ({ name: `designs/${f}`, data: readFileSync(join(live, f)) }));
-    for (const b of set.boards) files.push({ name: `pictures/${b.to.split('/').pop()}`, data: readFileSync(join(assets, b.to)) });
-    files.push({ name: 'READ-ME.txt', data: Buffer.from(`${set.en}: ${set.boards.length} designs of Material Radicle.\n\nOpen any .dc.html file in the designs folder in a browser. It works with no network.\ncanvas.json lists the pages, sizes and notes. The pictures folder has one picture of each design.\nLicence: see ${REPO}\n`) });
-    writeFileSync(join(assets, 'live', `${set.id}.zip`), zip(files));
+    const pictures = pictureParts(set).map((p) => [p.name, p.boards.map((b) => ({ name: `pictures/${b.to.split('/').pop()}`, data: readFileSync(join(assets, b.to)) }))]);
+    files.push({ name: 'READ-ME.txt', data: Buffer.from(`${set.en}: ${set.boards.length} designs of Material Radicle.\n\nOpen any .dc.html file in the designs folder in a browser. It works with no network.\ncanvas.json lists the pages, sizes and notes. Pictures of the designs are a separate archive on the same page.\nLicence: see ${REPO}\n`) });
+    for (const [name, list] of [[set.id, files], ...pictures]) {
+      const data = zip(list);
+      if (data.length > LARGEST) throw new Error(`live/${name}.zip is ${(data.length / 1048576).toFixed(1)} MiB, and the website host takes 25 at most`);
+      writeFileSync(join(assets, 'live', `${name}.zip`), data);
+    }
   }
 }
 export function copyBoards(sets, assets, root) {
@@ -109,7 +129,7 @@ export function canvasPage(sets, root) {
 <div class="switch" role="group" aria-label="Live designs or pictures"><button type="button" data-view="live" aria-pressed="true">${t('Live designs', '真設計')}</button><button type="button" data-view="pictures" aria-pressed="false">${t('Pictures', '圖片')}</button></div>
 <div class="switch pics-only" role="group" aria-label="How much of each board to show" hidden><button type="button" data-whole="false" aria-pressed="true">${t('Top of each board', '每張嘅頂部')}</button><button type="button" data-whole="true" aria-pressed="false">${t('Whole board', '成張')}</button></div>
 <p class="jump">${sets.map((s) => `<a class="btn line slim" href="#${s.id}">${t(s.en, s.yue)}</a>`).join('')}</p>
-<div class="take"><h2>${t('Take the designs with you', '拎走啲設計')}</h2><p>${t('Each archive holds the running designs, their notes and a picture of each. They open in any browser with no network. One design alone: press Download beside it.', '每個壓縮檔有行得嘅設計、筆記同每張圖。唔使網絡，任何瀏覽器都開到。淨係要一張：撳佢隔籬嘅「下載」。')}</p><p class="jump">${sets.map((s) => `<a class="btn line slim" href="${base}live/${s.id}.zip" download="material-radicle-designs-${s.id}.zip">${t(`${s.en}: all ${s.boards.length}`, `${s.yue}：全部 ${s.boards.length} 張`)}</a>`).join('')}</p><p class="small muted" role="status" data-saved></p></div></div>
+<div class="take"><h2>${t('Take the designs with you', '拎走啲設計')}</h2><p>${t('The designs run in any browser with no network, and come with their notes. The pictures are a separate archive. One design alone: press Download beside it.', '啲設計唔使網絡，任何瀏覽器都行到，連埋筆記。圖片係另一個壓縮檔。淨係要一張：撳佢隔籬嘅「下載」。')}</p><p class="jump">${sets.map((s) => `<a class="btn line slim" href="${base}live/${s.id}.zip" download="material-radicle-designs-${s.id}.zip">${t(`${s.en}: all ${s.boards.length}`, `${s.yue}：全部 ${s.boards.length} 張`)}</a>${pictureParts(s).map((p) => `<a class="btn line slim" href="${base}live/${p.name}.zip" download="material-radicle-${p.name}.zip">${t(`${s.en}: pictures${p.part}`, `${s.yue}：圖片${p.part}`)}</a>`).join('')}`).join('')}</p><p class="small muted" role="status" data-saved></p></div></div>
 <div class="view-live">${live.map(({ set, pages }) => `<section class="cat"><h2 id="live-${set.id}">${t(set.en, set.yue)}</h2>${liveWall(base, set, pages)}</section>`).join('\n')}</div>
 <div class="view-pictures" hidden>${sets.map((s) => `<section class="cat"><h2 id="${s.id}">${t(s.en, s.yue)}</h2><div class="boards">${s.boards.map((b) => { const { width, height } = imageSize(b.from); return `<figure><a class="sheetimg" href="${base}${b.to}" tabindex="-1" aria-hidden="true"><img src="${base}${b.to}" alt="" width="${width}" height="${height}" loading="lazy"></a><figcaption><a href="${base}${b.to}">${esc(b.title)}</a></figcaption></figure>`; }).join('')}</div></section>`).join('\n')}</div>
 <section class="cat" style="padding-bottom: var(--section)"><h2>${t('The source of the boards', '設計板嘅原始檔')}</h2><p><a class="go" href="${REPO}/tree/main/design">${t('Open the design folder', '開設計資料夾')} ${icon.arrow}</a></p></section></div>`,
