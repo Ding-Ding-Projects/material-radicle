@@ -1,4 +1,5 @@
 // Local models with Ollama: what is there, getting more, and a chat that is not saved.
+import { curious } from '../../../curious';
 import { nothing, TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { html } from '../../../words';
@@ -94,7 +95,7 @@ function get(s: Status): TemplateResult {
       ${downloads.length ? html`<ul class="download-list">${downloads.map((d) => html`<li>
           <span data-user-text><strong>${d.name}</strong></span><span class="status-pill ${d.state === 'done' ? 'ok' : d.state === 'failed' ? 'bad' : ''}">${t(`models.state.${d.state}`)}</span>
           ${d.state === 'running' ? btn(t('models.stop'), () => void ask({ op: 'ollama-cancel', name: d.name }).then(watchDownloads), { kind: 'text', icon: 'stop' }) : iconBtn('close', t('models.dismiss'), () => void ask({ op: 'ollama-clear', name: d.name }).then(watchDownloads))}
-          ${d.state === 'running' ? html`<progress max=${d.total || 1} value=${d.total ? d.done : nothing} aria-label=${d.name}></progress><small>${d.total ? `${size(d.done)} / ${size(d.total)}` : d.step}</small>` : d.error ? html`<small role="alert">${d.error}</small>` : nothing}</li>`)}</ul>`
+          ${d.state === 'running' ? html`<progress max=${d.total || 1} value=${d.total ? d.done : nothing} aria-label=${d.name}></progress><small>${d.total ? `${size(d.done)} / ${size(d.total)}` : d.step}</small>${curious(() => ({ job: 'Downloading a model', state: 'running', done: d.total ? d.done : undefined, total: d.total || undefined, unit: 'bytes', stages: [] }))}` : d.error ? html`<small role="alert">${d.error}</small>` : nothing}</li>`)}</ul>`
         : html`<p class="muted">${t('models.downloads.none')}</p>`}</section>`;
 }
 

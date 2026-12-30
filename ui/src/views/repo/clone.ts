@@ -1,5 +1,6 @@
 // Clone: really makes a working copy on the host (rad checkout), with progress, then opens it.
 // The command stays available to copy for people who want it.
+import { curious } from '../../curious';
 import { runBridge, canAct } from '../../bridge';
 import { toast, sound } from '../../ui';
 import { html, say } from '../../words';
@@ -23,4 +24,4 @@ export async function cloneHere(rid: string, name: string, update: () => void): 
   location.hash = dir ? `#/git/${encodeURIComponent(dir)}` : '#/git';
 }
 
-export const cloningNote = (rid: string) => running.has(rid) ? html`<div class="steps-run"><div class="steps-bar moving" role="progressbar" aria-label=${say('Making a working copy')}><i style="width:10%"></i></div><p class="steps-status">${say('Making a working copy: fetching it from the network…')}</p></div>` : html``;
+export const cloningNote = (rid: string) => running.has(rid) ? html`<div class="steps-run"><div class="steps-bar moving" role="progressbar" aria-label=${say('Making a working copy')}><i style="width:10%"></i></div><p class="steps-status">${say('Making a working copy: fetching it from the network…')}</p>${curious(() => ({ job: 'Making a working copy', state: 'running', stages: [{ stage: 'Fetching from the network', state: 'running' }] }))}</div>` : html``;

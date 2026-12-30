@@ -1,4 +1,5 @@
 // Updates, and the build that is on its way.
+import { curious, CuriousState } from '../curious';
 import { nothing, TemplateResult } from 'lit';
 import { html } from '../words';
 import { updates, checkForUpdates, downloadUpdate, restartToInstall, desktopUpdates } from '../records/update-state';
@@ -25,6 +26,8 @@ export function buildPanel(b: Build): TemplateResult {
     ${b.stages.length ? html`<progress max=${b.stages.length} value=${done} aria-label=${tf('build.progress', { done, of: b.stages.length })}></progress>
       <p class="muted">${tf('build.progress', { done, of: b.stages.length })}</p>
       <ol class="stages">${b.stages.map((s) => html`<li class=${s.state}><span>${s.name}</span><span class="badge">${t(`build.stage.${s.state}`)}</span><span class="muted">${s.seconds === undefined ? '' : mmss(s.seconds)}</span></li>`)}</ol>` : nothing}
+    ${b.stages.length && !b.ended ? curious(() => ({ job: 'Building the host image', state: 'running', started: b.started, done, total: b.stages.length, unit: 'stages',
+      stages: b.stages.map((s) => ({ stage: s.name, state: (s.state === 'running' || s.state === 'done' || s.state === 'failed' || s.state === 'skipped' ? s.state : 'waiting') as CuriousState })) }), true) : nothing}
     ${b.url ? html`<p><a href=${b.url} target="_blank" rel="noreferrer">${t('build.open')}</a></p><p class="help">${t('build.noLog')}</p>` : nothing}`;
 }
 
@@ -44,7 +47,7 @@ export function updatesView() {
     <div class="records-layout"><div>
       ${card(html`<p role="status"><strong>${t(`updates.phase.${updates.phase}`)}</strong> ${updates.error ? html`<span>${updates.error === 'rate' ? t('updates.rate') : updates.error}</span>` : nothing}</p>
         ${updates.checked ? html`<p class="muted">${tf('updates.checked', { time: formatTime(updates.checked) })}</p>` : nothing}
-        ${updates.phase === 'downloading' ? html`${progress()}${btn(t('action.cancel'), () => void desktopUpdates()?.cancel(), { kind: 'text' })}` : nothing}
+        ${updates.phase === 'downloading' ? html`${progress()}${curious(() => ({ job: 'Downloading an update', state: 'running', stages: [] }))}${btn(t('action.cancel'), () => void desktopUpdates()?.cancel(), { kind: 'text' })}` : nothing}
         ${l && updates.phase !== 'current' ? html`<h2 class="md-typescale-title-large">${l.version}</h2>
           <dl class="facts"><dt>${t('updates.date')}</dt><dd>${l.date}</dd><dt>${t('updates.size')}</dt><dd>${Math.round(l.size / 1048576)} MB</dd></dl>
           <p class="help">${t('updates.unsigned')}</p>

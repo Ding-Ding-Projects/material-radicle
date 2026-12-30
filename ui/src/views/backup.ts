@@ -1,6 +1,7 @@
 // "#/backup": back up and restore everything a host holds that cannot be made again, and a guide
 // for reinstalling Windows. The host does the work (server/src/backup.mjs); this page asks for the
 // password, shows progress, downloads the file and sends one back to restore it.
+import { curious } from '../curious';
 import { scheduleCard } from './backup-schedule';
 import { nothing, TemplateResult } from 'lit';
 import { live } from 'lit/directives/live.js';
@@ -180,6 +181,7 @@ function backupCard(update: () => void): TemplateResult {
     ${form.error ? html`<p class="error" role="alert">${form.error}</p>` : nothing}
     ${job ? html`<div class="steps-run"><div class="steps-bar ${running ? 'moving' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><i style="width:${pct}%"></i></div>
       <p class="steps-status">${job.state === 'running' ? tp(`Backing up: ${mb(job.done)} of ${mb(job.total)}`, `備份緊：${mb(job.done)} / ${mb(job.total)}`) : job.state === 'done' ? tp('Backup made. The download started.', '備份好咗，開始下載。') : html`<span class="error">${job.error}</span>`}</p></div>` : nothing}
+    ${running ? curious(() => ({ job: 'Backing up', state: job?.state ?? 'running', done: job?.done, total: job?.total, unit: 'bytes', stages: [] })) : nothing}
     <div class="row">${btn(tp('Back up now', '而家備份'), () => void makeBackup(update), { icon: 'backup', important: true, disabled: running || !canAct(), why: canAct() ? undefined : WHY_NO_BRIDGE })}</div>
     ${list?.length ? html`<h3>${tp('Backups on the host', '主機上嘅備份')}</h3><ul class="plain-list">${list.map((b) => html`<li><span class="grow">${new Date(b.made).toLocaleString()} · ${mb(b.size)}</span>${btn(tp('Download', '下載'), () => void download(b.name), { kind: 'text', icon: 'download' })}</li>`)}</ul>` : nothing}`);
 }

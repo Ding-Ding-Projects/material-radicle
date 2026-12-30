@@ -3,6 +3,7 @@ import { html, nothing } from 'lit';
 import { duration, submitted, routeStates } from '../format.mjs';
 import { form, defaults } from '../form.mjs';
 import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, stepBar, screen, spacer, safely, copy, open, routeList, clock, titleOf, nameOf, focusHeading, visible, linked } from '../common.mjs';
+import { curious } from '../../../ui/src/companion/ui.ts';
 import { billTable } from '../bill.mjs';
 
 const panels = import.meta.glob('../targets/*.mjs', { eager: true, import: 'default' });
@@ -181,6 +182,13 @@ export function stepRows(planned, job) {
   })}</ol>`;
 }
 
+const COUNTED = { pending: 'waiting', running: 'running', done: 'done', failed: 'failed', skipped: 'skipped' };
+/** What a file for the curious may hold: the plan's own step names and states, no addresses or output. */
+export function jobSnapshot(planned, job) {
+  const states = planned.map((s) => job.steps.get(s.id)?.state ?? 'pending');
+  return { job: 'Deploying', state: 'running', started: job.started, done: states.filter((s) => s === 'done').length, total: planned.length, unit: 'steps',
+    stages: planned.map((s, i) => ({ stage: typeof s.title === 'string' ? s.title : s.title?.en, state: COUNTED[states[i]] ?? 'waiting' })) };
+}
 function progress(w, job) {
   const planned = w.plan.steps;
   const running = planned.find((s) => job.steps.get(s.id)?.state === 'running');
@@ -189,7 +197,8 @@ function progress(w, job) {
   return screen({
     top: html`${stepBar(3)}${head(tr('deploying', w.plan.data?.name ?? nameOf(w.id)), tr('keepsRunning'))}`,
     body: html`<section><div class="row"><h2 class="grow">${running ? tx(running.title) : tr('working')}</h2><span class="muted" data-n="done">${tr('stepsDone', done, planned.length)}</span></div>
-        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${percent} aria-label=${tr('progress')}><i style="transform:scaleX(${percent / 100})"></i></div></section>
+        <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${percent} aria-label=${tr('progress')}><i style="transform:scaleX(${percent / 100})"></i></div>
+        <div class="companion">${curious(() => jobSnapshot(planned, job), /^docker/.test(w.id))}</div></section>
       ${stepRows(planned, job)}
       <section><div class="row"><h2 class="grow">${tr('output')}</h2>${button(tr('copyOutput'), { kind: 'text', icon: 'content_copy', off: !job.lines.length && ['There is no output yet.', '仲未有輸出。'], on: () => copy(job.lines.join('\n')) })}</div>
         <pre class="log" tabindex="0" aria-label=${tr('output')}>${job.lines.join('\n')}</pre></section>`,

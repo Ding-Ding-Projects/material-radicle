@@ -31,3 +31,11 @@
 @keyframes meter-in { from { transform: translateX(-32px); opacity: 0; } }
 :root[data-motion="reduced"] .meter-news .is-new, :root[data-m-off~="list"] .meter-news .is-new { animation: none; }
 :root[data-motion="reduced"] .meter-bar i, :root[data-m-off~="progress"] .meter-bar i { transition: none; }
+
+/* For the curious: the files below a job's progress. */
+mr-curious { display: block; }
+.curious { margin: 8px 0; border-radius: 12px; }
+.curious > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 22px; cursor: pointer; font-weight: 500; color: var(--md-sys-color-primary); }
+.curious > summary:hover { background: color-mix(in srgb, var(--md-sys-color-primary) 8%, transparent); }
+.curious > :not(summary) { padding-inline: 12px; }
+.curious-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; } .curious-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }

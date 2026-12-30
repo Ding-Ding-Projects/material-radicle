@@ -1,5 +1,6 @@
 // What people see of the copies store: the progress bar, the repository panel, the switch-off
 // answer and the questions.
+import { curious } from '../../curious';
 import { nothing, TemplateResult } from 'lit';
 import { choose, copies, CopyNode, CopyRepo, doneCount, Picture, refreshCopies, remoteHost, repoCopies, safe, statusOf, switchOff, waitedFor, Blocker } from '../../copies';
 import { canAct, runBridge } from '../../bridge';
@@ -98,6 +99,7 @@ function eatPanel(rid: string): TemplateResult | typeof nothing {
   const pct = e.state === 'running' ? Math.round((e.round / Math.max(1, e.rounds)) * 100) : 100;
   return html`<div class="steps-run"><div class=${`steps-bar${e.state === 'running' ? ' moving' : ''}`} role="progressbar" aria-valuenow=${pct} aria-valuemin="0" aria-valuemax="100" aria-label=${say('Trying')}><i style=${`width:${pct}%`}></i></div>
     <p class="steps-status">${say(`${e.copies} of ${e.want} copies`)}${e.state === 'running' ? say(`, try ${e.round} of ${e.rounds}`) : ''}. ${e.note}</p>
+    ${e.state === 'running' ? curious(() => ({ job: 'Waiting for copies', state: 'running', done: e.copies, total: e.want, unit: 'copies', stages: [{ stage: 'Asking other computers', state: 'running', done: e.round, total: e.rounds, unit: 'tries' }] })) : nothing}
     ${e.state === 'running' ? btn(say('Stop trying'), async () => { await runBridge({ op: 'seeds-eat-stop', rid } as never); eating.delete(rid); redrawCopies(); }, { kind: 'text', icon: 'stop' }) : btn(say('Try again'), () => { eating.delete(rid); void keepTrying(rid); }, { kind: 'text', icon: 'refresh' })}</div>`;
 }
 
@@ -124,7 +126,7 @@ async function syncNow(rid: string): Promise<void> {
 function sharePanel(rid: string): TemplateResult | typeof nothing {
   const s = shared.get(rid);
   if (!s) return nothing;
-  if (s.busy) return html`<div class="steps-run"><div class="steps-bar moving" role="progressbar" aria-label=${say('Sending it to the network')}><i style="width:10%"></i></div><p class="steps-status">${say('Sending it: starting Radicle, connecting to the network and telling it about the repository…')}</p></div>`;
+  if (s.busy) return html`<div class="steps-run"><div class="steps-bar moving" role="progressbar" aria-label=${say('Sending it to the network')}><i style="width:10%"></i></div><p class="steps-status">${say('Sending it: starting Radicle, connecting to the network and telling it about the repository…')}</p>${curious(() => ({ job: 'Sending to the network', state: 'running', stages: [{ stage: 'Starting, connecting and telling the network', state: 'running' }] }))}</div>`;
   const res = s.result;
   return html`<div class="steps-run">${res ? html`<ol class="steps-list">${res.steps.map((x) => html`<li class=${x.ok ? 's-done' : 's-warn'}>${icon(x.ok ? 'check_circle' : 'warning')}<span><strong>${say(x.label)}</strong>${x.detail ? html`<small>${x.detail}</small>` : nothing}</span></li>`)}</ol>
     <p class="steps-status">${res.safe ? say(`${res.copies} other computer${res.copies === 1 ? '' : 's'} on the network ${res.copies === 1 ? 'has' : 'have'} the newest version. This computer can be switched off.`) : say('Nothing else on the network has a copy yet. Public servers take new repositories only sometimes, so it may take a while or not happen. The sure way is a second host of your own that keeps a copy: set one up with Material Radicle Deploy, then press Upload again.')}</p>` : nothing}

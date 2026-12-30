@@ -11,6 +11,7 @@ import personalCss from '../styles/personal.css?inline';
 import tokensCss from '../styles/material-tokens.css?inline';
 import materialCss from '../styles/material.css?inline';
 import meterCss from '../styles/meter.css?inline';
+import plainCss from '../../public/plain.css?inline';
 import companionCss from './companion.css?inline';
 import { settings, Settings } from '../settings';
 import { applyTheme, watchSystem } from '../theme';
@@ -23,7 +24,7 @@ import { contextMenu, copy, formatTime, MenuItem, sound, toast, narrate } from '
 import { installPersonal, elementMenu } from '../personal/install';
 import { appearanceView, locksView } from '../personal/pages';
 import { ticketsView } from '../personal/tickets';
-import { logoSrc, logoStore } from '../personal/logo';
+import { logoSrc, logoStore, setShippedLogo } from '../personal/logo';
 import { mark } from '../personal/locks';
 import { setWays } from '../personal/explainer';
 import { openPaletteWith } from '../palette-core';
@@ -34,6 +35,7 @@ import { changelogView } from '../views/changelog';
 import { historyView } from '../views/history';
 import { questionsView } from '../views/questions';
 import { installMeter, meterCard, meterView, METER_NAME } from '../meter/view';
+import { curious } from '../curious';
 import { trackSettings } from '../records/track';
 import { setTour, startTour, TourStep } from '../records/tour';
 import { SHORTCUTS, pressed, shortcut } from '../records/shortcuts';
@@ -41,14 +43,18 @@ import { saveVocabulary } from '../vocab';
 import { celebrate } from '../celebrate';
 import { scopeCss } from './scope-css';
 
-export { meterCard, settings, applyTheme, toast, narrate, sound, contextMenu, startTour, openAccess, mark, tp, readAloud };
+export { curious, meterCard, settings, applyTheme, toast, narrate, sound, contextMenu, startTour, openAccess, mark, tp, readAloud };
 export type { Settings, Command, MenuItem, TourStep };
 
 export interface CompanionHost {
+  /** The address of the program's own mark. */
+  logo?: string;
   /** Settings that do something in this program, by id. */
   items: string[];
   /** The program's own entries in the search. */
   commands(): Command[];
+  /** Entries that arrive later; told to draw again when they do. */
+  more?(redraw: () => void): void;
   /** Its own right-click entries for what was clicked, before the shared ones. */
   menu?(target: Element): MenuItem[];
   tour: TourStep[];
@@ -106,7 +112,7 @@ function commands(): Command[] {
     act('reload', t('command.reload'), () => location.reload()),
   ];
 }
-export const openSearch = (): void => openPaletteWith({ commands });
+export const openSearch = (): void => openPaletteWith({ commands, more: (redraw) => host.more?.(redraw) });
 
 /** The two buttons every page shows: search and accessibility tools. */
 export const topButtons = (): TemplateResult => html`<span class="companion companion-buttons">
@@ -132,15 +138,19 @@ function menuFor(target: Element): MenuItem[] {
 
 export function startCompanion(h: CompanionHost): void {
   host = h;
+  if (h.logo) setShippedLogo(h.logo);
   limitItems(h.items);
   setTour(h.tour);
   if (h.ways) setWays(h.ways);
   const sheet = document.createElement('style');
   sheet.id = 'modern-look';
   sheet.textContent = scopeCss([tokensCss, appCss, shellCss, recordsCss, modernCss, wordsCss, personalCss, materialCss, meterCss].join('\n'), ROOTS);
+  const plainSheet = document.createElement('style');
+  plainSheet.id = 'plain-look';
+  plainSheet.textContent = scopeCss(plainCss, ROOTS);
   const own = document.createElement('style');
   own.textContent = companionCss;
-  document.head.append(sheet, own);
+  document.head.append(sheet, plainSheet, own);
   const paint = () => { applyTheme(); h.scale?.(settings.effective().fontScale); };
   paint();
   watchSystem();

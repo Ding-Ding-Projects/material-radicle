@@ -1,6 +1,7 @@
 // "Add files": copies files and folders from this computer into a working copy, wherever the
 // working copy lives (this computer or a host). Drag and drop, several at once, any file name.
 // Each file is sent in pieces and resumes; it appears under Changes only when it is complete.
+import { curious } from '../../curious';
 import { nothing, TemplateResult } from 'lit';
 import { btn, icon, select, textField } from '../../c';
 import { runBridge } from '../../bridge';
@@ -101,6 +102,8 @@ export function addFilesCard(dir: string, update: () => void, o: { title?: strin
     <div class="row">${btn(bi('Add files', '加檔案'), () => pick(false), { kind: 'tonal', icon: 'note_add', disabled: s.busy })}${btn(bi('Add a folder', '加資料夾'), () => pick(true), { kind: 'tonal', icon: 'create_new_folder', disabled: s.busy })}</div>
     ${s.items.length ? html`<div class="steps-run"><div class="steps-bar ${s.busy ? 'moving' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><i style="width:${pct}%"></i></div>
       <p class="steps-status">${s.busy ? bi(`Sending ${mb(sent)} of ${mb(total)}`, `傳緊 ${mb(sent)} / ${mb(total)}`) : bi('Finished', '完成')}</p>
+      ${s.busy ? curious(() => ({ job: 'Adding files', state: 'running', done: s.items.reduce((n, i) => n + i.sent, 0), total: s.items.reduce((n, i) => n + i.file.size, 0), unit: 'bytes',
+        stages: s.items.map((i, n) => ({ stage: `File ${n + 1}`, state: i.state === 'done' ? 'done' as const : i.state === 'fail' ? 'failed' as const : i.state === 'send' ? 'running' as const : i.state === 'skip' ? 'skipped' as const : 'waiting' as const, done: i.sent, total: i.file.size, unit: 'bytes' })) })) : nothing}
       <ol class="steps-list">${s.items.slice(0, 50).map((i) => html`<li class=${i.state === 'done' ? 's-done' : i.state === 'fail' ? 's-fail' : i.state === 'send' ? 's-run' : i.state === 'skip' ? 's-warn' : 's-wait'}>${icon(i.state === 'done' ? 'check_circle' : i.state === 'fail' ? 'error' : i.state === 'send' ? 'progress_activity' : i.state === 'skip' ? 'remove_circle_outline' : 'radio_button_unchecked')}
         <span><strong data-user-text>${i.path ?? i.rel}</strong><small>${mb(i.file.size)}${i.state === 'send' ? ` · ${mb(i.sent)}` : ''}${i.file.size > LARGE ? ` · ${bi('large: kept with Cheap LFS', '大檔：用 Cheap LFS 保存')}` : ''}${i.note ? ` · ${i.note}` : ''}</small></span></li>`)}</ol></div>` : nothing}
   </section>`;
