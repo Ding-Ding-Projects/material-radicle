@@ -7,11 +7,14 @@ export const REPOSITORY = 'https://github.com/Ding-Ding-Projects/material-radicl
 
 export const CHANGELOG: Release[] = [
   // Entries for the work after 0.1.0 are added here as each commit lands.
+  { version: '0.1.194', date: '2026-12-30', items: [
+    { kind: 'changed', text: 'Before anything that cannot be undone, two keys free a slider, and only the slider moved all the way does it. Emergency exit is always there.', sha: '9543583ddc59c7796d8a610c75fc375da353deb3' },
+  ] },
   { version: '0.1.191', date: '2026-12-30', items: [
     { kind: 'added', text: 'Deploy app: a tab for every page and opened instance. Close, pin, move and reopen them from the menu or the keyboard.', sha: 'e235df0555219885c56831672a859068870bc827' },
     { kind: 'added', text: 'Deploy app: choose several instances and check, start, stop, restart, update or remove them together.', sha: 'e235df0555219885c56831672a859068870bc827' },
     { kind: 'added', text: 'Deploy app: drop a file or folder on a path box to fill it in.', sha: 'e235df0555219885c56831672a859068870bc827' },
-    { kind: 'changed', text: 'Deploy app: deleting data and writing a drive need a two-second hold on the button.', sha: 'e235df0555219885c56831672a859068870bc827' },
+    { kind: 'changed', text: 'Deploy app: deleting data and writing a drive need a second, deliberate step.', sha: 'e235df0555219885c56831672a859068870bc827' },
     { kind: 'fixed', text: 'Website: the pictures of the designs are separate downloads, so every file is small enough to go online.', sha: '33710fdb644ee29fdd44520214a3e31ce1376e83' },
   ] },
   { version: '0.1.187', date: '2026-12-30', items: [

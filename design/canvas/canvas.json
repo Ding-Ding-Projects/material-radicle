@@ -4452,7 +4452,7 @@
    "w": 340,
    "page": "base64",
    "fill": "blue",
-   "text": "Base64: history\n\nShows: Everything converted here, with undo and redo, what each step used, and clearing it all.\n\nTry: Undo twice, then redo. Press Clear history, type the words and hold the button.\n\nStill unbuilt: All of it. It uses the app history that exists, with a filter for this tool. Undo takes back the record and offers to remove the file it made."
+   "text": "Base64: history\n\nShows: Everything converted here, with undo and redo, what each step used, and clearing it all.\n\nTry: Undo twice, then redo. Press Clear history, use both keys and move the slider all the way.\n\nStill unbuilt: All of it. It uses the app history that exists, with a filter for this tool. Undo takes back the record and offers to remove the file it made."
   },
   "note-phone-base64": {
    "x": 4280,
