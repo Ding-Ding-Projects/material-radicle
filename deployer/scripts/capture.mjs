@@ -152,14 +152,28 @@ async function main() {
   await js(`document.querySelectorAll('input[name=data]')[1].click()`);
   await wait(300);
   await shot('13-remove-data');
-  // Two keys: the name typed, then the button held. A short press does nothing.
-  await js(`(() => { const i = document.querySelector('#confirm-name'); i.value = i.closest('.field').querySelector('label').textContent.match(/Type (\\S+)/)[1]; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  await wait(300);
-  const hold = async (ms) => { await js(`document.querySelector('.btn.hold').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))`); await wait(ms); await js(`document.querySelector('.btn.hold')?.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))`); await wait(300); };
-  await hold(700);
-  if (!(await js(`location.hash`)).startsWith('#/remove/')) problems.push('a short press removed the instance');
-  await hold(2300);
-  if ((await js(`location.hash`)).startsWith('#/remove/')) problems.push('holding did not remove the instance');
+  // Two keys, then the slider all the way. One key, or a slider let go halfway, does nothing.
+  await press('Remove and delete the data');
+  await wait();
+  await shot('43-two-keys');
+  const slide = async (...to) => { for (const v of to) { await js(`(() => { const r = document.querySelector('.sc-slide input'); if (r.disabled) return; r.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); r.value = ${v}; r.dispatchEvent(new Event('input', { bubbles: true })); })()`); await wait(60); } };
+  const letGo = async () => { await js(`document.querySelector('.sc-slide input')?.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))`); await wait(500); };
+  const there = async () => (await js(`location.hash`)).startsWith('#/remove/');
+  await js(`(() => { const i = document.querySelector('.sc-key input'); i.value = document.querySelector('.super-confirm strong').textContent; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await wait(200);
+  await slide(30, 60, 100); await letGo();
+  if (!(await there())) problems.push('one key alone removed the instance');
+  await click('.sc-turn');
+  await wait(200);
+  await slide(100); await letGo();
+  if (!(await there())) problems.push('a press at the end of the slider removed the instance');
+  await slide(30, 60); await letGo();
+  if (!(await there()) || (await js(`document.querySelector('.sc-slide input').value`)) !== '0') problems.push('a slider let go halfway did not go back');
+  await slide(30, 60);
+  writeFileSync(join(out, '44-sliding-1440.png'), (await win.webContents.capturePage()).toPNG());
+  await slide(90, 100);
+  await wait(900);
+  if (await there()) problems.push('the two keys and the slider did not remove the instance');
   await wait(1500);
   await nav('#/settings');
   await shot('14-settings');

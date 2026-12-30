@@ -77,7 +77,7 @@ export const MODERN_COPY: Record<string, [string, string]> = {
   'x.appName': ['Changes the name shown in the title bar. The installed program keeps its own name.', '改標題列顯示嘅名。安裝咗嘅程式本身唔改名。'],
   'x.dimSum': ['About one start in ten shows a dish. It never blocks anything and it leaves by itself.', '大約十次開程式有一次見到點心，唔阻嘢，自己會走。'],
   'x.backup': ['The file holds your choices only. An import lists refused values before anything is applied.', '檔案只裝你嘅選擇。匯入之前會先列出唔接受嘅值。'],
-  'x.resetAll': ['Asks you to type a word and hold a button, because it cannot be undone.', '因為冇得還原，要打字再撳住個掣先得。'],
+  'x.resetAll': ['Asks for two keys and a slider, because it cannot be undone.', '因為冇得還原，要用兩條鎖匙同一條滑桿先得。'],
 
   'set.test': ['Check the connection', '檢查連線'],
   'set.test.help': ['Ask the node whether it is there.', '問下節點喺唔喺度。'],

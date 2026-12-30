@@ -304,9 +304,6 @@ tbody tr:nth-last-child(-n+2):not(:nth-child(-n+2)) .menu { top: auto; bottom: 4
 .space.short { color: var(--md-sys-color-error); font-weight: 600; }
 
 /* Plain look: a generic, flat look with no animation, glow, shadows or rounded shapes. */
-/* The second key: the fill grows while it is held. */
-.btn.hold { background-image: linear-gradient(90deg, color-mix(in srgb, var(--md-sys-color-on-error) 32%, transparent) 0 0); background-size: 0 100%; background-repeat: no-repeat; touch-action: none; user-select: none; }
-.btn.hold.holding { background-size: 100% 100%; transition: background-size 2s linear; }
 .drop { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 16px; border: 1px dashed var(--md-sys-color-outline); border-radius: 12px; font-size: 13px; line-height: 18px; color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
 .drop > * { pointer-events: none; }
 .drop.over { border-style: solid; border-color: var(--md-sys-color-primary); background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }

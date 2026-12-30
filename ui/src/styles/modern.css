@@ -224,6 +224,7 @@ md-linear-progress { animation: breathe calc(var(--m-progress-dur, 1200ms) * var
 :root[data-m-off~="tooltips"] .explain, :root[data-m-off~="tooltips"] .demo-tooltips span { animation: none; }
 :root[data-m-off~="toasts"] .toast, :root[data-m-off~="toasts"] .demo-toasts span { animation: none; }
 :root[data-m-off~="switches"] md-switch, :root[data-m-off~="switches"] .demo-switches span { animation: none; }
+:root[data-m-off~="switches"] .sc-turn span::after { transition: none; }
 :root[data-m-off~="tabs"] .tab.active, :root[data-m-off~="tabs"] .demo-tabs span { animation: none; }
 :root[data-m-off~="charts"] .live-chart svg, :root[data-m-off~="charts"] .demo-charts span { animation: none; }
 :root[data-m-off~="progress"] md-linear-progress, :root[data-m-off~="progress"] .demo-progress span { animation: none; }
