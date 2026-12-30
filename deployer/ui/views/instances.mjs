@@ -7,7 +7,9 @@ import { api, state, draw, go, tr, tx, icon, badge, button, holdButton, whyOff, 
 const BUSY = ['Another action on this instance is still running. It turns on when that ends.', '呢個部署仲有另一個動作做緊，做完就用得。'];
 
 export async function loadInstances() {
-  state.instances = (await safely(() => api.instances())) ?? [];
+  const read = await safely(() => api.instances());
+  state.instances = read ?? [];
+  state.instancesRead = !!read;
   draw();
   await Promise.all(state.instances.map((item) => checkHealth(item.id)));
 }

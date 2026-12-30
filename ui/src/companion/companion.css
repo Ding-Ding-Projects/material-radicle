@@ -12,3 +12,22 @@
 .companion-clock { font-size: 13px; font-variant-numeric: tabular-nums; margin-left: 12px; }
 .companion-mark { border-radius: 8px; flex: none; }
 .setup-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
+
+/* The row of tabs above a page. */
+.ctabs { flex: none; display: flex; align-items: center; gap: 4px; padding: 0 0 8px; min-width: 0; }
+.ctab-row { flex: 0 1 auto; min-width: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px; margin: -4px 0 -4px -4px; }
+.ctab { flex: none; display: inline-flex; align-items: center; height: 36px; border-radius: 12px; background: var(--md-sys-color-surface-container-high); color: var(--md-sys-color-on-surface-variant); max-width: 220px; }
+.ctab.on { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+.ctab:hover { background: color-mix(in srgb, currentColor 8%, var(--md-sys-color-surface-container-high)); }
+.ctab.on:hover { background: color-mix(in srgb, currentColor 8%, var(--md-sys-color-secondary-container)); }
+.ctab-name { display: inline-flex; align-items: center; gap: 6px; height: 100%; min-width: 44px; padding: 0 14px; border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.ctab-name:not(:last-child) { padding-right: 4px; }
+.ctab-pin md-icon { font-size: 16px; width: 16px; height: 16px; display: block; }
+.ctab-close, .ctab-all { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: 4px; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.ctab-all { width: 36px; height: 36px; margin: 0; color: var(--md-sys-color-on-surface-variant); }
+.ctab-all md-icon { font-size: 22px; width: 22px; height: 22px; }
+.ctab-close:hover, .ctab-all:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.ctab button:focus-visible, .ctab-all:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 1px; }
+:root[data-look="plain"] .ctab { border: 1px solid; border-radius: 0; background: none; }
+:root[data-look="plain"] .ctab.on { font-weight: 700; text-decoration: underline; }
+@media (max-width: 680px) { .ctabs { padding: 4px 8px; } }

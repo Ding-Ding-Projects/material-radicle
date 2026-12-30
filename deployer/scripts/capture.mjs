@@ -128,6 +128,21 @@ async function main() {
   await click('td a');
   await wait(800);
   await shot('11-details');
+  // Tabs: the opened instance has one. Closing a page's tab lasts, and reopening brings it back.
+  const tabs = () => js(`[...document.querySelectorAll('.ctab')].map((t) => t.dataset.tab)`);
+  if (!(await tabs()).some((k) => k.startsWith('instance/'))) problems.push('the opened instance has no tab');
+  await js(`document.querySelector('.ctab[data-tab="source"] .ctab-close').click()`);
+  await wait(300);
+  if ((await tabs()).includes('source')) problems.push('a closed tab came back');
+  await js(`document.querySelector('.ctab.on').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 420, clientY: 90 }))`);
+  await wait(300);
+  await shot('42-tab-menu', { sizes: [[1440, 900]] });
+  await escape();
+  await js(`dispatchEvent(new KeyboardEvent('keydown', { key: 'T', code: 'KeyT', altKey: true, shiftKey: true }))`);
+  await wait(300);
+  if (!(await js(`location.hash`)).startsWith('#/source')) problems.push('the closed tab did not reopen');
+  await js(`document.querySelector('.ctab[data-tab^="instance/"] .ctab-name').click()`);
+  await wait(800);
   await press('Remove instance');
   await wait();
   await shot('12-remove');
