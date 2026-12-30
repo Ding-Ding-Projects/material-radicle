@@ -9,10 +9,13 @@ xcrun simctl install booted "$1" || exit 1
 box() { echo "$(xcrun simctl get_app_container booted $P data)/Library/Application Support/storage"; }
 wait_for() { local i=0; until [ -s "$(box)/$1" ]; do i=$((i+1)); if [ $i -gt "$2" ]; then echo "FAIL $1 never came"; ls -l "$(box)"; xcrun simctl spawn booted log show --last 4m --predicate 'process == "App"' --style compact | tail -60; exit 1; fi; sleep 1; done; }
 go() { xcrun simctl launch booted $P >/dev/null; }
-go; wait_for check-kill 240
+rm -f result.txt
+# Each report is read before the next start, because the last one deletes Storage.
+report() { echo "--- start $1"; tee -a result.txt < "$(box)/check-$1"; }
+go; wait_for check-kill 240; report 1
 xcrun simctl terminate booted $P; echo "Ended the app in the middle of a file."
 ls -l "$(box)" | grep part
-go; wait_for check-2 90; sleep 1; xcrun simctl terminate booted $P
+go; wait_for check-2 90; report 2; sleep 1; xcrun simctl terminate booted $P
 go
 for i in $(seq 1 1200); do
   [ -s "$(box)/check-3" ] && break
@@ -23,6 +26,5 @@ for i in $(seq 1 1200); do
   fi
   sleep 0.2
 done
-wait_for check-3 30
-for n in 1 2 3; do echo "--- start $n"; cat "$(box)/check-$n"; done | tee result.txt
+wait_for check-3 30; report 3
 [ "$(grep -c 'RESULT passed' result.txt)" = 3 ]
