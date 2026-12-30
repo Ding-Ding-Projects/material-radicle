@@ -108,6 +108,7 @@ const S: Record<string, Entry> = {
   'state.draft': { en: 'Draft', yue: '草稿' },
   'state.merged': { en: 'Merged', yue: '已合併' },
   'state.archived': { en: 'Archived', yue: '已封存' },
+  'nav.meter': { en: 'Codex reset meter', yue: 'Codex 重置計' },
   'activity.nav': { en: 'Activity', yue: '動態' },
   'confusion.title': { en: 'What the app is doing right now', yue: '程式而家做緊乜' },
 };

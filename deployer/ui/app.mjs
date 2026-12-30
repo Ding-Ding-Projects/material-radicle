@@ -7,7 +7,7 @@ import '../../ui/src/styles/material-tokens.css';
 import './styles.css';
 import './material.css';
 import '../../ui/src/select-box.ts';
-import { shared, startShared, sharedPath, SHARED_PAGES } from './shared.mjs';
+import { shared, startShared, sharedPath } from './shared.mjs';
 import { applyTheme } from './theme.mjs';
 import { movingScreen } from './motion.mjs';
 import { api, state, app, tr, tx, icon, button, toast, safely, focusHeading, titleOf, open, errorText, copy } from './common.mjs';
@@ -200,7 +200,7 @@ function overlays() {
 }
 
 /* ---------- frame ---------- */
-const NAV = [['instances', 'dns', 'instances'], ['home', 'add_circle', 'newDeployment'], ['settings', 'settings', 'settings'], ['source', 'folder_zip', 'source'], ['personal', 'tune', 'personal'], ['questions', 'quiz', 'questions'], ['confusion', 'help', 'confusionName']];
+const NAV = [['instances', 'dns', 'instances'], ['home', 'add_circle', 'newDeployment'], ['settings', 'settings', 'settings'], ['source', 'folder_zip', 'source'], ['personal', 'tune', 'personal'], ['meter', 'timelapse', 'meter'], ['questions', 'quiz', 'questions'], ['confusion', 'help', 'confusionName']];
 const PAGE_OF = { instance: 'instances', remove: 'instances', missing: 'home', wizard: 'home' };
 
 function page() {
@@ -226,7 +226,7 @@ function navigate(event, to) {
 
 function draw() {
   const [name] = route();
-  const current = sharedPath() ? (name === 'questions' ? 'questions' : 'personal') : NAV.some(([p]) => p === name) ? name : PAGE_OF[name] ?? 'home';
+  const current = sharedPath() ? (['questions', 'meter'].includes(name) ? name : 'personal') : NAV.some(([p]) => p === name) ? name : PAGE_OF[name] ?? 'home';
   const modal = !!(state.moment || state.ask || state.sheet || state.find || state.stop);
   const log = document.querySelector('pre.log');
   const follow = !log || log.scrollHeight - log.scrollTop - log.clientHeight < 40;

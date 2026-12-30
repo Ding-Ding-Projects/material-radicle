@@ -30,6 +30,7 @@ import { ciView } from './views/ci';
 import { settingsView } from './views/settings';
 import { accessButton, openAccess } from './a11y';
 import { confusionView } from './views/confusion';
+import { meterView, installMeter } from './meter/view';
 import { updatesView, updateBanner } from './views/updates';
 import { questionsView } from './views/questions';
 import { problemsView } from './views/problems';
@@ -101,6 +102,7 @@ function content(l: Location): TemplateResult {
     case 'tickets': return ticketsView(l.params, draw);
     case 'authenticator': return authenticatorView(draw);
     case 'activity': return confusionView();
+    case 'meter': return meterView(draw);
     case 'updates': return updatesView();
     case 'questions': return questionsView(current.params, draw);
     case 'problems': return problemsView();
@@ -296,6 +298,7 @@ export function startShell(el: HTMLElement): void {
   });
   arrive();
   installPersonal(draw);
+  installMeter(() => { if (current.name === 'meter' || current.name === 'home') draw(); });
   draw();
 }
 

@@ -119,3 +119,20 @@ test('the page of what is going on is named by its emoji alone', () => {
   assert.match(page, /p === 'confusion' \? html`<span aria-hidden="true" class="emoji">🐤<\/span>` : html`/);
   assert.match(readFileSync(new URL('../ui/views/pages.mjs', import.meta.url), 'utf8'), /top: head\('🐤', /);
 });
+
+test('settings kept by this app and the shared ones say the same thing', async () => {
+  const { toShared, toOwn } = await import('../ui/shared-map.mjs');
+  const own = { language: 'zh-HK', theme: 'dark', look: 'plain', motion: 'reduced', sound: false, displayName: '' };
+  const shared = toShared(own, 'Deploy');
+  assert.deepEqual(shared, { language: 'yue', theme: 'dark', look: 'plain', reducedMotion: 'on', sounds: false, displayName: 'Deploy' });
+  assert.deepEqual(toOwn(shared, own, 'Deploy'), {}, 'nothing changed, so nothing is written');
+  assert.deepEqual(toOwn({ ...shared, language: 'both', reducedMotion: 'off', displayName: 'Mine' }, own, 'Deploy'), { language: 'both', motion: 'full', displayName: 'Mine' });
+});
+
+test('every control that is off says why', () => {
+  for (const file of ['aws-account.mjs', 'targets/usb.mjs', 'views/instances.mjs', 'views/pages.mjs', 'views/wizard.mjs']) {
+    const text = readFileSync(new URL(`../ui/${file}`, import.meta.url), 'utf8');
+    for (const [, reason] of text.matchAll(/\boff: ([^\n]*?), (?:on|pick|icon):/g)) assert.match(reason, /\['/, `${file}: ${reason.slice(0, 60)}`);
+    assert.doesNotMatch(text.replace(/data-why=[^@]*/g, 'WHY'), /<button[^>]*\?disabled=/, `${file} has a button that cannot be reached when it is off`);
+  }
+});

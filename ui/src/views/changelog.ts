@@ -1,5 +1,6 @@
 // The changelog page: filter by kind and date, search, copy or export what is shown.
 import { zh } from '../cantonese';
+import { nothing } from 'lit';
 import { html } from '../words';
 import { CHANGELOG, ChangeKind, Release, REPOSITORY } from '../changelog';
 import { Range, inRange, rangeFields } from '../records/filters';
@@ -27,7 +28,7 @@ export function toNotes(items: ReturnType<typeof flatChanges>, r: Range, query: 
   return head.join('\n') + '\n';
 }
 
-export function changelogView(update: () => void) {
+export function changelogView(update: () => void, updates = true) {
   const all = flatChanges().filter((i) => (!kinds.size || kinds.has(i.kind)) && inRange(i.date, range));
   const found = filterBy(search, all, (i) => `${i.version} ${i.kind} ${i.text} ${i.sha ?? ''}`, update);
   const notes = () => toNotes(found.items, range, search.text);
@@ -36,7 +37,7 @@ export function changelogView(update: () => void) {
   return html`${pageHeader(t('nav.changelog'), t('changelog.about'), html`
       ${btn(t('action.copy'), () => void copy(notes(), t('nav.changelog')), { kind: 'tonal', icon: 'content_copy', ...off })}
       ${btn(t('action.export'), () => { download('material-radicle-changelog.md', notes(), 'text/markdown'); record('export', 'changelog as Markdown'); }, { kind: 'text', icon: 'download', ...off })}
-      ${btn(t('nav.updates'), () => { location.hash = '#/updates'; }, { kind: 'text', icon: 'system_update_alt' })}`)}
+      ${updates ? btn(t('nav.updates'), () => { location.hash = '#/updates'; }, { kind: 'text', icon: 'system_update_alt' }) : nothing}`)}
     ${card(html`${searchBox({ label: t('changelog.search'), state: search, onChange: update })}
       ${rangeFields(range, formatTime(Date.now()).slice(0, 10), update)}
       <div class="chip-row" role="group" aria-label=${t('changelog.kinds')}>${KINDS.map((k) => chip(t(`changelog.kind.${k}`), kinds.has(k), () => { kinds.has(k) ? kinds.delete(k) : kinds.add(k); update(); }))}</div>`)}

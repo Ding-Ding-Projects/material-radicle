@@ -1,0 +1,33 @@
+/* The Codex reset meter. Each kind has its own colour, icon and name, so colour is never alone. */
+.meter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; }
+.meter-big { margin: 4px 0 8px; font-size: 1.75rem; line-height: 2.25rem; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--md-sys-color-primary); }
+.meter-bar { height: 12px; border-radius: 6px; overflow: hidden; background: var(--md-sys-color-secondary-container); }
+.meter-bar i { display: block; height: 100%; min-width: 4px; border-radius: 6px; background: var(--md-sys-color-primary); transition: width calc(.6s * var(--motion-scale, 1)) var(--spring, ease-out); }
+.meter-chances { display: grid; gap: 12px; margin: 12px 0 8px; }
+.meter-chance, .meter-mini { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; }
+.meter-chance .meter-bar, .meter-mini .meter-bar { grid-column: 1 / -1; height: 8px; }
+.meter-chance .meter-bar i { background: var(--md-sys-color-tertiary); }
+.meter-mini { padding: 6px 0; } .meter-mini strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+.meter-credit { margin: 8px 0 0; font-size: .8125rem; }
+.meter-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px 12px; align-items: end; margin: 12px 0; }
+@media (max-width: 420px) { .meter-form { grid-template-columns: 1fr auto; } .meter-form label:first-child { grid-column: 1 / -1; } }
+.meter-form .plain-field { margin: 0; min-width: 0; } .meter-form input { width: 100%; min-width: 0; box-sizing: border-box; }
+.meter-note { display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+[data-kind] { --k: #146c2e; --k-bg: #c4eed0; --k-on: #072711; }
+[data-kind="banked"] { --k: #6b3fa0; --k-bg: #eaddff; --k-on: #21005d; } [data-kind="boost"] { --k: #8f4e00; --k-bg: #ffdcbe; --k-on: #2d1600; }
+[data-kind="unlock"] { --k: #0b57d0; --k-bg: #d3e3fd; --k-on: #041e49; } [data-kind="credits"] { --k: #006a6a; --k-bg: #b8eeec; --k-on: #002020; } [data-kind="note"] { --k: #5f6368; --k-bg: #e3e3e3; --k-on: #1f1f1f; }
+:root[data-dark="true"] [data-kind] { --k: #6dd58c; --k-bg: #0f5223; --k-on: #c4eed0; }
+:root[data-dark="true"] [data-kind="banked"] { --k: #d0bcff; --k-bg: #4f378b; --k-on: #eaddff; } :root[data-dark="true"] [data-kind="boost"] { --k: #ffb870; --k-bg: #6b3a00; --k-on: #ffdcbe; }
+:root[data-dark="true"] [data-kind="unlock"] { --k: #a8c7fa; --k-bg: #0842a0; --k-on: #d3e3fd; } :root[data-dark="true"] [data-kind="credits"] { --k: #80d5d3; --k-bg: #004f4f; --k-on: #b8eeec; } :root[data-dark="true"] [data-kind="note"] { --k: #c4c7c5; --k-bg: #444746; --k-on: #e3e3e3; }
+.meter-kind, .meter-filter { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 8px; border: 0; border-radius: 8px; font: inherit; font-size: .875rem; font-weight: 500; background: var(--k-bg); color: var(--k-on); white-space: nowrap; }
+.meter-kind md-icon, .meter-filter md-icon { font-size: 18px; width: 18px; height: 18px; }
+.meter-filter { min-height: 36px; cursor: pointer; } .meter-filter[aria-pressed="false"] { background: transparent; color: var(--md-sys-color-on-surface-variant); box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant); }
+.meter-filter[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.meter-news { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 2px; }
+.meter-news li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 12px 16px; background: var(--row, var(--md-sys-color-surface)); border-radius: 4px; box-shadow: inset 4px 0 0 var(--k); }
+.meter-news li:first-child { border-radius: 16px 16px 4px 4px; } .meter-news li:last-child { border-radius: 4px 4px 16px 16px; } .meter-news li:only-child { border-radius: 16px; }
+.meter-words { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; } .meter-words small { display: block; color: var(--md-sys-color-on-surface-variant); }
+.meter-news .is-new { animation: meter-in calc(.5s * var(--motion-scale, 1)) var(--spring, ease-out); background: var(--k-bg); color: var(--k-on); }
+@keyframes meter-in { from { transform: translateX(-32px); opacity: 0; } }
+:root[data-motion="reduced"] .meter-news .is-new, :root[data-m-off~="list"] .meter-news .is-new { animation: none; }
+:root[data-motion="reduced"] .meter-bar i, :root[data-m-off~="progress"] .meter-bar i { transition: none; }

@@ -19,7 +19,7 @@ import { textOf } from './core/text.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const uiDir = resolve(here, '..', 'app-ui');
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://codex-reset.com; base-uri 'none'; form-action 'none'";
 
 // Squirrel.Windows runs the app with these flags during install, update and uninstall.
 function handleSquirrel() {

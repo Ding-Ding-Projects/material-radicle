@@ -1,7 +1,6 @@
 // The app's personal features for the other two programs: the deploy app and the website. They are
 // the same modules the main app runs, so the accessibility tools, the search, the right-click menu,
 // the colour picker, the appearance editor, the locks, the narrator and the rest behave alike.
-import '../md';
 import { html, nothing, render, TemplateResult } from 'lit';
 import appCss from '../styles/app.css?inline';
 import shellCss from '../styles/shell.css?inline';
@@ -11,6 +10,7 @@ import wordsCss from '../styles/words.css?inline';
 import personalCss from '../styles/personal.css?inline';
 import tokensCss from '../styles/material-tokens.css?inline';
 import materialCss from '../styles/material.css?inline';
+import meterCss from '../styles/meter.css?inline';
 import companionCss from './companion.css?inline';
 import { settings, Settings } from '../settings';
 import { applyTheme, watchSystem } from '../theme';
@@ -33,6 +33,7 @@ import { settingsView } from '../views/settings';
 import { changelogView } from '../views/changelog';
 import { historyView } from '../views/history';
 import { questionsView } from '../views/questions';
+import { installMeter, meterCard, meterView, METER_NAME } from '../meter/view';
 import { trackSettings } from '../records/track';
 import { setTour, startTour, TourStep } from '../records/tour';
 import { SHORTCUTS, pressed, shortcut } from '../records/shortcuts';
@@ -40,7 +41,7 @@ import { saveVocabulary } from '../vocab';
 import { celebrate } from '../celebrate';
 import { scopeCss } from './scope-css';
 
-export { settings, applyTheme, toast, narrate, sound, contextMenu, startTour, openAccess, mark, tp, readAloud };
+export { meterCard, settings, applyTheme, toast, narrate, sound, contextMenu, startTour, openAccess, mark, tp, readAloud };
 export type { Settings, Command, MenuItem, TourStep };
 
 export interface CompanionHost {
@@ -72,8 +73,9 @@ export const PAGES: Record<string, { icon: string; title: () => string; view: (p
   appearance: { icon: 'palette', title: () => tp('Appearance', '外觀'), view: (_p, u) => appearanceView(u) },
   locks: { icon: 'lock', title: () => tp('Locks', '鎖'), view: (_p, u) => locksView(u) },
   tickets: { icon: 'support_agent', title: () => tp('Support tickets', '支援單'), view: (p, u) => ticketsView(p, u) as TemplateResult },
-  changelog: { icon: 'update', title: () => t('nav.changelog'), view: (_p, u) => changelogView(u) as TemplateResult },
+  changelog: { icon: 'update', title: () => t('nav.changelog'), view: (_p, u) => changelogView(u, false) as TemplateResult },
   questions: { icon: 'quiz', title: () => t('nav.questions'), view: (p, u) => questionsView(p, u) as TemplateResult },
+  meter: { icon: 'timelapse', title: METER_NAME, view: (_p, u) => meterView(u) },
   history: { icon: 'history', title: () => t('nav.history'), view: (_p, u) => historyView(u) as TemplateResult },
 };
 
@@ -135,7 +137,7 @@ export function startCompanion(h: CompanionHost): void {
   if (h.ways) setWays(h.ways);
   const sheet = document.createElement('style');
   sheet.id = 'modern-look';
-  sheet.textContent = scopeCss([tokensCss, appCss, shellCss, recordsCss, modernCss, wordsCss, personalCss, materialCss].join('\n'), ROOTS);
+  sheet.textContent = scopeCss([tokensCss, appCss, shellCss, recordsCss, modernCss, wordsCss, personalCss, materialCss, meterCss].join('\n'), ROOTS);
   const own = document.createElement('style');
   own.textContent = companionCss;
   document.head.append(sheet, own);
@@ -146,6 +148,7 @@ export function startCompanion(h: CompanionHost): void {
   settings.subscribe((s, keys) => { paint(); h.changed(s, keys); h.redraw(); });
   setInterval(paint, 60_000); // schedules can switch looks while the page is open
   installPersonal(h.redraw);
+  installMeter(h.redraw, () => h.open('meter'));
   addEventListener('vocabulary-changed', () => h.redraw());
   addEventListener('keydown', (e) => {
     const run = { palette: openSearch, access: openAccess }[pressed(e) ?? ''];

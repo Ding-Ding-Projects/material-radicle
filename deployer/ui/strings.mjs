@@ -42,6 +42,7 @@ export const STRINGS = {
   dimSum: ['Dim sum surprise', '點心驚喜'],
   dimSumHelp: ['Now and then a dish says hello when the app starts.', '開程式嗰陣間中有件點心同你打招呼。'],
   personal: ['Personal settings', '個人設定'],
+  meter: ['Codex reset meter', 'Codex 重置計'],
   questions: ['Questions', '常見問題'],
   confusionName: ['What is going on', '發生緊乜'],
   confusionIntro: ['Everything the app is doing now, and what it just did, with the output.', '程式而家做緊乜、啱啱做咗乜，連埋輸出。'],

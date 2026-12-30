@@ -349,7 +349,9 @@ tbody tr:nth-last-child(-n+2):not(:nth-child(-n+2)) .menu { top: auto; bottom: 4
 /* The parts shared with the main app (ui/src/companion). */
 .titlebar .companion-buttons, .titlebar .companion-search { -webkit-app-region: no-drag; }
 .titlebar .companion-buttons { margin-left: auto; }
-.shared-page { flex: 1; min-height: 0; overflow: auto; }
-.frame { zoom: var(--scale, 1); }
+.shared-page { flex: 1; min-height: 0; overflow: auto; background: var(--md-sys-color-surface); border-radius: var(--corner-xl, 0); }
+.frame { zoom: var(--scale, 1); height: calc(100% / var(--scale, 1)); }
 .focus-mode .side, .focus-mode .about { opacity: .35; transition: opacity .2s; }
 .focus-mode :is(.side, .about):is(:hover, :focus-within) { opacity: 1; }
+@media (max-width: 620px) { :root:root .brand { font-size: 16px; line-height: 20px; white-space: nowrap; flex: 0 1 auto; min-width: 0; } .titlebar { padding-right: 140px; } }
+@media (max-width: 680px) { nav a:not([aria-current="page"]) > span:nth-child(2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

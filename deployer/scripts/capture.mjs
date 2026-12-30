@@ -71,6 +71,7 @@ async function main() {
     if (!found) problems.push(`not found: ${selector} ${text ?? ''}`);
     await wait(350);
   };
+  const must = async (selector) => { const r = await js(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return 'missing'; const b = e.getBoundingClientRect(), s = getComputedStyle(e); return b.width && b.height && s.visibility !== 'hidden' && b.left >= 0 && b.top >= 0 && b.right <= innerWidth + 1 ? '' : JSON.stringify([b, s.position, s.display, s.zIndex]); })()`); if (r) problems.push(`not shown: ${selector} ${r}`); };
   const press = (text) => click('button', text);
   const nav = async (hash) => { await js(`location.hash = ${JSON.stringify(hash)}`); await wait(); };
   const escape = () => js(`dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))`);
@@ -190,15 +191,17 @@ async function main() {
   await leave();
   await js(`(() => { const el = document.querySelector('.box .line, .opt'); const r = el.getBoundingClientRect(); el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: r.left + 80, clientY: r.top + 20 })); })()`);
   await wait();
+  await must('.context-menu');
   await shot('30-menu', { sizes: [[1440, 900]] });
   await leave();
-  for (const [name, hash] of [['31-personal', '#/settings/appearance'], ['32-language', '#/settings/language'], ['33-appearance', '#/appearance'], ['34-locks', '#/locks'], ['35-questions', '#/questions'], ['36-changelog', '#/changelog'], ['37-history', '#/history'], ['38-schedules', '#/settings/schedules']]) {
+  for (const [name, hash] of [['31-personal', '#/settings/appearance'], ['32-language', '#/settings/language'], ['33-appearance', '#/appearance'], ['34-locks', '#/locks'], ['35-questions', '#/questions'], ['36-changelog', '#/changelog'], ['37-history', '#/history'], ['38-schedules', '#/settings/schedules'], ['41-meter', '#/meter']]) {
     await nav(hash);
     await shot(name);
   }
   await nav('#/settings');
-  await js(`document.querySelector('.btn[aria-disabled=true]').scrollIntoView({ block: 'center' }), document.querySelector('.btn[aria-disabled=true]').focus()`);
+  await js(`document.querySelector('.btn[aria-disabled=true]').scrollIntoView({ block: 'center' }), document.querySelector('.btn[aria-disabled=true]').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, composed: true }))`);
   await wait();
+  await must('.explainer');
   await shot('39-why-off', { sizes: [[1440, 900]] });
   await settings({ language: 'en', look: 'plain' });
   await nav('#/home');
@@ -211,6 +214,7 @@ async function main() {
   // 200% scale: the same window shows half as many CSS pixels.
   win.webContents.setZoomFactor(2);
   await shot('26-zoom-200', { sizes: [[1180, 800]] });
+  writeFileSync(join(out, 'problems.txt'), problems.join('\n'));
   console.log(problems.length ? `PROBLEMS:\n${problems.join('\n')}` : 'No console errors and nothing scrolls sideways.');
   console.log(`Saved to ${out}`);
   app.exit(problems.length ? 1 : 0);

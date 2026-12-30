@@ -1,11 +1,12 @@
 // The main app's personal features in this window: search, right-click menu, accessibility tools,
 // colours, element editing, locks, narrator, schedules, the tour and the first run. The language,
 // look, theme, motion and app name stay in this app's own settings file and are kept in step here.
-import { html, nothing } from 'lit';
-import * as ui from '../../ui/src/companion/index.ts';
+import { html } from 'lit';
+import * as ui from '../../ui/src/companion/ui.ts';
 import { api, state, tr, tx, heard, titleOf } from './common.mjs';
 import { onSaved, saveSettings } from './views/pages.mjs';
 import { applyTheme } from './theme.mjs';
+import { toShared, toOwn } from './shared-map.mjs';
 
 export const shared = ui;
 export const SHARED_PAGES = Object.keys(ui.PAGES);
@@ -15,18 +16,6 @@ export function sharedPath(hash = location.hash) {
   const path = hash.replace(/^#\/?/, '');
   const [name, rest] = path.split('/');
   return SHARED_PAGES.includes(name) && (name !== 'settings' || rest) ? path : null;
-}
-
-const LANG = { en: 'en', 'zh-HK': 'yue', both: 'both' };
-const MOTION = { system: 'system', reduced: 'on', full: 'off' };
-const back = (map, value) => Object.keys(map).find((k) => map[k] === value);
-
-/** This app's settings, in the shared parts' words. */
-export const toShared = (s) => ({ language: LANG[s.language] ?? 'en', theme: s.theme, look: s.look, reducedMotion: MOTION[s.motion] ?? 'system', sounds: s.sound !== false, displayName: s.displayName || tr('app') });
-/** The other way round: only what this app keeps itself, and only what differs. */
-export function toOwn(shared, own) {
-  const next = { language: back(LANG, shared.language), theme: shared.theme, look: shared.look, motion: back(MOTION, shared.reducedMotion), sound: shared.sounds, displayName: shared.displayName === tr('app') ? '' : shared.displayName };
-  return Object.fromEntries(Object.entries(next).filter(([k, v]) => v !== undefined && v !== own[k]));
 }
 
 /** The shared settings that do something here. */
@@ -46,7 +35,7 @@ const TOUR = [
 export function startShared({ draw, go, targets, start, detect }) {
   const page = (id, icon, name) => ({ id: `own:${id}`, group: 'pages', label: name, run: () => go(id) });
   let busy = false;
-  ui.settings.set(toShared(state.settings));
+  ui.settings.set(toShared(state.settings, tr('app')));
   ui.startCompanion({
     items: ITEMS,
     tour: TOUR,
@@ -69,14 +58,14 @@ export function startShared({ draw, go, targets, start, detect }) {
     },
     changed: (s) => {
       if (busy) return;
-      const patch = toOwn(s, state.settings);
+      const patch = toOwn(s, state.settings, tr('app'));
       if (Object.keys(patch).length) saveSettings(patch); else api.chrome?.(applyTheme(state.settings));
     },
     // Sizes here are fixed, so the whole window is drawn larger or smaller.
     scale: (by) => { document.documentElement.style.fontSize = ''; document.documentElement.style.setProperty('--scale', String(by)); },
   });
   heard.say = (message) => ui.narrate(message);
-  onSaved.run = () => { busy = true; try { ui.settings.set(toShared(state.settings)); } finally { busy = false; } };
+  onSaved.run = () => { busy = true; try { ui.settings.set(toShared(state.settings, tr('app'))); } finally { busy = false; } };
   if (!ui.settings.get().onboarded) setup(draw);
 }
 
@@ -90,4 +79,3 @@ function setup(draw) {
     { title: () => w('Ready', '準備好'), body: () => html`<p>${w('Choose a place to run it. A short tour shows the rest.', '揀個地方行。短短嘅導覽會介紹其他嘢。')}</p>` },
   ], draw);
 }
-export { nothing };
