@@ -1,10 +1,11 @@
 // Where secrets live. In the desktop app the operating system encrypts them. In a browser they are
 // encrypted with a key the page can use but cannot read, kept in IndexedDB. The two are not equally
 // strong, and `vaultKind` lets every screen say which one it is.
+import { own } from '../storage-key';
 export type VaultKind = 'os' | 'browser' | 'none';
 export interface Vault { kind: VaultKind; put(id: string, secret: string): Promise<boolean>; get(id: string): Promise<string | null>; remove(id: string): Promise<void> }
 
-const PREFIX = 'material-radicle.secret.';
+const PREFIX = own('material-radicle.secret.');
 const native = () => (globalThis as any).window?.materialRadicle?.vault;
 
 // A failed request reads as "not stored" or "not there", so no screen is left hanging.

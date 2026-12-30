@@ -1,4 +1,5 @@
 // Persisted, versioned settings. Every value here is a user choice; nothing is sent anywhere.
+import { own } from './storage-key';
 import { WorkspacePrefs, workspaceDefaults, sanitizeWorkspace } from './workspace-prefs';
 import { DEFAULT_MOTION, MotionPrefs, sanitizeMotion } from './motion-model';
 
@@ -82,7 +83,7 @@ export interface ScheduleRule {
 }
 
 export const SHIPPED_NAME = 'Material Radicle';
-export const STORAGE_KEY = 'material-radicle.settings.v1';
+export const STORAGE_KEY = own('material-radicle.settings.v1');
 
 export const defaults: Settings = {
   version: 1,

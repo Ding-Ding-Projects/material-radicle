@@ -374,3 +374,9 @@ export const ITEMS: SettingItem[] = [
     }, { kind: 'outlined', icon: 'restart_alt' }),
   },
 ];
+
+let scope: ReadonlySet<string> | null = null;
+/** The website and the deploy app show only the settings that do something there. */
+export const limitItems = (ids: string[] | null): void => { scope = ids && new Set(ids); };
+export const activeItems = (): SettingItem[] => (scope ? ITEMS.filter((i) => scope!.has(i.id)) : ITEMS);
+export const activeSections = (): SectionId[] => (scope ? SECTIONS.filter((id) => activeItems().some((i) => i.section === id)) : [...SECTIONS]);

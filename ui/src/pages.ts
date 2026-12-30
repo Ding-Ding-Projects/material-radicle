@@ -30,6 +30,7 @@ export const PAGES: Page[] = [
   { id: 'tickets', key: 'nav.tickets', icon: 'support_agent', group: 'mine' },
   { id: 'authenticator', key: 'nav.authenticator', icon: 'key', group: 'mine' },
   { id: 'activity', key: 'activity.nav', icon: 'monitor_heart', emojiOnly: '🐤', group: 'app' },
+  { id: 'meter', key: 'nav.meter', icon: 'timelapse', group: 'app' },
   { id: 'history', key: 'nav.history', icon: 'history', group: 'app' },
   { id: 'changelog', key: 'nav.changelog', icon: 'update', group: 'app' },
   { id: 'updates', key: 'nav.updates', icon: 'system_update_alt', group: 'app' },

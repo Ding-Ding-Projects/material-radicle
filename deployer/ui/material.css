@@ -88,19 +88,19 @@
 
   /* Buttons. A pressed one squares its corners for a moment. The main one is lit: see .btn.filled. */
   .btn { min-height: 40px; padding: 8px 16px; border-radius: 20px; font-weight: 500; line-height: 20px; transition: border-radius calc(var(--m-hover-dur) * 2) var(--spring), background var(--m-hover-dur) var(--m-hover-ease), box-shadow var(--m-hover-dur) var(--m-hover-ease); }
-  .btn:active:not(:disabled) { transform: none; border-radius: 8px; }
-  .btn:hover:not(:disabled) { filter: none; }
+  .btn:active:not(:disabled, [aria-disabled="true"]) { transform: none; border-radius: 8px; }
+  .btn:hover:not(:disabled, [aria-disabled="true"]) { filter: none; }
   .btn.filled { overflow: visible; }
   .btn.filled::before, .btn.filled::after { content: ''; position: absolute; z-index: 1; inset: 0; width: auto; transform: none; border-radius: inherit; box-shadow: none; pointer-events: none; }
   .btn.filled::after { background: linear-gradient(110deg, transparent 34%, var(--sheen) 50%, transparent 66%) no-repeat 160% 0 / 260% 100%; animation: sheen var(--m-shine-dur) cubic-bezier(.45, .05, .55, .95) infinite; }
   .btn.filled::before { padding: 2px; background: linear-gradient(110deg, transparent 34%, var(--sheen-rim) 50%, transparent 66%) no-repeat 160% 0 / 260% 100%; -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: sheen var(--m-shine-dur) cubic-bezier(.45, .05, .55, .95) infinite; }
-  .btn.filled:disabled::before, .btn.filled:disabled::after { display: none; }
-  .btn.tonal:hover:not(:disabled) { background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, var(--md-sys-color-secondary-container)); }
+  .btn.filled:is(:disabled, [aria-disabled="true"])::before, .btn.filled:is(:disabled, [aria-disabled="true"])::after { display: none; }
+  .btn.tonal:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in srgb, var(--md-sys-color-on-secondary-container) 8%, var(--md-sys-color-secondary-container)); }
   .btn.outlined { color: var(--md-sys-color-on-surface-variant); border-color: var(--md-sys-color-outline-variant); }
-  .btn:is(.outlined, .text):hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, transparent); }
+  .btn:is(.outlined, .text):hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in srgb, currentColor 8%, transparent); }
   .btn.text { padding-inline: 12px; }
-  .btn:disabled { opacity: 1; background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent); color: color-mix(in srgb, var(--md-sys-color-on-surface) 60%, transparent); border-color: transparent; }
-  .btn:is(.text, .outlined):disabled { background: transparent; }
+  .btn:is(:disabled, [aria-disabled="true"]) { opacity: 1; background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent); color: color-mix(in srgb, var(--md-sys-color-on-surface) 60%, transparent); border-color: transparent; }
+  .btn:is(.text, .outlined):is(:disabled, [aria-disabled="true"]) { background: transparent; }
   .iconbtn { color: var(--md-sys-color-on-surface-variant); }
 
   details > summary { list-style: none; width: fit-content; border-radius: 8px; font-weight: 500; }
@@ -121,7 +121,7 @@
   .menu { padding: 4px; gap: 2px; border-radius: 16px; box-shadow: var(--lift-2); }
   .menu button { min-height: 44px; padding: 8px 16px; border-radius: 4px; font-weight: 500; }
   .menu button:first-child { border-radius: 12px 12px 4px 4px; } .menu button:last-child { border-radius: 4px 4px 12px 12px; } .menu button:only-child { border-radius: 12px; }
-  .menu button:hover:not(:disabled), .menu button:focus-visible { background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent); }
+  .menu button:hover:not(:disabled, [aria-disabled="true"]), .menu button:focus-visible { background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent); }
   .clean { border-radius: 20px; box-shadow: var(--lift-3); }
   .toast { border-radius: 12px; background: var(--md-sys-color-inverse-surface); color: var(--md-sys-color-inverse-on-surface); box-shadow: var(--lift-3); }
   .dim-sum { border-radius: 28px; }

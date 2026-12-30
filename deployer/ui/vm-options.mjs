@@ -15,7 +15,7 @@ export function mountVmOptions(element, api, current) {
       <legend>${api.t(L('Program', '程式'))}</legend>
       ${programs === null ? html`<p role="status">${api.t(L('Checking which programs are installed…', '檢查緊裝咗邊啲程式…'))}</p>` : programs.map((p) => html`
         <label class="program">
-          <input type="radio" name="program" .checked=${p.id === current} ?disabled=${!p.found && p.id !== current} @change=${() => api.open(p.id)}>
+          <input type="radio" name="program" .checked=${p.id === current} ?disabled=${!p.found && p.id !== current} data-why=${api.t({ en: 'This program was not found on this computer. Install it, then press Check again.', 'zh-HK': '呢部電腦搵唔到呢個程式。裝咗之後撳「再檢查」。' })} @change=${() => api.open(p.id)}>
           <span><span class="program-head"><strong>${p.name}</strong>
             <span class="badge ${p.found ? 'ok' : ''}">${api.t(p.found ? L('Found', '搵到') : L('Not installed', '未安裝'))}</span></span>
             <span class="muted">${p.version ? p.version : p.found ? '' : api.t(L('Install it, then check again on the first screen.', '安裝之後，喺第一版重新檢查。'))}</span></span>

@@ -1,7 +1,8 @@
 // Local personal-vocabulary file: a JSON map of original words to the person's own words.
 // It is validated in full before use, stays on this device, and never leaves it.
+import { own } from './storage-key';
 
-export const VOCAB_KEY = 'material-radicle.vocabulary.v1';
+export const VOCAB_KEY = own('material-radicle.vocabulary.v1');
 export const LIMITS = { bytes: 256 * 1024, depth: 8, keyLength: 160, valueLength: 1000 };
 
 export interface Vocabulary {
@@ -151,7 +152,7 @@ export function applyVocabulary(text: string): string {
 
 function isSchoolMode(): boolean {
   try {
-    return JSON.parse(localStorage.getItem('material-radicle.settings.v1') ?? '{}').schoolMode === true;
+    return JSON.parse(localStorage.getItem(own('material-radicle.settings.v1')) ?? '{}').schoolMode === true;
   } catch {
     return false;
   }

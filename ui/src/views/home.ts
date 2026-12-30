@@ -3,6 +3,7 @@ import { publicView } from '../api';
 import { nothing } from 'lit';
 import { api, apiBase, isDemo, RepoSummary } from '../api';
 import { load } from '../load';
+import { meterCard } from '../meter/view';
 import { t } from '../i18n';
 import { btn } from '../c';
 import { card, idChip, pageHeader } from './parts';
@@ -56,6 +57,7 @@ function serverDetails() {
       const done = jobs.all().filter((j) => j.kind === 'Fetch' && j.ended).slice(0, 40).reverse();
       return done.map((j) => ({ at: j.ended!, v: j.ended! - j.started }));
     })}`, 'chart-card')}
+    ${meterCard()}
     ${canAct() ? panel(say('Inbox'), '', hostData('inbox', { op: 'inbox' }, inboxSummary), 'inbox') : nothing}
     ${load('home:pinned', () => api.repos('pinned').catch(() => api.repos('all')), (repos: RepoSummary[]) => card(html`
       <h2 class="md-typescale-title-large">Pinned repositories</h2>

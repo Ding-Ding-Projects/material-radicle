@@ -124,7 +124,7 @@ export function mountAwsAccount(element, api, { certificates = false } = {}) {
 
   const certificatePicker = () => html`
     <section class="aws-block">
-      <div class="row">${button(word('Find certificates in this region', '搵呢個區域嘅憑證'), { kind: 'outlined', off: state.finding || !values().account, on: findCertificates })}</div>
+      <div class="row">${button(word('Find certificates in this region', '搵呢個區域嘅憑證'), { kind: 'outlined', off: state.finding ? ['Looking for certificates now.', '而家搵緊憑證。'] : !values().account && ['Choose an AWS account first. Then this looks in it.', '先揀 AWS 帳戶，之後先喺入面搵。'], on: findCertificates })}</div>
       ${state.certs?.length === 0 ? html`<p class="muted" role="status">${word('No issued certificate here. Request one in AWS Certificate Manager, or leave this empty for plain HTTP.', '呢度冇已簽發嘅憑證。可以喺 AWS Certificate Manager 申請，或者留空用明文 HTTP。')}</p>` : nothing}
       ${state.certs?.length ? html`<div class="field">${select(word('Certificate', '憑證'),
         [['', word('None (plain HTTP)', '唔用（明文 HTTP）')], ...state.certs.map((c) => [c.arn, c.domain])],
@@ -158,14 +158,14 @@ export function mountAwsAccount(element, api, { certificates = false } = {}) {
       <fieldset class="group">
         <legend>${word('AWS sign-in', 'AWS 登入')}</legend>
         ${state.profiles === null ? busy(word('Reading your AWS sign-ins…', '讀緊你嘅 AWS 登入設定…')) : state.profiles.map((p) =>
-          radio({ name: 'aws-profile', title: p.name, detail: api.t(KINDS[p.kind]), checked: p.name === profile, off: state.waiting, pick: () => choose(p.name) }))}
+          radio({ name: 'aws-profile', title: p.name, detail: api.t(KINDS[p.kind]), checked: p.name === profile, off: state.waiting && ['Waiting for the sign-in in the browser. Finish it there, or cancel it here.', '等緊瀏覽器登入。喺嗰度完成，或者喺度取消。'], pick: () => choose(p.name) }))}
       </fieldset>
       ${state.profiles && !state.waiting ? html`<details class="why aws-new" ?open=${state.profiles.length === 0}>
         <summary>${word('Sign in with a new name', '用新名稱登入')}</summary>
         <div class="field"><label for="aws-new-name">${word('Sign-in name', '登入名稱')}</label>
           <div class="row nowrap"><input id="aws-new-name" spellcheck="false" autocomplete="off" .value=${state.newName} @input=${(e) => { state.newName = e.target.value; draw(); }}
             @keydown=${(e) => { if (e.key !== 'Enter') return; e.preventDefault(); e.stopPropagation(); if (NAME.test(state.newName.trim())) signIn(state.newName.trim()); }}>
-          ${button(word('Sign in with the browser', '用瀏覽器登入'), { kind: 'outlined', off: !NAME.test(typed), on: () => signIn(typed) })}</div></div>
+          ${button(word('Sign in with the browser', '用瀏覽器登入'), { kind: 'outlined', off: !NAME.test(typed) && ['Type a profile name first: letters, digits, dot, dash or underscore.', '先打設定檔名：字母、數字、點、橫線或者底線。'], on: () => signIn(typed) })}</div></div>
         <p class="muted">${word('For IAM Identity Center, run "aws configure sso" once, then open this screen again.', '用 IAM Identity Center 嘅話，先行一次「aws configure sso」，再開返呢版。')}</p>
       </details>` : nothing}
       ${state.waiting ? html`<section class="box card aws-block" role="status">

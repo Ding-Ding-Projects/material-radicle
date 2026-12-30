@@ -14,8 +14,9 @@ export function openModal(view: (m: Modal) => TemplateResult, o: { label: string
   const before = document.activeElement as HTMLElement | null;
   const from = opener();
   const host = document.createElement('div');
+  host.className = 'modal-host';
   document.body.append(host);
-  const behind = document.getElementById('app');
+  const behind = document.getElementById('app') ?? document.querySelector('[data-behind]');
   openCount++;
   behind?.setAttribute('inert', '');
   let open = true;

@@ -11,7 +11,7 @@ import { applyVocabulary } from './vocab';
 let modal: Modal | null = null;
 
 /** Passages of the open page. Anything typed, coded or secret is left out. */
-export function readable(root: ParentNode | null = document.getElementById('content')): string[] {
+export function readable(root: ParentNode | null = document.getElementById('content') ?? document.querySelector('main')): string[] {
   if (!root) return [];
   return [...root.querySelectorAll<HTMLElement>('h1, h2, h3, p, li, dt, dd')]
     .filter((el) => !el.closest('pre, code, kbd, input, textarea, [data-secret], .cli-output, .hunk, .job-steps') && !el.querySelector('p, li, input, textarea, code, pre'))

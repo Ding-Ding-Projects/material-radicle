@@ -6,10 +6,14 @@ import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, screen,
 import { detect } from './target.mjs';
 import { startWizard } from './wizard.mjs';
 
+/** Set by shared.mjs: passes a saved setting on to the shared parts. */
+export const onSaved = { run: () => {} };
+
 export async function saveSettings(patch) {
   await safely(async () => {
     await api.settingsSet(patch);
     state.settings = await api.settingsGet();
+    onSaved.run();
     const chrome = applyTheme(state.settings);
     api.chrome?.(chrome);
     draw();
@@ -42,7 +46,7 @@ export function settingsScreen() {
         ${state.targets === null ? html`<p role="status">${tr('checking')}</p>` : html`<div class="box">${state.targets.map((t) => { const [key, tone, name] = badgeOf(t); return html`<div class="line">${icon(lookOf(t).icon)}<span class="grow"><strong>${tx(t.title)}</strong><span class="muted block">${tx(t.why)}</span></span>${badge(typeof key === 'string' ? tr(key) : tx(key), tone, name)}</div>`; })}</div>`}</section>
       <section><h2>${tr('thisApp')}</h2>
         <div class="field"><label for="display-name">${tr('displayName')}</label><div class="row nowrap"><input id="display-name" maxlength="60" placeholder=${tr('app')} .value=${s.displayName} @change=${(e) => saveSettings({ displayName: e.target.value })}>
-          ${button(tr('resetName'), { kind: 'text', off: !s.displayName, on: () => saveSettings({ displayName: '' }) })}</div></div>${why('displayName')}
+          ${button(tr('resetName'), { kind: 'text', off: !s.displayName && ['The app already has its own name.', '程式已經用緊自己個名。'], on: () => saveSettings({ displayName: '' }) })}</div></div>${why('displayName')}
         ${flip('cleanReminder', 'cleanReminder')}
         <div class="fields">${choose('quietFrom', 'quietFrom', hours)}${choose('quietTo', 'quietTo', hours)}</div>
         ${flip('dimSum', 'dimSum', 'dimSumHelp')}</section></div>`,

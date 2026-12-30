@@ -1,11 +1,12 @@
 // The local history of what the person changed in the app. Stays on this device; in the desktop
 // app a copy is also committed to the Git history of the profile folder.
+import { own } from './storage-key';
 export interface HistoryEntry {
   id: string; at: number; kind: string; detail: string; label?: string;
   /** For a setting change: which one, and the value before and after, so it can be put back. */
   key?: string; before?: unknown; after?: unknown;
 }
-const KEY = 'material-radicle.history.v1';
+const KEY = own('material-radicle.history.v1');
 export const MAX_HISTORY = 2000;
 const listeners = new Set<() => void>();
 // Sliders, pickers and text boxes report every step. Steps this close together are one change.

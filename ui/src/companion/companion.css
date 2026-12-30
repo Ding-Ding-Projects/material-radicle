@@ -1,0 +1,13 @@
+/* Only what the other programs need around the shared parts. */
+.companion-page { display: flex; flex-direction: column; gap: 16px; max-width: 1080px; margin: 0 auto; padding: 24px 28px 40px; font-size: 1rem; line-height: 1.5; }
+.companion-buttons { display: inline-flex; align-items: center; gap: 4px; }
+.companion-search { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; color: var(--md-sys-color-on-surface-variant); background: var(--md-sys-color-surface-container-high); cursor: pointer; white-space: nowrap; }
+.companion-search:hover { background: var(--md-sys-color-surface-container-highest); }
+.companion-search kbd { font: inherit; font-size: 12px; opacity: .8; }
+.companion-search md-icon { font-size: 20px; width: 20px; height: 20px; }
+@media (max-width: 900px) { .companion-search span, .companion-search kbd { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .companion-search { width: 44px; min-height: 44px; justify-content: center; padding: 0; } .companion-page { padding: 16px 16px 32px; } }
+:root[data-look="plain"] .companion-page .settings-nav { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+:root[data-look="plain"] .companion-page .settings-layout { display: block; }
+.companion-clock { font-size: 13px; font-variant-numeric: tabular-nums; margin-left: 12px; }
+.companion-mark { border-radius: 8px; flex: none; }
+.setup-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }

@@ -145,7 +145,7 @@ function options(w) {
       ${w.error ? html`<div class="note bad" role="alert">${icon('error')}<div class="grow"><strong>${tx(w.error.message)}</strong>${recoveryList(w.error)}${w.error.command ? html`<pre tabindex="0">${w.error.command}</pre>` : nothing}${w.error.tail?.length ? html`<pre tabindex="0">${w.error.tail.join('\n')}</pre>` : nothing}</div></div>` : nothing}
       ${w.busy ? html`<p role="status">${tr('planning')}</p><div class="progress busy" role="progressbar" aria-label=${tr('planning')}><i></i></div>` : nothing}`,
     side: stops(w).length ? routeList(stops(w), tr('willMake')) : nothing,
-    foot: html`${button(tr('back'), { kind: 'text', icon: 'arrow_back', on: () => go('home') })}${spacer()}${button(tr('reviewPlan'), { kind: 'filled', off: w.busy, on: reviewPlan })}`,
+    foot: html`${button(tr('back'), { kind: 'text', icon: 'arrow_back', on: () => go('home') })}${spacer()}${button(tr('reviewPlan'), { kind: 'filled', off: w.busy && ['The plan is being checked now.', '而家檢查緊個計劃。'], on: reviewPlan })}`,
   });
 }
 
@@ -191,10 +191,10 @@ function progress(w, job) {
     body: html`<section><div class="row"><h2 class="grow">${running ? tx(running.title) : tr('working')}</h2><span class="muted" data-n="done">${tr('stepsDone', done, planned.length)}</span></div>
         <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${percent} aria-label=${tr('progress')}><i style="transform:scaleX(${percent / 100})"></i></div></section>
       ${stepRows(planned, job)}
-      <section><div class="row"><h2 class="grow">${tr('output')}</h2>${button(tr('copyOutput'), { kind: 'text', icon: 'content_copy', off: !job.lines.length, on: () => copy(job.lines.join('\n')) })}</div>
+      <section><div class="row"><h2 class="grow">${tr('output')}</h2>${button(tr('copyOutput'), { kind: 'text', icon: 'content_copy', off: !job.lines.length && ['There is no output yet.', '仲未有輸出。'], on: () => copy(job.lines.join('\n')) })}</div>
         <pre class="log" tabindex="0" aria-label=${tr('output')}>${job.lines.join('\n')}</pre></section>`,
     side: routeList(routeStates(stops(w), job, null), tr('progress')),
-    foot: html`<span class="muted">${tr('startedAt', clock(job.started))}</span>${spacer()}${button(tr(job.cancelling ? 'cancelling' : 'cancel'), { kind: 'outlined', off: job.cancelling, on: () => askCancel(w, job) })}`,
+    foot: html`<span class="muted">${tr('startedAt', clock(job.started))}</span>${spacer()}${button(tr(job.cancelling ? 'cancelling' : 'cancel'), { kind: 'outlined', off: job.cancelling && ['It is stopping now. What was made so far is listed when it ends.', '而家停緊。停咗會列出做咗啲乜。'], on: () => askCancel(w, job) })}`,
   });
 }
 

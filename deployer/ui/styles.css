@@ -72,12 +72,12 @@ main:focus { outline: none; }
 
 /* Buttons. Filled ones are the important ones and shine. */
 .btn { position: relative; min-height: 40px; max-width: 100%; padding: 6px 18px; border: 1px solid transparent; border-radius: 999px; font: inherit; font-weight: 600; line-height: 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-align: center; cursor: pointer; transition: background var(--m-hover-dur) var(--m-hover-ease), border-color var(--m-hover-dur) var(--m-hover-ease), transform var(--m-hover-dur) var(--m-hover-ease); }
-.btn:hover:not(:disabled) { filter: brightness(.95); }
-:root[data-theme="dark"] .btn:hover:not(:disabled) { filter: brightness(1.15); }
-.btn:active:not(:disabled) { transform: scale(.98); }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn:hover:not(:disabled, [aria-disabled="true"]) { filter: brightness(.95); }
+:root[data-theme="dark"] .btn:hover:not(:disabled, [aria-disabled="true"]) { filter: brightness(1.15); }
+.btn:active:not(:disabled, [aria-disabled="true"]) { transform: scale(.98); }
+.btn:is(:disabled, [aria-disabled="true"]) { opacity: .5; cursor: not-allowed; }
 .btn.filled { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); overflow: hidden; }
-.btn.filled:not(:disabled) { animation: breathe calc(var(--m-shine-dur) * 0.9) var(--m-shine-ease) infinite; }
+.btn.filled:not(:disabled, [aria-disabled="true"]) { animation: breathe calc(var(--m-shine-dur) * 0.9) var(--m-shine-ease) infinite; }
 .btn.filled::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / .3) 50%, transparent 65%); transform: translateX(-120%); animation: sheen calc(var(--m-shine-dur) * 1.4) var(--m-shine-ease) infinite 1s; pointer-events: none; }
 .btn.tonal { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .btn.outlined { background: transparent; color: var(--md-sys-color-primary); border-color: var(--md-sys-color-outline); }
@@ -85,8 +85,8 @@ main:focus { outline: none; }
 .btn.danger { background: var(--md-sys-color-error); color: var(--md-sys-color-on-error); }
 .iconbtn { width: 40px; height: 40px; flex: none; border: 0; border-radius: 999px; background: transparent; color: var(--md-sys-color-on-surface-variant); display: inline-grid; place-items: center; padding: 0; cursor: pointer; }
 .iconbtn.primary { color: var(--md-sys-color-primary); }
-.iconbtn:hover:not(:disabled) { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
-.iconbtn:disabled { opacity: .4; cursor: not-allowed; }
+.iconbtn:hover:not(:disabled, [aria-disabled="true"]) { background: color-mix(in srgb, var(--md-sys-color-on-surface) 8%, transparent); }
+.iconbtn:is(:disabled, [aria-disabled="true"]) { opacity: .4; cursor: not-allowed; }
 
 /* Forms. */
 .form { display: flex; flex-direction: column; gap: 20px; max-width: 644px; }
@@ -204,8 +204,8 @@ td.acts { white-space: nowrap; width: 1%; }
 .menu { position: absolute; right: 0; top: 40px; z-index: 20; min-width: 180px; max-height: 70vh; overflow: auto; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: var(--md-sys-color-surface-container-high); box-shadow: 0 8px 28px rgb(0 0 0 / .22); white-space: normal; animation: rise var(--m-menus-dur) var(--m-menus-ease) both; }
 tbody tr:nth-last-child(-n+2):not(:nth-child(-n+2)) .menu { top: auto; bottom: 40px; }
 .menu button { min-height: 36px; padding: 6px 12px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.menu button:hover:not(:disabled), .menu button:focus-visible { background: color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent); }
-.menu button:disabled { opacity: .5; }
+.menu button:hover:not(:disabled, [aria-disabled="true"]), .menu button:focus-visible { background: color-mix(in srgb, var(--md-sys-color-on-surface) 9%, transparent); }
+.menu button:is(:disabled, [aria-disabled="true"]) { opacity: .5; }
 .status-box { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; max-width: 760px; }
 .narrow { max-width: 600px; }
 
@@ -345,3 +345,13 @@ tbody tr:nth-last-child(-n+2):not(:nth-child(-n+2)) .menu { top: auto; bottom: 4
 .mr-layer { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; }
 .mr-layer * { animation: none !important; transition: none !important; pointer-events: none; list-style: none; }
 .mr-travel { display: none; }
+
+/* The parts shared with the main app (ui/src/companion). */
+.titlebar .companion-buttons, .titlebar .companion-search { -webkit-app-region: no-drag; }
+.titlebar .companion-buttons { margin-left: auto; }
+.shared-page { flex: 1; min-height: 0; overflow: auto; background: var(--md-sys-color-surface); border-radius: var(--corner-xl, 0); }
+.frame { zoom: var(--scale, 1); height: calc(100% / var(--scale, 1)); }
+.focus-mode .side, .focus-mode .about { opacity: .35; transition: opacity calc(var(--m-open-dur)); }
+.focus-mode :is(.side, .about):is(:hover, :focus-within) { opacity: 1; }
+@media (max-width: 620px) { :root:root .brand { font-size: 16px; line-height: 20px; white-space: nowrap; flex: 0 1 auto; min-width: 0; } .titlebar { padding-right: 140px; } }
+@media (max-width: 680px) { nav a:not([aria-current="page"]) > span:nth-child(2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

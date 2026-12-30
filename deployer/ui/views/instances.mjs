@@ -1,7 +1,9 @@
 // The instances table, one instance with its log, and removal as its own screen.
 import { html, nothing } from 'lit';
 import { statusOf, STATUS_LOOK, filterInstances } from '../format.mjs';
-import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, screen, spacer, safely, copy, open, clock, stamp, titleOf, busy, radio, focusHeading, errorText } from '../common.mjs';
+import { api, state, draw, go, tr, tx, icon, badge, button, whyOff, facts, head, screen, spacer, safely, copy, open, clock, stamp, titleOf, busy, radio, focusHeading, errorText } from '../common.mjs';
+
+const BUSY = ['Another action on this instance is still running. It turns on when that ends.', '呢個部署仲有另一個動作做緊，做完就用得。'];
 
 export async function loadInstances() {
   state.instances = (await safely(() => api.instances())) ?? [];
@@ -73,7 +75,7 @@ function menu(item) {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); all[(at + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus(); }
   };
   return html`<span class="menu-wrap"><button type="button" class="iconbtn" aria-haspopup="menu" aria-expanded=${isOpen ? 'true' : 'false'} aria-label="${tr('more')}: ${item.name}" @click=${toggle}>${icon('more_vert')}</button>
-    ${isOpen ? html`<div class="menu" role="menu" @keydown=${keys}>${entries.map(([label, on]) => html`<button type="button" role="menuitem" ?disabled=${busy(item.id)} @click=${on}>${label}</button>`)}</div>` : nothing}</span>`;
+    ${isOpen ? html`<div class="menu" role="menu" @keydown=${keys}>${entries.map(([label, on]) => html`<button type="button" role="menuitem" aria-disabled=${busy(item.id) ? 'true' : nothing} data-why=${busy(item.id) ? whyOff(BUSY) : nothing} @click=${busy(item.id) ? nothing : on}>${label}</button>`)}</div>` : nothing}</span>`;
 }
 
 function emptyBody() {
@@ -102,7 +104,7 @@ export function instancesScreen() {
           <td data-label=${tr('status')}>${status(item)}${busy(item.id) ? html`<span class="muted block">${tr('working')}</span>` : health?.checkedAt ? html`<span class="muted block">${tr('checkedShort', clock(health.checkedAt, false))}</span>` : nothing}</td>
           <td data-label=${tr('address')}><code>${address(item) || tr('noAddress')}</code><span class="muted block">${reachWord(item)}</span></td>
           <td data-label=${tr('version')}><code>${tx(item.version ?? '')}</code></td>
-          <td class="acts" data-label=${tr('actions')}><button type="button" class="iconbtn primary" ?disabled=${!item.url || !health?.ok} aria-label="${tr('open')}: ${item.name}" @click=${() => open(item.url)}>${icon('open_in_new')}</button>${menu(item)}</td></tr>`;
+          <td class="acts" data-label=${tr('actions')}><button type="button" class="iconbtn primary" aria-disabled=${!item.url || !health?.ok ? 'true' : nothing} data-why=${whyOff(!item.url ? ['This instance has no address yet. Open its details and find the address.', '呢個部署仲未有地址。打開詳情去搵。'] : !health?.ok && ['The host does not answer at its address. Start it, or check it again in its details.', '主機喺嗰個地址冇回應。開返佢，或者喺詳情再檢查。'])} aria-label="${tr('open')}: ${item.name}" @click=${() => item.url && health?.ok && open(item.url)}>${icon('open_in_new')}</button>${menu(item)}</td></tr>`;
         })}</tbody></table></div>
       ${found.list.length ? nothing : html`<p class="muted">${tr('noMatch')}</p>`}
       <p class="muted">${tr('onlyOursList')}</p>`,
@@ -119,7 +121,7 @@ export function detailScreen(id) {
   if (!item) return screen({ top: head(tr('instances')), body: html`<p>${tr('gone')}</p>`, foot: button(tr('back'), { kind: 'text', icon: 'arrow_back', on: () => go('instances') }) });
   const can = (n) => item.actions.includes(n);
   const health = state.health[id];
-  const off = busy(id);
+  const off = busy(id) && BUSY;
   const log = state.logs[id];
   return screen({
     top: head(item.name, where(item), html`
@@ -136,7 +138,7 @@ export function detailScreen(id) {
         <p class="muted">${health ? `${tx(health.detail)}${health.checkedAt ? ` · ${tr('checkedShort', clock(health.checkedAt))}` : ''}` : tr('checking')}</p>
         ${item.tunnel ? html`<pre tabindex="0" aria-label=${tr('sshCommand')}>${item.tunnel.command}</pre>` : nothing}</div>
       ${off ? html`<div class="progress busy" role="progressbar" aria-label=${tr('working')}><i></i></div>` : nothing}
-      ${can('logs') ? html`<section class="grow-section"><div class="row"><h2 class="grow">${tr('logs')}</h2>${button(tr('reloadLog'), { kind: 'text', icon: 'refresh', off, on: () => loadLogs(id) })}${button(tr('copy'), { kind: 'text', icon: 'content_copy', off: !log, on: () => copy(log) })}</div>
+      ${can('logs') ? html`<section class="grow-section"><div class="row"><h2 class="grow">${tr('logs')}</h2>${button(tr('reloadLog'), { kind: 'text', icon: 'refresh', off, on: () => loadLogs(id) })}${button(tr('copy'), { kind: 'text', icon: 'content_copy', off: !log && ['The log is empty or not read yet. Press Read again.', '紀錄係空嘅或者未讀。撳「再讀」。'], on: () => copy(log) })}</div>
         <pre class="log tall" tabindex="0" aria-label=${tr('logs')}>${log ?? tr('checking')}</pre></section>` : nothing}`,
     side: html`<section><h2>${tr('details')}</h2>${facts([
       [tr('container'), html`<code>${item.name}</code>`], item.volume ? [tr('volume'), html`<code>${item.volume}</code>`] : null,
@@ -180,12 +182,12 @@ export function removeScreen(id) {
     top: head(tr('removeName', item.name), where(item)),
     body: html`<p>${tr(preview.removes.length ? 'stopsWorking' : 'onlyData')}</p>
       ${hasData ? html`<fieldset class="group"><legend>${tr('whatData')}</legend>
-        ${radio({ name: 'data', title: tr('keepData'), detail: tr('keepDataHelp'), checked: !r.deleteData, off: !preview.removes.length, pick: () => { r.deleteData = false; draw(); } })}
+        ${radio({ name: 'data', title: tr('keepData'), detail: tr('keepDataHelp'), checked: !r.deleteData, off: !preview.removes.length && ['Only the data is left of this instance, so there is nothing else to remove.', '呢個部署淨返資料，冇其他嘢可以移除。'], pick: () => { r.deleteData = false; draw(); } })}
         ${radio({ name: 'data', title: tr('deleteAlso'), detail: tr('deleteAlsoHelp'), checked: r.deleteData, pick: () => { r.deleteData = true; draw(); } })}</fieldset>` : nothing}
       ${r.deleteData ? html`<div class="field narrow"><label for="confirm-name">${tr('typeName', item.name)}</label><input id="confirm-name" autocomplete="off" spellcheck="false" .value=${r.typed} @input=${(e) => { r.typed = e.target.value; draw(); }}></div>` : nothing}`,
     side: html`${preview.removes.length ? html`<section><h2>${tr('whatGoes')}</h2>${list(preview.removes)}${r.deleteData && hasData ? list(preview.data) : nothing}</section>` : r.deleteData ? html`<section><h2>${tr('whatGoes')}</h2>${list(preview.data)}</section>` : nothing}
       ${!r.deleteData && hasData ? html`<section><h2>${tr('whatStays')}</h2>${list(preview.data)}</section>` : nothing}`,
     foot: html`${button(tr('cancel'), { kind: 'text', id: 'remove-no', on: () => { state.removal = null; go('instances'); } })}${spacer()}
-      ${button(tr(r.deleteData ? 'removeAndDelete' : 'removeKeep'), { kind: 'danger', off: locked, on: confirm })}`,
+      ${button(tr(r.deleteData ? 'removeAndDelete' : 'removeKeep'), { kind: 'danger', off: locked && (r.deleteData ? ['Type the exact name of the instance above. That is the check before data is deleted.', '喺上面打番個部署嘅名，先可以刪除資料。'] : ['There is nothing to remove but the data. Choose to delete the data as well.', '淨返資料可以移除。揀埋「刪除資料」。']), on: confirm })}`,
   });
 }

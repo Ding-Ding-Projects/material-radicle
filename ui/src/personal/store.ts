@@ -1,5 +1,7 @@
 // One small persisted record per personalisation feature. Each value is validated on the way in,
 // so a damaged or hand-edited record falls back to its defaults instead of breaking the app.
+import { own } from '../storage-key';
+
 export interface Store<T> {
   get(): T;
   set(next: T): void;
@@ -9,6 +11,7 @@ export interface Store<T> {
 }
 
 export function createStore<T>(key: string, clean: (raw: unknown) => T): Store<T> {
+  key = own(key);
   const listeners = new Set<() => void>();
   let cachedText: string | null | undefined;
   let cached: T;

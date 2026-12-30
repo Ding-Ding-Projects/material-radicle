@@ -35,11 +35,12 @@ import stepsCss from './styles/steps.css?inline';
 import machinesCss from './styles/machines.css?inline';
 import materialTokens from './styles/material-tokens.css?inline';
 import materialCss from './styles/material.css?inline';
+import meterCss from './styles/meter.css?inline';
 import { startTabOverflow } from './tab-overflow';
 
 const modern = document.createElement('style');
 modern.id = 'modern-look';
-modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, recordsCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss, toolsCss, apiCss, syncCss, storageCss, machinesCss, stepsCss, materialTokens, materialCss].join('\n');
+modern.textContent = [modernCss, hostCss, peopleCss, reviewCss, gitCss, shellCss, recordsCss, lookCss, wordsCss, githubCss, personalCss, dockviewCss, workspaceCss, copiesCss, toolsCss, apiCss, syncCss, storageCss, machinesCss, stepsCss, meterCss, materialTokens, materialCss].join('\n');
 document.head.append(modern);
 applyTheme();
 watchSystem();

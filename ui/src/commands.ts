@@ -4,6 +4,7 @@ import { PAGES } from './pages';
 import { TOOLS } from './views/tools/registry';
 import { openAccess } from './a11y';
 import { settings } from './settings';
+import type { Command } from './command-list';
 import { t, tf, tr } from './i18n';
 import { openEveryTab, closeTab, closeOtherTabs, reopenTab, pinTab, tabKey } from './tabs';
 import { ITEMS, SECTIONS, sectionTitle } from './views/settings-items';
@@ -18,7 +19,8 @@ import type { RepoSummary } from './api';
 import { inWords, otherMode } from './words';
 import { switchWords } from './views/words-setting';
 
-export interface Command { id: string; group: 'pages' | 'settings' | 'actions' | 'repos'; label: string; detail?: string; words?: string; other?: string; run: () => void }
+export { remember, withRecents } from './command-list';
+export type { Command } from './command-list';
 
 const go = (hash: string) => () => { location.hash = hash; };
 const both = (key: string) => `${tr(key, 'en')} ${tr(key, 'yue')}`;
@@ -72,14 +74,4 @@ function commandsNow(repos: RepoSummary[], extra: { newTab?: () => void }): Comm
     action('reload-page', 'command.reload', () => location.reload()),
     ...repos.map((r): Command => ({ id: `repo:${r.rid}`, group: 'repos', label: r.name, detail: r.rid, run: go(`#/repo/${encodeURIComponent(r.rid)}/source`) })),
   ];
-}
-
-export function remember(id: string): void {
-  settings.set({ recentCommands: [id, ...settings.get().recentCommands.filter((x) => x !== id)].slice(0, 8) });
-}
-
-/** With nothing typed, the recently used commands come first, newest first. */
-export function withRecents(list: Command[], recent: string[]): { command: Command; recent: boolean }[] {
-  const first = recent.map((id) => list.find((c) => c.id === id)).filter((c): c is Command => !!c);
-  return [...first.map((command) => ({ command, recent: true })), ...list.filter((c) => !first.includes(c)).map((command) => ({ command, recent: false }))];
 }

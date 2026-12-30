@@ -1,12 +1,13 @@
 // The notification centre: what finished, what failed and what changed in watched repositories.
 // Kept on this device only.
+import { own } from './storage-key';
 import { jobs, Job } from './jobs';
 
 export type NoticeSource = 'action' | 'fetch' | 'watch' | 'reminder';
 export interface Notice { id: string; at: number; source: NoticeSource; tone: 'info' | 'error'; title: string; detail?: string; href: string; read: boolean }
 export type NoticeFilter = 'all' | 'unread' | 'problems' | 'watched';
 
-const KEY = 'material-radicle.notifications.v1';
+const KEY = own('material-radicle.notifications.v1');
 const MAX = 200;
 const REPEAT_MS = 60_000;
 const listeners = new Set<() => void>();

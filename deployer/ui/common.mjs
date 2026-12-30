@@ -40,12 +40,18 @@ export const stamp = (value) => new Date(value).toLocaleString(locale(), { year:
 export const icon = (name, size = 20) => html`<span class="ms" aria-hidden="true" style="font-size:${size}px">${name}</span>`;
 export const badge = (text, tone = 'plain', name) => html`<span class="badge ${tone}">${name ? icon(name, 15) : nothing}${text}</span>`;
 
-/** A button. kind: filled, tonal, outlined, text or danger. */
-export const button = (label, { kind = 'tonal', icon: name, on, off = false, aria, id } = {}) =>
-  html`<button type="button" class="btn ${kind}" id=${id ?? nothing} ?disabled=${off} aria-label=${aria ?? nothing} @click=${on}>${name ? icon(name, 18) : nothing}<span>${label}</span></button>`;
+/** Why a control is off, in the chosen language. `off` is false, or [English, Cantonese]. */
+export const whyOff = (off) => (off ? tx(Array.isArray(off) ? { en: off[0], 'zh-HK': off[1] } : { en: 'This is off until the step before it is done.', 'zh-HK': '要做咗上一步先用得。' }) : nothing);
 
-export const radio = ({ name, title, detail, checked, pick, off = false, extra }) => html`<label class="opt ${checked ? 'on' : ''} ${off ? 'off' : ''}">
-  <input type="radio" name=${name} .checked=${checked} ?disabled=${off} @change=${pick}>
+/**
+ * A button. kind: filled, tonal, outlined, text or danger. One that is off stays reachable with the
+ * keyboard and says why (ui/src/personal/explainer.ts draws the card), so it is never a dead end.
+ */
+export const button = (label, { kind = 'tonal', icon: name, on, off = false, aria, id } = {}) =>
+  html`<button type="button" class="btn ${kind}" id=${id ?? nothing} aria-disabled=${off ? 'true' : nothing} data-why=${whyOff(off)} aria-label=${aria ?? nothing} @click=${off ? nothing : on}>${name ? icon(name, 18) : nothing}<span>${label}</span></button>`;
+
+export const radio = ({ name, title, detail, checked, pick, off = false, extra }) => html`<label class="opt ${checked ? 'on' : ''} ${off ? 'off' : ''}" tabindex=${off ? '0' : nothing} aria-disabled=${off ? 'true' : nothing} data-why=${whyOff(off)}>
+  <input type="radio" name=${name} .checked=${checked} ?disabled=${!!off} @change=${pick}>
   <span class="opt-text"><span class="opt-title">${title}${extra ?? nothing}</span>${detail ? html`<span class="muted">${detail}</span>` : nothing}</span></label>`;
 
 export const toggle = (title, detail, on, flip) => html`<button type="button" role="switch" class="switch" aria-checked=${on ? 'true' : 'false'} @click=${() => flip(!on)}>
@@ -92,8 +98,12 @@ export function routeList(stops, title, after) {
 export const errorText = (error) => String(error?.message ?? error).replace(/^Error invoking remote method '[^']+': (\w*Error: )?/, '');
 
 let toastTimer;
+/** Set by shared.mjs: reads a message aloud when the narrator is on. */
+export const heard = { say: () => {} };
+
 export function toast(message) {
   state.toast = message;
+  if (message) heard.say(message);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { state.toast = ''; draw(); }, 6000);
   draw();
