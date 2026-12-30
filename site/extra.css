@@ -170,9 +170,9 @@
 
 /* The personal features shared with the app */
 .mr .top .tool { flex: none; }
-@container (max-width: 599px) { .mr .top .wrap { gap: 0; } .mr .top .wrap > .btn.slim { display: none; } }
+@container (max-width: 599px) { .mr .top .wrap { gap: 0; } .mr .top .wrap > .btn.slim, .mr .top .gear { display: none; } .mr .top .logo { margin-inline-end: auto; } }
 .mr .shared-nav { padding-top: 20px; } .mr .shared-nav a[aria-current] { background: var(--chosen); color: var(--on-chosen); }
-.mr.on-shared main { zoom: 1; } .mr .shared-page .companion-page { padding-inline: 0; max-width: none; }
+.mr.on-shared main { zoom: 1; } .mr .shared-page { background: none; } .mr .shared-page .companion-page { padding-inline: 0; max-width: none; }
 .mr .meter-home h2 { margin-bottom: 20px; } .mr .meter-home .companion { max-width: 640px; }
 .site-aids { padding: 8px var(--gutter, 24px); }
 .mr.focus-mode :is(.foot, .shared-nav) { opacity: .35; } .mr.focus-mode :is(.foot, .shared-nav):is(:hover, :focus-within) { opacity: 1; }

@@ -1,6 +1,7 @@
 // Sync from GitHub: every repository of the owner's GitHub accounts and organisations, chosen by
 // tick, bulk tools or ordered rules, then copied to Radicle by the host from a queue kept on disk.
 // Built to the boards GitHub-Sync and GitHub-Sync-Progress (design/tools/boards/sync-storage.mjs).
+import { curious } from '../../curious';
 import { zh } from '../../cantonese';
 import { nothing, TemplateResult } from 'lit';
 import { tp } from '../../i18n';
@@ -104,6 +105,8 @@ function queueCard(s: SyncState, update: () => void): TemplateResult | typeof no
         : active ? html`${btn(tp('Pause', '暫停'), act('gh-sync-pause'), { icon: 'pause', kind: 'tonal' })}${btn(s.queue.stopAfter ? tp('Stops after this one', '做完呢個就停') : tp('Stop after this one', '做完呢個就停'), act('gh-sync-stop-after'), { kind: 'text', disabled: s.queue.stopAfter })}` : nothing}</span></div>
     <p class="help">${tp('The app can be closed: the queue keeps its place on the host.', '個 app 可以閂：隊伍喺主機記住位。')} ${s.queue.paused ? tp('Paused.', '暫停咗。') : ''}</p>
     <div class="sync-progress" role="progressbar" aria-label=${tp('Repositories done', '完成咗嘅倉庫')} aria-valuemin="0" aria-valuemax=${items.length} aria-valuenow=${done}><i style=${`width:${Math.round((done / items.length) * 100)}%`}></i></div>
+    ${active ? curious(() => ({ job: 'Syncing with GitHub', state: s.queue.paused ? 'paused' : 'running', done, total: items.length, unit: 'repositories',
+      stages: items.map((i, n) => ({ stage: `Repository ${n + 1}`, state: i.state === 'done' ? 'done' as const : i.state === 'failed' ? 'failed' as const : i.state === 'running' ? 'running' as const : 'waiting' as const, done: i.steps.filter((x) => x.state === 'done').length, total: i.steps.length, unit: 'steps' })) })) : nothing}
     <ul class="sync-queue">${items.map((i) => html`<li data-s=${i.state}>
       <div class="grow"><strong data-user-text>${i.fullName}</strong>${i.private ? badge(tp('Private', '私人'), 'warn', 'lock') : nothing}
         <ol class="sync-steps" aria-label=${tp('Steps', '步驟')}>${i.steps.map((st) => html`<li data-s=${st.state} title=${zh(st.note ?? '')}>${STEP_TEXT[st.name]()}${st.state === 'done' ? ' ✓' : st.state === 'started' ? ' …' : st.state === 'failed' ? ' ✗' : ''}</li>`)}</ol>

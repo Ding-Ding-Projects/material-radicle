@@ -42,10 +42,10 @@ function header(current, link, base) {
 ${lang('lang-top')}
 <button class="icon tool" type="button" data-open="search" aria-label="Search everything" data-yue-aria-label="搜尋全部" aria-keyshortcuts="Control+Shift+F">${icon.search}</button>
 <button class="icon tool access-btn" type="button" data-open="access" aria-label="Accessibility tools" data-yue-aria-label="無障礙工具">${icon.person}</button>
-${settings ? `<a class="icon" href="${settings}" aria-label="Site settings 網站設定">${icon.gear}</a>` : ''}
+${settings ? `<a class="icon gear" href="${settings}" aria-label="Site settings 網站設定">${icon.gear}</a>` : ''}
 <a class="btn fill slim" href="${DEMO}">${t('Try the app', '試用')}</a>
 <button class="icon menu" type="button" aria-label="Menu 選單" aria-expanded="false" aria-controls="sheet"><span class="shut">${icon.menu}</span><span class="open">${icon.close}</span></button>
-</div><nav class="sheet" id="sheet" aria-label="Menu" hidden>${links}${lang('lang-sheet')}<a class="btn fill" href="${DEMO}">${t('Try the app', '試用')}</a></nav></header>`;
+</div><nav class="sheet" id="sheet" aria-label="Menu" hidden>${links}${settings ? `<a href="${settings}">${t('Site settings', '網站設定')}</a>` : ''}${lang('lang-sheet')}<a class="btn fill" href="${DEMO}">${t('Try the app', '試用')}</a></nav></header>`;
 }
 
 function footer(link, base) {

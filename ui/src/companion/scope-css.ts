@@ -20,8 +20,11 @@ export function topRules(css: string): string[] {
 const ROOT = /(^|[{},;]\s*):root((?:\[[^\]]*\]|:not\((?:[^()]|\([^)]*\))*\)|:is\((?:[^()]|\([^)]*\))*\))*)(?=\s*[,{])/g;
 export const rootToScope = (rule: string): string => rule.replace(ROOT, (_all, before: string, when: string) => `${before}${when ? `:root${when} ` : ''}:scope`);
 
+/** Browsers look for a plain class below the scoped element, not on it, so the element's own class is named twice. */
+export const alsoRoot = (rule: string, roots: string[]): string => roots.filter((r) => /^[.\w-]+$/.test(r)).reduce((text, r) => text.replace(new RegExp(`(?<![\\w-])${r.replace('.', '\\.')}(?![\\w-])(?=[^{}]*\\{)`, 'g'), `:is(${r}, :scope${r})`), rule);
+
 export function scopeCss(css: string, roots: string[]): string {
   const outside: string[] = [], inside: string[] = [];
   for (const rule of topRules(css)) (/^@(-webkit-)?(keyframes|font-face|property|import|charset|view-transition)/.test(rule) || /::view-transition/.test(rule) ? outside : inside).push(rule);
-  return `${outside.join('\n')}\n@scope (${roots.join(', ')}) {\n${inside.map(rootToScope).join('\n')}\n}`;
+  return `${outside.join('\n')}\n@scope (${roots.join(', ')}) {\n${inside.map((r) => alsoRoot(rootToScope(r), roots.filter((x) => x.startsWith('.')))).join('\n')}\n}`;
 }

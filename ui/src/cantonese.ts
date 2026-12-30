@@ -12,6 +12,9 @@ const map = new Map<string, string>();
 for (const p of words.phrases as { en: string | string[]; zh: string | string[] }[]) map.set(norm(String(p.en)), String(p.zh));
 for (const [en, yue] of Object.entries(table as Record<string, string>)) map.set(norm(en), yue);
 
+/** Whether this is the app's own wording, not something a person or another computer wrote. */
+export const appText = (s: string): boolean => map.has(norm(s)) && !norm(s).includes('\u0001');
+
 export const cantonese = () => { const s = settings.effective(); return s.language === 'yue' && !s.schoolMode; };
 /** Text seen with no entry, so a walk through the pages in a browser can list what is missing. */
 export const missing = new Set<string>();

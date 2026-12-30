@@ -70,7 +70,7 @@ export function applyTheme(s: Settings = settings.effective()): void {
   root.dataset.targets = s.largeTargets ? 'large' : 'standard';
   root.style.setProperty('--app-font-scale', String(s.fontScale));
   root.style.fontSize = `${16 * s.fontScale}px`;
-  const plainSheet = document.getElementById('plain-look') as HTMLLinkElement | null;
+  const plainSheet = document.getElementById('plain-look') as HTMLLinkElement | HTMLStyleElement | null;
   if (plainSheet) plainSheet.disabled = !plain;
   const modernSheet = document.getElementById('modern-look') as HTMLStyleElement | null;
   if (modernSheet) modernSheet.disabled = plain;

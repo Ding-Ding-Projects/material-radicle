@@ -40,6 +40,8 @@ for (const [pkg, family, axis, extra] of [['google-sans-flex', 'Google Sans Flex
   for (const subset of ['latin', 'latin-ext']) {
     cpSync(join(dir, 'files', `${pkg}-${subset}-${axis}-normal.woff2`), join(OUT, 'assets', 'fonts', `${pkg}-${subset}.woff2`));
     fonts += `@font-face { font-family: '${family}'; src: url(fonts/${pkg}-${subset}.woff2) format('woff2'); ${extra} font-style: normal; font-display: swap; unicode-range: ${rangeOf(subset)}; }\n`;
+    // The shared features know the same file by the name the app uses.
+    fonts += `@font-face { font-family: '${family} Variable'; src: url(fonts/${pkg}-${subset}.woff2) format('woff2'); ${extra} font-style: normal; font-display: swap; unicode-range: ${rangeOf(subset)}; }\n`;
   }
   cpSync(join(dir, 'LICENSE'), join(OUT, 'assets', 'fonts', `${pkg}-LICENSE.txt`));
 }

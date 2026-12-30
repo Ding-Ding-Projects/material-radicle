@@ -67,6 +67,7 @@ if (!has('site.material-radicle.reset-meter.v1')) meterPrefs.update((p) => ({ ..
 ui.settings.set({ ...toShared(window.site.get(), ui.settings.get()), onboarded: true });
 document.documentElement.dataset.personal = '';
 ui.startCompanion({
+  logo: document.querySelector('link[rel="icon"]').href,
   items: ITEMS,
   tour: TOUR,
   redraw: draw,

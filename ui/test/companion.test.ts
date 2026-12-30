@@ -13,6 +13,7 @@ describe('the shared style sheet stays inside the shared parts', () => {
     expect(css.indexOf('@keyframes')).toBeLessThan(css.indexOf('@scope (.one, .two)'));
     expect(css).toContain(':scope { --a: 1; }');
     expect(css).toContain(':root[data-dark="true"] :scope { --b: 2; }');
+    expect(scopeCss('.two, .x .two b { c: d }', ['.two'])).toContain(':is(.two, :scope.two), .x :is(.two, :scope.two) b { c: d }');
     expect(topRules('a{b:"}"}c{d:e}')).toHaveLength(2);
     expect(rootToScope(':root[data-look="x"] .card { a: b }')).toContain(':root[data-look="x"] .card');
   });

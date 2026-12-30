@@ -12,7 +12,10 @@ export const logoStore = createStore<{ src: string }>('material-radicle.logo.v1'
   return { src: typeof src === 'string' && src.length < 200_000 && PNG.test(src) ? src : '' };
 });
 
-export const logoSrc = () => logoStore.get().src || './icon.svg';
+let shipped = './icon.svg';
+/** Where the program's own mark is, when that is not beside the page. */
+export const setShippedLogo = (src: string): void => { shipped = src; };
+export const logoSrc = () => logoStore.get().src || shipped;
 
 export const markSrc = (colour: string, shape: string) => (colour
   ? `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="${colour}"/><text x="24" y="34" font-size="28" text-anchor="middle" fill="#fff">${shape}</text></svg>`)}`
