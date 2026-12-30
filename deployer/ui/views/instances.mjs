@@ -1,7 +1,8 @@
 // The instances table, one instance with its log, and removal as its own screen.
 import { html, nothing } from 'lit';
+import { shared } from '../shared.mjs';
 import { statusOf, STATUS_LOOK, filterInstances } from '../format.mjs';
-import { api, state, draw, go, tr, tx, icon, badge, button, whyOff, facts, head, screen, spacer, safely, copy, open, clock, stamp, titleOf, busy, radio, focusHeading, errorText } from '../common.mjs';
+import { api, state, draw, go, tr, tx, icon, badge, button, holdButton, whyOff, facts, head, screen, spacer, safely, copy, open, clock, stamp, titleOf, busy, radio, focusHeading, errorText } from '../common.mjs';
 
 const BUSY = ['Another action on this instance is still running. It turns on when that ends.', '呢個部署仲有另一個動作做緊，做完就用得。'];
 
@@ -85,6 +86,16 @@ function emptyBody() {
     <p class="muted">${tr('onlyHere')}</p>`;
 }
 
+// Several at once. Each row that is left out says why, and removal keeps every row's data.
+const picked = new shared.Selection();
+const together = (id, icon, name = id) => ({
+  id, icon, label: tr(name), destructive: id === 'remove', said: (n) => tr('bulkStarted', n),
+  skip: (i) => (busy(i.id) ? tr('bulkBusy') : id !== 'check' && !i.actions.includes(id) ? tr('bulkCannot') : null),
+  run: (items) => { for (const i of items) if (id === 'check') checkHealth(i.id); else safely(() => api.action(i.id, id, id === 'remove' ? { deleteData: false } : {})); },
+});
+const bulk = (items, found) => html`<div class="companion bulk">${shared.bulkBar({ sel: picked, page: found, matches: found, idOf: (i) => i.id, title: (i) => i.name, update: draw,
+  actions: [together('check', 'refresh', 'refresh'), together('start', 'play_arrow'), together('stop', 'stop'), together('restart', 'restart_alt'), together('update', 'upgrade'), together('remove', 'delete', 'removeKeep')] })}</div>`;
+
 export function instancesScreen() {
   const items = state.instances;
   if (!items.length) return screen({ top: head(tr('instances')), body: emptyBody() });
@@ -96,10 +107,12 @@ export function instancesScreen() {
         <button type="button" class="rx" aria-pressed=${state.regex ? 'true' : 'false'} title=${tr('selRegex')} aria-label=${tr('selRegex')} @click=${() => { state.regex = !state.regex; draw(); }}>.*</button>
         <span class="muted" role="status">${found.error ? '' : state.search ? tr('selMatch', found.list.length, items.length) : tr('instanceCount', items.length)}</span></div>
       ${found.error ? html`<p class="error-text" role="alert">${tr('selBad')}: ${found.error}</p>` : nothing}
-      <div class="box table-box"><table><thead><tr><th>${tr('name')}</th><th>${tr('status')}</th><th>${tr('address')}</th><th>${tr('version')}</th><th>${tr('actions')}</th></tr></thead>
+      ${items.length > 1 ? bulk(items, found.list) : nothing}
+      <div class="box table-box"><table><thead><tr>${items.length > 1 ? html`<th class="pick"><span class="sr">${tr('selChoose')}</span></th>` : nothing}<th>${tr('name')}</th><th>${tr('status')}</th><th>${tr('address')}</th><th>${tr('version')}</th><th>${tr('actions')}</th></tr></thead>
         <tbody>${found.list.map((item) => {
           const health = state.health[item.id];
           return html`<tr data-m="instance:${item.id}">
+          ${items.length > 1 ? html`<td class="pick">${shared.rowCheck(picked, item.id, found.list.map((i) => i.id), item.name, draw)}</td>` : nothing}
           <td data-label=${tr('name')}><a href="#/instance/${item.id}">${item.name}</a><span class="muted block">${where(item)}</span></td>
           <td data-label=${tr('status')}>${status(item)}${busy(item.id) ? html`<span class="muted block">${tr('working')}</span>` : health?.checkedAt ? html`<span class="muted block">${tr('checkedShort', clock(health.checkedAt, false))}</span>` : nothing}</td>
           <td data-label=${tr('address')}><code>${address(item) || tr('noAddress')}</code><span class="muted block">${reachWord(item)}</span></td>
@@ -188,6 +201,6 @@ export function removeScreen(id) {
     side: html`${preview.removes.length ? html`<section><h2>${tr('whatGoes')}</h2>${list(preview.removes)}${r.deleteData && hasData ? list(preview.data) : nothing}</section>` : r.deleteData ? html`<section><h2>${tr('whatGoes')}</h2>${list(preview.data)}</section>` : nothing}
       ${!r.deleteData && hasData ? html`<section><h2>${tr('whatStays')}</h2>${list(preview.data)}</section>` : nothing}`,
     foot: html`${button(tr('cancel'), { kind: 'text', id: 'remove-no', on: () => { state.removal = null; go('instances'); } })}${spacer()}
-      ${button(tr(r.deleteData ? 'removeAndDelete' : 'removeKeep'), { kind: 'danger', off: locked && (r.deleteData ? ['Type the exact name of the instance above. That is the check before data is deleted.', '喺上面打番個部署嘅名，先可以刪除資料。'] : ['There is nothing to remove but the data. Choose to delete the data as well.', '淨返資料可以移除。揀埋「刪除資料」。']), on: confirm })}`,
+      ${(r.deleteData ? holdButton : button)(r.deleteData ? tr('holdTo', tr('removeAndDelete')) : tr('removeKeep'), { kind: 'danger', off: locked && (r.deleteData ? ['Type the exact name of the instance above. That is the check before data is deleted.', '喺上面打番個部署嘅名，先可以刪除資料。'] : ['There is nothing to remove but the data. Choose to delete the data as well.', '淨返資料可以移除。揀埋「刪除資料」。']), on: confirm })}`,
   });
 }

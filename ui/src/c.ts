@@ -73,6 +73,8 @@ export function textField(label: string, value: string, onInput: (v: string) => 
       ? html`<textarea id=${o.id ?? nothing} rows=${o.rows ?? 4} placeholder=${o.placeholder ?? nothing} .value=${value} @input=${handler}></textarea>`
       : html`<input id=${o.id ?? nothing} type=${o.type ?? 'text'} placeholder=${o.placeholder ?? nothing} .value=${value} @input=${handler}>`}${clear}${o.supporting ? html`<small>${o.supporting}</small>` : nothing}</label>`;
   }
+  // A search box says what it searches inside itself, as Google's search bars do: no name cut into its edge.
+  if (o.type === 'search') return html`<md-outlined-text-field id=${o.id ?? nothing} type="search" aria-label=${label} placeholder=${o.placeholder ?? label} supporting-text=${o.supporting ?? nothing} .value=${value} @input=${handler}>${clear}</md-outlined-text-field>`;
   return o.multiline
     ? html`<md-outlined-text-field id=${o.id ?? nothing} type="textarea" rows=${o.rows ?? 4} label=${label} placeholder=${o.placeholder ?? nothing} supporting-text=${o.supporting ?? nothing} .value=${value} @input=${handler}></md-outlined-text-field>`
     : html`<md-outlined-text-field id=${o.id ?? nothing} type=${o.type ?? 'text'} label=${label} placeholder=${o.placeholder ?? nothing} supporting-text=${o.supporting ?? nothing} .value=${value} @input=${handler}>${clear}</md-outlined-text-field>`;

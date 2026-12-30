@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { duration, statusOf, badgeOf, routeStates, submitted, filterInstances, stepName } from '../ui/format.mjs';
@@ -97,6 +97,17 @@ test('deleting data needs the instance name, checked by the main process', () =>
   handlers.action('abc', 'remove', { deleteData: false });
   assert.equal(calls.length, 2);
   assert.throws(() => handlers.chrome({ color: 'red', symbolColor: '#000000' }));
+});
+
+test('a dropped path is only looked at: there or not, folder or file, and never a relative one', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mrd-drop-'));
+  writeFileSync(join(dir, 'key'), 'x');
+  const { pathInfo } = createHandlers({ engine: {}, settings: {}, source: {}, info: {}, shell: {} });
+  assert.deepEqual(await pathInfo(join(dir, 'key')), { exists: true, directory: false, name: 'key' });
+  assert.equal((await pathInfo(dir)).directory, true);
+  assert.deepEqual(await pathInfo(join(dir, 'gone')), { exists: false });
+  assert.deepEqual(await pathInfo('key'), { exists: false });
+  await assert.rejects(pathInfo(7));
 });
 
 test('the version shown is this app, not Electron', () => {

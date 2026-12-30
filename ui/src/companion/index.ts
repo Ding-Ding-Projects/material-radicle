@@ -44,6 +44,7 @@ import { celebrate } from '../celebrate';
 import { scopeCss } from './scope-css';
 
 export { curious, meterCard, settings, applyTheme, toast, narrate, sound, contextMenu, startTour, openAccess, mark, tp, readAloud };
+export { bulkBar, rowCheck, Selection } from '../records/selection';
 export type { Settings, Command, MenuItem, TourStep };
 
 export interface CompanionHost {

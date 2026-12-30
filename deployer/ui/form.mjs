@@ -1,7 +1,7 @@
 // The generic wizard form, built from a target's field descriptions. Short fields sit side by side,
 // short choices become radio cards with a line each, longer ones use the shared dropdown.
 import { html, nothing } from 'lit';
-import { button, icon, radio, select, tx, tr } from './common.mjs';
+import { button, dropBox, icon, radio, select, tx, tr } from './common.mjs';
 
 export const visible = (field, values) => field.type !== 'hidden' && [field.showIf ?? []].flat().every((rule) => (values[rule.name] ?? '') === rule.equals);
 
@@ -20,6 +20,7 @@ function input(f, value, set, browse) {
       spellcheck="false" autocomplete="off" aria-describedby=${help ? `${id}-help` : nothing} @input=${(e) => set(f.name, e.target.value)}>
     ${f.type === 'file' || f.type === 'folder' ? button(tr('browse'), { kind: 'outlined', on: () => browse(f.name, f.type) }) : nothing}
     ${secret ? html`<button type="button" class="iconbtn" aria-label=${tr(shownSecrets.has(f.name) ? 'hidePassword' : 'showPassword')} @click=${() => { shownSecrets = new Set(shownSecrets); if (!shownSecrets.delete(f.name)) shownSecrets.add(f.name); set(f.name, value); }}>${icon(shownSecrets.has(f.name) ? 'visibility_off' : 'visibility')}</button>` : nothing}</div>
+    ${f.type === 'file' || f.type === 'folder' ? dropBox(id, f.type, (path) => set(f.name, path)) : nothing}
     ${help ? html`<span class="help" id="${id}-help">${help}</span>` : nothing}</div>`;
 }
 

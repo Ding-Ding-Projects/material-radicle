@@ -313,6 +313,8 @@ addEventListener('keydown', (e) => {
   if (state.menu) { const id = state.menu; state.menu = null; draw(); document.querySelector(`.menu-wrap > button[aria-label$=": ${state.instances.find((i) => i.id === id)?.name}"]`)?.focus(); }
 });
 // Web addresses open in the browser, never in this window.
+// A file dropped beside a path box would otherwise be opened in place of this page.
+for (const type of ['dragover', 'drop']) addEventListener(type, (e) => e.preventDefault());
 addEventListener('click', (e) => {
   const link = e.composedPath().find((n) => n instanceof HTMLAnchorElement && /^https?:/.test(n.getAttribute('href') ?? ''));
   if (link && !e.defaultPrevented) { e.preventDefault(); open(link.href); }

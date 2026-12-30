@@ -2,7 +2,7 @@
 import { html, nothing } from 'lit';
 import { badgeOf, lookOf, stepName } from '../format.mjs';
 import { applyTheme } from '../theme.mjs';
-import { api, state, draw, go, tr, tx, icon, badge, button, facts, head, screen, spacer, safely, open, stamp, toggle, select, titleOf } from '../common.mjs';
+import { api, state, draw, go, tr, tx, icon, badge, button, dropBox, facts, head, screen, spacer, safely, open, stamp, toggle, select, titleOf } from '../common.mjs';
 import { detect } from './target.mjs';
 import { startWizard } from './wizard.mjs';
 
@@ -41,7 +41,7 @@ export function settingsScreen() {
       <section><h2>${tr('whenDone')}</h2>${choose('moments', 'moments', [['window', tr('momentsWindow')], ['notification', tr('momentsNotification')]])}
         ${flip('openOwner', 'openOwner', 'openOwnerHelp')}${flip('autoUpdateHosts', 'autoUpdateHosts', 'autoUpdateHostsHelp')}${flip('sound', 'sound')}</section>
       <section><h2>${tr('downloads')}</h2><div class="field"><label for="folder">${tr('folder')}</label><div class="row nowrap"><input id="folder" readonly .value=${s.downloads}>
-        ${button(tr('browse'), { kind: 'outlined', on: () => safely(async () => { const path = await api.pick('folder'); if (path) await saveSettings({ downloads: path }); }) })}</div></div>${why('downloads')}</section>
+        ${button(tr('browse'), { kind: 'outlined', on: () => safely(async () => { const path = await api.pick('folder'); if (path) await saveSettings({ downloads: path }); }) })}</div>${dropBox('folder', 'folder', (path) => saveSettings({ downloads: path }))}</div>${why('downloads')}</section>
       <section><div class="row"><h2 class="grow">${tr('tools')}</h2>${button(tr('checkAgain'), { kind: 'text', icon: 'refresh', on: detect })}</div>
         ${state.targets === null ? html`<p role="status">${tr('checking')}</p>` : html`<div class="box">${state.targets.map((t) => { const [key, tone, name] = badgeOf(t); return html`<div class="line">${icon(lookOf(t).icon)}<span class="grow"><strong>${tx(t.title)}</strong><span class="muted block">${tx(t.why)}</span></span>${badge(typeof key === 'string' ? tr(key) : tx(key), tone, name)}</div>`; })}</div>`}</section>
       <section><h2>${tr('thisApp')}</h2>

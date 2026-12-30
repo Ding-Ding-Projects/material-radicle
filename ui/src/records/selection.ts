@@ -32,6 +32,8 @@ export interface BulkAction<T> {
   /** Changes one row at a time and reports how many succeeded. */
   each?: (item: T) => boolean | Promise<boolean>;
   undo?: (items: T[]) => void;
+  /** What to say afterwards, for work that has only been started by then. */
+  said?: (count: number) => string;
 }
 
 export function plan<T>(items: T[], action: BulkAction<T>): { doing: T[]; skipped: { item: T; why: string }[] } {
@@ -66,7 +68,7 @@ export async function runBulk<T>(action: BulkAction<T>, items: T[], title: (item
     toast(tf('bulk.result', { ok, failed: at - ok, left: doing.length - at }), { tone: ok === doing.length ? 'info' : 'error' });
   } else {
     await action.run(doing);
-    toast(tf('bulk.done', { count: doing.length }), action.undo ? { action: t('bulk.undo'), onAction: () => { action.undo!(doing); done(); }, timeout: 10000 } : {});
+    toast(action.said?.(doing.length) ?? tf('bulk.done', { count: doing.length }), action.undo ? { action: t('bulk.undo'), onAction: () => { action.undo!(doing); done(); }, timeout: 10000 } : {});
   }
   done();
 }

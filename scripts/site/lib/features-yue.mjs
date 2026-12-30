@@ -36,6 +36,8 @@ export const FEATURE_YUE = {
   'storage-disk-fetch': '喺另一部電腦用主倉庫同密碼開碟：逐份核對，副本淨係可以讀',
   'host-upload-split': 'Docker 主機大檔上載：分件送、斷咗可以續，背後拆份分享上網絡。用假 rad 測過；真節點測試試過中斷再喺第二個節點合返',
   'docker-host': '有真 radicle-node、radicle-httpd 同 app 嘅 Docker 主機', 'appliance': '開機即用嘅裝置映像', 'desktop': '桌面版：Squirrel 安裝程式同免安裝 exe',
+  'codex-meter': '程式、部署程式同網站都有 Codex 重置計：上次全體重置、社群估計同自己兩個時段，仲有彩色更新', 'curious': '每件工作進度下面有「俾好奇嘅你」檔案：JSON 同 CSV，映像工作仲有唔會執行嘅 Dockerfile 同 Compose 記錄',
+  'site-personal': '網站同部署程式都有程式嘅搜尋、右鍵選單、無障礙工具、顏色、鎖、旁白、時間表、導覽、問題同更新記錄', 'design-downloads': '網站上每張設計板都下載得，一張張（唔使網絡都開到）或者全部一齊',
   'landing': '有樸素外觀嘅首頁', 'deploy-app': '獨立部署程式，有安裝版同免安裝版：呢部電腦同 SSH 上嘅 Docker、VMware 同 VirtualBox 淨係用替身工具測過；USB、Raspberry Pi 同 AWS 目標未做；未喺真 Windows 電腦開過',
   'deploy-premade-account': '部署程式可以預先開好主機登入戶口；開同唔開都喺真主機啟動時試過',
 };
