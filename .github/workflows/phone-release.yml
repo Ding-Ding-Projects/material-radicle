@@ -10,10 +10,6 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: phone-release
-  cancel-in-progress: false
-
 env:
   PHONE_BUILD: ${{ github.run_number }}
 
@@ -39,6 +35,8 @@ jobs:
 
   android:
     needs: page
+    # Each phone waits only for its own earlier build, so a queue for Macs does not hold Android back.
+    concurrency: { group: phone-android }
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -82,6 +80,12 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Start a real host
+        run: |
+          docker run -d --name host -p 8080:8080 -e RAD_ALIAS=phone-check ghcr.io/ding-ding-projects/material-radicle:latest
+          for i in $(seq 1 60); do curl -fs http://127.0.0.1:8080/api/v1/node | grep -q running && exit 0; sleep 3; done
+          docker logs host | tail -60; exit 1
+      - run: npm install --prefix mobile --no-save playwright-core@1.66.1
       - name: Try it in an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -92,7 +96,10 @@ jobs:
           disk-size: 4096M
           disable-animations: true
           working-directory: mobile
-          script: sh check/android.sh check.apk
+          script: |
+            sh check/android.sh check.apk
+            adb uninstall dev.dingding.materialradicle.phone
+            node check/ui.mjs ui.apk
       - name: Publish it
         if: github.ref == 'refs/heads/main'
         working-directory: mobile
@@ -101,6 +108,7 @@ jobs:
 
   ios:
     needs: page
+    concurrency: { group: phone-ios }
     runs-on: macos-15
     timeout-minutes: 60
     steps:

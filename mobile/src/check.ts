@@ -2,6 +2,7 @@
 // part and the same Storage as the app, writes what it found into the app's own folder, and is not in
 // the apps people install.
 import { Capacitor } from '@capacitor/core';
+import type { Phone } from '../../ui/src/phone';
 import { bytes, derive } from './storage/crypto.ts';
 import { fromBlob, type Source } from './storage/disk.ts';
 import { createStorage, WrongPassword } from './storage/storage.ts';
@@ -21,7 +22,10 @@ async function check(what: string, work: () => Promise<unknown>): Promise<void> 
   catch (e) { lines.push(`FAIL ${what}: ${(e as Error)?.message ?? e}`); }
   show();
 }
-function show(): void { document.body.innerHTML = '<pre style="font:12px/1.4 monospace;padding:56px 12px;white-space:pre-wrap"></pre>'; document.body.firstElementChild!.textContent = `Stage ${stage}\n${lines.join('\n')}`; }
+let quiet = false; // while the real app is on the screen
+function show(): void {
+  if (quiet) { console.log(lines.at(-1)); return; }
+  document.body.innerHTML = '<pre style="font:12px/1.4 monospace;padding:56px 12px;white-space:pre-wrap"></pre>'; document.body.firstElementChild!.textContent = `Stage ${stage}\n${lines.join('\n')}`; }
 const must = (yes: unknown, what: string): void => { if (!yes) throw new Error(what); };
 const refused = async (work: () => Promise<unknown>, what: string): Promise<void> => { try { await work(); } catch { return; } throw new Error(`${what} was not refused`); };
 const same = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -148,13 +152,23 @@ async function third(): Promise<void> {
     await refused(() => whole(v, 'blob.bin', 2_500_000), 'the changed file');
   });
   await check('delete Storage', async () => { await v.destroy(); must(!(await disk.list()).some((f) => /vault|data|meta/.test(f.name)), 'something stayed'); must((await vault().start()) === 'none', 'it is still there'); });
+  await app();
   await report();
+}
+
+async function app(): Promise<void> {
+  quiet = true;
+  let n = 0;
+  await (await import('./walk.ts')).walk(phone, late, server, async (name) => { if (location.search) return; await tell('check-shot', `${++n} ${name}`); for (let i = 0; i < 40 && (await disk.list()).some((f) => f.name === 'check-shot'); i++) await new Promise((r) => setTimeout(r, 100)); }, check);
 }
 
 const report = (): Promise<void> => tell(`check-${stage}`, `${lines.join('\n')}\n${lines.some((l) => l.startsWith('FAIL')) ? 'RESULT failed' : 'RESULT passed'}\n`);
 
-export async function runCheck(): Promise<void> {
+let phone: Phone, late: Pick<Phone, 'view' | 'lead'>;
+export async function runCheck(p: Phone, l: typeof late): Promise<void> {
+  phone = p; late = l;
   addEventListener('unhandledrejection', (e) => { lines.push(`FAIL unhandled: ${e.reason}`); });
+  if (location.search === '?app') { await app(); return; } // in a browser, for work on the walk
   const left = (await disk.list()).map((f) => f.name);
   stage = left.includes('check-2') ? 3 : left.includes('check-1') ? 2 : 1;
   await (stage === 1 ? first() : stage === 2 ? second() : third());

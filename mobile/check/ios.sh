@@ -13,6 +13,16 @@ go; wait_for check-kill 240
 xcrun simctl terminate booted $P; echo "Ended the app in the middle of a file."
 ls -l "$(box)" | grep part
 go; wait_for check-2 90; sleep 1; xcrun simctl terminate booted $P
-go; wait_for check-3 90
+go
+for i in $(seq 1 1200); do
+  [ -s "$(box)/check-3" ] && break
+  if [ -s "$(box)/check-shot" ]; then
+    NAME=$(cat "$(box)/check-shot"); xcrun simctl io booted screenshot s.png >/dev/null 2>&1
+    sips -Z 780 -s format jpeg -s formatOptions 60 s.png --out s.jpg >/dev/null; echo "SHOT $NAME $(base64 -i s.jpg | tr -d '\n')"
+    rm -f "$(box)/check-shot"
+  fi
+  sleep 0.2
+done
+wait_for check-3 30
 for n in 1 2 3; do echo "--- start $n"; cat "$(box)/check-$n"; done | tee result.txt
 [ "$(grep -c 'RESULT passed' result.txt)" = 3 ]

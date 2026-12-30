@@ -14,6 +14,6 @@ go; wait_for check-kill 240
 adb shell am force-stop $P; echo "Ended the app in the middle of a file."
 adb shell "run-as $P ls -l files/storage" | grep part
 go; wait_for check-2 90; adb shell am force-stop $P
-go; wait_for check-3 90
+go; wait_for check-3 240
 for n in 1 2 3; do echo "--- start $n"; adb shell "run-as $P cat files/storage/check-$n"; done | tee result.txt
 [ "$(grep -c 'RESULT passed' result.txt)" = 3 ]

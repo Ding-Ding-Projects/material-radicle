@@ -17,5 +17,5 @@ const phone: Phone = {
   lead: (l) => late.lead(l),
 };
 (globalThis as { materialRadicle?: unknown }).materialRadicle = { phone };
-if (__CHECK__) void import('./check.ts').then((m) => m.runCheck());
+if (__CHECK__) void import('./check.ts').then((m) => m.runCheck(phone, late));
 else void import('./app.ts').then((m) => m.start(phone, late));
