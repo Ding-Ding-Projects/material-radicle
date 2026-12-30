@@ -210,12 +210,12 @@ pre.code .ln, .dl .ln { display: inline-block; width: 3.5em; color: var(--md-sys
 .sc-key { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: var(--r-l, 16px); background: var(--md-sys-color-surface-container-low); }
 .sc-key[data-on="true"] { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
 .sc-key > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.sc-key input { flex: 1 1 180px; min-width: 0; border: 1px solid var(--md-sys-color-outline); border-radius: 12px; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.sc-key input:not([type="checkbox"]) { flex: 1 1 180px; min-width: min(180px, 100%); border: 1px solid var(--md-sys-color-outline); border-radius: 12px; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
 .sc-mark { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface-variant); font-weight: 600; }
 .sc-key[data-on="true"] .sc-mark { background: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
 .sc-turn { flex: none; width: 56px; height: 44px; padding: 6px 2px; border: 0; background: none; cursor: pointer; }
 .sc-turn span { display: block; position: relative; width: 52px; height: 32px; border-radius: 16px; border: 2px solid var(--md-sys-color-outline); background: var(--md-sys-color-surface-container-highest); }
-.sc-turn span::after { content: ''; position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--md-sys-color-outline); transition: transform calc(180ms * var(--motion-scale, 1)), background-color calc(180ms * var(--motion-scale, 1)); }
+.sc-turn span::after { content: ''; position: absolute; top: 6px; left: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--md-sys-color-outline); transition: transform calc(var(--m-switches-dur, 200ms) * var(--motion-scale, 1)) var(--m-switches-ease, var(--ease)); }
 .sc-turn[aria-checked="true"] span { background: var(--md-sys-color-primary); border-color: var(--md-sys-color-primary); }
 .sc-turn[aria-checked="true"] span::after { transform: translateX(20px) scale(1.5); background: var(--md-sys-color-on-primary); }
 .sc-slide { position: relative; height: 56px; border-radius: 28px; overflow: hidden; background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); display: grid; place-items: center; font-weight: 500; }

@@ -1,1 +1,1 @@
-Settings Base64-History Phone-Settings
+design:Settings,Base64-History,Phone-Settings
