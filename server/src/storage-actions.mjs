@@ -13,6 +13,7 @@ const sizeOf = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : undefined);
 export async function runStorage(op) {
   try {
     switch (op.op) {
+      case 'storage-encrypted-public': return ok(await (await import('./encrypted-public-copy.mjs')).encryptedPublicCopy(op));
       case 'storage-list': return ok(await listDisks());
       case 'storage-create': return ok(await createDisk({ ...op, size: sizeOf(op.size) }));
       case 'storage-check-password': return ok({ problem: passwordProblem(op.password), bits: guessBits(op.password) });

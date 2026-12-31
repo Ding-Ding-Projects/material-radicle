@@ -1,3 +1,4 @@
+import { encryptedCopy } from './encrypted-copy';
 // "#/git/new": make a repository. It starts as a folder in the workspace with a README and a first
 // commit (or as a folder that is already there), and is then shared with `rad init`.
 import { nothing, TemplateResult } from 'lit';
@@ -150,6 +151,7 @@ export function newRepoView(update: () => void): TemplateResult {
         ${choice('visibility', !form.private, bi('Public', '公開'), bi('Anyone can find and copy it. Copies cannot be called back.', '任何人都搵到同抄到，抄咗就收唔返。'), () => { form.private = false; update(); })}
         ${choice('visibility', form.private, bi('Private', '私人'), bi('Only you and people you allow can fetch it.', '只有你同你准許嘅人攞到。'), () => { form.private = true; update(); })}</fieldset>
       <p class="help">${t('repos.keepOn')}</p>
+      <div class="row">${btn(bi('Public with encrypted files', '公開分享加密檔案'), () => encryptedCopy(form.name, form.from === 'folder' ? form.folder : undefined), { kind: 'tonal', icon: 'lock', disabled: busy || !canAct() || (form.from === 'folder' && !form.folder) })}</div>
       <div class="row">${btn(busy ? bi('Creating', '開緊') : bi('Create repository', '開倉庫'), () => void create(update), { icon: 'create_new_folder', important: true, disabled: busy || Boolean(why), why })}
         ${btn(t('action.cancel'), () => history.back(), { kind: 'text' })}</div></form>`)}`;
 }

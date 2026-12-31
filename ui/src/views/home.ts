@@ -35,7 +35,7 @@ function firstLook() {
 export function homeView(update: () => void) {
   if (hub()) return html`${firstLook()}${dashboard(serverDetails(), update, safePanel())}`;
   return html`${pageHeader(t('home.title'), html`${t('home.connected')} <code>${isDemo() ? 'demo data' : apiBase() || location.origin}</code>`,
-    html`${btn('Browse repositories', () => go('repos'), { icon: 'folder_open', important: true })}${btn(say('Node settings'), () => go('settings', 'connection'), { kind: 'tonal', icon: 'tune' })}`)}
+    html`${btn(t('empty.browse'), () => go('repos'), { icon: 'folder_open', important: true })}${btn(say('Node settings'), () => go('settings', 'connection'), { kind: 'tonal', icon: 'tune' })}`)}
   ${firstLook()}
   ${safePanel()}
   ${serverDetails()}`;
@@ -47,9 +47,9 @@ function serverDetails() {
       <div class="node-head"><h2 class="node-name">${node.alias ?? say('Unnamed node')}</h2><span class="badge state-${node.state === 'running' ? 'open' : 'closed'}">${say(node.state ?? 'unknown')}</span></div>
       <dl class="tiles">
         <div class="wide"><dt>Node id</dt><dd>${idChip(node.id, say('Node id'))}</dd></div>
-        <div><dt>Repositories</dt><dd class="big">${stats.repos}</dd></div>
+        <div><dt>${say('Repositories')}</dt><dd class="big">${stats.repos}</dd></div>
         <div><dt>HTTP service</dt><dd>${root.service ?? 'radicle-httpd'} ${root.version ?? ''}</dd></div>
-        <div><dt>Seeding policy</dt><dd>${node.seedingPolicy ? say(node.seedingPolicy) : say('not shared by this node')}</dd></div>
+        <div><dt>${say('Seeding policy')}</dt><dd>${node.seedingPolicy ? say(node.seedingPolicy) : say('not shared by this node')}</dd></div>
         ${safeFact() ? html`<div><dt>${t('safe.fact')}</dt><dd>${safeFact()}</dd></div>` : nothing}
         ${node.externalAddresses.length ? html`<div class="wide"><dt>Addresses</dt><dd>${node.externalAddresses.map((a) => html`<code>${a}</code> `)}</dd></div>` : nothing}
       </dl>`, 'node-card'))}
@@ -60,7 +60,7 @@ function serverDetails() {
     ${meterCard()}
     ${canAct() ? panel(say('Inbox'), '', hostData('inbox', { op: 'inbox' }, inboxSummary), 'inbox') : nothing}
     ${load('home:pinned', () => api.repos('pinned').catch(() => api.repos('all')), (repos: RepoSummary[]) => card(html`
-      <h2 class="md-typescale-title-large">Pinned repositories</h2>
+      <h2 class="md-typescale-title-large">${say('Pinned repositories')}</h2>
       ${repos.length ? html`<ul class="link-list">${repos.slice(0, 8).map((r) => html`<li><a href="#/repo/${encodeURIComponent(r.rid)}/source">${r.name}</a><span class="muted">${r.description}</span></li>`)}</ul>` : html`<p>${t('empty.repos')}</p>`}`, 'pinned-card'))}
     ${card(html`<h2 class="md-typescale-title-large">${say('Get started with Radicle')}</h2>
       <ol class="steps">

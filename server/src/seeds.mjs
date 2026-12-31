@@ -10,7 +10,7 @@
 // hold the newest version, as `rad sync status` reports it.
 import { connect as tcp } from 'node:net';
 import { run } from './git.mjs';
-import { holders, PUBLIC_SEEDS } from './share-out.mjs';
+import { holders, PUBLIC_SEEDS, readVisibility } from './share-out.mjs';
 
 const RAD = process.env.RAD_BIN ?? 'rad';
 const RID = /^rad:z[1-9A-HJ-NP-Za-km-z]{20,60}$/;
@@ -70,6 +70,7 @@ const jobs = new Map(); // rid -> job
 /** Starts making sure `rid` gets copied by `want` other nodes. Returns at once; read with eat-status. */
 export async function ensureEaten(op, { pause = 20_000, rounds = 8 } = {}) {
   if (!RID.test(op.rid ?? '')) return no('Not a repository id.');
+  if (await readVisibility(op.rid) !== 'public') return no('Public mirroring requires a verified public project.');
   const running = jobs.get(op.rid);
   if (running?.state === 'running') return ok(running);
   const want = Math.min(10, Math.max(1, Number(op.want) || 1));

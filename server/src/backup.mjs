@@ -34,10 +34,10 @@ export const PARTS = ['identity', 'repositories', 'workingCopies', 'storage', 's
 
 async function walk(root, under, keep, out) {
   let entries;
-  try { entries = await readdir(join(root, under), { withFileTypes: true }); } catch { return; }
+  try { entries = await readdir(join(root, under), { withFileTypes: true }); } catch (e) { if (e.code === 'ENOENT' && !under) return; throw e; }
   for (const e of entries) {
     const rel = under ? `${under}/${e.name}` : e.name;
-    if (SKIP.test(rel) || !keep(rel)) continue;
+    if ((root === RAD_HOME() && SKIP.test(rel)) || !keep(rel)) continue;
     if (e.isDirectory()) await walk(root, rel, keep, out);
     else if (e.isFile()) {
       const st = await lstat(join(root, rel));
@@ -180,30 +180,36 @@ async function decrypt(path, password, sink) {
   } finally { await fh.close(); }
 }
 
-/** Reads a backup's manifest only: checks the password and says what is inside. */
-export async function inspectBackup(name, password) {
+/** Check all chunks on inspection. Restore validates the payload while staging it. */
+export async function inspectBackup(name, password, full = true) {
   if (!NAME.test(name ?? '')) return no('That is not a backup file.');
   let head = Buffer.alloc(0);
   let manifest = null;
+  let bytes = 0;
   const stop = new Error('stop');
   try {
     await decrypt(join(BACKUPS(), name), password, async (plain) => {
+      bytes += plain.length;
+      if (manifest) return;
       head = Buffer.concat([head, plain]);
       if (head.length >= MAGIC.length + 4) {
         if (!head.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error('This file is not a Material Radicle backup.');
         const len = head.readUInt32BE(MAGIC.length);
-        if (head.length >= MAGIC.length + 4 + len) { manifest = JSON.parse(head.subarray(MAGIC.length + 4, MAGIC.length + 4 + len).toString()); throw stop; }
+        if (head.length >= MAGIC.length + 4 + len) { manifest = JSON.parse(head.subarray(MAGIC.length + 4, MAGIC.length + 4 + len).toString()); if (!full) throw stop; }
       }
     });
   } catch (e) {
     if (e !== stop) return no(e instanceof ContainerError || /unable to authenticate|auth/i.test(e.message) ? 'Wrong password, or the backup file is damaged or incomplete.' : e.message);
   }
   if (!manifest) return no('The backup file is incomplete.');
+  if (manifest.version !== 1 || !Array.isArray(manifest.parts) || !Array.isArray(manifest.files)
+    || !manifest.files.every(f => safeRel(f.p) && Number.isSafeInteger(f.size) && f.size >= 0)) return no('Invalid backup manifest.');
+  if (full && bytes !== MAGIC.length + 4 + head.readUInt32BE(MAGIC.length) + manifest.files.reduce((n, f) => n + f.size, 0)) return no('Incomplete backup.');
   const current = await nodeId();
   return ok({ made: manifest.made, nodeId: manifest.nodeId, parts: manifest.parts, files: manifest.files.length, bytes: manifest.files.reduce((n, f) => n + f.size, 0), replacesOtherKey: Boolean(current && manifest.nodeId && current !== manifest.nodeId), currentNodeId: current });
 }
 
-const safeRel = (p) => typeof p === 'string' && /^(rad|data|work)\/[^\0]+$/.test(p) && !p.split('/').some((s) => s === '..' || s === '' || s === '.');
+const safeRel = (p) => typeof p === 'string' && !/[\\:]/.test(p) && /^(rad|data|work)\/[^\0]+$/.test(p) && !p.split('/').some((s) => s === '..' || s === '' || s === '.');
 
 /**
  * Restores a backup in two steps. First every file is decrypted and checked into a staging folder
@@ -215,11 +221,11 @@ const safeRel = (p) => typeof p === 'string' && /^(rad|data|work)\/[^\0]+$/.test
  * key needs `replaceKey: true`.
  */
 export async function restoreBackup({ name, password, replaceKey = false } = {}) {
-  const info = await inspectBackup(name, password);
+  const info = await inspectBackup(name, password, false);
   if (!info.ok) return info;
   const { replacesOtherKey } = JSON.parse(info.output);
   if (replacesOtherKey && !replaceKey) return no('This backup holds a different Radicle key than the one on this host. Restoring it replaces this host\'s identity. The current one is kept as a copy next to it. Confirm to go on.');
-  if (await stat(PENDING()).catch(() => null)) await rm(PENDING(), { recursive: true, force: true });
+  if (await stat(PENDING()).catch(() => null)) return no('Another restore is already pending.');
   const staging = join(RAD_HOME(), `.material-restore-${randomBytes(4).toString('hex')}`);
   await mkdir(staging, { recursive: true, mode: 0o700 });
   let buf = Buffer.alloc(0);

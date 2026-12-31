@@ -2,6 +2,8 @@
 // [English, Hong Kong Cantonese]. Entries in COPIES_HUB replace them while GitHub words are on,
 // which keeps ordinary words such as "syncing".
 export const COPIES_COPY: Record<string, [string, string]> = {
+  'copies.private.next': ['Private. Public mirrors cannot automatically copy this. A trusted second computer needs access. For public encrypted copies, use Encrypted storage.', '私人項目唔會自動交俾公開鏡像。要先批准另一部可信嘅電腦。如要公開加密副本，請用加密儲存。'],
+  'copies.public.next': ['No second copy confirmed yet. Check the Iris and Rosa results above. A connection alone does not confirm a copy.', '未確認有第二份副本。請睇上面 Iris 同 Rosa 嘅結果。連線成功唔代表已經複製。'],
   'copies.stop.mark': ['.', '。'],
   'copies.title': ['Who holds a copy', '邊個有副本'],
   'copies.explain': ['Eating means that node is saving its own full copy.', '「食」即係嗰個節點儲緊自己嗰份完整副本。'],

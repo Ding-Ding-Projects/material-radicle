@@ -56,8 +56,6 @@ export function buildArgs(op) {
       const from = (Array.isArray(op.from) ? op.from : []).filter((n) => NID.test(n)).slice(0, 10);
       return ['seed', op.rid, ...(['all', 'followed'].includes(op.scope) ? ['--scope', op.scope] : []), ...from.flatMap((n) => ['--from', n]), ...(op.noFetch ? ['--no-fetch'] : [])];
     }
-    case 'seeding-default': return ['allow', 'block'].includes(op.policy) ? ['config', 'set', 'node.seedingPolicy.default', op.policy] : null;
-    case 'seeding-scope': return ['all', 'followed'].includes(op.scope) ? ['config', 'set', 'node.seedingPolicy.scope', op.scope] : null;
     case 'watch': {
       if (!RID.test(op.rid) || !/^refs\/[A-Za-z0-9._\-/]{1,200}$/.test(op.ref ?? '') || op.ref.includes('..')) return null;
       const secs = Math.min(Math.max(Number(op.seconds) || 30, 1), 55);

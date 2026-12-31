@@ -1,7 +1,10 @@
+import { restartPrompt } from '../node/restart';
 // Follow policies (people) and seeding policies (repositories).
+import { tp } from '../../i18n';
 import { nothing } from 'lit';
 import { btn, select, textField } from '../../c';
-import { canAct } from '../../bridge';
+import { load } from '../../load';
+import { canAct, runBridge } from '../../bridge';
 import { confirm, toast } from '../../ui';
 import { empty } from '../parts';
 import { newSearch, searchBox, matcher } from '../search';
@@ -16,7 +19,15 @@ const SCOPES: [string, string][] = [['followed', 'Followed: delegates and people
 const scopes = (): [string, string][] => SCOPES.map(([v, label]) => [v, say(label)]);
 
 const add = { nid: '', alias: '', rid: '', scope: 'followed', block: '' };
-const defaults = { policy: 'block', scope: 'followed' };
+const defaults = { policy: 'allow', scope: 'followed' };
+function savedDefaults() {
+  return load('people:seed-defaults', async () => {
+    const result = await runBridge({ op: 'config' });
+    if (!result.ok) throw new Error(result.error || tp('Unable to read settings.', '讀唔到設定。'));
+    const saved = JSON.parse(result.output)?.node?.seedingPolicy;
+    return { policy: saved?.default === 'allow' ? 'allow' : 'block', scope: saved?.scope === 'all' ? 'all' : 'followed' };
+  }, defaultControls);
+}
 const search = newSearch();
 const WHY_SHORT = 'rad shortened this id in its list, so it cannot be used from here.';
 
@@ -84,13 +95,19 @@ export function policiesSection() {
         ${btn(say('Seed'), () => seed(), { icon: 'add', disabled: off })}</form>
       ${canAct() ? hostData('seeds', { op: 'seed-list' }, (o) => rows(o, 'seed')) : nothing}`, 'seeds')}
     ${panel('Default for everything else', say('What your node does with repositories you made no choice about, and whose changes it fetches. The node applies a change after a restart.'), html`
-      <div class="row">${select('Default policy', defaults.policy, [['block', say('Block: seed only what you pick')], ['allow', say('Allow: seed everything it hears about')]], (v) => (defaults.policy = v))}
-        ${btn('Save policy', () => act({ op: 'seeding-default', policy: defaults.policy }, say('Seeding policy saved. Restart the node to apply it.'), 'config'), { kind: 'tonal', disabled: off })}</div>
-      <div class="row">${select('Default scope', defaults.scope, scopes(), (v) => (defaults.scope = v))}
-        ${btn('Save scope', () => act({ op: 'seeding-scope', scope: defaults.scope }, say('Scope saved. Restart the node to apply it.'), 'config'), { kind: 'tonal', disabled: off })}</div>`)}
+      <p class="help">${tp('Allow can use substantial storage and bandwidth. Wait for transfers to finish before restarting.', '自動儲存副本可能會用好多儲存空間同流量。等傳送完成先重新啟動。')}</p>
+      ${canAct() ? savedDefaults() : defaultControls(defaults)}`)}
     ${panel('Block by id', say('Block a node or a repository that is not listed above. To undo it, use Unblock in the lists.'), html`
       <form class="row" @submit=${(e: Event) => { e.preventDefault(); void block(add.block, ''); }}>
         ${textField(say('Node id or repository id'), add.block, (v) => (add.block = v.trim()))}
         ${btn('Block', () => block(add.block, ''), { kind: 'outlined', icon: 'block', disabled: off })}</form>`)}
     ${whyNoHost()}`;
+}
+
+function defaultControls(defaults: { policy: string; scope: string }) {
+  return html`
+      <div class="row">${select('Default policy', defaults.policy, [['block', say('Block: seed only what you pick')], ['allow', say('Allow: seed everything it hears about')]], (v) => (defaults.policy = v))}
+        ${btn('Save policy', async () => { if (await act({ op: 'seeding-default', policy: defaults.policy }, say('Seeding policy saved. Restart the node to apply it.'), 'config', 'seed-defaults')) restartPrompt(true); }, { kind: 'tonal', disabled: !canAct() })}</div>
+      <div class="row">${select('Default scope', defaults.scope, scopes(), (v) => (defaults.scope = v))}
+        ${btn('Save scope', async () => { if (await act({ op: 'seeding-scope', scope: defaults.scope }, say('Scope saved. Restart the node to apply it.'), 'config', 'seed-defaults')) restartPrompt(true); }, { kind: 'tonal', disabled: !canAct() })}</div>`;
 }

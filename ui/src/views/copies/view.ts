@@ -4,11 +4,11 @@ import { curious } from '../../curious';
 import { nothing, TemplateResult } from 'lit';
 import { choose, copies, CopyNode, CopyRepo, doneCount, Picture, refreshCopies, remoteHost, repoCopies, safe, statusOf, switchOff, waitedFor, Blocker } from '../../copies';
 import { canAct, runBridge } from '../../bridge';
-import { t, tf } from '../../i18n';
+import { t, tf, tp } from '../../i18n';
 import { QUESTION_WORDS } from '../../i18n-copies';
 import { btn, icon, select } from '../../c';
 import { handoverPanel } from './handover';
-import { formatTime, sound, toast } from '../../ui';
+import { formatTime, sound, toast, superConfirm } from '../../ui';
 import { jobs } from '../../jobs';
 import { card } from '../parts';
 import { act, ridPath } from '../repo/common';
@@ -73,7 +73,7 @@ function nodeRow(p: Picture, repo: CopyRepo, n: CopyNode): TemplateResult {
 }
 
 interface ShareStep { label: string; ok: boolean; detail: string }
-interface Shared { steps: ShareStep[]; nodes: { node: string; alias: string; inSync: boolean }[]; copies: number; safe: boolean }
+interface Shared { visibility?: 'private' | 'public'; steps: ShareStep[]; nodes: { node: string; alias: string; inSync: boolean }[]; copies: number; safe: boolean }
 /** Keep trying: the host connects to more servers and announces again, with pauses, until enough copies. */
 interface Eat { state: 'running' | 'done' | 'short' | 'stopped' | 'failed'; round: number; rounds: number; copies: number; want: number; note: string; nodes: { nid: string; inSync: boolean }[] }
 const eating = new Map<string, Eat>();
@@ -112,13 +112,14 @@ let redrawCopies: () => void = () => redraw();
  * when there is no peer, announces it, then reads which nodes hold the newest version.
  */
 async function syncNow(rid: string): Promise<void> {
+  if (shared.get(rid)?.busy) return;
   shared.set(rid, { busy: true, at: Date.now() });
   redrawCopies();
   const r = await runBridge({ op: 'share-out', rid } as never);
   let result: Shared | undefined;
-  try { result = JSON.parse(r.output) as Shared; } catch { /* no picture */ }
-  shared.set(rid, { busy: false, result, error: r.ok ? undefined : r.error, at: Date.now() });
-  if (result?.safe) { toast(say('Sent. Another computer on the network holds the newest version, so this one can be switched off.')); sound('success'); }
+  try { const parsed = JSON.parse(r.output); if (Array.isArray(parsed?.steps)) result = parsed as Shared; } catch { /* no picture */ }
+  shared.set(rid, { busy: false, result, error: r.ok && result ? undefined : r.error || r.output || t('copies.unavailable'), at: Date.now() });
+  if (r.ok && result?.safe) { toast(t('copies.safe.one')); sound('success'); }
   void refreshCopies();
   redrawCopies();
 }
@@ -128,11 +129,13 @@ function sharePanel(rid: string): TemplateResult | typeof nothing {
   if (!s) return nothing;
   if (s.busy) return html`<div class="steps-run"><div class="steps-bar moving" role="progressbar" aria-label=${say('Sending it to the network')}><i style="width:10%"></i></div><p class="steps-status">${say('Sending it: starting Radicle, connecting to the network and telling it about the repository…')}</p>${curious(() => ({ job: 'Sending to the network', state: 'running', stages: [{ stage: 'Starting, connecting and telling the network', state: 'running' }] }))}</div>`;
   const res = s.result;
+  const restricted = res?.visibility === 'private' || (!res?.visibility && repoCopies(rid)?.private);
+
   return html`<div class="steps-run">${res ? html`<ol class="steps-list">${res.steps.map((x) => html`<li class=${x.ok ? 's-done' : 's-warn'}>${icon(x.ok ? 'check_circle' : 'warning')}<span><strong>${say(x.label)}</strong>${x.detail ? html`<small>${x.detail}</small>` : nothing}</span></li>`)}</ol>
-    <p class="steps-status">${res.safe ? say(`${res.copies} other computer${res.copies === 1 ? '' : 's'} on the network ${res.copies === 1 ? 'has' : 'have'} the newest version. This computer can be switched off.`) : say('Nothing else on the network has a copy yet. Public servers take new repositories only sometimes, so it may take a while or not happen. The sure way is a second host of your own that keeps a copy: set one up with Material Radicle Deploy, then press Upload again.')}</p>` : nothing}
+    <p class="steps-status">${res.safe ? say(`${res.copies} other computer${res.copies === 1 ? '' : 's'} on the network ${res.copies === 1 ? 'has' : 'have'} the newest version. Check Home before switching off.`) : restricted ? t('copies.private.next') : t('copies.public.next')}</p>` : nothing}
     ${s.error ? html`<p class="error">${s.error}</p>` : nothing}
-    ${res && !res.safe ? eatPanel(rid) : nothing}
-    ${res ? handoverPanel(rid, redrawCopies) : nothing}</div>`;
+    ${res && !res.safe && !restricted ? eatPanel(rid) : nothing}
+    ${res && !restricted ? handoverPanel(rid, redrawCopies) : nothing}</div>`;
 }
 const questionsLink = () => btn(t('qa.link'), () => { location.hash = '#/help/copies'; }, { kind: 'text', icon: 'contact_support' });
 
@@ -162,14 +165,21 @@ export function copyPanel(rid: string, update?: () => void): TemplateResult | ty
   return card(html`<div class="copy-head"><h2 class="md-typescale-title-large">${t('copies.title')}</h2>${liveMark(p)}</div>
     <p class="copy-state" aria-live="polite">${statusText(r)}</p>
     <p class="help">${t('copies.explain')}</p>
-    ${total ? html`<p>${done === total ? (done === 1 ? t('copies.safe.one') : tf('copies.safe', { done })) : tf('copies.count', { done, total })}${fresh ? html` · ${tf('copies.elapsed', { time: duration(Date.now() - r.since!) })}` : nothing}</p>` : html`<p>${t('copies.alone')}</p>`}
+    ${total ? html`<p>${done === total ? (done === 1 ? t('copies.safe.one') : tf('copies.safe', { done })) : tf('copies.count', { done, total })}${fresh ? html` · ${tf('copies.elapsed', { time: duration(Date.now() - r.since!) })}` : nothing}</p>` : html`<p>${t(r.private ? 'copies.private.next' : 'copies.alone')}</p>`}
     ${r.nodes.filter((n) => n.state === 'eating').map((n) => html`<p data-user-text>${tf('copies.now', { node: n.name, repo: r.name })}</p>`)}
     ${eatBar(r)}
     ${fresh && r.version && r.nodes.some((n) => n.version && n.version !== r.version) ? html`<p class="help">${tf('copies.still', { version: r.nodes.find((n) => n.version && n.version !== r.version)!.version! })}</p>` : nothing}
     ${r.nodes.length ? html`<ul class="copy-nodes">${r.nodes.map((n) => nodeRow(p, r, n))}</ul>` : nothing}
     ${r.private ? privateNote() : nothing}
+    ${r.private && r.mine && r.known ? html`<details><summary>${tp('Publish the original without encryption', '公開原本未加密嘅內容')}</summary>
+      <p>${tp('Anyone could copy the files and their history permanently. For an encrypted copy, use Encrypted storage instead.', '任何人都可以永久複製檔案同紀錄。如需加密副本，請用加密儲存。')}</p>
+      ${btn(tp('Make public', '公開'), async () => {
+        if (await superConfirm(say('this repository public on the Radicle network'), r.name, tp('Make public', '公開'))) {
+          if (await act({ op: 'publish', rid }, tp('Publication requested. Checking visibility…', '已要求公開，檢查緊可見度…'))) await refreshCopies();
+        }
+      }, { kind: 'outlined' })}</details>` : nothing}
     ${sharePanel(rid)}
-    <div class="row">${btn(say('Upload'), () => void syncNow(rid), { kind: 'tonal', icon: 'cloud_upload', disabled: Boolean(shared.get(rid)?.busy) })}${total ? nothing : btn(t('copies.addSeed'), () => { location.hash = '#/nodes'; }, { kind: 'text', icon: 'add' })}${questionsLink()}</div>`, 'copy-card');
+    <div class="row">${btn(say('Upload'), () => void syncNow(rid), { kind: 'tonal', icon: 'cloud_upload', disabled: Boolean(shared.get(rid)?.busy) })}${total || r.private ? nothing : btn(t('copies.addSeed'), () => { location.hash = '#/nodes'; }, { kind: 'text', icon: 'add' })}${questionsLink()}</div>`, 'copy-card');
 }
 
 /** A short line with the small bar, for the repository list and the repository header. */
@@ -202,7 +212,7 @@ function blockerRow(b: Blocker): TemplateResult {
   const text = b.kind === 'copying' ? tf('safe.block.copying', { repo: r.name, done: doneCount(r), total: waitedFor(r).length })
     : b.kind === 'offline' ? tf('safe.block.offline', { repo: r.name, done: doneCount(r) }) : tf(`safe.block.${b.kind}`, { repo: r.name });
   return html`<li><span class="grow">${text}</span>
-    ${btn(t('copies.sync'), () => syncNow(r.rid), { kind: 'text', icon: 'sync', title: `${t('copies.sync')}: ${r.name}` })}
+    ${btn(t('copies.sync'), () => syncNow(r.rid), { kind: 'text', icon: 'sync', disabled: Boolean(shared.get(r.rid)?.busy), title: `${t('copies.sync')}: ${r.name}` })}
     ${btn(t('safe.open'), () => { location.hash = ridPath(r.rid, 'network'); }, { kind: 'text' })}
     ${r.private ? btn(t('safe.leaveOut'), () => choose({ op: 'copies-leave-out', rid: r.rid, out: true }), { kind: 'text' }) : nothing}</li>`;
 }
@@ -229,6 +239,8 @@ export function safePanel(): TemplateResult | typeof nothing {
       <div><p class="safe-title">${a.title}</p>${a.text ? html`<p>${a.text}</p>` : nothing}</div></div>
     <p class="help">${t('copies.explain')}</p>
     ${s.blockers.length ? html`<ul class="safe-blockers">${s.blockers.map(blockerRow)}</ul>` : nothing}
+    ${s.blockers.some(b => b.repo?.private) ? privateNote() : nothing}
+    ${s.blockers.map(b => b.repo && shared.has(b.repo.rid) ? sharePanel(b.repo.rid) : nothing)}
     ${overall(p)}
     ${downloads(p)}
     ${s.leftOut.length ? html`<p class="help">${tf('safe.leftOut', { repos: s.leftOut.map((r) => r.name).join(', ') })} ${s.leftOut.map((r) => btn(`${t('safe.countAgain')}: ${r.name}`, () => choose({ op: 'copies-leave-out', rid: r.rid, out: false }), { kind: 'text' }))}</p>` : nothing}

@@ -2,6 +2,8 @@
 
 # Material Radicle
 
+[Sync, publish encrypted files and restore from one file](docs/sharing-recovery.md)
+
 **A Material Design 3 client for [Radicle](https://radicle.dev), the peer-to-peer code collaboration stack.**
 One web app, shipped four ways: a Docker host, a bootable appliance image, a desktop app, and a landing page.
 

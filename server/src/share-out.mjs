@@ -1,6 +1,6 @@
 // "Upload": everything needed for a repository to be on other nodes, done in order by itself.
 // The node is started if it is off, this node is set to seed the repository, the public seeds
-// are connected when no peer is, the repository is announced, and the answer says which nodes
+// are contacted only for public projects, the repository is announced, and the answer says which nodes
 // hold the newest version, read from the node and never assumed.
 import { run } from './git.mjs';
 
@@ -13,7 +13,7 @@ export const PUBLIC_SEEDS = [
 ];
 
 const rad = (args, ms = 60_000) => run(RAD, args, undefined, undefined, ms);
-const connected = (status) => (status.output.match(/✓\s+↗|✓\s+↘/g) ?? []).length;
+
 
 /** Nodes that hold this repository, from `rad sync status`: in sync (✓) or behind (✗). */
 export function holders(text) {
@@ -25,36 +25,47 @@ export function holders(text) {
   return out;
 }
 
-export async function shareOut(op) {
-  if (!RID.test(op.rid ?? '')) return { ok: false, output: '', error: 'Not a repository id.' };
-  const steps = [];
-  const step = (label, ok, detail = '') => { steps.push({ label, ok, detail }); return ok; };
-  // 1. The node.
-  let status = await rad(['node', 'status'], 20_000);
-  if (!/running/i.test(status.output)) {
-    const started = await rad(['node', 'start'], 60_000);
-    status = await rad(['node', 'status'], 20_000);
-    if (!step('Start Radicle on the host', /running/i.test(status.output), started.error ?? '')) return done(steps, op.rid, 'Radicle did not start on the host, so nothing could be sent. The Node page shows why.');
-  } else step('Radicle is running on the host', true);
-  // 2. This node seeds the repository, which announcing needs.
-  const seeded = await rad(['seed', op.rid, '--no-fetch'], 30_000);
-  step('Keep a copy on this host', seeded.ok, seeded.ok ? '' : seeded.error ?? '');
-  // 3. Peers: connect to the public seeds when there is none.
-  if (connected(status) === 0) {
-    for (const s of PUBLIC_SEEDS) {
-      const c = await rad(['node', 'connect', s.address, '--timeout', '30s'], 45_000);
-      step(`Connect to the public server ${s.name}`, c.ok, c.ok ? '' : c.error ?? '');
-    }
-  } else step(`Connected to ${connected(status)} other computer${connected(status) === 1 ? '' : 's'}`, true);
-  // 4. Announce. A repository nobody else has cannot be fetched, so only announcing is asked for.
-  const announced = await rad(['sync', op.rid, '--announce', '--timeout', `${Math.min(120, Math.max(10, Number(op.timeout) || 60))}s`], 150_000);
-  step('Tell the network about it', announced.ok, announced.ok ? announced.output.trim().split('\n').pop() : (announced.error ?? '').split('\n').pop());
-  return done(steps, op.rid);
+export async function readVisibility(rid, execute = rad) {
+  const reply = await execute(['inspect', rid, '--identity'], 20000);
+  if (!reply.ok) return null;
+  try {
+    const doc = JSON.parse(reply.output.slice(reply.output.indexOf('{')));
+    if (!Array.isArray(doc.delegates) || !doc.delegates.length) return null;
+    // Public is the implicit visibility in older identity documents.
+    if (!Object.hasOwn(doc, 'visibility')) return 'public';
+    return ['public', 'private'].includes(doc.visibility?.type) ? doc.visibility.type : null;
+  } catch { return null; }
 }
 
-async function done(steps, rid, error) {
-  const status = await rad(['sync', 'status', rid], 30_000);
-  const nodes = holders(status.output);
-  const copies = nodes.filter((n) => n.inSync).length;
-  return { ok: !error, output: JSON.stringify({ steps, nodes, copies, safe: copies > 0 }), error };
+export async function shareOut(op, execute = rad) {
+  if (!RID.test(op.rid ?? '')) return { ok: false, output: '', error: 'Not a repository id.' };
+  const visibility = await readVisibility(op.rid, execute);
+  if (!visibility) return { ok: false, output: '', error: 'Could not verify visibility. Nothing was announced.' };
+  const steps = [];
+  const step = (label, ok, detail = '') => steps.push({ label, ok, detail });
+  const running = r => r.ok && /node is running/i.test(r.output);
+  let status = await execute(['node', 'status'], 20000);
+  if (!running(status)) {
+    await execute(['node', 'start'], 60000);
+    status = await execute(['node', 'status'], 20000);
+    if (!running(status)) return { ok: false, output: '', error: 'Start Radicle before syncing.' };
+  }
+  const seeded = await execute(['seed', op.rid, '--no-fetch'], 30000);
+  if (!seeded.ok) return { ok: false, output: '', error: seeded.error || 'Could not enable local seeding.' };
+  step('Keep a copy on this host', true);
+  if (visibility === 'public') {
+    const results = await Promise.all(PUBLIC_SEEDS.map(async seed => {
+      const id = seed.address.split('@')[0];
+      if (status.output.split('\n').some(line => line.includes(id) && line.includes('✓'))) return { ok: true };
+      return execute(['node', 'connect', seed.address, '--timeout', '30s'], 45000);
+    }));
+    results.forEach((r, i) => step('Connect to ' + PUBLIC_SEEDS[i].name, r.ok, r.error || ''));
+  }
+  const announced = await execute(['sync', op.rid, '--announce', '--timeout', Math.min(120, Math.max(10, Number(op.timeout) || 60)) + 's'], 150000);
+  step('Tell the network about it', announced.ok, announced.error || '');
+  const checked = await execute(['sync', 'status', op.rid], 30000);
+  const nodes = checked.ok ? holders(checked.output) : [];
+  const copies = nodes.filter(n => n.inSync).length;
+  const error = !checked.ok ? 'Could not verify other copies.' : !announced.ok && !copies ? 'The announcement was not confirmed.' : undefined;
+  return { ok: !error, output: JSON.stringify({ steps, nodes, copies, safe: copies > 0, visibility }), error };
 }

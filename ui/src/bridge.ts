@@ -32,6 +32,7 @@ export type BridgeOp =
   | { op: 'clone'; rid: string; dir?: string }
   | { op: 'node-start' }
   | { op: 'node-stop' }
+  | { op: 'node-restart' }
   | { op: 'node-connect'; address: string }
   // People pages: inbox, policies, configuration and repository identity.
   | { op: 'inbox-show' | 'inbox-clear' | 'seed-list' | 'follow-list' | 'seed-policy' | 'config-set' | 'id-show' | 'id-accept' | 'id-reject' | 'id-redact' | 'id-edit' | 'id-update'; [k: string]: unknown }

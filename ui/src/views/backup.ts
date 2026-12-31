@@ -29,7 +29,8 @@ const PARTS: [string, string, string][] = [
 const LAST = 'mr.lastBackup';
 
 const form = { pw: '', pw2: '', parts: new Set(PARTS.map(([k]) => k)), error: '' };
-const restore = { file: null as File | null, name: '', pw: '', sent: 0, info: null as Inspect | null, error: '', busy: '' };
+const restore = { outcome: '', file: null as File | null, name: '', pw: '', sent: 0, info: null as Inspect | null, error: '', busy: '' };
+let preparing = false;
 let job: Job | null = null;
 let list: Backup[] | null = null;
 let polling: ReturnType<typeof setInterval> | undefined;
@@ -58,10 +59,13 @@ function problem(): string {
 }
 
 async function makeBackup(update: () => void): Promise<void> {
+  if (preparing || job?.state === 'running') return;
   const why = problem();
   if (why) { form.error = why; update(); return; }
   form.error = '';
+  preparing = true; update();
   const r = await runBridge({ op: 'backup-make', password: form.pw, parts: [...form.parts] } as never);
+  preparing = false;
   form.pw = ''; form.pw2 = '';
   const v = parse<{ name: string; total: number }>(r);
   if (!v) { form.error = r.error ?? r.output; update(); return; }
@@ -91,8 +95,8 @@ async function download(name: string): Promise<void> {
 
 async function sendFile(update: () => void): Promise<boolean> {
   const f = restore.file!;
-  const name = /\.mrbackup$/i.test(f.name) && /^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.mrbackup$/.test(f.name) ? f.name : `restored-${Date.now()}.mrbackup`;
-  restore.name = name;
+  // Never overwrite a saved backup or resume another file merely because its name matches.
+  const name = 'restore-' + Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-') + '.mrbackup';
   const PIECE = 4 * 1024 * 1024;
   const d = (globalThis as any).materialRadicle?.bridge as undefined | { run(op: unknown): Promise<{ ok: boolean; output: string; error?: string }> };
   for (let at = 0; at < f.size;) {
@@ -111,10 +115,12 @@ async function sendFile(update: () => void): Promise<boolean> {
       received = v.received;
       if (!res.ok && received === undefined) { restore.error = v.error ?? `The host answered ${res.status}.`; return false; }
     }
-    at = received ?? at + piece.size;
+    if (received !== at + piece.size) { restore.error = tp('Upload interrupted. Try again.', '上載中斷，請再試。'); return false; }
+    at = received;
   }
   const done = await runBridge({ op: 'backup-upload-finish', name } as never);
   if (!done.ok) { restore.error = done.error ?? ''; return false; }
+  restore.name = name;
   return true;
 }
 
@@ -130,23 +136,49 @@ async function checkRestore(update: () => void): Promise<void> {
   update();
 }
 
-async function doRestore(update: () => void): Promise<void> {
+async function restoreFromFile(update: () => void, apply: boolean) {
+  if (restore.busy || !restore.file || !restore.pw || !canAct()) return;
+  restore.outcome = '';
+  restore.busy = tp('Preparing recovery…', '準備緊還原…');
+  try {
+    await checkRestore(update);
+    const info = restore.info;
+    if (!apply || !info) return;
+    if (!info.parts.includes('signIn') || !info.parts.includes('repositories') || !info.parts.includes('workingCopies') || !info.parts.includes('storage')) {
+      restore.error = tp('This is a partial backup. Review its contents before restoring.', '呢份備份唔齊全，還原之前請先核對內容。');
+      return;
+    }
+    await doRestore(update, true);
+  } catch {
+    restore.error = tp('Could not confirm recovery. Check the host before retrying.', '未能確認還原。再試之前請先檢查主機。');
+  } finally { restore.busy = ''; update(); }
+}
+
+async function doRestore(update: () => void, quick = false): Promise<void> {
   const info = restore.info!;
-  const sure = await confirm(
+  restore.busy = tp('Reviewing recovery…', '核對緊備份…');
+  update();
+  const sure = (quick && !info.replacesOtherKey) || await confirm(
     tp('Restore this backup?', '還原呢個備份？'),
     info.replacesOtherKey
       ? tp('This backup holds a different Radicle key than the one on this host. The host takes on the key in the backup. The one there now is kept as a copy on the host, not deleted.', '呢個備份入面嘅 Radicle 鎖匙同而家主機嗰條唔同。主機會改用備份嘅鎖匙，而家嗰條會留低一份，唔會刪。')
       : tp('The host goes back to what the backup holds. What is there now is kept as a copy on the host, not deleted. The host restarts once.', '主機會變返備份入面嘅樣。而家嘅嘢會留低一份，唔會刪。主機會重新開一次。'),
     tp('Restore', '還原'));
-  if (!sure) return;
+  if (!sure) { restore.busy = ''; update(); return; }
   restore.busy = tp('Restoring. The host checks every file first, then restarts.', '還原緊。主機會先檢查每個檔，再重新開。'); update();
   const r = await runBridge({ op: 'backup-restore', name: restore.name, password: restore.pw, replaceKey: info.replacesOtherKey } as never);
   restore.pw = '';
   restore.busy = '';
   if (!r.ok) { restore.error = r.error ?? ''; sound('error'); update(); return; }
+  const result = parse<{ restarting?: boolean; applied?: { kept: string } }>(r);
+  if (!result?.restarting && !result?.applied?.kept) {
+    restore.error = tp('Could not verify recovery. Check the host.', '未能確認還原，請檢查主機。'); update(); return;
+  }
+  restore.outcome = result.restarting
+    ? tp('Backup checked and staged. Sign in again after the service restarts to verify your files.', '備份已核對同準備好。服務重新啟動之後請再登入，核對檔案。')
+    : tp('Files restored. Check your signing key and working copies.', '檔案已還原。請核對鎖匙同工作副本。');
   sound('success');
-  toast(tp('Restored. If the host restarts, sign in again in a moment.', '還原咗。如果主機重新開，等陣再登入。'));
-  record('backup', 'restored a backup');
+  record('backup', result.restarting ? 'staged a backup' : 'restored a backup');
   Object.assign(restore, { file: null, name: '', info: null });
   update();
 }
@@ -172,6 +204,7 @@ function backupCard(update: () => void): TemplateResult {
   return card(html`<h2 class="md-typescale-title-large">${tp('Back up', '備份')}</h2>
     <p>${last ? tp(`Last backup from this app: ${new Date(last).toLocaleString()}.`, `呢個程式上次備份：${new Date(last).toLocaleString()}。`) : tp('There has never been a backup from this app.', '呢個程式未備份過。')}</p>
     <p class="help">${tp('One file, locked with a password you choose. Your Radicle key is always in it. Never share the file and the password together.', '一個檔，用你揀嘅密碼鎖住。Radicle 鎖匙一定喺入面。唔好將個檔同密碼一齊俾人。')}</p>
+    <p class="help">${tp('Export full recovery file includes every section below, even unchecked ones. Back up now uses your selection.', '匯出完整還原檔會包括以下全部項目，包括未揀嘅項目。「而家備份」只會用你揀嘅項目。')}</p>
     <fieldset class="choices"><legend>${tp('Also include', '仲包括')}</legend>
       ${PARTS.map(([k, en, zh]) => html`<label class="plainpick"><input type="checkbox" .checked=${form.parts.has(k)} @change=${(e: Event) => { (e.target as HTMLInputElement).checked ? form.parts.add(k) : form.parts.delete(k); update(); }}> ${tp(en, zh)}</label>`)}
     </fieldset>
@@ -183,7 +216,8 @@ function backupCard(update: () => void): TemplateResult {
     ${job ? html`<div class="steps-run"><div class="steps-bar ${running ? 'moving' : ''}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow=${pct}><i style="width:${pct}%"></i></div>
       <p class="steps-status">${job.state === 'running' ? tp(`Backing up: ${mb(job.done)} of ${mb(job.total)}`, `備份緊：${mb(job.done)} / ${mb(job.total)}`) : job.state === 'done' ? tp('Backup made. The download started.', '備份好咗，開始下載。') : html`<span class="error">${job.error}</span>`}</p></div>` : nothing}
     ${running ? curious(() => ({ job: 'Backing up', state: job?.state ?? 'running', done: job?.done, total: job?.total, unit: 'bytes', stages: [] })) : nothing}
-    <div class="row">${btn(tp('Back up now', '而家備份'), () => void makeBackup(update), { icon: 'backup', important: true, disabled: running || !canAct(), why: canAct() ? undefined : WHY_NO_BRIDGE })}</div>
+    <div class="row">${btn(tp('Export full recovery file', '匯出完整還原檔'), () => { form.parts = new Set(PARTS.map(([k]) => k)); update(); void makeBackup(update); }, { icon: 'download', important: true, disabled: preparing || running || !canAct() })}
+      ${btn(tp('Back up now', '而家備份'), () => void makeBackup(update), { icon: 'backup', important: true, disabled: preparing || running || !canAct(), why: canAct() ? undefined : WHY_NO_BRIDGE })}</div>
     ${list?.length ? html`<h3>${tp('Backups on the host', '主機上嘅備份')}</h3><ul class="plain-list">${list.map((b) => html`<li><span class="grow">${new Date(b.made).toLocaleString()} · ${mb(b.size)}</span>${btn(tp('Download', '下載'), () => void download(b.name), { kind: 'text', icon: 'download' })}</li>`)}</ul>` : nothing}`);
 }
 
@@ -191,15 +225,19 @@ function restoreCard(update: () => void): TemplateResult {
   const info = restore.info;
   return card(html`<h2 class="md-typescale-title-large">${tp('Restore', '還原')}</h2>
     <p class="help">${tp('Pick a backup file, type its password, and the host gets back the key and repositories in it.', '揀個備份檔，打埋密碼，主機就會攞返入面嘅鎖匙同倉庫。')}</p>
-    <label class="plainpick"><input type="file" accept=".mrbackup" @change=${(e: Event) => { restore.file = (e.target as HTMLInputElement).files?.[0] ?? null; restore.name = ''; restore.info = null; restore.error = ''; update(); }}> ${restore.file ? restore.file.name : tp('Choose a backup file', '揀備份檔')}</label>
-    ${passwordBox(tp('Backup password', '備份密碼'), restore.pw, (v) => { restore.pw = v; update(); }, 'current-password')}
+    <p class="help">${tp('Restore all checks the file, replaces the saved sections and restarts the service. The previous data is retained. A different identity needs confirmation.', '全部還原會檢查備份、取代已備份嘅部分再重啟服務。原有資料會保留。鎖匙唔同就要確認。')}</p>
+    ${restore.outcome ? html`<p role="status">${restore.outcome}</p>` : nothing}
+    <fieldset ?disabled=${!!restore.busy} style="border:0;padding:0;min-width:0">
+    <label class="plainpick"><input type="file" accept=".mrbackup"  @change=${(e: Event) => { restore.file = (e.target as HTMLInputElement).files?.[0] ?? null; restore.outcome = ''; restore.name = ''; restore.info = null; restore.error = ''; update(); }}> ${restore.file ? restore.file.name : tp('Choose a backup file', '揀備份檔')}</label>
+    ${passwordBox(tp('Backup password', '備份密碼'), restore.pw, (v) => { restore.pw = v; restore.info = null; update(); }, 'current-password')}</fieldset>
     ${restore.busy ? html`<p class="steps-status" role="status">${restore.busy}</p>` : nothing}
     ${restore.error ? html`<p class="error" role="alert">${restore.error}</p>` : nothing}
     ${info ? html`<dl class="facts"><dt>${tp('Made', '整於')}</dt><dd>${new Date(info.made).toLocaleString()}</dd><dt>${tp('Holds', '包括')}</dt><dd>${info.files} ${tp('files', '個檔')}, ${mb(info.bytes)}</dd>
       ${info.replacesOtherKey ? html`<dt>${tp('Key', '鎖匙')}</dt><dd class="error">${tp('Different from the one on this host', '同呢部主機嗰個唔同')}</dd>` : nothing}</dl>` : nothing}
-    <div class="row">${info
+    <div class="row">${btn(tp('Restore all', '全部還原'), () => void restoreFromFile(update, true), { important: true, icon: 'settings_backup_restore', disabled: !restore.file || !restore.pw || !!restore.busy || !canAct() })}
+    ${info
       ? btn(tp('Restore', '還原'), () => void doRestore(update), { icon: 'settings_backup_restore', important: true, disabled: Boolean(restore.busy) })
-      : btn(tp('Check the backup', '檢查備份'), () => void checkRestore(update), { icon: 'fact_check', disabled: !restore.file || !restore.pw || Boolean(restore.busy) || !canAct(), why: canAct() ? undefined : WHY_NO_BRIDGE })}</div>
+      : btn(tp('Check the backup', '檢查備份'), () => void restoreFromFile(update, false), { icon: 'fact_check', disabled: !restore.file || !restore.pw || Boolean(restore.busy) || !canAct(), why: canAct() ? undefined : WHY_NO_BRIDGE })}</div>
     <p class="help">${tp('Use one key on one host at a time. The same key on two running hosts at once makes them disagree about your changes.', '同一條鎖匙一次只喺一部主機用。兩部主機同時用同一條鎖匙會令佢哋對你嘅改動有分歧。')}</p>`);
 }
 

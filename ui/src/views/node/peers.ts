@@ -1,4 +1,6 @@
+import { restartPrompt } from '../node/restart';
 // The node itself: running state, start and stop, peers, routing and inventory.
+import { tp } from '../../i18n';
 import { zh } from '../../cantonese';
 import { nothing } from 'lit';
 import { btn, textField } from '../../c';
@@ -45,7 +47,8 @@ function stateCard() {
       ${s.listening ? html`<p>Listening for connections on <code>${s.listening}</code></p>` : nothing}
       <div class="row">${s.state !== 'running' ? btn(say('Start node'), startNode, { icon: 'play_arrow' }) : nothing}
         ${s.state !== 'stopped' ? btn(say('Stop node'), () => stopNode(), { kind: 'outlined', icon: 'stop' }) : nothing}
-        ${btn('Check again', () => reload('status'), { kind: 'text', icon: 'refresh' })}</div>
+        ${s.state === 'running' ? btn(tp('Restart Radicle', '重新啟動 Radicle'), () => restartPrompt(), { kind: 'tonal', icon: 'restart_alt' }) : nothing}
+      ${btn('Check again', () => reload('status'), { kind: 'text', icon: 'refresh' })}</div>
       ${original(r.output)}`;
   }));
 }

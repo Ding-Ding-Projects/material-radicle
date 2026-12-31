@@ -2,6 +2,10 @@
 
 A tick means it is on `main` and passed its checks. Anything not proved for real says so.
 
+## Sharing and recovery
+
+- [ ] Verify node-only restart, public mirror replication, encrypted publication and single-file recovery on an updated host. Local tests are documented in [the handoff](HANDOFF.md).
+
 ## App
 - [x] Radicle and Git actions, proved by the live two-node test
 - [x] New Settings page and modern look

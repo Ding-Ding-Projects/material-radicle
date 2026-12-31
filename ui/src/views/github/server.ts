@@ -1,3 +1,4 @@
+import { restartPrompt } from '../node/restart';
 // "Your server" in the GitHub layout: mirrored repositories with a form to add one, the connected
 // servers, and a side column with its state. Every button runs the same host action as the Radicle
 // page. Anything rad did not say clearly is left out, not guessed.
@@ -43,6 +44,7 @@ function status(run: (s: ReturnType<typeof parseStatus>) => unknown): unknown {
 
 export function serverHeaderActions(): TemplateResult {
   return html`${status((s) => html`${s.state !== 'running' ? btn(bi('Start server', '啟動伺服器'), () => startNode(), { icon: 'play_arrow' }) : nothing}
+    ${s.state === 'running' ? btn(bi('Restart server', '重新啟動伺服器'), () => restartPrompt(), { kind: 'tonal', icon: 'restart_alt' }) : nothing}
     ${s.state !== 'stopped' ? btn(bi('Stop server', '停止伺服器'), () => stopNode(), { kind: 'outlined', icon: 'stop' }) : nothing}`)}`;
 }
 
@@ -125,7 +127,7 @@ function automatic(): unknown {
     return card(html`<h2>${bi('Automatic mirroring', '自動鏡像')}</h2>
       ${toggle(bi('Mirror every public repository it hears about', '聽到有公開倉庫就鏡像'), on, (v) => void (async () => {
         const ok = !v || await confirm(bi('Mirror everything?', '全部都鏡像？'), bi('Your server will copy and share every public repository it hears about. This can fill the disk.', '伺服器聽到有公開倉庫就抄落嚟再分享，硬碟可能會爆。'), bi('Turn on', '開啟'));
-        if (ok) await act({ op: 'seeding-default', policy: v ? 'allow' : 'block' }, bi('Saved. Restart the server to apply it.', '儲咗。重新啟動伺服器先生效。'), 'config');
+        if (ok) { if (await act({ op: 'seeding-default', policy: v ? 'allow' : 'block' }, bi('Saved. Restart the server to apply it.', '儲咗。重新啟動伺服器先生效。'), 'config', 'config-hub')) restartPrompt(true); }
         else reload('config');
       })(), on ? bi('On. A change needs a restart.', '開咗。改完要重新啟動。') : bi('Off: only what you choose.', '關咗：只鏡像你揀嘅。'))}`);
   });

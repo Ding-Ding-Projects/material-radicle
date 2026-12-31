@@ -1,4 +1,5 @@
 // One place that turns an app action into work, shared by the web host and the desktop app.
+import { restartNode } from './restart-node.mjs';
 import { configSet } from './rad-config.mjs';
 import { readFile, stat, mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -68,12 +69,17 @@ export async function auth(op) {
   const passphrase = typeof op.passphrase === 'string' && op.passphrase.length <= 1024 && !op.passphrase.includes('\n') ? op.passphrase : '';
   const already = await stat(join(RAD_HOME, 'keys', 'radicle')).then(() => true, () => false);
   if (already) return { ok: false, output: '', error: 'This computer already has a Radicle identity. Open Identity to see it.' };
-  return run(RAD, ['auth', '--alias', op.alias, '--stdin'], undefined, `${passphrase}\n`, 60_000);
+  const created = await run(RAD, ['auth', '--alias', op.alias, '--stdin'], undefined, `${passphrase}\n`, 60_000);
+  if (!created.ok) return created;
+  const seeded = await configSet({ key: 'node.seedingPolicy.default', value: JSON.stringify('allow') }, args => run(RAD, args));
+  if (!seeded.ok) return { ...seeded, error: 'Identity created, but automatic seeding could not be enabled. Check Nodes > Policies.' };
+  return created;
 }
 
 // Jobs that are still moving data: while one runs, the host computer should not be switched off.
 const MOVES = new Set(['git-push', 'git-push-patch', 'git-push-current', 'git-fetch', 'git-pull', 'git-checkout-rid', 'clone', 'sync', 'seed', 'publish', 'patch-merge', 'git-rad-init', 'git-rad-announce', 'share-out', 'handover-start', 'split-git-publish', 'fork', 'lfs-pin', 'lfs-materialize']);
 const running = new Map();
+let restarting = false;
 let jobId = 0;
 export const runningJobs = () => [...running.values()];
 
@@ -104,6 +110,13 @@ async function copiesAction(op) {
 /** Runs one action. `rad` runs a rad command with an argument list and returns { ok, output, error }. */
 export async function runAction(op, rad = (args) => run(RAD, args, undefined, undefined, 60_000)) {
   if (typeof op?.op !== 'string') return { ok: false, output: '', error: 'That action is not allowed.' };
+  if (restarting && (MOVES.has(op.op) || ['node-start', 'node-stop', 'node-restart', 'copies-retry'].includes(op.op))) return { ok: false, output: '', error: 'The node is restarting.' };
+  if (op.op === 'node-restart') {
+    if (running.size) return { ok: false, output: '', error: 'Wait for transfers to finish before restarting.' };
+    restarting = true;
+    try { return await restartNode(rad); }
+    finally { restarting = false; copies?.changed(); }
+  }
   if (op.op === 'copies' || op.op.startsWith('copies-')) return copiesAction(op);
   // The API client and local models change no repository, so the copy watcher is not told.
   if (op.op.startsWith('api-')) return runApi(op);
@@ -169,6 +182,8 @@ async function perform(op, rad) {
     if (op.op === 'work-file-piece' && op.data instanceof Uint8Array) return w.workFilePiece(op.id, op.offset, [Buffer.from(op.data)]);
   }
   if (op.op === 'auth') return auth(op);
+  if (op.op === 'seeding-default' && ['allow', 'block'].includes(op.policy)) return configSet({ key: 'node.seedingPolicy.default', value: JSON.stringify(op.policy) }, rad);
+  if (op.op === 'seeding-scope' && ['all', 'followed'].includes(op.scope)) return configSet({ key: 'node.seedingPolicy.scope', value: JSON.stringify(op.scope) }, rad);
   if (op.op === 'config-set') return configSet(op, rad);
   if (op.op === 'patch-merge') return mergePatch(op);
   const args = buildArgs(op);

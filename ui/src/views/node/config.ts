@@ -1,3 +1,4 @@
+import { restartPrompt } from '../node/restart';
 // Viewing and editing the Radicle configuration through `rad config set`.
 import { nothing } from 'lit';
 import { btn, textField, disabledWhy } from '../../c';
@@ -18,7 +19,7 @@ async function save(key: string, typed: string, current: unknown): Promise<void>
   const v = configValue(typed, current);
   if ('error' in v) { toast(v.error, { tone: 'error' }); return; }
   if (!(await confirm(`Change ${key}?`, say`The value becomes ${v.json}. The running node picks it up after a restart.`, 'Change'))) return;
-  if (await act({ op: 'config-set', key, value: v.json }, say('Saved. Restart the node to apply it.'), 'config', 'node-config')) { editing = null; redraw(); }
+  if (await act({ op: 'config-set', key, value: v.json }, say('Saved. Restart the node to apply it.'), 'config', 'node-config')) { editing = null; redraw(); restartPrompt(true); }
 }
 
 function row(e: ConfigEntry) {

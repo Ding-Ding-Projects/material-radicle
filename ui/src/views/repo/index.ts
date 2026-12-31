@@ -1,5 +1,6 @@
 // The repository pages: header, section tabs and routing to each section.
 import { nothing, TemplateResult } from 'lit';
+import { repoCopies } from '../../copies';
 import { api, cloneCommand, RepoSummary } from '../../api';
 import { load } from '../../load';
 import { t } from '../../i18n';
@@ -36,6 +37,9 @@ export function repoView(params: string[], update: () => void): TemplateResult {
   if (!rid) return empty('No repository chosen.');
   // "#/repo/<rid>/tree?at=<commit>" puts the query on the section name.
   const name = section.replace(/\?.*$/, '');
+  // Private projects can be known to the local node but absent from the HTTP catalogue.
+  const local = name === 'network' ? repoCopies(rid) : undefined;
+  if (local?.private) return html`${pageHeader(local.name, rid)}${copyPanel(rid, update)}`;
   return load(`repo:${rid}`, () => api.repo(rid), (repo) => (hub() ? html`${hubHeader(repo, name, update)}${name === 'network' ? nothing : copyStrip(rid)}<div class="repo-body hub-body">${body(repo, name, rest, update)}</div>` : html`
     ${header(repo, update)}
     ${name === 'network' ? nothing : copyStrip(rid)}

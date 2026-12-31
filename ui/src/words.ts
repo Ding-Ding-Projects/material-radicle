@@ -2,6 +2,7 @@
 // swapped for the sentences in words.json (built by scripts/words/words.mjs). Values put into a
 // template are never touched, so anything a person wrote keeps its own words.
 import { html as litHtml, TemplateResult } from 'lit';
+import { applyVocabulary } from './vocab';
 import { settings } from './settings';
 import data from './words.json';
 import { cantonese, inCantonese, zh } from './cantonese';
@@ -100,8 +101,8 @@ export function html(strings: TemplateStringsArray, ...values: unknown[]): Templ
 export function say(text: string): string;
 export function say(strings: TemplateStringsArray, ...values: unknown[]): string;
 export function say(input: string | TemplateStringsArray, ...values: unknown[]): string {
-  if (typeof input === 'string') return worded(input);
-  return worded(input.join('\u0001')).split('\u0001').map((s, i) => (i ? String(zh(values[i - 1])) : '') + s).join('');
+  if (typeof input === 'string') return applyVocabulary(worded(input));
+  return applyVocabulary(worded(input.join('\u0001'))).split('\u0001').map((s, i) => (i ? String(zh(values[i - 1])) : '') + s).join('');
 }
 
 /** Job names are operation ids such as "seed-list"; GitHub words name them the GitHub way. */

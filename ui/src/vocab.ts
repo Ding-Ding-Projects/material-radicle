@@ -137,6 +137,11 @@ export function applyVocabulary(text: string): string {
   if (!compiled) {
     const map = new Map<string, string>();
     for (const [k, val] of Object.entries(v.entries)) map.set(k.toLowerCase(), val);
+    // An explicit plural always wins over an inferred form.
+    for (const [k, val] of [...map]) {
+      if (/[^aeiou]y$/.test(k) && !map.has(k.slice(0, -1) + 'ies')) map.set(k.slice(0, -1) + 'ies', val + 's');
+      if (/ch$/.test(k) && !map.has(k + 'es')) map.set(k + 'es', val + 's');
+    }
     const keys = [...map.keys()].sort((a, b) => b.length - a.length).map(escapeRe);
     if (!keys.length) return text;
     compiled = { re: new RegExp(`\\b(${keys.join('|')})(s|es)?\\b`, 'gi'), map };
