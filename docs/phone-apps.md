@@ -72,6 +72,29 @@ The Windows and Linux apps keep all of these.
 - An open file is decrypted into the memory of the web view, which may keep parts of large ones in its
   own private cache while the file is open.
 
+## Putting it on an Android phone
+
+Open `Material-Radicle-android.apk` from the release `phone-latest` on the phone, allow the install,
+and open the app.
+
+## Putting it on an iPhone or iPad without a Mac
+
+A Windows PC is enough. The app is signed with your own Apple Account, on your own PC.
+
+1. On the PC, install iTunes and AltServer (from altstore.io) and connect the iPhone with its cable.
+2. Choose AltServer in the Windows tray, then Install AltStore, then your iPhone.
+3. On the iPhone, trust your Apple Account under Settings, General, VPN and Device Management, and turn
+   on Developer Mode under Settings, Privacy and Security.
+4. In AltStore, open Sources, add the address below, and install Material Radicle from it.
+
+```
+https://github.com/Ding-Ding-Projects/material-radicle/releases/download/phone-latest/altstore.json
+```
+
+With a free Apple Account, Apple lets an app installed this way run for 7 days. AltStore renews it when
+the iPhone and the PC are on the same Wi-Fi and AltServer is open. The files in Storage stay.
+With the paid Apple Developer Program the app can come through TestFlight instead.
+
 ## Building
 
     npm ci
