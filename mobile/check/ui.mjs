@@ -74,12 +74,12 @@ await step('make Storage', async () => {
 await step('add a file with the file chooser of the phone', async () => {
   adb('shell', 'echo hello from the phone > /sdcard/Download/hello.txt'); adb('shell', 'content', 'call', '--method', 'scan_volume', '--uri', 'content://media', '--arg', 'external_primary');
   await page.locator('.phone-fab').click(); await press('Choose files or photos');
-  await phonePress(/^hello\.txt/); await see('hello.txt', 30_000);
+  await phonePress(/^hello\.txt/); await see('1 file encrypted', 30_000); await see('hello.txt');
 });
 await step('open it', async () => { await page.getByText('hello.txt').locator('visible=true').first().click(); await see('hello from the phone'); });
 await step('save a backup copy where the phone asks', async () => {
   await go('#/my-storage/backup'); await press('Make the backup copy'); await phonePress(/^save$/i); await see('Backup copy saved', 30_000);
-  const got = adb('shell', 'find /sdcard -name "*.mrstorage" -size +0'); if (!got.trim()) throw new Error('no file was saved'); console.log(got.trim());
+  const got = adb('shell', 'find /sdcard/ -name "*.mrstorage" -size +0 2>/dev/null; true'); if (!got.trim()) throw new Error('no file was saved'); console.log(got.trim());
 });
 await step('after a restart: signed in, and Storage open', async () => {
   await wait(3000); adb('shell', 'am', 'force-stop', P); await wait(1500); await open();
