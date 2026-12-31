@@ -175,8 +175,12 @@ export function createStorage(disk: Disk, store: KeyStore, how: Derive = derive,
   async function* pieces(source: Source, id: string, size: number, k: Keys): AsyncGenerator<Uint8Array> {
     if (source.size !== sealedSize(size)) throw new Damaged('Part of this file is missing, so it was not opened.');
     const open = opener(id, await source.read(0, STREAM_HEAD), k);
+    const from = (at: number) => { const p = at < source.size ? source.read(at, Math.min(PIECE + OVERHEAD, source.size - at)) : null; p?.catch(() => {}); return p; };
+    let next = from(STREAM_HEAD); // the next piece is read while this one is used
     for (let at = STREAM_HEAD; at < source.size; at += PIECE + OVERHEAD) {
-      const { data, last } = open(await source.read(at, Math.min(PIECE + OVERHEAD, source.size - at)));
+      const piece = next!;
+      next = from(at + PIECE + OVERHEAD);
+      const { data, last } = open(await piece);
       if (last !== at + PIECE + OVERHEAD >= source.size) throw new Damaged('Part of this file is missing, so it was not opened.');
       yield data;
     }

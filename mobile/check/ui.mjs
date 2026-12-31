@@ -22,12 +22,12 @@ async function open() {
 /** The screen as the phone shows it, printed small, because the log is what everybody can read. */
 function shot(name) {
   adb('shell', 'screencap', '-p', '/sdcard/s.png'); adb('pull', '/sdcard/s.png', 's.png');
-  execFileSync('convert', ['s.png', '-resize', '360x', '-quality', '60', 's.jpg']);
+  execFileSync('python3', ['-c', "from PIL import Image; i=Image.open('s.png').convert('RGB'); i.resize((360, round(i.height*360/i.width))).save('s.jpg', quality=60)"]);
   console.log(`SHOT ${name} ${readFileSync('s.jpg').toString('base64')}`);
 }
 async function step(what, work) {
   try { await work(); console.log(`ok   ${what}`); } catch (e) { failed++; console.log(`FAIL ${what}: ${String(e.message).split('\n').slice(0, 6).join(' / ')}`); }
-  await wait(600); shot(what.replace(/\W+/g, '-'));
+  await wait(600); try { shot(what.replace(/\W+/g, '-')); } catch (e) { console.log(`no picture: ${e.message.split('\n')[0]}`); }
 }
 const go = async (hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await wait(700); };
 const press = (name) => page.locator('.modal-host, .dock-page').getByRole('button', { name }).locator('visible=true').last().click();

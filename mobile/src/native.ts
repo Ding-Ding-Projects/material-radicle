@@ -48,15 +48,30 @@ export function fromB64(s: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 
+/**
+ * Lets the page prepare the next piece while the phone still writes the ones before. The native part
+ * takes calls in order, so the pieces stay in order; a failed one is reported by the next step.
+ */
+function ahead(most = 3) {
+  const waiting: Promise<void>[] = [];
+  let bad: unknown, failed = false;
+  const take = async () => { await waiting.shift(); if (failed) throw bad; };
+  return {
+    async add(p: Promise<void>): Promise<void> { waiting.push(p.catch((e) => { if (!failed) { failed = true; bad = e; } })); while (waiting.length > most) await take(); if (failed) throw bad; },
+    async end(): Promise<void> { while (waiting.length) await take(); if (failed) throw bad; },
+  };
+}
+
 export const disk: Disk = {
   list: async () => (await native.storeList()).files,
   read: async (name, offset, length) => fromB64((await native.storeRead({ name, offset, length })).data),
   async create(name): Promise<Writer> {
     await native.storeCreate({ name });
+    const line = ahead();
     return {
-      append: (data) => native.storeAppend({ name, data: toB64(data) }),
-      close: () => native.storeClose({ name }),
-      abort: () => native.storeAbort({ name }),
+      append: (data) => line.add(native.storeAppend({ name, data: toB64(data) })),
+      close: async () => { await line.end(); await native.storeClose({ name }); },
+      abort: async () => { await line.end().catch(() => {}); await native.storeAbort({ name }); },
     };
   },
   rename: (from, to) => native.storeRename({ from, to }),
@@ -91,7 +106,8 @@ export async function hostFetch(url: string, o: { method?: string; headers?: Rec
 export async function saveFile(name: string, type: string, pieces: AsyncIterable<Uint8Array> | Iterable<Uint8Array>): Promise<boolean> {
   const { handle } = await native.saveStart({ name, type });
   if (!handle) return false;
-  try { for await (const p of pieces) await native.saveAppend({ handle, data: toB64(p) }); }
+  const line = ahead();
+  try { for await (const p of pieces) await line.add(native.saveAppend({ handle, data: toB64(p) })); await line.end(); }
   catch (e) { await native.saveEnd({ handle, whole: false }).catch(() => {}); throw e; }
   return (await native.saveEnd({ handle, whole: true })).saved;
 }

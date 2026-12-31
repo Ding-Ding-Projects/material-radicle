@@ -85,7 +85,7 @@ jobs:
           docker run -d --name host -p 8080:8080 -e RAD_ALIAS=phone-check ghcr.io/ding-ding-projects/material-radicle:latest
           for i in $(seq 1 60); do curl -fs http://127.0.0.1:8080/api/v1/node | grep -q running && exit 0; sleep 3; done
           docker logs host | tail -60; exit 1
-      - run: npm install --prefix mobile --no-save playwright-core@1.66.1
+      - run: npm install --prefix mobile --no-save playwright-core@1.66.1 && sudo apt-get install -qy python3-pil > /dev/null
       - name: Try it in an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
