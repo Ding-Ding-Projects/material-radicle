@@ -118,6 +118,7 @@ it('restores all sections with one request after verification, with no second cl
   const draw = () => render(backupView(draw), root);
   try {
     draw();
+    expect(root.textContent).toContain('At least 12 characters');
     const file = root.querySelector('input[type=file]')!;
     Object.defineProperty(file, 'files', { value: [{ name: 'test.mrbackup', size: 1, slice: () => ({ size: 1, arrayBuffer: async () => new ArrayBuffer(1) }) }] });
     file.dispatchEvent(new Event('change'));

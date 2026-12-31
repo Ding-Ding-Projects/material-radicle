@@ -26,6 +26,7 @@ const PARTS: [string, string, string][] = [
   ['storage', 'Encrypted storage disks', '加密儲存磁碟'],
   ['signIn', 'The host’s sign-in (owner account)', '主機登入（擁有人戶口）'],
 ];
+const BACKUP_MINIMUM = 12;
 const LAST = 'mr.lastBackup';
 
 const form = { pw: '', pw2: '', parts: new Set(PARTS.map(([k]) => k)), error: '' };
@@ -52,7 +53,7 @@ async function loadList(update: () => void): Promise<void> {
 }
 
 function problem(): string {
-  if ([...form.pw].length < 12) return tp('Use at least 12 characters for a backup password.', '備份密碼最少用 12 個字。');
+  if ([...form.pw].length < BACKUP_MINIMUM) return tp('Use at least 12 characters for a backup password.', '備份密碼最少用 12 個字。');
   if (strength(form.pw).score < 3) return tp('That password is too easy to guess. A few unrelated words work well.', '呢個密碼太易估。幾個無關嘅字串埋一齊就好好。');
   if (form.pw !== form.pw2) return tp('The two passwords are not the same.', '兩次打嘅密碼唔一樣。');
   return '';
@@ -209,7 +210,7 @@ function backupCard(update: () => void): TemplateResult {
       ${PARTS.map(([k, en, zh]) => html`<label class="plainpick"><input type="checkbox" .checked=${form.parts.has(k)} @change=${(e: Event) => { (e.target as HTMLInputElement).checked ? form.parts.add(k) : form.parts.delete(k); update(); }}> ${tp(en, zh)}</label>`)}
     </fieldset>
     ${passwordBox(tp('Backup password', '備份密碼'), form.pw, (v) => { form.pw = v; update(); })}
-    ${meter(form.pw)}
+    ${meter(form.pw, BACKUP_MINIMUM)}
     ${passwordBox(tp('Type it again', '再打一次'), form.pw2, (v) => { form.pw2 = v; update(); })}
     <p class="help">${tp('A lost backup password cannot be recovered, by anyone.', '唔記得備份密碼，邊個都救唔返。')}</p>
     ${form.error ? html`<p class="error" role="alert">${form.error}</p>` : nothing}
@@ -228,7 +229,7 @@ function restoreCard(update: () => void): TemplateResult {
     <p class="help">${tp('Restore all checks the file, replaces the saved sections and restarts the service. The previous data is retained. A different identity needs confirmation.', '全部還原會檢查備份、取代已備份嘅部分再重啟服務。原有資料會保留。鎖匙唔同就要確認。')}</p>
     ${restore.outcome ? html`<p role="status">${restore.outcome}</p>` : nothing}
     <fieldset ?disabled=${!!restore.busy} style="border:0;padding:0;min-width:0">
-    <label class="plainpick"><input type="file" accept=".mrbackup"  @change=${(e: Event) => { restore.file = (e.target as HTMLInputElement).files?.[0] ?? null; restore.outcome = ''; restore.name = ''; restore.info = null; restore.error = ''; update(); }}> ${restore.file ? restore.file.name : tp('Choose a backup file', '揀備份檔')}</label>
+    <label class="plainpick"><input type="file" accept=".mrbackup" @change=${(e: Event) => { restore.file = (e.target as HTMLInputElement).files?.[0] ?? null; restore.outcome = ''; restore.name = ''; restore.info = null; restore.error = ''; update(); }}> ${restore.file ? restore.file.name : tp('Choose a backup file', '揀備份檔')}</label>
     ${passwordBox(tp('Backup password', '備份密碼'), restore.pw, (v) => { restore.pw = v; restore.info = null; update(); }, 'current-password')}</fieldset>
     ${restore.busy ? html`<p class="steps-status" role="status">${restore.busy}</p>` : nothing}
     ${restore.error ? html`<p class="error" role="alert">${restore.error}</p>` : nothing}

@@ -39,7 +39,7 @@ function passwordBox(label: string, value: string, onInput: (v: string) => void,
 }
 
 /** The meter: colour, a face, a word and a guess time. Springy unless motion is off. */
-export function meter(pw: string): TemplateResult {
+export function meter(pw: string, minimum = MIN_LENGTH): TemplateResult {
   const s = strength(pw);
   const level = pw ? Math.max(1, s.score) : 0;
   const words = [tp('Type a password', '打個密碼'), tp('Very weak', '好弱'), tp('Weak', '弱'), tp('Good', '幾好'), tp('Unbreakable', '堅不可摧')];
@@ -47,7 +47,7 @@ export function meter(pw: string): TemplateResult {
   return html`<div class="pw-meter" data-level=${level}>
     <div class="pw-bar" role="meter" aria-label=${tp('Password strength', '密碼強度')} aria-valuemin="0" aria-valuemax="4" aria-valuenow=${level} aria-valuetext=${words[level]}><i class="pw-fill" style="width:${width};background:${COLOURS[level]}"></i></div>
     <div class="pw-say">${plain() ? nothing : keyed(level, html`<span class="pw-face" aria-hidden="true">${FACES[level]}</span>`)}
-      <span><strong style="color:${COLOURS[level]}">${words[level]}</strong><span class="help">${pw ? guessTime(s.seconds, tp) : tp(`At least ${MIN_LENGTH} characters. Longer is stronger: a few unrelated words work well.`, `最少 ${MIN_LENGTH} 個字。越長越穩陣：幾個無關嘅字串埋一齊就好好。`)}</span></span></div>
+      <span><strong style="color:${COLOURS[level]}">${words[level]}</strong><span class="help">${pw ? guessTime(s.seconds, tp) : tp(`At least ${minimum} characters. Longer is stronger: a few unrelated words work well.`, `最少 ${minimum} 個字。越長越穩陣：幾個無關嘅字串埋一齊就好好。`)}</span></span></div>
   </div>`;
 }
 
