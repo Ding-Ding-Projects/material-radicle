@@ -153,6 +153,10 @@ public class PhonePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func keySave(_ call: CAPPluginCall) {
         answer(call) {
+            // Asked before anything is changed, so a phone with no face or fingerprint keeps the key it has.
+            if call.getBool("guarded") ?? false, !LAContext().canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) {
+                throw Refused(errorDescription: "This phone has no face or fingerprint set up.")
+            }
             SecItemDelete(self.query(call) as CFDictionary)
             var item = self.query(call)
             item[kSecValueData as String] = Data((call.getString("value") ?? "").utf8)
