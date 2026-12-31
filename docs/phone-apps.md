@@ -22,7 +22,7 @@ that work on the device.
 
 | Feature | Where the work is done |
 | --- | --- |
-| Hosts: add, test, edit, sign in, switch, remove | the phone and your host |
+| Hosts: add by address or by scanning a code, test, edit, sign in, switch, remove | the phone and your host |
 | Repositories, source, commits, branches, tags, diffs | your host, or a public server |
 | Issues, patches, reviews, comments, reactions, inbox | your host |
 | New repository, clone, commit, branches, push, share, seed, who has a copy | your host |

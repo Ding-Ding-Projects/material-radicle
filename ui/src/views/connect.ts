@@ -13,6 +13,7 @@ import { dockerCard } from './connect-docker';
 import { html, say } from '../words';
 import { phone } from '../phone';
 import { drafts } from '../drafts';
+import { qrPath } from '../personal/qr';
 
 let name = '';
 let url = '';
@@ -32,10 +33,20 @@ export function connectView(update: () => void): TemplateResult {
     ${docker ? dockerCard(docker, update) : nothing}`;
 }
 
+/** The address as a code, so the phone app does not need it typed. Only addresses a phone can reach have one. */
+function phoneCode(address: string): TemplateResult | typeof nothing {
+  if (phone()) return nothing;
+  if (/^https?:\/\/(localhost|127\.|\[::1\])/.test(address)) return html`<details class="phone-code"><summary>Use on a phone</summary><p class="help">This address only works on this computer. Open the host by its network address, such as http://192.168.1.20:8080, to get a code.</p></details>`;
+  const code = qrPath(address);
+  return html`<details class="phone-code"><summary>Use on a phone</summary><p class="help">In the Material Radicle phone app, open Hosts and scan this code. The phone has to reach this address, for example on the same network.</p>
+    <svg class="qr" viewBox="0 0 ${code.size} ${code.size}" width="200" height="200" role="img" aria-label=${address} shape-rendering="crispEdges"><rect width=${code.size} height=${code.size} fill="#fff"></rect><path d=${code.d} fill="#000"></path></svg></details>`;
+}
+
 function webCard(): TemplateResult {
   return card(html`<h2 class="md-typescale-title-large">This web page</h2>
     <p>This page uses the host at <code>${apiBase() || location.origin}</code>. Choosing between hosts is part of the desktop app.</p>
-    <p><a href="#/signin">Account and sign-in</a> · <a href="#/settings/connection">Data address</a></p>`);
+    <p><a href="#/signin">Account and sign-in</a> · <a href="#/settings/connection">Data address</a></p>
+    ${phoneCode(apiBase() || location.origin)}`);
 }
 
 /** Runs one host action, keeps its result beside the host and reloads what depends on it. */
@@ -107,7 +118,7 @@ function hostCard(hosts: Hosts, list: HostList, h: SavedHost, update: () => void
       ${btn('Remove', async () => {
         if (await confirm(`Remove ${h.name}?`, 'The app forgets this address and signs out of it. Nothing on the host itself is deleted.', 'Remove')) await run(h.id, () => hosts.remove(h.id), 'Host removed', update);
       }, { kind: 'text', icon: 'delete', disabled: off })}
-    </div>${outcome(h.id)}`);
+    </div>${phoneCode(h.url)}${outcome(h.id)}`);
 }
 
 function addCard(hosts: Hosts, update: () => void): TemplateResult {
@@ -118,6 +129,6 @@ function addCard(hosts: Hosts, update: () => void): TemplateResult {
     }}>
       ${textField('Name', name, (v) => { name = v; }, { placeholder: 'Office server' })}
       ${textField('Address', url, (v) => { url = v; }, { placeholder: 'https://radicle.example.org:8080' })}
-      <div class="row">${btn('Add host', () => {}, { kind: 'tonal', icon: 'add', disabled: Boolean(busy) })}</div>
+      <div class="row">${btn('Add host', () => {}, { kind: 'tonal', icon: 'add', disabled: Boolean(busy) })}${phone()?.scan ? btn('Scan its code', async () => { const got = await phone()!.scan!(); if (got) { url = got; update(); } }, { kind: 'text', icon: 'qr_code_scanner', disabled: Boolean(busy) }) : nothing}</div>
     </form>${outcome('add')}`);
 }

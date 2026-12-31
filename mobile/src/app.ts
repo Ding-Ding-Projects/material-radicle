@@ -11,6 +11,7 @@ import { catchDownloads } from './downloads.ts';
 import { phoneHosts } from './hosts.ts';
 import { hostFetch, native } from './native.ts';
 import { leavePage, storagePage } from './storage-page.ts';
+import { scanHost } from './scan.ts';
 import { startPage } from './start-page.ts';
 import { updatesPage, type About } from './updates-page.ts';
 import { watchAway } from './vault.ts';
@@ -62,6 +63,7 @@ export async function start(phone: Phone, late: Pick<Phone, 'view' | 'lead'>): P
     return undefined;
   };
   late.lead = (l) => (phone.bar.includes(l.name) && !l.params.length ? html`` : html`<button type="button" class="phone-back" aria-label=${tp('Back', '返')} title=${tp('Back', '返')} @click=${back}>${plain() ? tp('Back', '返') : icon('arrow_back')}</button>`);
+  phone.scan = scanHost;
   if (!settings.get().onboarded) settings.set({ onboarded: true });
   document.documentElement.dataset.phone = phone.kind;
   seen.push(here());

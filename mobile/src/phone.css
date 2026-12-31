@@ -92,6 +92,7 @@ button.phone-row:active, a.phone-row:active { background: color-mix(in srgb, cur
 .phone-sure { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 4px 8px; font-size: 1rem; line-height: 1.375rem; }
 .phone-sure input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--md-sys-color-primary); }
 .phone-where { display: grid; gap: 2px; margin: 0; overflow-wrap: anywhere; }
+.phone-scan { width: 100%; max-height: 50dvh; border-radius: 20px; object-fit: cover; background: #000; }
 .phone-viewer { display: grid; place-items: center; min-height: 160px; }
 .phone-viewer > * { max-width: 100%; }
 .phone-picture { max-height: 60dvh; border-radius: 16px; object-fit: contain; }

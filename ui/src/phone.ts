@@ -16,6 +16,8 @@ export interface Phone {
   words(text: string): string;
   /** A page the phone app draws itself. */
   view(l: Location, draw: () => void): TemplateResult | undefined;
+  /** Reads a host's address with the camera; null when the person closed it. */
+  scan?(): Promise<string | null>;
   /** What stands before the name in the bar at the top. */
   lead(l: Location): TemplateResult;
 }

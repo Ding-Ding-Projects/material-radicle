@@ -1503,5 +1503,9 @@
  "The WebClient service is switched off on this computer. Open Services in Windows, set WebClient to Manual, then try again. The copy in Documents works without it.": "呢部電腦熄咗 WebClient 服務。去 Windows 嘅「服務」將 WebClient 設做「手動」，再試一次。「文件」入面嗰份副本唔使靠佢。",
  "Windows did not start its WebDAV client (the WebClient service), so the drive could not be shown. Wait a moment and try again. The copy in Documents works without it.": "Windows 未開到 WebDAV 用戶端（WebClient 服務），所以顯示唔到隻磁碟機。等一陣再試。「文件」入面嗰份副本唔使靠佢。",
  "The host refused to pack this working copy, although its version is new enough. Updating it will not help. Please report this problem.": "部主機唔肯打包呢個工作副本，但佢個版本夠新，更新都冇用。請回報呢個問題。",
- "Stays signed in on this computer.": "喺呢部電腦會一直保持登入。"
+ "Stays signed in on this computer.": "喺呢部電腦會一直保持登入。",
+  "Use on a phone": "喺電話用",
+  "Scan its code": "掃佢個碼",
+  "This address only works on this computer. Open the host by its network address, such as http://192.168.1.20:8080, to get a code.": "呢個地址淨係喺呢部電腦先用得。用主機嘅網絡地址開，例如 http://192.168.1.20:8080，就會有個碼。",
+  "In the Material Radicle phone app, open Hosts and scan this code. The phone has to reach this address, for example on the same network.": "喺 Material Radicle 電話版開「主機」，掃呢個碼。電話要去到呢個地址，例如喺同一個網絡。"
 }
