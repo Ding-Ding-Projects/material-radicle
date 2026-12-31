@@ -3,7 +3,7 @@ name: Phone apps
 # Builds the Android and iOS apps, tries them in an emulator and a simulator, and publishes both as one release.
 on:
   push:
-    branches: [main]
+    branches: [phone-emulators]
     paths: ['mobile/**', 'ui/**', 'desktop/src/hosts.mjs', 'package-lock.json', '.github/workflows/phone-release.yml']
   workflow_dispatch:
 
@@ -36,7 +36,7 @@ jobs:
   android:
     needs: page
     # Each phone waits only for its own earlier build, so a queue for Macs does not hold Android back.
-    concurrency: { group: phone-android }
+    strategy: { fail-fast: false, matrix: { include: [{ api: 35, gpu: swangle_indirect }, { api: 35, gpu: guest }, { api: 33, gpu: swiftshader_indirect }, { api: 30, gpu: swiftshader_indirect }, { api: 36, gpu: swiftshader_indirect }] } }
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -69,22 +69,18 @@ jobs:
           set -eu
           mkdir -p out
           npx cap sync android
-          (cd android && ./gradlew --no-daemon -q assembleRelease assembleDebug)
-          cp android/app/build/outputs/apk/release/app-release.apk "out/Material-Radicle-0.1.$PHONE_BUILD-android.apk"
-          cp android/app/build/outputs/apk/debug/app-debug.apk ui.apk
-          mv www www-app && cp -r www-check www && npx cap sync android
           (cd android && ./gradlew --no-daemon -q assembleDebug)
-          cp android/app/build/outputs/apk/debug/app-debug.apk check.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk ui.apk
           ls -l out ./*.apk
       - name: Let the emulator use the processor directly
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: npm install --prefix mobile --no-save playwright-core@1.66.1 && sudo apt-get install -qy python3-pil > /dev/null
-      - name: Try Storage and every page in an emulator
-        uses: reactivecircus/android-emulator-runner@v2
+      - run: npm install --prefix mobile --no-save playwright-core@1.66.1 && sudo apt-get install -qy python3-pil > /dev/null
+      - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
@@ -93,85 +89,5 @@ jobs:
           disk-size: 4096M
           disable-animations: true
           working-directory: mobile
-          script: sh check/android.sh check.apk
-      - name: Use the app against a real host
-        id: used
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          cores: 3
-          ram-size: 4096M
-          disk-size: 4096M
-          disable-animations: true
-          working-directory: mobile
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
           script: sh check/host.sh && node check/ui.mjs ui.apk
-      - name: What the machine says about it
-        if: steps.used.outcome == 'failure'
-        run: free -m; sudo dmesg | tail -15
-      - name: Use it again on a fresh emulator and host
-        # The emulator itself sometimes stops. The app has to pass once from the first step to the last.
-        if: steps.used.outcome == 'failure'
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          cores: 3
-          ram-size: 4096M
-          disk-size: 4096M
-          disable-animations: true
-          working-directory: mobile
-          script: sh check/host.sh && node check/ui.mjs ui.apk
-      - name: Publish it
-        if: github.ref == 'refs/heads/main'
-        working-directory: mobile
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: node release/publish.mjs android out/*.apk
-
-  ios:
-    needs: page
-    concurrency: { group: phone-ios }
-    runs-on: macos-26
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - uses: actions/download-artifact@v4
-        with: { name: page, path: mobile }
-      - run: npm ci --prefix mobile
-      - name: Build for an iPhone without a signature, and for the simulator
-        working-directory: mobile
-        run: |
-          set -eo pipefail
-          xcodebuild -version
-          mkdir -p out
-          build() { # sdk, folder, the rest of the settings
-            local sdk=$1 to=$2; shift 2
-            (cd ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk "$sdk" -derivedDataPath "$to" \
-              CURRENT_PROJECT_VERSION=$PHONE_BUILD MARKETING_VERSION=0.1.$PHONE_BUILD "$@" build > "$to.log" 2>&1) || { grep -E "error:|error " "ios/App/$to.log" | sort -u | head -40; tail -20 "ios/App/$to.log"; exit 1; }
-          }
-          npx cap sync ios
-          build iphoneos device CODE_SIGNING_ALLOWED=NO
-          mkdir -p pack/Payload && cp -R ios/App/device/Build/Products/Release-iphoneos/App.app pack/Payload/
-          (cd pack && zip -qry "../out/Material-Radicle-0.1.$PHONE_BUILD-ios-unsigned.ipa" Payload)
-          mv www www-app && cp -r www-check www && npx cap sync ios
-          build iphonesimulator check CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO
-          ls -l out
-      - name: Try it in a simulator
-        working-directory: mobile
-        run: |
-          set -eu
-          ID=$(xcrun simctl list devices available -j | node -e 'const d=Object.entries(JSON.parse(require("fs").readFileSync(0)).devices).filter(([k])=>/iOS/.test(k)).sort(([a],[b])=>a.localeCompare(b,"en",{numeric:true})).at(-1);const p=d[1].find(x=>/^iPhone/.test(x.name));console.error(d[0],p.name);console.log(p.udid)')
-          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
-          bash check/ios.sh ios/App/check/Build/Products/Release-iphonesimulator/App.app
-      - name: Publish it
-        if: github.ref == 'refs/heads/main'
-        working-directory: mobile
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: node release/publish.mjs ios out/*.ipa
