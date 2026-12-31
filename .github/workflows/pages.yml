@@ -16,9 +16,11 @@ permissions:
   pages: write
   id-token: write
 
+# A build that has started is let finish. Every push and every finished release asks for one, so
+# stopping it each time kept the site from ever going online on a busy day.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:

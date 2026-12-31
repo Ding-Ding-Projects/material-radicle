@@ -7,7 +7,7 @@ export const REPOSITORY = 'https://github.com/Ding-Ding-Projects/material-radicl
 
 export const CHANGELOG: Release[] = [
   // Entries for the work after 0.1.0 are added here as each commit lands.
-  { version: '0.1.197', date: '2026-12-30', items: [
+  { version: '0.1.198', date: '2026-12-30', items: [
     { kind: 'changed', text: 'Before anything that cannot be undone, two keys free a slider, and only the slider moved all the way does it. Emergency exit is always there.', sha: '9543583ddc59c7796d8a610c75fc375da353deb3' },
   ] },
   { version: '0.1.192', date: '2026-12-30', items: [
