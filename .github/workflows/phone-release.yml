@@ -92,6 +92,8 @@ jobs:
           ram-size: 4096M
           disk-size: 4096M
           disable-animations: true
+          # The two swiftshader choices end the emulator after a few minutes of this app.
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none
           working-directory: mobile
           script: sh check/android.sh check.apk
       - name: Use the app against a real host
@@ -107,6 +109,8 @@ jobs:
           ram-size: 4096M
           disk-size: 4096M
           disable-animations: true
+          # The two swiftshader choices end the emulator after a few minutes of this app.
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none
           working-directory: mobile
           script: sh check/host.sh && node check/ui.mjs ui.apk
       - name: What the machine says about it
@@ -125,6 +129,8 @@ jobs:
           ram-size: 4096M
           disk-size: 4096M
           disable-animations: true
+          # The two swiftshader choices end the emulator after a few minutes of this app.
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none
           working-directory: mobile
           script: sh check/host.sh && node check/ui.mjs ui.apk
       - name: Publish it

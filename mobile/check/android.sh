@@ -5,6 +5,7 @@ P=dev.dingding.materialradicle.phone
 D=$(dirname "$0")
 node "$D/server.mjs" & SERVER=$!
 trap 'kill $SERVER' EXIT
+adb shell settings put global hide_error_dialogs 1
 adb install -r "$1"
 has() { adb shell "run-as $P ls files/storage/$1" 2>/dev/null | grep -q "$1"; }
 wait_for() { i=0; until has "$1"; do i=$((i+1)); if [ $i -gt "$2" ]; then echo "FAIL $1 never came"; adb logcat -d | grep -iE "capacitor|chromium|AndroidRuntime|$P" | tail -60; exit 1; fi; sleep 1; done; }
