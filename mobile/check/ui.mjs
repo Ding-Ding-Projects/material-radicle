@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 const P = 'dev.dingding.materialradicle.phone', HOST = 'http://10.0.2.2:8080', PASSWORD = 'correct horse battery staple';
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6 });
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6, timeout: 60_000 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const [device] = await _android.devices();
 let page, failed = 0;
@@ -25,23 +25,27 @@ function shot(name) {
   execFileSync('python3', ['-c', "from PIL import Image; i=Image.open('s.png').convert('RGB'); i.resize((360, round(i.height*360/i.width))).save('s.jpg', quality=60)"]);
   console.log(`SHOT ${name} ${readFileSync('s.jpg').toString('base64')}`);
 }
+/** A page or a phone that stopped answering ends the step, not the whole build. */
+const within = (ms, work) => { let t; return Promise.race([work, new Promise((_, no) => { t = setTimeout(() => no(new Error(`no answer in ${ms / 1000} seconds`)), ms); })]).finally(() => clearTimeout(t)); };
 async function step(what, work) {
   if (!/emulator-/.test(adb('devices'))) { console.log('RESULT the emulator is gone'); process.exit(3); }
-  try { await work(); console.log(`ok   ${what}`); } catch (e) { failed++; console.log(`FAIL ${what}: ${String(e.message).split('\n').slice(0, 6).join(' / ')}`); console.log(`PAGE SAYS ${(await page.evaluate(() => document.body.innerText).catch(() => '')).replace(/\s+/g, ' ').slice(0, 1500)}`); }
+  try { await within(480_000, work()); console.log(`ok   ${what}`); } catch (e) { failed++; console.log(`FAIL ${what}: ${String(e.message).split('\n').slice(0, 6).join(' / ')}`); console.log(`PAGE SAYS ${(await within(15_000, page.evaluate(() => document.body.innerText)).catch(() => '')).replace(/\s+/g, ' ').slice(0, 1500)}`); }
   await wait(600); try { shot(what.replace(/\W+/g, '-')); } catch (e) { console.log(`no picture: ${e.message.split('\n')[0]}`); }
 }
-const go = async (hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await wait(700); };
+const go = async (hash) => { await within(30_000, page.evaluate((h) => { location.hash = h; }, hash)); await wait(700); };
 const press = (name) => page.locator('.modal-host, .dock-page').getByRole('button', { name }).locator('visible=true').last().click();
 const see = (text, timeout = 20_000) => page.getByText(text).locator('visible=true').first().waitFor({ timeout });
 /** Presses a button of the phone itself, found by its words. */
 async function phonePress(re) {
+  let seen = [];
   for (let i = 0; i < 40; i++) {
+    seen = [];
     // While the screen still moves there is nothing to read yet.
-    const m = [...adb('shell', 'rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; cat /sdcard/ui.xml 2> /dev/null; true').matchAll(/<node [^>]*?(?:text|content-desc)="([^"]+)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].find((x) => re.test(x[1]));
+    const m = [...adb('shell', 'rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; cat /sdcard/ui.xml 2> /dev/null; true').matchAll(/<node [^>]*?(?:text|content-desc)="([^"]+)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].find((x) => { seen.push(x[1]); return re.test(x[1]); });
     if (m) { adb('shell', 'input', 'tap', String((+m[2] + +m[4]) / 2), String((+m[3] + +m[5]) / 2)); return; }
     await wait(500);
   }
-  throw new Error(`no ${re} on the phone's screen`);
+  throw new Error(`no ${re} on the phone's screen, which showed: ${seen.join(', ').slice(0, 400) || 'nothing that could be read'}`);
 }
 
 // The emulator is slow, and the phone's own "isn't responding" box would cover its buttons.

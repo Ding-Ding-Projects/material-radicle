@@ -38,7 +38,7 @@ jobs:
     # Each phone waits only for its own earlier build, so a queue for Macs does not hold Android back.
     concurrency: { group: phone-android }
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -71,6 +71,7 @@ jobs:
           npx cap sync android
           (cd android && ./gradlew --no-daemon -q assembleRelease assembleDebug)
           cp android/app/build/outputs/apk/release/app-release.apk "out/Material-Radicle-0.1.$PHONE_BUILD-android.apk"
+          sh release/cert.sh out/*.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk ui.apk
           mv www www-app && cp -r www-check www && npx cap sync android
           (cd android && ./gradlew --no-daemon -q assembleDebug)
@@ -112,7 +113,7 @@ jobs:
           # The two swiftshader choices end the emulator after a few minutes of this app.
           emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none
           working-directory: mobile
-          script: sh check/host.sh && node check/ui.mjs ui.apk
+          script: sh check/host.sh && timeout 780 node check/ui.mjs ui.apk
       - name: What the machine says about it
         if: steps.used.outcome == 'failure'
         run: free -m; sudo dmesg | tail -15
@@ -132,7 +133,7 @@ jobs:
           # The two swiftshader choices end the emulator after a few minutes of this app.
           emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim -camera-back none
           working-directory: mobile
-          script: sh check/host.sh && node check/ui.mjs ui.apk
+          script: sh check/host.sh && timeout 780 node check/ui.mjs ui.apk
       - name: Publish it
         if: github.ref == 'refs/heads/main'
         working-directory: mobile
