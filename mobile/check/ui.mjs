@@ -41,8 +41,10 @@ async function phonePress(re) {
   for (let i = 0; i < 40; i++) {
     seen = [];
     // While the screen still moves there is nothing to read yet.
-    const m = [...adb('shell', 'rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; cat /sdcard/ui.xml 2> /dev/null; true').matchAll(/<node [^>]*?(?:text|content-desc)="([^"]+)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].find((x) => { seen.push(x[1]); return re.test(x[1]); });
-    if (m) { adb('shell', 'input', 'tap', String((+m[2] + +m[4]) / 2), String((+m[3] + +m[5]) / 2)); return; }
+    const found = [...adb('shell', 'rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; cat /sdcard/ui.xml 2> /dev/null; true').matchAll(/<node [^>]*?(?:text|content-desc)="([^"]+)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)];
+    // The slow emulator may still put its own box about another app on top. Its Wait button closes it.
+    const m = found.find((x) => { seen.push(x[1]); return re.test(x[1]); }) ?? (seen.some((x) => /isn't responding/.test(x)) ? found.find((x) => x[1] === 'Wait') : undefined);
+    if (m) { adb('shell', 'input', 'tap', String((+m[2] + +m[4]) / 2), String((+m[3] + +m[5]) / 2)); if (re.test(m[1])) return; }
     await wait(500);
   }
   throw new Error(`no ${re} on the phone's screen, which showed: ${seen.join(', ').slice(0, 400) || 'nothing that could be read'}`);
