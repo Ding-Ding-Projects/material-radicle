@@ -71,7 +71,7 @@ await step('make Storage', async () => {
 });
 await step('add a file with the file chooser of the phone', async () => {
   adb('shell', 'echo hello from the phone > /sdcard/Download/hello.txt'); adb('shell', 'content', 'call', '--method', 'scan_volume', '--uri', 'content://media', '--arg', 'external_primary');
-  await page.locator('.phone-fab').tap(); await press('Choose files or photos');
+  await page.locator('.phone-fab').click(); await press('Choose files or photos');
   await phonePress(/^hello\.txt/); await see('hello.txt', 30_000);
 });
 await step('open it', async () => { await page.getByText('hello.txt').locator('visible=true').first().click(); await see('hello from the phone'); });
