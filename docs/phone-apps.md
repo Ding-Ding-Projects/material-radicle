@@ -77,6 +77,10 @@ The Windows and Linux apps keep all of these.
 Open `Material-Radicle-android.apk` from the release `phone-latest` on the phone, allow the install,
 and open the app.
 
+From 0.1.26 on, every version has the same signing key, so a new one installs over the old one and the
+files in Storage stay. Versions 0.1.21 and older had a test key: make a backup copy in Storage, remove
+the app, install the new one, and bring the backup copy back.
+
 ## Putting it on an iPhone or iPad without a Mac
 
 A Windows PC is enough. The app is signed with your own Apple Account, on your own PC.
