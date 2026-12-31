@@ -9,3 +9,6 @@ desktop/app-ui/
 deployer/app-ui/
 deployer/resources/
 desktop/radicle-bin/
+
+# The phone apps publish with these.
+!mobile/release/

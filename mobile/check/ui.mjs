@@ -35,9 +35,9 @@ const press = (name) => page.locator('.modal-host, .dock-page').getByRole('butto
 const see = (text, timeout = 20_000) => page.getByText(text).locator('visible=true').first().waitFor({ timeout });
 /** Presses a button of the phone itself, found by its words. */
 async function phonePress(re) {
-  for (let i = 0; i < 20; i++) {
-    adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
-    const m = [...adb('shell', 'cat', '/sdcard/ui.xml').matchAll(/<node [^>]*?(?:text|content-desc)="([^"]+)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].find((x) => re.test(x[1]));
+  for (let i = 0; i < 40; i++) {
+    // While the screen still moves there is nothing to read yet.
+    const m = [...adb('shell', 'rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; cat /sdcard/ui.xml 2> /dev/null; true').matchAll(/<node [^>]*?(?:text|content-desc)="([^"]+)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/g)].find((x) => re.test(x[1]));
     if (m) { adb('shell', 'input', 'tap', String((+m[2] + +m[4]) / 2), String((+m[3] + +m[5]) / 2)); return; }
     await wait(500);
   }
@@ -63,7 +63,15 @@ await step('make the owner account', async () => {
 await step('the home page shows the node', async () => { await go('#/home'); await page.locator('.node-name').first().waitFor(); });
 await step('make a repository', async () => {
   await go('#/git/new'); await page.getByLabel('Repository name').last().fill('from-a-phone');
-  await press('Create repository'); await see(/Open the repository|from-a-phone/, 90_000); await page.getByRole('button', { name: 'Open the repository' }).locator('visible=true').first().waitFor({ timeout: 120_000 });
+  await press('Create repository');
+  // A node that is still finding its peers can take longer than the app waits. Then a person presses Try again.
+  for (let i = 0; ; i++) {
+    const again = page.getByRole('button', { name: 'Try again' }).locator('visible=true').first(), open = page.getByRole('button', { name: 'Open the repository' }).locator('visible=true').first();
+    await again.or(open).first().waitFor({ timeout: 150_000 });
+    if (await open.count()) break;
+    if (i === 2) throw new Error('the repository was not made in three tries');
+    console.log('The node took too long: pressing Try again.'); await again.click(); await wait(1500);
+  }
 });
 await step('the repository is listed', async () => { await go('#/repos'); await see('from-a-phone'); });
 await step('make Storage', async () => {
