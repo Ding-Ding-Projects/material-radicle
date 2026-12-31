@@ -217,7 +217,7 @@ function backupCard(update: () => void): TemplateResult {
       <p class="steps-status">${job.state === 'running' ? tp(`Backing up: ${mb(job.done)} of ${mb(job.total)}`, `備份緊：${mb(job.done)} / ${mb(job.total)}`) : job.state === 'done' ? tp('Backup made. The download started.', '備份好咗，開始下載。') : html`<span class="error">${job.error}</span>`}</p></div>` : nothing}
     ${running ? curious(() => ({ job: 'Backing up', state: job?.state ?? 'running', done: job?.done, total: job?.total, unit: 'bytes', stages: [] })) : nothing}
     <div class="row">${btn(tp('Export full recovery file', '匯出完整還原檔'), () => { form.parts = new Set(PARTS.map(([k]) => k)); update(); void makeBackup(update); }, { icon: 'download', important: true, disabled: preparing || running || !canAct() })}
-      ${btn(tp('Back up now', '而家備份'), () => void makeBackup(update), { icon: 'backup', important: true, disabled: preparing || running || !canAct(), why: canAct() ? undefined : WHY_NO_BRIDGE })}</div>
+      ${btn(tp('Back up now', '而家備份'), () => void makeBackup(update), { icon: 'backup', kind: 'tonal', disabled: preparing || running || !canAct(), why: canAct() ? undefined : WHY_NO_BRIDGE })}</div>
     ${list?.length ? html`<h3>${tp('Backups on the host', '主機上嘅備份')}</h3><ul class="plain-list">${list.map((b) => html`<li><span class="grow">${new Date(b.made).toLocaleString()} · ${mb(b.size)}</span>${btn(tp('Download', '下載'), () => void download(b.name), { kind: 'text', icon: 'download' })}</li>`)}</ul>` : nothing}`);
 }
 
@@ -236,7 +236,7 @@ function restoreCard(update: () => void): TemplateResult {
       ${info.replacesOtherKey ? html`<dt>${tp('Key', '鎖匙')}</dt><dd class="error">${tp('Different from the one on this host', '同呢部主機嗰個唔同')}</dd>` : nothing}</dl>` : nothing}
     <div class="row">${btn(tp('Restore all', '全部還原'), () => void restoreFromFile(update, true), { important: true, icon: 'settings_backup_restore', disabled: !restore.file || !restore.pw || !!restore.busy || !canAct() })}
     ${info
-      ? btn(tp('Restore', '還原'), () => void doRestore(update), { icon: 'settings_backup_restore', important: true, disabled: Boolean(restore.busy) })
+      ? btn(tp('Restore', '還原'), () => void doRestore(update), { icon: 'settings_backup_restore', kind: 'tonal', disabled: Boolean(restore.busy) })
       : btn(tp('Check the backup', '檢查備份'), () => void restoreFromFile(update, false), { icon: 'fact_check', disabled: !restore.file || !restore.pw || Boolean(restore.busy) || !canAct(), why: canAct() ? undefined : WHY_NO_BRIDGE })}</div>
     <p class="help">${tp('Use one key on one host at a time. The same key on two running hosts at once makes them disagree about your changes.', '同一條鎖匙一次只喺一部主機用。兩部主機同時用同一條鎖匙會令佢哋對你嘅改動有分歧。')}</p>`);
 }
