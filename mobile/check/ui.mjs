@@ -26,6 +26,7 @@ function shot(name) {
   console.log(`SHOT ${name} ${readFileSync('s.jpg').toString('base64')}`);
 }
 async function step(what, work) {
+  if (!/emulator-/.test(adb('devices'))) { console.log('RESULT the emulator is gone'); process.exit(3); }
   try { await work(); console.log(`ok   ${what}`); } catch (e) { failed++; console.log(`FAIL ${what}: ${String(e.message).split('\n').slice(0, 6).join(' / ')}`); }
   await wait(600); try { shot(what.replace(/\W+/g, '-')); } catch (e) { console.log(`no picture: ${e.message.split('\n')[0]}`); }
 }

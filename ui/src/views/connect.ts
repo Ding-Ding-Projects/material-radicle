@@ -12,6 +12,7 @@ import { card, pageHeader } from './parts';
 import { dockerCard } from './connect-docker';
 import { html, say } from '../words';
 import { phone } from '../phone';
+import { drafts } from '../drafts';
 
 let name = '';
 let url = '';
@@ -113,7 +114,7 @@ function addCard(hosts: Hosts, update: () => void): TemplateResult {
   return card(html`<h2 class="md-typescale-title-large">Add a host</h2>
     <form class="account-form" @submit=${async (e: Event) => {
       e.preventDefault();
-      if (await run('add', () => hosts.add({ name: name.trim(), url: url.trim() }), 'Host added', update)) { name = ''; url = ''; update(); }
+      if (await run('add', () => hosts.add({ name: name.trim(), url: url.trim() }), 'Host added', update)) { name = ''; url = ''; drafts.clear('connect'); update(); }
     }}>
       ${textField('Name', name, (v) => { name = v; }, { placeholder: 'Office server' })}
       ${textField('Address', url, (v) => { url = v; }, { placeholder: 'https://radicle.example.org:8080' })}

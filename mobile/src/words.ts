@@ -11,7 +11,10 @@ const FIXED: [string, string][] = [
   ['由呢部電腦加檔', '由呢部電話加檔'], ['呢部電腦', '你部主機'], ['喺呢部機加密', '喺你部主機加密'], ['只會留喺呢部機', '只會留喺你部主機'], ['喺呢部機嘅名', '喺主機嘅名'], ['呢部機冇呢個名', '主機冇呢個名'], ['由呢部機移除', '由主機移除'], ['呢部機讀唔到', '主機讀唔到'],
 ];
 /** The phone has a Storage of its own, so the disks on the host are called what they are. */
-const TITLES: Record<string, string> = { 'Encrypted storage': 'Encrypted disks on the host', '加密儲存': '主機上嘅加密磁碟' };
+const TITLES: Record<string, string> = {
+  'You opened this page from another address. If the host runs on a different computer than this one, you can switch this one off at any time: the answer below is about the host.': 'This answer is about your host. Your phone can be off at any time.',
+  '你係用另一個地址開呢版。如果主機行喺第二部電腦，呢部機幾時熄都得；下面個答案講嘅係主機。': '下面個答案講嘅係你部主機。電話幾時熄都得。',
+  'Encrypted storage': 'Encrypted disks on the host', '加密儲存': '主機上嘅加密磁碟' };
 const like = (was: string, now: string) => (was[0] === 'T' ? now[0].toUpperCase() + now.slice(1) : now);
 export function phoneWording(text: string): string {
   let out = TITLES[text] ?? text;
