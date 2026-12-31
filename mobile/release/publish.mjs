@@ -2,12 +2,14 @@
 // addresses never change: AltStore reads its list there. Usage: publish.mjs <android|ios> <file>
 // Android and iOS are built apart and finish in any order, so whoever is first makes the release.
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
 
 const [kind, file] = process.argv.slice(2);
-const { PHONE_BUILD, GITHUB_REPOSITORY: repo, GITHUB_SHA: sha, PHONE_KEPT_KEY } = process.env;
+const { PHONE_BUILD, GITHUB_REPOSITORY: repo, GITHUB_SHA: sha } = process.env;
+// The iOS build may write the notes for both. Once this file is there, cert.sh lets no other key through.
+const lasting = existsSync(new URL('android-cert.txt', import.meta.url));
 const version = `0.1.${PHONE_BUILD}`, tag = `phone-v${version}`, web = `https://github.com/${repo}`;
 const gh = (...a) => execFileSync('gh', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 const tries = (what) => { for (let i = 0; ; i++) { try { return what(); } catch (e) { if (i > 3) throw e; execFileSync('sleep', ['8']); } } };
@@ -19,7 +21,7 @@ The phone app connects to a Material Radicle host you run. Storage, the tools an
 
 ### Android 8 or newer
 Open **Material-Radicle-${version}-android.apk** on the phone and allow the install.
-${PHONE_KEPT_KEY === 'true' ? 'It installs over the version you have, and your files in Storage stay.' : '**This is a test build**, signed with a key that is thrown away. The next version cannot be installed over it, and removing the app deletes the files in Storage: make a backup copy in Storage first.'}
+${lasting ? 'It installs over any version from 0.1.26 on, and your files in Storage stay. Version 0.1.21 or older had a test key: make a backup copy in Storage, remove the app, install this one, and bring the backup copy back.' : '**This is a test build**, signed with a key that is thrown away. The next version cannot be installed over it, and removing the app deletes the files in Storage: make a backup copy in Storage first.'}
 
 ### iPhone and iPad, iOS 16 or newer
 **Material-Radicle-${version}-ios-unsigned.ipa** has no signature, so it cannot be opened directly. A tool such as AltStore signs it with your own Apple Account and installs it. In AltStore, add this source:
