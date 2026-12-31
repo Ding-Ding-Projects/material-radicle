@@ -3,7 +3,7 @@ name: Phone apps
 # Builds the Android and iOS apps, tries them in an emulator and a simulator, and publishes both as one release.
 on:
   push:
-    branches: [main]
+    branches: [phone-macs]
     paths: ['mobile/**', 'ui/**', 'desktop/src/hosts.mjs', 'package-lock.json', '.github/workflows/phone-release.yml']
   workflow_dispatch:
 
@@ -33,110 +33,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: page, path: 'mobile/www*', retention-days: 3 }
 
-  android:
-    needs: page
-    # Each phone waits only for its own earlier build, so a queue for Macs does not hold Android back.
-    concurrency: { group: phone-android }
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 24 }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21, cache: gradle }
-      - uses: actions/download-artifact@v4
-        with: { name: page, path: mobile }
-      - run: npm ci --prefix mobile
-      # With the secret PHONE_SIGNING_SEED every build has the same key, so each version installs over
-      # the one before. Without it this is a test build with a key that is thrown away.
-      - name: Make the signing key
-        env: { PHONE_SIGNING_SEED: '${{ secrets.PHONE_SIGNING_SEED }}' }
-        run: |
-          set -eu
-          if [ -n "$PHONE_SIGNING_SEED" ]; then
-            python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install cryptography==51.0.1
-            export PHONE_KEYSTORE_PASSWORD=$(openssl rand -hex 24)
-            echo "::add-mask::$PHONE_KEYSTORE_PASSWORD"
-            "$RUNNER_TEMP/v/bin/python" mobile/release/key.py "$RUNNER_TEMP/phone.p12"
-            { echo "PHONE_KEYSTORE=$RUNNER_TEMP/phone.p12"; echo "PHONE_KEYSTORE_PASSWORD=$PHONE_KEYSTORE_PASSWORD"; echo PHONE_KEPT_KEY=true; } >> "$GITHUB_ENV"
-          else
-            echo "::notice::No PHONE_SIGNING_SEED: this is a test build."
-          fi
-      - name: Build the app, and the two builds that are tried here
-        working-directory: mobile
-        run: |
-          set -eu
-          mkdir -p out
-          npx cap sync android
-          (cd android && ./gradlew --no-daemon -q assembleRelease assembleDebug)
-          cp android/app/build/outputs/apk/release/app-release.apk "out/Material-Radicle-0.1.$PHONE_BUILD-android.apk"
-          cp android/app/build/outputs/apk/debug/app-debug.apk ui.apk
-          mv www www-app && cp -r www-check www && npx cap sync android
-          (cd android && ./gradlew --no-daemon -q assembleDebug)
-          cp android/app/build/outputs/apk/debug/app-debug.apk check.apk
-          ls -l out ./*.apk
-      - name: Let the emulator use the processor directly
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - run: npm install --prefix mobile --no-save playwright-core@1.66.1 && sudo apt-get install -qy python3-pil > /dev/null
-      - name: Try Storage and every page in an emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          cores: 3
-          ram-size: 4096M
-          disk-size: 4096M
-          disable-animations: true
-          working-directory: mobile
-          script: sh check/android.sh check.apk
-      - name: Use the app against a real host
-        id: used
-        continue-on-error: true
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          cores: 3
-          ram-size: 4096M
-          disk-size: 4096M
-          disable-animations: true
-          working-directory: mobile
-          script: sh check/host.sh && node check/ui.mjs ui.apk
-      - name: What the machine says about it
-        if: steps.used.outcome == 'failure'
-        run: free -m; sudo dmesg | tail -15
-      - name: Use it again on a fresh emulator and host
-        # The emulator itself sometimes stops. The app has to pass once from the first step to the last.
-        if: steps.used.outcome == 'failure'
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          cores: 3
-          ram-size: 4096M
-          disk-size: 4096M
-          disable-animations: true
-          working-directory: mobile
-          script: sh check/host.sh && node check/ui.mjs ui.apk
-      - name: Publish it
-        if: github.ref == 'refs/heads/main'
-        working-directory: mobile
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: node release/publish.mjs android out/*.apk
-
   ios:
     needs: page
-    concurrency: { group: phone-ios }
-    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { mac: [macos-15-intel, macos-26, macos-15] } }
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
