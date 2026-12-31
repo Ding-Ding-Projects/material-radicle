@@ -27,7 +27,7 @@ function shot(name) {
 }
 async function step(what, work) {
   if (!/emulator-/.test(adb('devices'))) { console.log('RESULT the emulator is gone'); process.exit(3); }
-  try { await work(); console.log(`ok   ${what}`); } catch (e) { failed++; console.log(`FAIL ${what}: ${String(e.message).split('\n').slice(0, 6).join(' / ')}`); }
+  try { await work(); console.log(`ok   ${what}`); } catch (e) { failed++; console.log(`FAIL ${what}: ${String(e.message).split('\n').slice(0, 6).join(' / ')}`); console.log(`PAGE SAYS ${(await page.evaluate(() => document.body.innerText).catch(() => '')).replace(/\s+/g, ' ').slice(0, 1500)}`); }
   await wait(600); try { shot(what.replace(/\W+/g, '-')); } catch (e) { console.log(`no picture: ${e.message.split('\n')[0]}`); }
 }
 const go = async (hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await wait(700); };
@@ -44,6 +44,8 @@ async function phonePress(re) {
   throw new Error(`no ${re} on the phone's screen`);
 }
 
+// The emulator is slow, and the phone's own "isn't responding" box would cover its buttons.
+adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
 adb('install', '-r', process.argv[2]);
 await open();
 await step('the first start', () => see('Your code, on your own host'));
