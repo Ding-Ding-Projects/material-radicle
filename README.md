@@ -25,7 +25,7 @@ One web app, shipped four ways: a Docker host, a bootable appliance image, a des
 | Appliance image | Works. CI boots the qcow2 under KVM, waits until the real Radicle node answers through the app (about a minute), then publishes the qcow2 and a raw `.img.zst` for USB sticks. |
 | Desktop app | Squirrel.Windows installer and portable exe published by CI on every push to `main`, built with `build-installer.bat`. Not yet installed and opened on a real Windows PC. Radicle has no Windows node, so on Windows point it at a node such as the Docker host. |
 | Website (`site/`, `scripts/site/`) | Live at [ding-ding-projects.github.io/material-radicle](https://ding-ding-projects.github.io/material-radicle/), with the documentation, the wiki pages and the demo app. |
-| Phone apps | [docs/phone-apps.md](docs/phone-apps.md): Android and iOS apps that connect to your host, with an encrypted Storage. In progress: built and checked by CI, no release yet. |
+| Phone apps | [docs/phone-apps.md](docs/phone-apps.md): Android and iOS apps that connect to your host, with an encrypted Storage. [Newest build](https://github.com/Ding-Ding-Projects/material-radicle/releases/tag/phone-latest), tried in an emulator and a simulator, not yet on a real phone. |
 | Feature checklist | [docs/FEATURES.md](docs/FEATURES.md): every upstream Radicle feature with app and design state. |
 
 ## Run the Docker host
