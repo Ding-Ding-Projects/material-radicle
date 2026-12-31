@@ -42,7 +42,10 @@ mkdirSync('publish', { recursive: true });
 writeFileSync('publish/notes.md', notes);
 const sum = (f) => { writeFileSync(`${f}.sha256`, `${createHash('sha256').update(readFileSync(f)).digest('hex')}  ${basename(f)}\n`); return `${f}.sha256`; };
 
-tries(() => { if (!exists(tag)) gh('release', 'create', tag, '--target', sha, '--latest=false', '--title', `Phone apps ${version}`, '--notes-file', 'publish/notes.md'); });
+// GitHub refuses a tag on a commit whose workflow files differ from the ones on main now. Then the tag
+// goes to main as it is, and the notes still name the commit the app was built from.
+const make = (...where) => { if (!exists(tag)) gh('release', 'create', tag, ...where, '--latest=false', '--title', `Phone apps ${version}`, '--notes-file', 'publish/notes.md'); };
+try { make('--target', sha); } catch { tries(() => make()); }
 tries(() => gh('release', 'upload', tag, file, sum(file), '--clobber'));
 
 const fixed = [join('publish', kind === 'ios' ? 'Material-Radicle-ios-unsigned.ipa' : 'Material-Radicle-android.apk')];
