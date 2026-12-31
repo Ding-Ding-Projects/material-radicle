@@ -14,7 +14,7 @@ rm -f result.txt
 report() { echo "--- start $1"; tee -a result.txt < "$(box)/check-$1"; }
 go; wait_for check-kill 240; report 1
 xcrun simctl terminate booted $P; echo "Ended the app in the middle of a file."
-ls -l "$(box)" | grep part
+ls -l "$(box)" | tee left.txt; cat "$(box)/check-late" 2>/dev/null; grep part left.txt
 go; wait_for check-2 90; report 2; sleep 1; xcrun simctl terminate booted $P
 go
 for i in $(seq 1 1200); do

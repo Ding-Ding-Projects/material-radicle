@@ -110,14 +110,15 @@ async function first(): Promise<void> {
   await report();
   // From here CI ends the app without warning, in the middle of a file.
   let told = false;
-  await v.add(made(600_000_000), { name: 'never finished.bin' }, (p) => { if (!told && p.done > 20_000_000) { told = true; void tell('check-kill', 'now'); } }).catch((e) => tell('check-late', String(e)));
+  await v.add(made(Capacitor.getPlatform() === 'ios' ? 6_000_000_000 : 600_000_000), { name: 'never finished.bin' }, (p) => { if (!told && p.done > 20_000_000) { told = true; void tell('check-kill', 'now'); } }).catch((e) => tell('check-late', String(e)));
 }
 
 async function second(): Promise<void> {
   const v = vault();
   await check('after the app was ended: opens with no password', async () => {
-    must((await disk.list()).some((f) => f.name.endsWith('.part')), 'there was no half file, so nothing was tested');
+    const half = (await disk.list()).some((f) => f.name.endsWith('.part'));
     must((await v.start()) === 'locked' && (await v.resume()) === 'open', 'it asks for the password again');
+    must(half, 'there was no half file, so nothing was tested');
   });
   await check('the half file is gone, the others are whole', async () => {
     const names = (await v.list()).map((i) => i.name);
@@ -159,7 +160,7 @@ async function third(): Promise<void> {
 async function app(): Promise<void> {
   quiet = true;
   let n = 0;
-  await (await import('./walk.ts')).walk(phone, late, server, async (name) => { if (location.search) return; await tell('check-shot', `${++n} ${name}`); for (let i = 0; i < 40 && (await disk.list()).some((f) => f.name === 'check-shot'); i++) await new Promise((r) => setTimeout(r, 100)); }, check);
+  await (await import('./walk.ts')).walk(phone, late, server, async (name) => { if (location.search) return; await tell('check-shot', `${++n} ${name}`); for (let i = 0; i < 150 && (await disk.list()).some((f) => f.name === 'check-shot'); i++) await new Promise((r) => setTimeout(r, 100)); }, check);
 }
 
 const report = (): Promise<void> => tell(`check-${stage}`, `${lines.join('\n')}\n${lines.some((l) => l.startsWith('FAIL')) ? 'RESULT failed' : 'RESULT passed'}\n`);
